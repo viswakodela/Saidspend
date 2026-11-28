@@ -1,0 +1,42 @@
+# Saidspend — decisions
+
+A short log of what was decided and why. Newest at the top of each section. Add an entry whenever direction changes. Don't rewrite old ones; mark them superseded.
+
+## Platform and tooling
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-11-28 | **iPhone only for v1.** macOS, visionOS and Mac Catalyst removed from the target. | Focus. A Mac app may come later. |
+| 2026-11-28 | **Minimum iOS 17.6.** | SwiftData needs iOS 17. Manual entry works for everyone; voice lights up on iOS 26+. |
+| 2026-11-28 | **Swift 6 language mode** (Viswa will switch it from 5.0), MainActor default isolation, approachable concurrency. | Strict concurrency from day one is cheaper than migrating later. |
+| 2026-11-28 | **No third-party packages, no servers.** SwiftUI, SwiftData + CloudKit, Swift Charts, Speech, Foundation Models, local notifications. | Privacy story ("nothing leaves the phone") and less to maintain. |
+| 2026-11-28 | **@Observable, async/await, Swift Testing.** | Modern Apple stack. |
+| 2026-11-28 | **Developer screen behind `#if DEBUG`** with feature flags (for example toggling the local model). | Test every state without shipping the tools. |
+| 2026-11-28 | **Code lives in Viswa's local folder**; GitHub not connected yet. Don't commit or push unless asked. | Viswa has a GitHub issue to sort out. |
+
+## Product
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-11-28 | **Name: Saidspend.** | Viswa's final pick (briefly Murmur). Domains and trademark not checked yet. |
+| 2026-11-28 | **Manual entry is always available and is the default.** The mic shows only on iOS 26+ with Apple Intelligence available. | Every user can use the app; voice is a bonus where the model exists. |
+| 2026-11-28 | **Always show a confirm card before saving.** | The model can be wrong; the user stays in control. |
+| 2026-11-28 | **Missing info goes to a form field. The app never speaks back.** | Quieter, faster and more predictable than a voice dialogue. |
+| 2026-11-28 | **Local currency** from the device locale, stored per expense. Designs show dollars for now. | Works anywhere; old totals stay right if the region changes. |
+| 2026-11-28 | **Fixed categories plus user-created ones.** Notes field. No maps. | Enough structure for charts without a setup step. |
+| 2026-11-28 | **Keep the Home chart switcher** (bars, donut, trend). Opens on bars + Month and remembers the last choice. | Viswa liked all three views. |
+| 2026-11-28 | **Listening is a swipe-down bottom sheet.** Swiping down stops listening. | Feels native and is easy to cancel. |
+| 2026-11-28 | **Three onboarding screens. Local notifications only.** | No server needed. |
+| 2026-11-28 | **Accepted the suggested edge-case defaults:** iCloud sync, CSV export, undo toast on delete, English only, expenses only (no income) for v1, and the rest listed in [PRODUCT.md](PRODUCT.md). | Sensible defaults; revisit after v1. |
+| 2026-11-28 | **Deferred:** budgets, recurring expenses, paywall (app is free). | Keep v1 small. |
+
+## Design
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-11-28 | **Brand colour: Dusk gradient** (lavender, rose, peach), used sparingly. Ocean, Sorbet, Rosé and Mist kept on the canvas for reference. | Rejected mint and solid pink. Viswa prefers minimal over bold. |
+| 2026-11-28 | **Native Apple components first** (Liquid Glass buttons, system toggles, segmented controls, grouped lists). Brand style only for mic, charts, amounts, headings. | Feels at home on iOS and gets accessibility for free. |
+| 2026-11-28 | **Fonts:** Archivo Expanded for titles and amounts, JetBrains Mono for `caption2` labels, SF Pro for everything else. | Brand character where it shows; SF where people read, for Dynamic Type and native control matching. |
+| 2026-11-28 | **Text styles use Apple's names** (largeTitle, title1–3, headline, body, callout, subheadline, footnote, caption1, caption2) through `AppTextStyle` with `.textStyle()` / `.textDesign()`. | Viswa's pattern from another project; names map to Dynamic Type. Custom names like `displayHero` are not allowed. |
+| 2026-11-28 | **42 Apple-named colour tokens**, one warm secondary grey, #1C1C1E dark cards. | Straight mapping to SwiftUI and asset-catalog symbols. |
+| 2026-11-28 | **Light and dark mode always.** When trying a new theme, show one screen first, not all. | Viswa's working preference. |

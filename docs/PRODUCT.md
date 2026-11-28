@@ -1,0 +1,123 @@
+# Saidspend — product spec
+
+Source: [Product prompt](https://claude.ai/artifact/8tKFoSaUJC8Nv14dJjhTFN) (copied 2026-11-28). Visual details live in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); the reasons behind choices live in [DECISIONS.md](DECISIONS.md).
+
+Saidspend is a native iOS expense tracker in Swift and SwiftUI. Its main feature is adding expenses by speaking, with all language understanding done on the device by Apple's built-in model (the Foundation Models framework that powers Apple Intelligence). No expense data or audio leaves the phone.
+
+## Voice flow
+
+1. The user taps the microphone button and says an expense in plain words, for example "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday."
+2. Speech is transcribed on the device, and the live transcript is shown while they speak.
+3. The on-device model turns the transcript into a structured expense: **what** (a short title), **amount**, **where** (plain-text place or merchant), **date** and **category**. The user can also add **notes**.
+4. Dates: an exact date ("November 3") or a relative one ("yesterday", "on Tuesday", "last Friday") is resolved against today in the user's time zone. No date spoken means today.
+5. The app **always** shows a confirm card before saving. It shows every parsed field, lets the user edit any of them, and shows where the date came from (for example "from 'on Tuesday'"). Nothing is saved until the user taps Save. The user can also discard.
+6. If a required detail such as the amount is missing, the confirm card highlights the empty field and asks the user to type it. The app never speaks back.
+
+## Manual entry
+
+Always available and the default way to add an expense. A form with amount, what, where, date (Today, Yesterday, or a date picker), category and notes.
+
+## Device support
+
+- iOS 26 or later with Apple Intelligence available and on: show the microphone button alongside manual entry.
+- Any other device: hide the microphone completely and show only manual entry. Check model availability at runtime and update the UI if it changes.
+- Manual-only devices need iOS 17.6 or later (SwiftData).
+
+## Currency
+
+Use the user's local currency and number formatting from the device locale. Spoken amounts in words ("forty-two fifty") must be understood. Store amounts as `Decimal`, and store the currency code on every expense.
+
+## Categories
+
+Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, Entertainment, Health, Travel, Other. Users can create, rename and delete their own. The model picks from the full list (custom ones included), and the user can change it on the confirm card. Deleting a category moves its expenses to Other.
+
+## Screens
+
+- **Home:** month summary tiles, a spending chart with an in-card chart switcher, today's expenses, a manual-add button, and the mic button where supported. Settings and All expenses sit in a Liquid Glass toolbar above the large month title.
+- **Home variants:** no Apple Intelligence (manual only) and first launch (empty).
+- **Listening:** live transcript, waveform, example phrases, a finish button and "Type instead". Shown as a bottom sheet over Home; swiping it down stops listening and speech-to-text.
+- **Didn't catch that:** sheet after about 5 seconds of silence, with Try again and Type instead.
+- **Confirm:** bottom sheet over Home showing what the user said on a glass card above it, including a version with the amount missing.
+- **Manual entry** form.
+- **All expenses:** grouped by day, with search, a Week / Month / All control and a category filter.
+- **Expense detail and edit:** shows the original spoken words when added by voice.
+- **Categories:** built-in and custom, with monthly totals.
+- **Settings** and **Developer options** (debug builds only).
+- **Error screens:** microphone or speech permission off; Apple Intelligence off or still downloading.
+- **Onboarding:** three screens.
+
+## Chart
+
+Spending over time on Home with week, month and year ranges. An in-card switcher between three charts:
+
+- Daily bars (today's bar in the accent gradient)
+- Donut by category
+- Cumulative line compared with last month
+
+Home opens on daily bars with the Month range and remembers the user's last chart and range.
+
+## Onboarding and reminders
+
+Three screens: how voice works, privacy (on-device, no account, local currency), and reminders. On devices without voice, the first screen explains manual entry instead. The third screen asks for notification permission.
+
+All notifications are local (`UNUserNotificationCenter`), no server:
+
+- Daily reminder, default 8:00 PM
+- Weekly summary, Sundays
+- Month-end recap, off by default
+
+Wording stays general ("Anything to log today?") because content is fixed at scheduling time. Reschedule when settings change, and stay well under iOS's 64 pending-notification limit.
+
+## Voice and model edge cases
+
+- **Mic or speech permission denied:** explanation screen with Open Settings and Type it instead. Manual entry always works.
+- **Apple Intelligence off or model downloading:** mic greyed out. Tapping it explains why and offers manual entry.
+- **No speech for about 5 seconds:** stop listening and show "Didn't catch that".
+- **Model refuses (guardrail), times out or can't parse:** never a dead end. Open the confirm card with the raw transcript in What and other fields empty.
+- **Two expenses in one sentence:** two confirm cards.
+- **Expenses only in v1:** no refunds or income.
+- **Foreign currency spoken:** save in local currency and add a note with the spoken amount and currency.
+- **Future dates:** allowed with a warning. "Last Friday" means the most recent Friday.
+- **Phone call or leaving the app while listening:** keep the transcript and go to the confirm card.
+- **English only** in v1.
+- **Possible duplicate** (same amount and place within a few minutes): soft warning on the confirm card.
+
+## Data
+
+- iCloud sync through SwiftData with CloudKit, using the user's own iCloud. No server or account.
+- Export to CSV from Settings.
+- Deleting an expense shows an Undo toast instead of a confirm dialog.
+- Deleting a category moves its expenses to Other.
+- Currency code stored on every expense so old totals stay correct if the region changes.
+
+## Settings
+
+Reminders; voice (Apple Intelligence status, voice input toggle, language); categories; currency (automatic from region); data (iCloud sync, export, delete all); about.
+
+## Developer mode (debug builds only)
+
+Behind `#if DEBUG`, reached from the bottom of Settings:
+
+- Build and device info, with live Apple Intelligence availability.
+- Feature flags: voice input, use the on-device model (off uses a rule-based mock parser), chart switcher, iCloud sync, duplicate warning, multiple expenses per sentence.
+- Device simulation: real, no Apple Intelligence, model downloading, or iOS 17.
+- Buttons that trigger each error state.
+- Model playground: parse a typed sentence and show the JSON and how long it took.
+- Overrides for today's date and the currency.
+- Data tools: seed sample data, wipe data, export the store, reset onboarding.
+- Notification tools: send a test, view pending, clear all.
+
+## Empty states
+
+First launch shows $0.00 tiles, an empty chart that says spending will show up here, and an example phrase to try. Search with no results says so.
+
+## Technical notes
+
+- SwiftUI, SwiftData, Swift Charts.
+- `SpeechAnalyzer` (iOS 26) for on-device transcription.
+- Foundation Models with guided generation (a `@Generable` expense struct). Give the model today's date, the time zone and the category list in its instructions.
+- Ask for microphone and speech recognition permission only the first time the user taps the mic.
+
+## Out of scope for v1
+
+Paywall (the app is free), budgets, recurring expenses, income and refunds, languages other than English, maps.
