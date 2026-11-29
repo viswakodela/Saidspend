@@ -28,6 +28,10 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | **Unsaved expenses are `ExpenseDraft`s** (voice confirm card, manual entry, edit screen). Only the amount is required to save, and it must be more than zero. An empty title shows the category name. | A saved `Expense` is always complete; the draft is where fields can still be empty. The spec only names the amount as required. |
+| 2026-11-29 | **An `Expense` carries a copy of its category.** A stored expense with no category is shown as Other. | Every list row needs the name and icon. The change stream refreshes copies after a rename. |
+| 2026-11-29 | **Totals are per currency** (`dailyTotals` / `categoryTotals` take a currency code). | Expenses saved in another region aren't mixed into this month's numbers. |
+| 2026-11-29 | **Possible duplicate:** same amount, currency and place (ignoring case), saved within the last 5 minutes. | PRODUCT.md says "within a few minutes". |
 | 2026-11-29 | **Expenses store a date only, no time of day.** `createdAt` records when one was added (shown as "Added by voice · Nov 28, 6:41 PM"). | The designs only show dates. Revisit if a screen needs times. |
 | 2026-11-29 | **Categories are recognised by an SF Symbol. Colours stay by rank, as designed:** the biggest category gets the accent and the rest get the `chart2`–`chart6` greys. No per-category colour. | Symbols work in light and dark, at small sizes and for colour-blind users, and keep the minimal look. Per-category colours would need a new palette designed first; a `colour` field can still be added before release. |
 | 2026-11-29 | **Built-in categories can't be renamed or deleted. Custom ones can.** Category names are unique ignoring case. Other always sorts last. | PRODUCT.md says users can rename and delete "their own". Fixed built-ins keep charts and the model's category list stable. |
