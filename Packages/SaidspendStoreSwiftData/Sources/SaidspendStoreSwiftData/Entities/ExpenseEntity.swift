@@ -1,0 +1,53 @@
+import Foundation
+import SwiftData
+import SaidspendRepository
+
+// CloudKit rules: every stored property has a default or is optional,
+// relationships are optional, and nothing is unique-constrained.
+@Model
+final class ExpenseEntity {
+    var id: UUID = UUID()
+    var title: String = ""
+    var amount: Decimal = 0
+    var currencyCode: String = ""
+    var place: String = ""
+    var date: Date = Date.now
+    var notes: String = ""
+    var sourceRawValue: String = ExpenseSource.manual.rawValue
+    var spokenText: String?
+    var createdAt: Date = Date.now
+    var updatedAt: Date = Date.now
+    var category: CategoryEntity?
+
+    init(
+        id: UUID = UUID(),
+        category: CategoryEntity?,
+        createdAt: Date = .now
+    ) {
+        self.id = id
+        self.category = category
+        self.createdAt = createdAt
+        self.updatedAt = createdAt
+    }
+
+    var source: ExpenseSource {
+        get {
+            ExpenseSource(rawValue: sourceRawValue) ?? .manual
+        }
+        set {
+            sourceRawValue = newValue.rawValue
+        }
+    }
+
+    func apply(_ draft: ExpenseDraft, category: CategoryEntity?) {
+        title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        amount = draft.amount ?? 0
+        currencyCode = draft.currencyCode
+        place = draft.place.trimmingCharacters(in: .whitespacesAndNewlines)
+        date = draft.date
+        notes = draft.notes
+        source = draft.source
+        spokenText = draft.spokenText
+        self.category = category
+    }
+}
