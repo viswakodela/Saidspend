@@ -135,4 +135,169 @@ struct ExpenseStoreTests {
         #expect(try await store.categories().count == BuiltInCategory.allCases.count)
     }
 
+    // MARK: Reading
+
+    @Test("Expenses in a range are newest first and exclude the range's end")
+    func expensesInRange() async throws {
+        let store = try await makeStore()
+        try await store.save(
+            ExpenseDraft(
+                title: "Oct 31",
+                amount: 1,
+                date: day(2026, 10, 31)
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                title: "Nov 2",
+                amount: 1,
+                date: day(2026, 11, 2)
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                title: "Nov 20",
+                amount: 1,
+                date: day(2026, 11, 20)
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                title: "Dec 1",
+                amount: 1,
+                date: day(2026, 12, 1, hour: 0)
+            )
+        )
+
+        let november = try await store.expenses(in: november2026())
+
+        #expect(november.map(\.title) == ["Nov 20", "Nov 2"])
+    }
+
+    @Test("Search matches title, place and notes, ignoring case and accents")
+    func search() async throws {
+        let store = try await makeStore()
+        let food = try await store.category(.foodAndDining)
+        try await store.save(
+            ExpenseDraft(
+                title: "Dinner",
+                amount: 42.5,
+                place: "Sakura Sushi",
+                categoryID: food.id
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                title: "Coffee",
+                amount: 4,
+                notes: "Café with Sam"
+            )
+        )
+        try await store.save(ExpenseDraft(title: "Bus", amount: 2))
+
+        let sakura = try await store.search(
+            "sakura",
+            in: nil,
+            categoryID: nil
+        )
+        let cafe = try await store.search(
+            "cafe",
+            in: nil,
+            categoryID: nil
+        )
+        let inFood = try await store.search(
+            "",
+            in: nil,
+            categoryID: food.id
+        )
+        let everything = try await store.search(
+            "",
+            in: nil,
+            categoryID: nil
+        )
+
+        #expect(sakura.map(\.title) == ["Dinner"])
+        #expect(cafe.map(\.title) == ["Coffee"])
+        #expect(inFood.map(\.title) == ["Dinner"])
+        #expect(everything.count == 3)
+    }
+
+    // MARK: Totals
+
+    @Test("Daily totals add up each day in one currency, oldest first")
+    func dailyTotals() async throws {
+        let store = try await makeStore()
+        try await store.save(
+            ExpenseDraft(
+                amount: Decimal(string: "0.1"),
+                currencyCode: "USD",
+                date: day(2026, 11, 3, hour: 9)
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                amount: Decimal(string: "0.2"),
+                currencyCode: "USD",
+                date: day(2026, 11, 3, hour: 20)
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                amount: 10,
+                currencyCode: "USD",
+                date: day(2026, 11, 1)
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                amount: 99,
+                currencyCode: "EUR",
+                date: day(2026, 11, 3)
+            )
+        )
+
+        let totals = try await store.dailyTotals(in: november2026(), currencyCode: "USD")
+
+        let expected = [
+            DailyTotal(day: try day(2026, 11, 1, hour: 0), total: 10),
+            DailyTotal(day: try day(2026, 11, 3, hour: 0), total: try #require(Decimal(string: "0.3"))),
+        ]
+        #expect(totals == expected)
+    }
+
+    @Test("Category totals are biggest first, and uncategorised spending counts as Other")
+    func categoryTotals() async throws {
+        let store = try await makeStore()
+        let food = try await store.category(.foodAndDining)
+        try await store.save(
+            ExpenseDraft(
+                amount: 30,
+                currencyCode: "USD",
+                date: day(2026, 11, 2),
+                categoryID: food.id
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                amount: 20,
+                currencyCode: "USD",
+                date: day(2026, 11, 3),
+                categoryID: food.id
+            )
+        )
+        try await store.save(
+            ExpenseDraft(
+                amount: 5,
+                currencyCode: "USD",
+                date: day(2026, 11, 4)
+            )
+        )
+
+        let totals = try await store.categoryTotals(in: november2026(), currencyCode: "USD")
+
+        #expect(totals.map(\.category.name) == ["Food & Dining", "Other"])
+        #expect(totals.map(\.total) == [50, 5])
+        #expect(totals.map(\.count) == [2, 1])
+    }
+
 }
