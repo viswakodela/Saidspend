@@ -1,0 +1,65 @@
+import Foundation
+
+public struct ExpenseDraft: Sendable, Hashable {
+    public enum Field: String, CaseIterable, Sendable, Hashable {
+        case amount
+    }
+
+    public var title: String
+    public var amount: Decimal?
+    public var currencyCode: String
+    public var place: String
+    public var date: Date
+    public var notes: String
+    public var categoryID: ExpenseCategory.ID?
+    public var source: ExpenseSource
+    public var spokenText: String?
+
+    public init(
+        title: String = "",
+        amount: Decimal? = nil,
+        currencyCode: String = Locale.current.currency?.identifier ?? "USD",
+        place: String = "",
+        date: Date = .now,
+        notes: String = "",
+        categoryID: ExpenseCategory.ID? = nil,
+        source: ExpenseSource = .manual,
+        spokenText: String? = nil
+    ) {
+        self.title = title
+        self.amount = amount
+        self.currencyCode = currencyCode
+        self.place = place
+        self.date = date
+        self.notes = notes
+        self.categoryID = categoryID
+        self.source = source
+        self.spokenText = spokenText
+    }
+
+    public init(editing expense: Expense) {
+        self.init(
+            title: expense.title,
+            amount: expense.amount,
+            currencyCode: expense.currencyCode,
+            place: expense.place,
+            date: expense.date,
+            notes: expense.notes,
+            categoryID: expense.category.id,
+            source: expense.source,
+            spokenText: expense.spokenText
+        )
+    }
+
+    public var missingFields: Set<Field> {
+        var missing: Set<Field> = []
+        if (amount ?? 0) <= 0 {
+            missing.insert(.amount)
+        }
+        return missing
+    }
+
+    public var isComplete: Bool {
+        missingFields.isEmpty
+    }
+}
