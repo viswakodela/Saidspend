@@ -20,5 +20,9 @@ let package = Package(
                 .product(name: "SaidspendRepository", package: "SaidspendRepository"),
             ]
         ),
+        .testTarget(
+            name: "SaidspendStoreSwiftDataTests",
+            dependencies: ["SaidspendStoreSwiftData"]
+        ),
     ]
 )
