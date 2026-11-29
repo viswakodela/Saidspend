@@ -1,5 +1,17 @@
 import Foundation
 
+// An expense the user hasn't saved yet.
+//
+// Screens use a draft while the user is still filling in or checking an
+// expense: the manual entry form, the voice confirm card (filled in from
+// what the user said), and the edit screen (started from a saved expense
+// with `init(editing:)`). Unlike `Expense`, fields can be empty here.
+// `missingFields` says what still has to be filled in before saving, which
+// today is only an amount above zero.
+//
+// Nothing is stored until the draft is passed to `ExpenseRepository.save(_:)`
+// or `update(_:with:)`, which turn it into a saved `Expense`. Discarding a
+// draft just means dropping it.
 public struct ExpenseDraft: Sendable, Hashable {
     public enum Field: String, CaseIterable, Sendable, Hashable {
         case amount
