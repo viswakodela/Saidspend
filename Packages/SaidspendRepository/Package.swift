@@ -12,5 +12,9 @@ let package = Package(
     ],
     targets: [
         .target(name: "SaidspendRepository"),
+        .testTarget(
+            name: "SaidspendRepositoryTests",
+            dependencies: ["SaidspendRepository"]
+        ),
     ]
 )
