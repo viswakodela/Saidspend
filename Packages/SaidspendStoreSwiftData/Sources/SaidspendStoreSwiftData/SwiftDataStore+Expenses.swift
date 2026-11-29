@@ -1,0 +1,143 @@
+import Foundation
+import SwiftData
+import SaidspendRepository
+
+extension SwiftDataStore: ExpenseRepository {
+    public func expense(id: Expense.ID) async throws -> Expense? {
+        guard let entity = try expenseEntity(id: id) else {
+            return nil
+        }
+        return Expense(entity, other: try otherCategory())
+    }
+
+    public func expenses(in interval: DateInterval) async throws -> [Expense] {
+        try map(try expenseEntities(in: interval))
+    }
+
+    public func search(
+        _ text: String,
+        in interval: DateInterval?,
+        categoryID: ExpenseCategory.ID?
+    ) async throws -> [Expense] {
+        let candidates = try interval.map(expenseEntities(in:)) ?? allExpenseEntities()
+        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let otherID = try otherEntity().id
+        let matches = candidates.filter { expense in
+            if let categoryID, (expense.category?.id ?? otherID) != categoryID {
+                return false
+            }
+            guard !query.isEmpty else {
+                return true
+            }
+            return [expense.title, expense.place, expense.notes].contains { $0.localizedStandardContains(query) }
+        }
+        return try map(matches)
+    }
+
+    public func allExpenses() async throws -> [Expense] {
+        try map(try allExpenseEntities())
+    }
+
+    public func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
+        let calendar = Calendar.current
+        let expenses = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }
+        return Dictionary(grouping: expenses) { calendar.startOfDay(for: $0.date) }
+            .map { day, expenses in
+                DailyTotal(day: day, total: expenses.reduce(0) { $0 + $1.amount })
+            }
+            .sorted { $0.day < $1.day }
+    }
+
+    public func categoryTotals(in interval: DateInterval, currencyCode: String) async throws -> [CategoryTotal] {
+        let other = try otherEntity()
+        let expenses = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }
+        return Dictionary(grouping: expenses) { $0.category ?? other }
+            .map { category, expenses in
+                CategoryTotal(
+                    category: ExpenseCategory(category),
+                    total: expenses.reduce(0) { $0 + $1.amount },
+                    count: expenses.count
+                )
+            }
+            .sorted { ($0.total, -$0.category.sortOrder) > ($1.total, -$1.category.sortOrder) }
+    }
+
+    public func possibleDuplicates(of draft: ExpenseDraft) async throws -> [Expense] {
+        guard let amount = draft.amount else {
+            return []
+        }
+        let since = Date.now.addingTimeInterval(-Self.duplicateWindow)
+        let place = draft.place.trimmingCharacters(in: .whitespacesAndNewlines)
+        let descriptor = FetchDescriptor<ExpenseEntity>(predicate: #Predicate { $0.createdAt >= since })
+        let matches = try modelContext.fetch(descriptor).filter {
+            $0.amount == amount
+                && $0.currencyCode == draft.currencyCode
+                && $0.place.compare(place, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+        }
+        return try map(matches)
+    }
+
+    @discardableResult
+    public func save(_ draft: ExpenseDraft) async throws -> Expense {
+        guard draft.isComplete else {
+            throw RepositoryError.incompleteDraft(missing: draft.missingFields)
+        }
+        let entity = ExpenseEntity(category: nil)
+        entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
+        modelContext.insert(entity)
+        try commit(.expenses)
+        return Expense(entity, other: try otherCategory())
+    }
+
+    @discardableResult
+    public func update(_ id: Expense.ID, with draft: ExpenseDraft) async throws -> Expense {
+        guard let entity = try expenseEntity(id: id) else {
+            throw RepositoryError.notFound
+        }
+        guard draft.isComplete else {
+            throw RepositoryError.incompleteDraft(missing: draft.missingFields)
+        }
+        entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
+        entity.updatedAt = .now
+        try commit(.expenses)
+        return Expense(entity, other: try otherCategory())
+    }
+
+    @discardableResult
+    public func delete(_ id: Expense.ID) async throws -> Expense {
+        guard let entity = try expenseEntity(id: id) else {
+            throw RepositoryError.notFound
+        }
+        let deleted = Expense(entity, other: try otherCategory())
+        modelContext.delete(entity)
+        try commit(.expenses)
+        return deleted
+    }
+
+    public func restore(_ expense: Expense) async throws {
+        guard try expenseEntity(id: expense.id) == nil else {
+            return
+        }
+        let entity = ExpenseEntity(
+            id: expense.id,
+            category: nil,
+            createdAt: expense.createdAt
+        )
+        var draft = ExpenseDraft(editing: expense)
+        draft.categoryID = expense.category.id
+        entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
+        entity.updatedAt = expense.updatedAt
+        modelContext.insert(entity)
+        try commit(.expenses)
+    }
+
+    public func deleteAll() async throws {
+        for expense in try allExpenseEntities() {
+            modelContext.delete(expense)
+        }
+        for category in try allCategoryEntities() where !category.isBuiltIn {
+            modelContext.delete(category)
+        }
+        try commit(.expenses, .categories)
+    }
+}
