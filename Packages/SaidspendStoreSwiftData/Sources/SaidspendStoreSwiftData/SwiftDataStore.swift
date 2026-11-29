@@ -247,7 +247,6 @@ extension SwiftDataStore: CategoryRepository {
         let other = try otherEntity()
         for expense in category.expenses ?? [] {
             expense.category = other
-            expense.updatedAt = .now
         }
         modelContext.delete(category)
         try commit(.categories, .expenses)

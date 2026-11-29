@@ -12,7 +12,7 @@ public struct Expense: Identifiable, Sendable, Hashable {
     public var source: ExpenseSource
     public var spokenText: String?
     public let createdAt: Date
-    public var updatedAt: Date
+    public var updatedAt: Date?
 
     public init(
         id: UUID = UUID(),
@@ -26,7 +26,7 @@ public struct Expense: Identifiable, Sendable, Hashable {
         source: ExpenseSource = .manual,
         spokenText: String? = nil,
         createdAt: Date = .now,
-        updatedAt: Date = .now
+        updatedAt: Date? = nil
     ) {
         self.id = id
         self.title = title

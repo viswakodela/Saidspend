@@ -16,7 +16,7 @@ final class ExpenseEntity {
     var sourceRawValue: String = ExpenseSource.manual.rawValue
     var spokenText: String?
     var createdAt: Date = Date.now
-    var updatedAt: Date = Date.now
+    var updatedAt: Date?
     var category: CategoryEntity?
 
     init(
@@ -27,7 +27,6 @@ final class ExpenseEntity {
         self.id = id
         self.category = category
         self.createdAt = createdAt
-        self.updatedAt = createdAt
     }
 
     var source: ExpenseSource {

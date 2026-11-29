@@ -28,6 +28,7 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | **`updatedAt` is set only when the user edits an expense.** It's empty for a new expense, and moving expenses to Other after a category is deleted doesn't set it. | It answers "has the user edited this?" honestly. Anything needing a last-changed time can use `updatedAt ?? createdAt`. |
 | 2026-11-29 | **Unsaved expenses are `ExpenseDraft`s** (voice confirm card, manual entry, edit screen). Only the amount is required to save, and it must be more than zero. An empty title shows the category name. | A saved `Expense` is always complete; the draft is where fields can still be empty. The spec only names the amount as required. |
 | 2026-11-29 | **An `Expense` carries a copy of its category.** A stored expense with no category is shown as Other. | Every list row needs the name and icon. The change stream refreshes copies after a rename. |
 | 2026-11-29 | **Totals are per currency** (`dailyTotals` / `categoryTotals` take a currency code). | Expenses saved in another region aren't mixed into this month's numbers. |

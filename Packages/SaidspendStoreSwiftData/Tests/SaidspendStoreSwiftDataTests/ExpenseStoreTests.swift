@@ -8,7 +8,7 @@ import SaidspendRepository
 struct ExpenseStoreTests {
     // MARK: Saving
 
-    @Test("Saving a draft returns a complete expense with an ID and timestamps")
+    @Test("Saving a draft returns a complete expense that hasn't been edited yet")
     func save() async throws {
         let store = try await makeStore()
         let groceries = try await store.category(.groceries)
@@ -31,6 +31,7 @@ struct ExpenseStoreTests {
         #expect(saved.category == groceries)
         #expect(saved.source == .voice)
         #expect(saved.spokenText == "three fifty on milk")
+        #expect(saved.updatedAt == nil)
         #expect(try await store.expense(id: saved.id) == saved)
     }
 
@@ -92,7 +93,7 @@ struct ExpenseStoreTests {
 
     // MARK: Updating, deleting, undo
 
-    @Test("Updating changes the fields and the updated date, not the created date")
+    @Test("Updating changes the fields and sets the updated date, not the created date")
     func update() async throws {
         let store = try await makeStore()
         let saved = try await store.save(ExpenseDraft(title: "Lunch", amount: 12))
@@ -105,7 +106,7 @@ struct ExpenseStoreTests {
         #expect(updated.title == "Team lunch")
         #expect(updated.amount == 48)
         #expect(updated.createdAt == saved.createdAt)
-        #expect(updated.updatedAt >= saved.updatedAt)
+        #expect(updated.updatedAt != nil)
     }
 
     @Test("Updating or deleting an unknown expense fails")

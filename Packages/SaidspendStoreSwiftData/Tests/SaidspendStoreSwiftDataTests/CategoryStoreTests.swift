@@ -139,8 +139,12 @@ struct CategoryStoreTests {
         try await store.deleteCategory(pets.id)
 
         #expect(try await store.categories().contains { $0.id == pets.id } == false)
-        #expect(try await store.expense(id: food.id)?.category.isOther == true)
-        #expect(try await store.expense(id: vet.id)?.category.isOther == true)
+        let movedFood = try await store.expense(id: food.id)
+        let movedVet = try await store.expense(id: vet.id)
+        #expect(movedFood?.category.isOther == true)
+        #expect(movedVet?.category.isOther == true)
+        #expect(movedFood?.updatedAt == nil)
+        #expect(movedVet?.updatedAt == nil)
     }
 
     @Test("Renaming a category sends both a categories and an expenses change")
