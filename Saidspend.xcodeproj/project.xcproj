@@ -37,6 +37,12 @@
         {
           "product-name": "MobileDesignSystem",
           "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "SaidspendRepository",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "SaidspendStoreSwiftData",
+          "build-phase": { "build-phase": "frameworks" },
         },
       ],
       "build-settings": {
