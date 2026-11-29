@@ -73,6 +73,23 @@ struct ExpenseStoreTests {
         #expect(try await store.expense(id: orphan.id)?.category.isOther == true)
     }
 
+    @Test("Saving and updating keep the day only, not the time")
+    func dateOnly() async throws {
+        let store = try await makeStore()
+        let saved = try await store.save(
+            ExpenseDraft(
+                amount: 5,
+                date: try day(2026, 11, 3, hour: 15)
+            )
+        )
+        #expect(saved.date == (try day(2026, 11, 3, hour: 0)))
+
+        var draft = ExpenseDraft(editing: saved)
+        draft.date = try day(2026, 11, 4, hour: 21)
+        let updated = try await store.update(saved.id, with: draft)
+        #expect(updated.date == (try day(2026, 11, 4, hour: 0)))
+    }
+
     // MARK: Updating, deleting, undo
 
     @Test("Updating changes the fields and the updated date, not the created date")

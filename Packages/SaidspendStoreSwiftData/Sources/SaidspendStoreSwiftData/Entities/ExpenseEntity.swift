@@ -44,7 +44,8 @@ final class ExpenseEntity {
         amount = draft.amount ?? 0
         currencyCode = draft.currencyCode
         place = draft.place.trimmingCharacters(in: .whitespacesAndNewlines)
-        date = draft.date
+        // Expenses keep the day only, with no time of day (see DECISIONS.md).
+        date = Calendar.current.startOfDay(for: draft.date)
         notes = draft.notes
         source = draft.source
         spokenText = draft.spokenText
