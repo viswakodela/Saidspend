@@ -57,15 +57,23 @@ MobileDesignSystem/  local package: AppTextStyle, ColorToken, gradients, fonts, 
 
 ## Build and test
 
+Always open `Saidspend.xcworkspace`, not the `.xcodeproj`. The workspace lists every local package as a top-level member, which is what lets Xcode see their test targets.
+
 ```sh
 # Build
-xcodebuild -project Saidspend.xcodeproj -scheme Saidspend \
+xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
   -destination 'platform=iOS Simulator,name=iPhone 17' build
 
-# Test (once SaidspendTests exists)
-xcodebuild -project Saidspend.xcodeproj -scheme Saidspend \
+# Test: runs every test target in Saidspend.xctestplan (app and all local packages)
+xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
+
+In Xcode, ⌘U on the Saidspend scheme does the same. The Test navigator also lets you run a single package, suite or test.
+
+**Adding a new local package's tests to ⌘U:**
+1. Add `<FileRef location = "group:NewPackage"></FileRef>` to `Saidspend.xcworkspace/contents.xcworkspacedata`.
+2. Add the test target to `testTargets` in `Saidspend.xctestplan`, with `"containerPath" : "container:NewPackage"`. In Xcode you can do this from the test plan editor's + button instead.
 
 The Foundation Models and speech paths only work on a real device or a simulator on a Mac with Apple Intelligence on. Everything else must build and run on any iOS 17.6 simulator.
 
@@ -114,3 +122,14 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - Don't change build settings, bundle ID, signing or deployment targets without asking.
 - Don't add packages.
 - Follow Apple's naming for text styles (largeTitle, title1, caption2 …) and colours (label, secondaryLabel, systemBackground …). Never invent names like `displayHero`.
+
+## Git worktrees
+
+Viswa works in the main checkout at `/Users/viswakodela/Documents/apps/Saidspend`. Agent sessions usually run in their own git worktree under `.claude/worktrees/<name>/`, each on its own `claude/<name>` branch. Worktree folders are excluded from git (`.git/info/exclude`). Only commits made inside them reach the repository, on the worktree's branch.
+
+- Edit files only in your own worktree. Never touch the main checkout unless Viswa asks.
+- When work is done, stage it (`git add`) and give the full worktree path (e.g. `<worktree>/Saidspend.xcworkspace`) so Viswa can open and try it in Xcode. Changes in a worktree don't show up in the main checkout.
+- Commit only when Viswa asks, and only on the worktree's branch.
+- Changes reach `mds-setup`, `main` or any other branch only when Viswa merges the worktree branch, or asks you to.
+- Never push to GitHub without asking.
+- After a worktree branch is merged, the worktree can be deleted. Its commits stay in the repository.
