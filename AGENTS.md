@@ -101,11 +101,13 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - Check `SystemLanguageModel.default.availability` at runtime and react to changes. When the model is unavailable, hide the mic (or grey it out when Apple Intelligence is off or downloading, per the spec).
 - The app must be fully usable through manual entry on iOS 17.6 with no Apple Intelligence.
 
-**SwiftData + CloudKit**
+**SwiftData + CloudKit** (all in `SaidspendStoreSwiftData`)
 - Every stored property needs a default value or must be optional. Every relationship must be optional.
 - No `@Attribute(.unique)`. CloudKit does not support unique constraints.
 - Store money as `Decimal` and store the ISO currency code on every expense.
 - Delete rules: deleting a category moves its expenses to Other.
+- Business rules (unique category names, fixed built-ins, move to Other) live in `SwiftDataStore`, behind the protocols.
+- When an entity changes, add `SchemaV2` and a migration stage. Never edit `SchemaV1` entities in place once shipped.
 
 **UI**
 - Native Apple components first: Liquid Glass toolbar and circular buttons, system `Toggle`, segmented `Picker`, inset grouped `List`/`Form`, compact `DatePicker`, `.searchable`, sheets with `presentationDetents`.
