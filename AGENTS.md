@@ -160,7 +160,7 @@ The Foundation Models and speech paths only work on a real device or a simulator
 
 - Don't commit, push or open PRs unless Viswa asks. GitHub is not connected yet.
 - Don't change build settings, bundle ID, signing or deployment targets without asking.
-- Don't add packages.
+- Don't add third-party packages. New local packages of our own go in `Packages/`, and only after agreeing on them.
 - Follow Apple's naming for text styles (largeTitle, title1, caption2 …) and colours (label, secondaryLabel, systemBackground …). Never invent names like `displayHero`.
 
 ## Git worktrees
