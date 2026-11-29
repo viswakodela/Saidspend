@@ -21,27 +21,37 @@ If code and docs disagree, ask. Do not silently pick one.
 - **Platform:** iPhone only for v1. Minimum iOS 17.6. Voice features need iOS 26+ with Apple Intelligence.
 - **Language:** Swift 6 language mode, strict concurrency. The target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and approachable concurrency, so types are `@MainActor` unless marked `nonisolated`.
 - **UI:** SwiftUI only. No UIKit unless SwiftUI has no way to do it.
-- **Storage:** SwiftData, synced with CloudKit through the user's private iCloud database.
+- **Storage:** SwiftData behind repository protocols (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). Local only for now; CloudKit sync through the user's private iCloud database comes later.
 - **Charts:** Swift Charts.
 - **Speech:** `SpeechAnalyzer` on iOS 26+ (on-device transcription).
 - **Parsing:** Foundation Models with guided generation (`@Generable` expense struct).
 - **Notifications:** `UNUserNotificationCenter`, local only.
 - **Tests:** Swift Testing (`import Testing`, `@Test`, `#expect`). No XCTest for unit tests.
-- **Dependencies:** only our own local package, `MobileDesignSystem` (text styles, colour tokens, gradients, fonts). No third-party packages, no servers, no analytics, no accounts.
+- **Dependencies:** only our own local packages in `Packages/`. No third-party packages, no servers, no analytics, no accounts.
 
 ## Project layout
 
 The Xcode project uses the new JSON format (`Saidspend.xcodeproj/project.xcproj`) and a folder-synced `Saidspend/` group, so files added on disk are picked up automatically. Do not hand-edit `project.xcproj` unless asked.
 
-`Packages/MobileDesignSystem/` is a local Swift package with the design system. It may move to its own repo later, so it must never import or reference app code. See its README.
+Our own local packages live in `Packages/`:
+
+| Package | What it holds | May import |
+| --- | --- | --- |
+| `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
+| `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…) and the repository protocols | Foundation only |
+| `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
+
+- Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
+- In the app, only `App/SaidspendApp.swift` imports `SaidspendStoreSwiftData`, to create the store, wrap it in a `Repositories` object and inject it with `.environment(repositories)`. Screens read it with `@Environment(Repositories.self)`.
+- No `@Query`. Screens load through the repositories and re-run their queries when `repositories.changes` reports a change.
+- Packages never import app code.
 
 Planned layout inside `Saidspend/` (create folders as features land):
 
 ```
 Saidspend/
-  App/             SaidspendApp, root navigation, app-wide environment
+  App/             SaidspendApp, Repositories (the injected store), root navigation
   DesignSystem/    app-only brand views built on MobileDesignSystem (mic button, amount text…)
-  Models/          SwiftData @Model types (Expense, Category), CategoryStore rules, SchemaV1 and ModelContainerFactory
   Features/
     Home/          month tiles, chart card, today's list
     AddExpense/    manual entry form, confirm card
@@ -54,7 +64,7 @@ Saidspend/
   Services/        speech, model availability, notifications, CSV export
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
-Packages/MobileDesignSystem/  local package: AppTextStyle, ColorToken, gradients, fonts, DesignSystemCatalog
+Packages/          MobileDesignSystem, SaidspendRepository, SaidspendStoreSwiftData (each with its own tests)
 ```
 
 ## Build and test
