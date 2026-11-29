@@ -153,6 +153,8 @@ The Foundation Models and speech paths only work on a real device or a simulator
 **Testing**
 - Swift Testing for logic: date resolution ("last Friday"), amount parsing, category fallback, CSV export, notification scheduling.
 - Keep the expense parser behind a protocol so tests and the debug mock parser can replace Foundation Models.
+- One `@Suite` per file, and the file is named after the suite's type (`ExpenseDraftTests.swift` holds `struct ExpenseDraftTests`). Never put two suites in one file.
+- Each feature gets a Swift Testing tag (for example `extension Tag { @Tag static var home: Self }`), and that feature's suites are tagged with it, such as `@Suite("Home", .tags(.home))`. Start this with the first feature. The storage and design-system suites don't need tags.
 
 ## Working agreements
 
