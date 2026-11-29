@@ -1,0 +1,114 @@
+# Saidspend — agent brief
+
+Saidspend is a native iOS expense tracker. The headline feature is adding an expense by speaking: speech is transcribed on the device and Apple's on-device model (Foundation Models) turns it into a structured expense. No expense data or audio ever leaves the phone. Manual entry is always available and is the default.
+
+This file is the single source of truth for AI coding tools. `CLAUDE.md` only points here.
+
+## Read these first
+
+| File | What it holds |
+| --- | --- |
+| [docs/PRODUCT.md](docs/PRODUCT.md) | Full product spec: flows, screens, edge cases, data, settings, developer mode |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Text styles, colour tokens, gradient, components, links to the design canvas and Inspect page |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | What was decided and why. Check here before changing direction |
+
+If code and docs disagree, ask. Do not silently pick one.
+
+## Stack
+
+- **Platform:** iPhone only for v1. Minimum iOS 17.6. Voice features need iOS 26+ with Apple Intelligence.
+- **Language:** Swift 6 language mode, strict concurrency. The target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and approachable concurrency, so types are `@MainActor` unless marked `nonisolated`.
+- **UI:** SwiftUI only. No UIKit unless SwiftUI has no way to do it.
+- **Storage:** SwiftData, synced with CloudKit through the user's private iCloud database.
+- **Charts:** Swift Charts.
+- **Speech:** `SpeechAnalyzer` on iOS 26+ (on-device transcription).
+- **Parsing:** Foundation Models with guided generation (`@Generable` expense struct).
+- **Notifications:** `UNUserNotificationCenter`, local only.
+- **Tests:** Swift Testing (`import Testing`, `@Test`, `#expect`). No XCTest for unit tests.
+- **Dependencies:** none. No third-party packages, no servers, no analytics, no accounts.
+
+## Project layout
+
+The Xcode project uses the new JSON format (`Saidspend.xcodeproj/project.xcproj`) and a folder-synced `Saidspend/` group, so files added on disk are picked up automatically. Do not hand-edit `project.xcproj` unless asked.
+
+Planned layout inside `Saidspend/` (create folders as features land):
+
+```
+Saidspend/
+  App/             SaidspendApp, root navigation, app-wide environment
+  DesignSystem/    AppTextStyle, .textStyle()/.textDesign(), colour helpers, shared brand views
+  Models/          SwiftData @Model types (Expense, Category) and seed data
+  Features/
+    Home/          month tiles, chart card, today's list
+    AddExpense/    manual entry form, confirm card
+    Voice/         listening sheet, transcription, model parsing
+    Expenses/      all expenses, detail and edit
+    Categories/
+    Settings/
+    Onboarding/
+    Developer/     debug-only screen (#if DEBUG)
+  Services/        speech, model availability, notifications, CSV export
+  Resources/
+    Fonts/         Archivo Expanded, JetBrains Mono (OFL)
+  Assets.xcassets  colour tokens (light + dark), app icon
+SaidspendTests/    Swift Testing target (not created yet)
+```
+
+## Build and test
+
+```sh
+# Build
+xcodebuild -project Saidspend.xcodeproj -scheme Saidspend \
+  -destination 'platform=iOS Simulator,name=iPhone 17' build
+
+# Test (once SaidspendTests exists)
+xcodebuild -project Saidspend.xcodeproj -scheme Saidspend \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
+```
+
+The Foundation Models and speech paths only work on a real device or a simulator on a Mac with Apple Intelligence on. Everything else must build and run on any iOS 17.6 simulator.
+
+## Code rules
+
+**State and concurrency**
+- Use `@Observable` for models and view models. No `ObservableObject`, `@Published` or `@StateObject`.
+- Use async/await and structured concurrency. No Combine, no completion handlers, no `DispatchQueue`.
+- Keep work that must leave the main actor explicitly `nonisolated` or in an actor. Don't scatter `@MainActor`; it is already the default.
+
+**Availability**
+- Wrap every Foundation Models and `SpeechAnalyzer` use in `if #available(iOS 26, *)` / `@available(iOS 26, *)`.
+- Check `SystemLanguageModel.default.availability` at runtime and react to changes. When the model is unavailable, hide the mic (or grey it out when Apple Intelligence is off or downloading, per the spec).
+- The app must be fully usable through manual entry on iOS 17.6 with no Apple Intelligence.
+
+**SwiftData + CloudKit**
+- Every stored property needs a default value or must be optional. Every relationship must be optional.
+- No `@Attribute(.unique)`. CloudKit does not support unique constraints.
+- Store money as `Decimal` and store the ISO currency code on every expense.
+- Delete rules: deleting a category moves its expenses to Other.
+
+**UI**
+- Native Apple components first: Liquid Glass toolbar and circular buttons, system `Toggle`, segmented `Picker`, inset grouped `List`/`Form`, compact `DatePicker`, `.searchable`, sheets with `presentationDetents`.
+- Custom styling only for brand content: headings, amounts, charts, the mic button.
+- Text always goes through `.textStyle(...)`. Never `.font(.system(size:))` or raw `Font.custom` in views.
+- Colours always come from asset-catalog tokens (generated `Color` symbols). No hex values in views.
+- Support light and dark mode and Dynamic Type for every screen. Large accessibility sizes switch wide uppercase headings to normal width.
+- Use `#Preview` for every view, with light and dark variants where it matters.
+- Never speak back to the user. Missing info goes to a form field.
+- Always show the confirm card before saving a voice expense.
+
+**Debug-only code**
+- Developer options, feature flags, the mock parser and device simulation live behind `#if DEBUG` so they never ship.
+
+**Strings**
+- English only in v1, but write user-facing text as `String(localized:)` / `LocalizedStringKey` so the String Catalog picks it up.
+
+**Testing**
+- Swift Testing for logic: date resolution ("last Friday"), amount parsing, category fallback, CSV export, notification scheduling.
+- Keep the expense parser behind a protocol so tests and the debug mock parser can replace Foundation Models.
+
+## Working agreements
+
+- Don't commit, push or open PRs unless Viswa asks. GitHub is not connected yet.
+- Don't change build settings, bundle ID, signing or deployment targets without asking.
+- Don't add packages.
+- Follow Apple's naming for text styles (largeTitle, title1, caption2 …) and colours (label, secondaryLabel, systemBackground …). Never invent names like `displayHero`.
