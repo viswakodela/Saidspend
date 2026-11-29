@@ -6,6 +6,7 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-28 | **Design system is its own Swift package, `MobileDesignSystem`**, kept as a local package in this repo for now. Colours are defined in code, fonts are registered by the package, and the solid accent is called `tintColor`. | Viswa wants to reuse it in other apps; it can move to its own repo once GitHub is connected. |
 | 2026-11-28 | **iPhone only for v1.** macOS, visionOS and Mac Catalyst removed from the target. | Focus. A Mac app may come later. |
 | 2026-11-28 | **Minimum iOS 17.6.** | SwiftData needs iOS 17. Manual entry works for everyone; voice lights up on iOS 26+. |
 | 2026-11-28 | **Swift 6 language mode** (Viswa will switch it from 5.0), MainActor default isolation, approachable concurrency. | Strict concurrency from day one is cheaper than migrating later. |

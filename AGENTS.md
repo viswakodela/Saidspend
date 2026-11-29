@@ -25,18 +25,20 @@ If code and docs disagree, ask. Do not silently pick one.
 - **Parsing:** Foundation Models with guided generation (`@Generable` expense struct).
 - **Notifications:** `UNUserNotificationCenter`, local only.
 - **Tests:** Swift Testing (`import Testing`, `@Test`, `#expect`). No XCTest for unit tests.
-- **Dependencies:** none. No third-party packages, no servers, no analytics, no accounts.
+- **Dependencies:** only our own local package, `MobileDesignSystem` (text styles, colour tokens, gradients, fonts). No third-party packages, no servers, no analytics, no accounts.
 
 ## Project layout
 
 The Xcode project uses the new JSON format (`Saidspend.xcodeproj/project.xcproj`) and a folder-synced `Saidspend/` group, so files added on disk are picked up automatically. Do not hand-edit `project.xcproj` unless asked.
+
+`MobileDesignSystem/` at the repo root is a local Swift package with the design system. It may move to its own repo later, so it must never import or reference app code. See its README.
 
 Planned layout inside `Saidspend/` (create folders as features land):
 
 ```
 Saidspend/
   App/             SaidspendApp, root navigation, app-wide environment
-  DesignSystem/    AppTextStyle, .textStyle()/.textDesign(), colour helpers, shared brand views
+  DesignSystem/    app-only brand views built on MobileDesignSystem (mic button, amount text…)
   Models/          SwiftData @Model types (Expense, Category) and seed data
   Features/
     Home/          month tiles, chart card, today's list
@@ -48,23 +50,30 @@ Saidspend/
     Onboarding/
     Developer/     debug-only screen (#if DEBUG)
   Services/        speech, model availability, notifications, CSV export
-  Resources/
-    Fonts/         Archivo Expanded, JetBrains Mono (OFL)
-  Assets.xcassets  colour tokens (light + dark), app icon
+  Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target (not created yet)
+MobileDesignSystem/  local package: AppTextStyle, ColorToken, gradients, fonts, DesignSystemCatalog
 ```
 
 ## Build and test
 
+Always open `Saidspend.xcworkspace`, not the `.xcodeproj`. The workspace lists every local package as a top-level member, which is what lets Xcode see their test targets.
+
 ```sh
 # Build
-xcodebuild -project Saidspend.xcodeproj -scheme Saidspend \
+xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
   -destination 'platform=iOS Simulator,name=iPhone 17' build
 
-# Test (once SaidspendTests exists)
-xcodebuild -project Saidspend.xcodeproj -scheme Saidspend \
+# Test: runs every test target in Saidspend.xctestplan (app and all local packages)
+xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
+
+In Xcode, ⌘U on the Saidspend scheme does the same. The Test navigator also lets you run a single package, suite or test.
+
+**Adding a new local package's tests to ⌘U:**
+1. Add `<FileRef location = "group:NewPackage"></FileRef>` to `Saidspend.xcworkspace/contents.xcworkspacedata`.
+2. Add the test target to `testTargets` in `Saidspend.xctestplan`, with `"containerPath" : "container:NewPackage"`. In Xcode you can do this from the test plan editor's + button instead.
 
 The Foundation Models and speech paths only work on a real device or a simulator on a Mac with Apple Intelligence on. Everything else must build and run on any iOS 17.6 simulator.
 
@@ -89,8 +98,9 @@ The Foundation Models and speech paths only work on a real device or a simulator
 **UI**
 - Native Apple components first: Liquid Glass toolbar and circular buttons, system `Toggle`, segmented `Picker`, inset grouped `List`/`Form`, compact `DatePicker`, `.searchable`, sheets with `presentationDetents`.
 - Custom styling only for brand content: headings, amounts, charts, the mic button.
-- Text always goes through `.textStyle(...)`. Never `.font(.system(size:))` or raw `Font.custom` in views.
-- Colours always come from asset-catalog tokens (generated `Color` symbols). No hex values in views.
+- Text always goes through `.textStyle(...)` from MobileDesignSystem. Never `.font(.system(size:))` or raw `Font.custom` in views.
+- Colours always come from MobileDesignSystem tokens (`.secondaryLabel`, `Color.separator`, `.accentGradient`). No hex values in views. A new token goes into the package and docs/DESIGN_SYSTEM.md, not the app's asset catalog.
+- Call `DesignSystem.registerFonts()` once in `SaidspendApp.init()`.
 - Support light and dark mode and Dynamic Type for every screen. Large accessibility sizes switch wide uppercase headings to normal width.
 - Use `#Preview` for every view, with light and dark variants where it matters.
 - Never speak back to the user. Missing info goes to a form field.
@@ -112,3 +122,14 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - Don't change build settings, bundle ID, signing or deployment targets without asking.
 - Don't add packages.
 - Follow Apple's naming for text styles (largeTitle, title1, caption2 …) and colours (label, secondaryLabel, systemBackground …). Never invent names like `displayHero`.
+
+## Git worktrees
+
+Viswa works in the main checkout at `/Users/viswakodela/Documents/apps/Saidspend`. Agent sessions usually run in their own git worktree under `.claude/worktrees/<name>/`, each on its own `claude/<name>` branch. Worktree folders are excluded from git (`.git/info/exclude`). Only commits made inside them reach the repository, on the worktree's branch.
+
+- Edit files only in your own worktree. Never touch the main checkout unless Viswa asks.
+- When work is done, stage it (`git add`) and give the full worktree path (e.g. `<worktree>/Saidspend.xcworkspace`) so Viswa can open and try it in Xcode. Changes in a worktree don't show up in the main checkout.
+- Commit only when Viswa asks, and only on the worktree's branch.
+- Changes reach `mds-setup`, `main` or any other branch only when Viswa merges the worktree branch, or asks you to.
+- Never push to GitHub without asking.
+- After a worktree branch is merged, the worktree can be deleted. Its commits stay in the repository.

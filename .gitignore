@@ -33,3 +33,6 @@ fastlane/test_output
 # Secrets / local config
 *.xcconfig.local
 .env
+
+# Shared workspace (overrides a global ignore of contents.xcworkspacedata)
+!Saidspend.xcworkspace/contents.xcworkspacedata

@@ -7,6 +7,8 @@ Sources, copied 2026-11-28:
 
 If this file and the canvas disagree, the canvas wins. Then update this file.
 
+**In code** everything here lives in the local Swift package `MobileDesignSystem/` at the repo root: `AppTextStyle` with `.textStyle()` / `.textDesign()`, the colour tokens (`ColorToken`, exposed as `Color.name` and `.name`), the two gradients and the bundled fonts. Change values there and here together. See the package README for usage.
+
 ## Principles
 
 - **Minimal, not bold.** The brand gradient is used sparingly.
@@ -60,28 +62,25 @@ VStack { … }.textDesign(.mono)                                 // or for a who
 
 Both are under the Open Font License and are bundled with the app.
 
-1. From Google Fonts, take the static files: `Archivo_Expanded-ExtraBold`, `Archivo_Expanded-Bold`, `JetBrainsMono-SemiBold`.
-2. Add the `.ttf` files to `Saidspend/Resources/Fonts/` with target membership.
-3. Register them under `UIAppFonts` ("Fonts provided by application") in the generated Info.plist (`INFOPLIST_KEY_UIAppFonts`) or a plist file.
-4. Print `UIFont.fontNames(forFamilyName:)` once. `Font.custom` needs the PostScript name, not the file name.
+Done: the static files `ArchivoExpanded-ExtraBold.ttf`, `ArchivoExpanded-Bold.ttf` and `JetBrainsMono-SemiBold.ttf` (from the Archivo and JetBrains Mono GitHub repos) are bundled in `MobileDesignSystem/Sources/MobileDesignSystem/Resources/Fonts/` with their licences. The package registers them with Core Text through `DesignSystem.registerFonts()`, because packages can't use `UIAppFonts`. PostScript names match the file names.
 
 ## Colour
 
-42 tokens, each a colour set in `Assets.xcassets` with Any and Dark appearances, so Xcode generates `Color` symbols (`Color.secondaryLabel`, `.systemBackground` …). Names follow Apple's semantic colours. Secondary text uses one warm grey (#5E5A53 / #A39E94), and dark cards and grouped lists use #1C1C1E.
+42 tokens: 40 solid colours plus 2 gradients. In code they are dynamic colours defined in `MobileDesignSystem` (not an asset catalog), each with a light and a dark value, used as `Color.secondaryLabel` or `.foregroundStyle(.secondaryLabel)`. Names follow Apple's semantic colours. Secondary text uses one warm grey (#5E5A53 / #A39E94), and dark cards and grouped lists use #1C1C1E.
 
-Where a token shares a name with a UIKit system colour, the asset-catalog symbol is ours, not the system one. Use the generated symbol consistently.
+Naming exceptions in code: the solid accent is `tintColor` (SwiftUI's `accentColor` name is taken), and `separator` is written `Color.separator` because SwiftUI already has a `.separator` shape style.
 
 ### Brand (Dusk)
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `accentGradient` | #CBB9F2 → #EDB8D3 → #F7CFB5 (135°) | #A897EE → #E59CC1 → #F2B994 | Mic button, today's bar, Month tile, category tags, onboarding cards |
-| `accentColor` | #D6A0CC | #E09CC6 | Chart line and dots, category swatches, focus ring. Also the app tint (`AccentColor`) |
+| `accentColor` (code: `tintColor`) | #D6A0CC | #E09CC6 | Chart line and dots, category swatches, focus ring. Also the app tint: `.tint(.tintColor)` |
 | `onAccent` | #141312 | #141312 | Text and icons on the accent |
 | `accentHalo` | #D6A0CC · 20% | #E09CC6 · 18% | Glow around the listening mic |
 | `backgroundWash` | #ECE6F4 → #F3EFE7 (top to bottom) | #1C1824 → #0F0E0D | Lavender fade at the top of Home |
 
-Gradients aren't colour sets. Build `accentGradient` and `backgroundWash` as `LinearGradient`s in code from stop colours in the asset catalog.
+In code: `.fill(.accentGradient)`, `.background(.backgroundWash)`, and `Gradient.accentGradient` for Swift Charts.
 
 ### Backgrounds
 
