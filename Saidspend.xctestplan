@@ -30,6 +30,13 @@
         "identifier" : "SaidspendRepositoryTests",
         "name" : "SaidspendRepositoryTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages/SaidspendStoreSwiftData",
+        "identifier" : "SaidspendStoreSwiftDataTests",
+        "name" : "SaidspendStoreSwiftDataTests"
+      }
     }
   ],
   "version" : 1
