@@ -300,4 +300,68 @@ struct ExpenseStoreTests {
         #expect(totals.map(\.count) == [2, 1])
     }
 
+    // MARK: Duplicates
+
+    @Test("A recent expense with the same amount and place is a possible duplicate")
+    func possibleDuplicates() async throws {
+        let store = try await makeStore()
+        let first = try await store.save(
+            ExpenseDraft(
+                title: "Dinner",
+                amount: 42.5,
+                currencyCode: "USD",
+                place: "Sakura Sushi"
+            )
+        )
+
+        let sameAgain = ExpenseDraft(
+            amount: 42.5,
+            currencyCode: "USD",
+            place: "sakura sushi "
+        )
+        let differentAmount = ExpenseDraft(
+            amount: 40,
+            currencyCode: "USD",
+            place: "Sakura Sushi"
+        )
+        let differentPlace = ExpenseDraft(
+            amount: 42.5,
+            currencyCode: "USD",
+            place: "Ramen Bar"
+        )
+
+        #expect(try await store.possibleDuplicates(of: sameAgain).map(\.id) == [first.id])
+        #expect(try await store.possibleDuplicates(of: differentAmount).isEmpty)
+        #expect(try await store.possibleDuplicates(of: differentPlace).isEmpty)
+        #expect(try await store.possibleDuplicates(of: ExpenseDraft(place: "Sakura Sushi")).isEmpty)
+    }
+
+    // MARK: Change stream
+
+    @Test("Saving, updating and deleting each send an expenses change")
+    func changeStream() async throws {
+        let store = try await makeStore()
+        var changes = store.changes().makeAsyncIterator()
+
+        let saved = try await store.save(ExpenseDraft(amount: 5))
+        #expect(await changes.next() == .expenses)
+
+        try await store.update(saved.id, with: ExpenseDraft(amount: 6))
+        #expect(await changes.next() == .expenses)
+
+        try await store.delete(saved.id)
+        #expect(await changes.next() == .expenses)
+    }
+
+    @Test("Every listener gets every change")
+    func multipleListeners() async throws {
+        let store = try await makeStore()
+        var first = store.changes().makeAsyncIterator()
+        var second = store.changes().makeAsyncIterator()
+
+        try await store.createCategory(name: "Pets", symbolName: "pawprint")
+
+        #expect(await first.next() == .categories)
+        #expect(await second.next() == .categories)
+    }
 }
