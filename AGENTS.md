@@ -32,7 +32,7 @@ If code and docs disagree, ask. Do not silently pick one.
 
 The Xcode project uses the new JSON format (`Saidspend.xcodeproj/project.xcproj`) and a folder-synced `Saidspend/` group, so files added on disk are picked up automatically. Do not hand-edit `project.xcproj` unless asked.
 
-`MobileDesignSystem/` at the repo root is a local Swift package with the design system. It may move to its own repo later, so it must never import or reference app code. See its README.
+`Packages/MobileDesignSystem/` is a local Swift package with the design system. It may move to its own repo later, so it must never import or reference app code. See its README.
 
 Planned layout inside `Saidspend/` (create folders as features land):
 
@@ -53,7 +53,7 @@ Saidspend/
   Services/        speech, model availability, notifications, CSV export
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
-MobileDesignSystem/  local package: AppTextStyle, ColorToken, gradients, fonts, DesignSystemCatalog
+Packages/MobileDesignSystem/  local package: AppTextStyle, ColorToken, gradients, fonts, DesignSystemCatalog
 ```
 
 ## Build and test
@@ -73,8 +73,8 @@ xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
 In Xcode, ⌘U on the Saidspend scheme does the same. The Test navigator also lets you run a single package, suite or test.
 
 **Adding a new local package's tests to ⌘U:**
-1. Add `<FileRef location = "group:NewPackage"></FileRef>` to `Saidspend.xcworkspace/contents.xcworkspacedata`.
-2. Add the test target to `testTargets` in `Saidspend.xctestplan`, with `"containerPath" : "container:NewPackage"`. In Xcode you can do this from the test plan editor's + button instead.
+1. Create it in `Packages/NewPackage` and add `<FileRef location = "group:Packages/NewPackage"></FileRef>` to `Saidspend.xcworkspace/contents.xcworkspacedata`. If the app uses it, link its product to the Saidspend target, but **don't** also add it as a package dependency in `project.xcproj` (no `"packages"` entry). A package listed both in the workspace and as a project dependency shows up empty in Xcode's navigator.
+2. Add the test target to `testTargets` in `Saidspend.xctestplan`, with `"containerPath" : "container:Packages/NewPackage"`. In Xcode you can do this from the test plan editor's + button instead.
 
 The Foundation Models and speech paths only work on a real device or a simulator on a Mac with Apple Intelligence on. Everything else must build and run on any iOS 17.6 simulator.
 

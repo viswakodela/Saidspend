@@ -10,12 +10,6 @@
       "Base",
     ],
   },
-  "packages": [
-    {
-      "kind": "local",
-      "path": "MobileDesignSystem",
-    },
-  ],
   "files": [
     { "kind": "folder", "path": "Saidspend", "target-membership": [ "Saidspend" ] },
     {

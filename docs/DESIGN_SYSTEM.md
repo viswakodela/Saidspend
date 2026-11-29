@@ -7,7 +7,7 @@ Sources, copied 2026-11-28:
 
 If this file and the canvas disagree, the canvas wins. Then update this file.
 
-**In code** everything here lives in the local Swift package `MobileDesignSystem/` at the repo root: `AppTextStyle` with `.textStyle()` / `.textDesign()`, the colour tokens (`ColorToken`, exposed as `Color.name` and `.name`), the two gradients and the bundled fonts. Change values there and here together. See the package README for usage.
+**In code** everything here lives in the local Swift package `Packages/MobileDesignSystem/`: `AppTextStyle` with `.textStyle()` / `.textDesign()`, the colour tokens (`ColorToken`, exposed as `Color.name` and `.name`), the two gradients and the bundled fonts. Change values there and here together. See the package README for usage.
 
 ## Principles
 
@@ -62,7 +62,7 @@ VStack { … }.textDesign(.mono)                                 // or for a who
 
 Both are under the Open Font License and are bundled with the app.
 
-Done: the static files `ArchivoExpanded-ExtraBold.ttf`, `ArchivoExpanded-Bold.ttf` and `JetBrainsMono-SemiBold.ttf` (from the Archivo and JetBrains Mono GitHub repos) are bundled in `MobileDesignSystem/Sources/MobileDesignSystem/Resources/Fonts/` with their licences. The package registers them with Core Text through `DesignSystem.registerFonts()`, because packages can't use `UIAppFonts`. PostScript names match the file names.
+Done: the static files `ArchivoExpanded-ExtraBold.ttf`, `ArchivoExpanded-Bold.ttf` and `JetBrainsMono-SemiBold.ttf` (from the Archivo and JetBrains Mono GitHub repos) are bundled in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Resources/Fonts/` with their licences. The package registers them with Core Text through `DesignSystem.registerFonts()`, because packages can't use `UIAppFonts`. PostScript names match the file names.
 
 ## Colour
 

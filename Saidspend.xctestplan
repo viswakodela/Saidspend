@@ -19,7 +19,7 @@
     },
     {
       "target" : {
-        "containerPath" : "container:MobileDesignSystem",
+        "containerPath" : "container:Packages/MobileDesignSystem",
         "identifier" : "MobileDesignSystemTests",
         "name" : "MobileDesignSystemTests"
       }
