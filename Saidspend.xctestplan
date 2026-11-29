@@ -23,6 +23,13 @@
         "identifier" : "MobileDesignSystemTests",
         "name" : "MobileDesignSystemTests"
       }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages/SaidspendRepository",
+        "identifier" : "SaidspendRepositoryTests",
+        "name" : "SaidspendRepositoryTests"
+      }
     }
   ],
   "version" : 1

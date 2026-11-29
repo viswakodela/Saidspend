@@ -7,4 +7,7 @@
    <FileRef
       location = "group:Packages/MobileDesignSystem">
    </FileRef>
+   <FileRef
+      location = "group:Packages/SaidspendRepository">
+   </FileRef>
 </Workspace>
