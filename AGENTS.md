@@ -120,6 +120,30 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - Never speak back to the user. Missing info goes to a form field.
 - Always show the confirm card before saving a voice expense.
 
+**Code style**
+- Bodies never share a line with their declaration or condition. Computed properties, functions, `if`, `guard … else`, `for` and `do` / `catch` blocks always open `{` and put the body on the next line:
+  ```swift
+  static var schemas: [any VersionedSchema.Type] {
+      [SchemaV1.self]
+  }
+
+  guard let entity else {
+      throw RepositoryError.notFound
+  }
+  ```
+- A call or declaration with 3 or more parameters puts each one on its own line, indented, with the closing `)` on its own line:
+  ```swift
+  self.init(
+      id: entity.id,
+      name: entity.name,
+      symbolName: entity.symbolName
+  )
+  ```
+- Short single-expression closures passed as an argument can stay inline, for example `.filter { $0.isBuiltIn }` or `.map(\.name)`. So can short unlabeled values such as `day(2026, 11, 3)` or `Schema.Version(1, 0, 0)`.
+- Long array literals put one element per line.
+- Never force unwrap: no `!` on optionals, no `try!`, no `as!`. Unwrap with `guard let` or `if let`, or give a default with `??`. In tests, use `try #require(...)`.
+- Comments: no comment on every property, method or enum case. Put one short block above a type when it uses something unfamiliar (a lock, `AsyncStream`, an actor) or its purpose isn't obvious, saying what it does and why.
+
 **Debug-only code**
 - Developer options, feature flags, the mock parser and device simulation live behind `#if DEBUG` so they never ship.
 
