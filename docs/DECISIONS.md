@@ -22,6 +22,8 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | **Expenses store a date only, no time of day.** `createdAt` records when one was added (shown as "Added by voice · Nov 28, 6:41 PM"). | The designs only show dates. Revisit if a screen needs times. |
+| 2026-11-29 | **Categories are recognised by an SF Symbol. Colours stay by rank, as designed:** the biggest category gets the accent and the rest get the `chart2`–`chart6` greys. No per-category colour. | Symbols work in light and dark, at small sizes and for colour-blind users, and keep the minimal look. Per-category colours would need a new palette designed first; a `colour` field can still be added before release. |
 | 2026-11-29 | **Built-in categories can't be renamed or deleted. Custom ones can.** Category names are unique ignoring case. Other always sorts last. | PRODUCT.md says users can rename and delete "their own". Fixed built-ins keep charts and the model's category list stable. |
 | 2026-11-29 | **Built-ins are identified by a fixed key, not their name.** On launch, duplicate built-ins are merged into the oldest one. | When iCloud sync is on, every device seeds the defaults, so duplicates arrive through sync. |
 | 2026-11-28 | **Name: Saidspend.** | Viswa's final pick (briefly Murmur). Domains and trademark not checked yet. |
