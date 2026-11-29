@@ -6,6 +6,9 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | **iCloud sync is off for now.** The store is local (`cloudKitDatabase: .none`), but the models already follow every CloudKit rule. | CloudKit container IDs can never be deleted, and the bundle ID is `com.viswakodela.saisspend.Saidspend` ("saisspend"). Settle the bundle ID before creating a container. |
+| 2026-11-29 | **Versioned schema from day one** (`SchemaV1` plus an empty migration plan). | Changing models later becomes adding `SchemaV2` and a stage, with no unversioned store to rescue. |
+| 2026-11-29 | **App tests live in `SaidspendTests`** (Swift Testing, hosted by the app) and run from `Saidspend.xctestplan` with the package tests. | One ⌘U runs everything. |
 | 2026-11-28 | **Design system is its own Swift package, `MobileDesignSystem`**, kept as a local package in this repo for now. Colours are defined in code, fonts are registered by the package, and the solid accent is called `tintColor`. | Viswa wants to reuse it in other apps; it can move to its own repo once GitHub is connected. |
 | 2026-11-28 | **iPhone only for v1.** macOS, visionOS and Mac Catalyst removed from the target. | Focus. A Mac app may come later. |
 | 2026-11-28 | **Minimum iOS 17.6.** | SwiftData needs iOS 17. Manual entry works for everyone; voice lights up on iOS 26+. |
@@ -19,6 +22,8 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | **Built-in categories can't be renamed or deleted. Custom ones can.** Category names are unique ignoring case. Other always sorts last. | PRODUCT.md says users can rename and delete "their own". Fixed built-ins keep charts and the model's category list stable. |
+| 2026-11-29 | **Built-ins are identified by a fixed key, not their name.** On launch, duplicate built-ins are merged into the oldest one. | When iCloud sync is on, every device seeds the defaults, so duplicates arrive through sync. |
 | 2026-11-28 | **Name: Saidspend.** | Viswa's final pick (briefly Murmur). Domains and trademark not checked yet. |
 | 2026-11-28 | **Manual entry is always available and is the default.** The mic shows only on iOS 26+ with Apple Intelligence available. | Every user can use the app; voice is a bonus where the model exists. |
 | 2026-11-28 | **Always show a confirm card before saving.** | The model can be wrong; the user stays in control. |

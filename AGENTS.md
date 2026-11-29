@@ -39,7 +39,7 @@ Planned layout inside `Saidspend/` (create folders as features land):
 Saidspend/
   App/             SaidspendApp, root navigation, app-wide environment
   DesignSystem/    app-only brand views built on MobileDesignSystem (mic button, amount text…)
-  Models/          SwiftData @Model types (Expense, Category) and seed data
+  Models/          SwiftData @Model types (Expense, Category), CategoryStore rules, SchemaV1 and ModelContainerFactory
   Features/
     Home/          month tiles, chart card, today's list
     AddExpense/    manual entry form, confirm card
@@ -51,7 +51,7 @@ Saidspend/
     Developer/     debug-only screen (#if DEBUG)
   Services/        speech, model availability, notifications, CSV export
   Assets.xcassets  app icon, AccentColor
-SaidspendTests/    Swift Testing target (not created yet)
+SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
 MobileDesignSystem/  local package: AppTextStyle, ColorToken, gradients, fonts, DesignSystemCatalog
 ```
 
