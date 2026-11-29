@@ -3,15 +3,20 @@
     {
       "id" : "6F1C2A4E-3B7D-4E8A-9C21-5D0E7F3A9B11",
       "name" : "Default",
-      "options" : {
-
-      }
+      "options" : {}
     }
   ],
   "defaultOptions" : {
     "codeCoverage" : false
   },
   "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Saidspend.xcodeproj",
+        "identifier" : "BD4E92D730BCABB000A2B86E",
+        "name" : "SaidspendTests"
+      }
+    },
     {
       "target" : {
         "containerPath" : "container:MobileDesignSystem",
