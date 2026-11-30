@@ -7,16 +7,10 @@ struct TodayExpensesSectionView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(.homeTodayTitle)
-                    .textCase(.uppercase)
-                    .textStyle(.footnote())
-                    .textDesign(.brand)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                Text(summary)
-                    .textStyle(.caption2(color: .secondaryLabel, lineLimit: 1))
-            }
+            SectionHeader(
+                title: String(localized: .homeTodayTitle),
+                detail: summary
+            )
             if viewModel.todayExpenses.isEmpty {
                 if viewModel.hasLoaded {
                     Text(.homeTodayEmpty)

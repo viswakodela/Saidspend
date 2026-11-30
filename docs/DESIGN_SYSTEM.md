@@ -155,6 +155,19 @@ The chart card is dark in both modes, so most of these are the same in light and
 | `chart6` | #3D3A36 | #3D3A36 | Sixth category and Other |
 | `waveformInactive` | #D3CDC1 | #3A3733 | Unspoken part of the listening waveform |
 
+## Components
+
+Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Components/`. They take plain strings and SF Symbol names, never app types. App-specific wrappers (like `ExpenseRowView`, which maps an `Expense` onto `RowItem`) live in `Saidspend/DesignSystem/`.
+
+| Component | What it is | Tokens |
+| --- | --- | --- |
+| `CardBase(style:cornerRadius:)` | Just the rounded background: fill, border, corner radius. Content and padding are the caller's. `.standard` white card with border, `.accent` gradient, `.inverse` dark in both modes (content drawn in the dark scheme) | `secondarySystemBackground` + `opaqueSeparator`, `accentGradient`, `inverseBackground` |
+| `SummaryTile(title:value:style:)` | Mono label over a brand amount, radius 14. `.standard` or `.accent` | `caption2`, `subheadline` brand, `secondaryLabel`, `onAccent` |
+| `IconTile(systemName:)` | SF Symbol on a 38 pt square, radius 11 | `tertiarySystemBackground` |
+| `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:)`: icon tile, uppercase title, mono subtitle, brand trailing value. More styles get added as cases | `subheadline`, `caption2`, `opaqueSeparator` |
+| `SectionHeader(title:detail:)` | Brand uppercase heading, optional mono detail on the right | `footnote` brand, `caption2`, `secondaryLabel` |
+| `AccentTag(_:)` | Mono text on the gradient, radius 6 | `caption2`, `onAccent`, `accentGradient` |
+
 ## Chart behaviour
 
 - An in-card switcher between daily bars, a donut by category and a cumulative line compared with last month.

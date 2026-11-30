@@ -12,6 +12,14 @@ struct SpendingChartCardView: View {
     }
 
     var body: some View {
+        CardBase(style: .inverse, cornerRadius: 22) {
+            content
+                .padding(.vertical, 12)
+                .padding(.horizontal, 14)
+        }
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Spacer()
@@ -30,10 +38,6 @@ struct SpendingChartCardView: View {
                 axisLabels
             }
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
-        .background(.inverseBackground, in: .rect(cornerRadius: 22))
-        .environment(\.colorScheme, .dark)
     }
 
     private var bars: some View {
@@ -74,11 +78,7 @@ struct SpendingChartCardView: View {
         let label = range == .year
             ? viewModel.periods.now.formatted(.dateTime.month(.abbreviated))
             : String(localized: .homeChartTagToday)
-        return Text(.homeChartTag(label, viewModel.currentBarTotal.currency(viewModel.currencyCode)))
-            .textStyle(.caption2(color: .onAccent))
-            .padding(.vertical, 3)
-            .padding(.horizontal, 7)
-            .background(.accentGradient, in: .rect(cornerRadius: 6))
+        return AccentTag(String(localized: .homeChartTag(label, viewModel.currentBarTotal.currency(viewModel.currencyCode))))
             .offset(y: -2)
     }
 

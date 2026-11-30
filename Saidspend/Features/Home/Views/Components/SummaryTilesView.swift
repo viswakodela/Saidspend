@@ -32,29 +32,11 @@ struct SummaryTilesView: View {
         amount: Decimal,
         highlighted: Bool = false
     ) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .textStyle(.caption2(color: highlighted ? .onAccent : .secondaryLabel, lineLimit: 1))
-            Text(amount.currency(viewModel.currencyCode))
-                .textStyle(.subheadline(color: highlighted ? .onAccent : .label, lineLimit: 1))
-                .textDesign(.brand)
-                .minimumScaleFactor(0.6)
-                .monospacedDigit()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 10)
-        .padding(.horizontal, 12)
-        .background {
-            if highlighted {
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(.accentGradient)
-            } else {
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(.secondarySystemBackground)
-                    .strokeBorder(.opaqueSeparator, lineWidth: 1)
-            }
-        }
-        .accessibilityElement(children: .combine)
+        SummaryTile(
+            title: title,
+            value: amount.currency(viewModel.currencyCode),
+            style: highlighted ? .accent : .standard
+        )
     }
 }
 
