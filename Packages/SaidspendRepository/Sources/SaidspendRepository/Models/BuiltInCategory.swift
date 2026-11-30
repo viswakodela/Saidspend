@@ -13,15 +13,60 @@ public enum BuiltInCategory: String, CaseIterable, Codable, Sendable {
 
     public var name: String {
         switch self {
-        case .foodAndDining: String(localized: "Food & Dining")
-        case .groceries: String(localized: "Groceries")
-        case .transport: String(localized: "Transport")
-        case .shopping: String(localized: "Shopping")
-        case .billsAndUtilities: String(localized: "Bills & Utilities")
-        case .entertainment: String(localized: "Entertainment")
-        case .health: String(localized: "Health")
-        case .travel: String(localized: "Travel")
-        case .other: String(localized: "Other")
+        case .foodAndDining:
+            String(
+                localized: "category.foodAndDining",
+                defaultValue: "Food & Dining",
+                bundle: .module
+            )
+        case .groceries:
+            String(
+                localized: "category.groceries",
+                defaultValue: "Groceries",
+                bundle: .module
+            )
+        case .transport:
+            String(
+                localized: "category.transport",
+                defaultValue: "Transport",
+                bundle: .module
+            )
+        case .shopping:
+            String(
+                localized: "category.shopping",
+                defaultValue: "Shopping",
+                bundle: .module
+            )
+        case .billsAndUtilities:
+            String(
+                localized: "category.billsAndUtilities",
+                defaultValue: "Bills & Utilities",
+                bundle: .module
+            )
+        case .entertainment:
+            String(
+                localized: "category.entertainment",
+                defaultValue: "Entertainment",
+                bundle: .module
+            )
+        case .health:
+            String(
+                localized: "category.health",
+                defaultValue: "Health",
+                bundle: .module
+            )
+        case .travel:
+            String(
+                localized: "category.travel",
+                defaultValue: "Travel",
+                bundle: .module
+            )
+        case .other:
+            String(
+                localized: "category.other",
+                defaultValue: "Other",
+                bundle: .module
+            )
         }
     }
 

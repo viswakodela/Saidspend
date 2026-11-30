@@ -4,6 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "SaidspendRepository",
+    defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
     ],

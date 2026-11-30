@@ -40,6 +40,15 @@ extension SwiftDataStore {
         )
         return SwiftDataStore(modelContainer: container)
     }
+
+    // Where the database file lives on disk, or nil for an in-memory store.
+    public nonisolated var storeURL: URL? {
+        guard let configuration = modelContainer.configurations.first,
+              !configuration.isStoredInMemoryOnly else {
+            return nil
+        }
+        return configuration.url
+    }
 }
 
 // MARK: - StoreChanges
