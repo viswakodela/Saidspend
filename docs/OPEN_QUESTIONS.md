@@ -45,8 +45,10 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 17 | The Category and Date fields open pickers that aren't designed. The spec wants Today / Yesterday / pick a date on Manual entry. | Native menu for category, native compact date picker for date, plus Today and Yesterday chips on Manual entry. |
-| 18 | Back after typing something: ask "discard changes?" | Yes, only when something changed. |
+| 17 | The spec wants Today / Yesterday / pick a date on Manual entry. Manual entry now has a native category menu and compact date picker, but no Today / Yesterday chips. | Add Today and Yesterday chips beside the date picker. |
+| 34 | Save is disabled until amount and What are filled in, but nothing points at the empty field apart from What's "Required" placeholder. | Leave it; or tint the empty field's label when the disabled Save is tapped. |
+| 35 | With the keyboard up, the sheet moves up and "New Expense" slides under the drag indicator. The first swipe down then closes the keyboard instead of asking to discard. | Give the heading more top space, and dismiss the keyboard on scroll. |
+| 36 | The sheet background (`elevatedBackground`) is turned off, so in dark mode the fields card (`#1C1C1E`) blends into the system sheet. | Turn `presentationBackground(.elevatedBackground)` back on. |
 | 23 | Feedback after Save expense? | Close the sheet with a light haptic. The new row in "Today" is the confirmation. |
 | 24 | Duplicate, future-date and foreign-currency warnings aren't designed. | One small warning line on the card, styled like "Date from 'on Tuesday'". |
 | 25 | Two expenses in one sentence ▸ two confirm cards isn't designed. | Leave it out of v1 and keep the flag off. |
@@ -66,6 +68,7 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- |
 | 30 | Three Home layouts exist: the chart switcher, "Where it went" donut, and "Spent so far" trend. Which is real? Do the extras ("−8% vs Oct", "$65.80 / day avg", "Top categories · See all") belong on it? | The chart switcher Home is the real one. The other two are references only. |
 | 31 | Do the tiles, bars and donut slices do anything when tapped? | A bar shows that day's total, and a slice opens All expenses filtered to that category. The tiles don't do anything. |
+| 37 | The "Tap to say an expense" bar uses 13 pt Archivo Expanded in uppercase, which matches no text style. It uses `subheadline` for now. | Add a brand style for it to MobileDesignSystem, or settle on an existing one. |
 
 ## Onboarding
 

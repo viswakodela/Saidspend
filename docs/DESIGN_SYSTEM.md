@@ -157,7 +157,7 @@ The chart card is dark in both modes, so most of these are the same in light and
 
 ## Components
 
-Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Components/`. They take plain strings and SF Symbol names, never app types. App-specific wrappers (like `ExpenseRowView`, which maps an `Expense` onto `RowItem`) live in `Saidspend/DesignSystem/`.
+Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Components/`. They take plain strings and SF Symbol names, never app types, and are named for how they look, not where they're used (`AccentIconButton`, not `AddExpenseButton`). A component made of one file sits directly in `Components/`; one with several files (`InputField/`, `BottomSheet/`) gets its own folder. App-specific wrappers (like `ExpenseRowView`, which maps an `Expense` onto `RowItem`, or `VoiceEntryBarView`) live in `Saidspend/DesignSystem/`.
 
 | Component | What it is | Tokens |
 | --- | --- | --- |
@@ -167,6 +167,12 @@ Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Compon
 | `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:)`: icon tile, uppercase title, mono subtitle, brand trailing value. More styles get added as cases | `subheadline`, `caption2`, `opaqueSeparator` |
 | `SectionHeader(title:detail:)` | Brand uppercase heading, optional mono detail on the right | `footnote` brand, `caption2`, `secondaryLabel` |
 | `AccentTag(_:)` | Mono text on the gradient, radius 6 | `caption2`, `onAccent`, `accentGradient` |
+| `PrimaryButton(_:systemName:action:)` | Full-width 52 pt capsule, optional symbol before the title, 40% when disabled. "Add expense" on Home, "Save expense" | `headline`, `primaryButton`, `onPrimaryButton` |
+| `GlassIconButton(systemName:accessibilityLabel:size:action:)` | Round Liquid Glass button (`glassEffect`) on iOS 26, glass tokens before. The "+" beside the voice bar | `title3`, `glassFill`, `glassBorder` |
+| `AccentIconButton(systemName:accessibilityLabel:size:action:)` | Round button with a symbol on the gradient, default 60 pt. Not used yet | `title2`, `onAccent`, `accentGradient`, `accentHalo` |
+| `InputField(style:formatter:text:)` | Text field. `.amount(currencySymbol:placeholder:)`: big amount after the symbol over a 2 pt underline, decimal keypad. `.row(label:placeholder:)`: label left, value right, for a form card. An optional `TextInputFormatter` cleans every change; `AmountInputFormatter(decimalSeparator:fractionDigits:)` keeps digits and one separator | `extraLargeTitle`, `largeTitle`, `body`, `label`, `secondaryLabel` |
+| `.bottomSheet(isPresented:height:onDismiss:content:)` / `.bottomSheet(item:…)` | A sheet with the drag indicator and standard inset. `height: .full` (default) or `.content` (only as tall as the content) | — |
+| `.blocksDismiss(_:onAttempt:)` | Inside a sheet: while true, swiping down doesn't close it and calls `onAttempt` (to ask "Discard?") | — |
 
 ## Chart behaviour
 
