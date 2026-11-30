@@ -57,10 +57,12 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 ## How a screen gets data
 
 1. `SaidspendApp` creates the store, wraps it in a `Repositories` object (`expenses`, `categories`, `changes`, each typed as its protocol) and injects it with `.environment(repositories)`. It seeds the default categories on launch.
-2. A screen reads it with `@Environment(Repositories.self)`. Its `@Observable` view model loads what it needs through the repository (for example `expenses(in:)` for this month).
-3. It then listens to `repositories.changes.changes()`. When a change it cares about arrives, it runs its query again.
+2. A screen reads it with `@Environment(Repositories.self)`. Its `@Observable` view model first starts listening with `repositories.changes.changes()`, then loads what it needs through the repository (for example `expenses(in:)` for this month). Listening first means no change can slip through between the two.
+3. When a change it cares about arrives, it runs its queries again.
 
 There's no `@Query`, and screens never see SwiftData.
+
+How a saved change travels from the store to every screen, with a diagram, is in [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md).
 
 ## iCloud (not on yet)
 
