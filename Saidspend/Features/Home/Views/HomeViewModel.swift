@@ -72,7 +72,7 @@ final class HomeViewModel {
     // day changed (at midnight, or on waking if midnight passed while asleep).
     // Changing the range cancels the task and SwiftUI starts it again.
     func onViewAppear() async {
-        let changes: AsyncStream<StoreChange> = repositories.changes.changes()
+        let changes: AsyncStream<Set<StoreChange>> = await repositories.changes.changes()
         let dayChanges: NotificationCenter.Notifications = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()
         await withDiscardingTaskGroup { group in

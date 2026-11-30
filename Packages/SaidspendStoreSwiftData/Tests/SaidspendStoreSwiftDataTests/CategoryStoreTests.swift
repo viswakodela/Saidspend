@@ -147,15 +147,14 @@ struct CategoryStoreTests {
         #expect(movedVet?.updatedAt == nil)
     }
 
-    @Test("Renaming a category sends both a categories and an expenses change")
+    @Test("Renaming a category sends one change naming both categories and expenses")
     func renameNotifies() async throws {
         let store: SwiftDataStore = try await makeStore()
         let pets: ExpenseCategory = try await store.createCategory(name: "Pets", symbolName: "pawprint")
-        var changes: AsyncStream<StoreChange>.Iterator = store.changes().makeAsyncIterator()
+        var changes: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
 
         try await store.renameCategory(pets.id, to: "Pet care")
 
-        #expect(await changes.next() == .categories)
-        #expect(await changes.next() == .expenses)
+        #expect(await changes.next() == [.categories, .expenses])
     }
 }

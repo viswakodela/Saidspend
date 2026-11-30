@@ -379,28 +379,28 @@ struct ExpenseStoreTests {
     @Test("Saving, updating and deleting each send an expenses change")
     func changeStream() async throws {
         let store: SwiftDataStore = try await makeStore()
-        var changes: AsyncStream<StoreChange>.Iterator = store.changes().makeAsyncIterator()
+        var changes: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
 
         let saved: Expense = try await store.save(ExpenseDraft(title: "Test", amount: 5))
-        #expect(await changes.next() == .expenses)
+        #expect(await changes.next() == [.expenses])
 
         try await store.update(saved.id, with: ExpenseDraft(title: "Test", amount: 6))
-        #expect(await changes.next() == .expenses)
+        #expect(await changes.next() == [.expenses])
 
         try await store.delete(saved.id)
-        #expect(await changes.next() == .expenses)
+        #expect(await changes.next() == [.expenses])
     }
 
     @Test("Every listener gets every change")
     func multipleListeners() async throws {
         let store: SwiftDataStore = try await makeStore()
-        var first: AsyncStream<StoreChange>.Iterator = store.changes().makeAsyncIterator()
-        var second: AsyncStream<StoreChange>.Iterator = store.changes().makeAsyncIterator()
+        var first: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
+        var second: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
 
         try await store.createCategory(name: "Pets", symbolName: "pawprint")
 
-        #expect(await first.next() == .categories)
-        #expect(await second.next() == .categories)
+        #expect(await first.next() == [.categories])
+        #expect(await second.next() == [.categories])
     }
 
     @Test("Has expenses is false until one is saved, at any date")
