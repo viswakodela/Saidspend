@@ -4,6 +4,13 @@ import SaidspendRepository
 @Observable
 final class ManualEntryViewModel {
     var draft: ExpenseDraft
+    // What the amount field shows. AmountInputFormatter has already cleaned it to
+    // digits and the locale's decimal separator; this turns it into the draft's Decimal.
+    var amountText: String = "" {
+        didSet {
+            draft.amount = Decimal(string: amountText, locale: Locale.current)
+        }
+    }
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
@@ -22,10 +29,18 @@ final class ManualEntryViewModel {
     }
 
     var currencySymbol: String {
+        currencyFormatter.currencySymbol
+    }
+
+    var currencyFractionDigits: Int {
+        currencyFormatter.maximumFractionDigits
+    }
+
+    private var currencyFormatter: NumberFormatter {
         let formatter: NumberFormatter = NumberFormatter()
         formatter.numberStyle = .currency
         formatter.currencyCode = draft.currencyCode
-        return formatter.currencySymbol
+        return formatter
     }
 
     // Loads the category list and starts the draft on Other.

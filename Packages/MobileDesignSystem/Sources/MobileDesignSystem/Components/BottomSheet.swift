@@ -53,7 +53,7 @@ private struct BottomSheetContainer<Content: View>: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .presentationDetents(height > 0 ? [.height(height)] : [.medium])
             .presentationDragIndicator(.visible)
-//            .presentationBackground(Color.elevatedBackground)
+            .presentationBackground(Color.elevatedBackground)
     }
 }
 

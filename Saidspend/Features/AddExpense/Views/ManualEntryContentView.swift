@@ -38,23 +38,14 @@ struct ManualEntryContentView: View {
         return VStack(alignment: .leading, spacing: 0) {
             Text(.manualEntryAmount)
                 .textStyle(.footnote(color: .secondaryLabel))
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: viewModel.currencySymbol)
-                    .textStyle(.largeTitle(color: .secondaryLabel))
-                TextField(
-                    String(localized: .manualEntryAmountPlaceholder),
-                    value: $viewModel.draft.amount,
-                    format: .number.precision(.fractionLength(0...2))
-                )
-                .keyboardType(.decimalPad)
-                .textStyle(.extraLargeTitle())
-            }
-            .padding(.bottom, 6)
-            .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(.label)
-                    .frame(height: 2)
-            }
+            InputField(
+                style: .amount(
+                    currencySymbol: viewModel.currencySymbol,
+                    placeholder: String(localized: .manualEntryAmountPlaceholder)
+                ),
+                formatter: AmountInputFormatter(fractionDigits: viewModel.currencyFractionDigits),
+                text: $viewModel.amountText
+            )
         }
         .padding(.horizontal, 4)
     }
@@ -63,14 +54,22 @@ struct ManualEntryContentView: View {
         @Bindable var viewModel: ManualEntryViewModel = viewModel
         return VStack(spacing: 0) {
             row(divider: true) {
-                Text(.manualEntryWhat)
-                TextField(String(localized: .manualEntryWhat), text: $viewModel.draft.title)
-                    .multilineTextAlignment(.trailing)
+                InputField(
+                    style: .row(
+                        label: String(localized: .manualEntryWhat),
+                        placeholder: String(localized: .manualEntryOptional)
+                    ),
+                    text: $viewModel.draft.title
+                )
             }
             row(divider: true) {
-                Text(.manualEntryWhere)
-                TextField(String(localized: .manualEntryWhere), text: $viewModel.draft.place)
-                    .multilineTextAlignment(.trailing)
+                InputField(
+                    style: .row(
+                        label: String(localized: .manualEntryWhere),
+                        placeholder: String(localized: .manualEntryOptional)
+                    ),
+                    text: $viewModel.draft.place
+                )
             }
             row(divider: true) {
                 Text(.manualEntryCategory)
@@ -94,9 +93,13 @@ struct ManualEntryContentView: View {
                 .datePickerStyle(.compact)
             }
             row(divider: false) {
-                Text(.manualEntryNotes)
-                TextField(String(localized: .manualEntryNotesPlaceholder), text: $viewModel.draft.notes)
-                    .multilineTextAlignment(.trailing)
+                InputField(
+                    style: .row(
+                        label: String(localized: .manualEntryNotes),
+                        placeholder: String(localized: .manualEntryOptional)
+                    ),
+                    text: $viewModel.draft.notes
+                )
             }
         }
         .textStyle(.body())

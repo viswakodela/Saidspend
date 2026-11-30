@@ -10,11 +10,23 @@ struct ExpenseRowView: View {
         RowItem(
             style: .standard(
                 systemName: expense.category.symbolName,
-                title: expense.title.isEmpty ? expense.category.name : expense.title,
+                title: title,
                 subtitle: details,
                 value: String(localized: .expenseAmountSpent(expense.amount.currency(expense.currencyCode)))
             )
         )
+    }
+
+    // What, then Where, then the category, so an expense saved without a
+    // name still reads as something specific.
+    private var title: String {
+        if !expense.title.isEmpty {
+            return expense.title
+        }
+        if !expense.place.isEmpty {
+            return expense.place
+        }
+        return expense.category.name
     }
 
     private var details: String {
