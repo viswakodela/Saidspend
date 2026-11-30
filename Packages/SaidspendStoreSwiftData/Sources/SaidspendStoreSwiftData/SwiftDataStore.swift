@@ -4,7 +4,7 @@ import SaidspendRepository
 
 @ModelActor
 public actor SwiftDataStore {
-    let broadcaster = ChangeBroadcaster()
+    let broadcaster: ChangeBroadcaster = ChangeBroadcaster()
 
     static let duplicateWindow: TimeInterval = 5 * 60
 }
@@ -18,8 +18,8 @@ extension SwiftDataStore {
     }
 
     public static func make(_ storage: Storage) throws -> SwiftDataStore {
-        let schema = Schema(versionedSchema: SchemaV1.self)
-        let configuration = switch storage {
+        let schema: Schema = Schema(versionedSchema: SchemaV1.self)
+        let configuration: ModelConfiguration = switch storage {
         case .local:
             ModelConfiguration(
                 "Saidspend",
@@ -33,7 +33,7 @@ extension SwiftDataStore {
                 cloudKitDatabase: .none
             )
         }
-        let container = try ModelContainer(
+        let container: ModelContainer = try ModelContainer(
             for: schema,
             migrationPlan: SaidspendMigrationPlan.self,
             configurations: configuration

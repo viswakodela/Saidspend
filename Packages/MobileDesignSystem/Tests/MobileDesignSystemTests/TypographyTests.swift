@@ -27,37 +27,37 @@ struct TypographyTests {
 
     @Test("Styles resolve at their default size for the Large Dynamic Type size", arguments: AppTextStyle.allStyles.map(\.spec))
     func largeSize(spec: TextStyleSpec) {
-        let resolved = ResolvedTextStyle(spec: spec, design: spec.design, dynamicTypeSize: .large)
+        let resolved: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: spec.design, dynamicTypeSize: .large)
         #expect(abs(resolved.pointSize - spec.size) < 0.5)
         #expect(resolved.drawnDesign == spec.design)
     }
 
     @Test("Styles grow with Dynamic Type")
     func scales() {
-        let spec = AppTextStyle.body().spec
-        let large = ResolvedTextStyle(spec: spec, design: .system, dynamicTypeSize: .large)
-        let xxxLarge = ResolvedTextStyle(spec: spec, design: .system, dynamicTypeSize: .xxxLarge)
+        let spec: TextStyleSpec = AppTextStyle.body().spec
+        let large: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .system, dynamicTypeSize: .large)
+        let xxxLarge: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .system, dynamicTypeSize: .xxxLarge)
         #expect(xxxLarge.pointSize > large.pointSize)
     }
 
     @Test("Brand headings switch to SF Pro at accessibility sizes")
     func accessibilityFallback() {
-        let spec = AppTextStyle.largeTitle().spec
-        let resolved = ResolvedTextStyle(spec: spec, design: .brand, dynamicTypeSize: .accessibility3)
+        let spec: TextStyleSpec = AppTextStyle.largeTitle().spec
+        let resolved: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .brand, dynamicTypeSize: .accessibility3)
         #expect(resolved.drawnDesign == .system)
         #expect(resolved.pointSize <= spec.size * 1.35 + 0.01)
     }
 
     @Test("Mono is always uppercase")
     func monoUppercase() {
-        let spec = AppTextStyle.body().spec
-        let resolved = ResolvedTextStyle(spec: spec, design: .mono, dynamicTypeSize: .large)
+        let spec: TextStyleSpec = AppTextStyle.body().spec
+        let resolved: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .mono, dynamicTypeSize: .large)
         #expect(resolved.uppercase)
     }
 
     @Test("Colour and line limit pass through")
     func associatedValues() {
-        let style = AppTextStyle.body(color: .secondaryLabel, lineLimit: 2)
+        let style: AppTextStyle = AppTextStyle.body(color: .secondaryLabel, lineLimit: 2)
         #expect(style.lineLimit == 2)
         #expect(style.color != nil)
         #expect(AppTextStyle.body().color == nil)

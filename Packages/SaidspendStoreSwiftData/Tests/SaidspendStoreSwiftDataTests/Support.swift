@@ -4,7 +4,7 @@ import Testing
 @testable import SaidspendStoreSwiftData
 
 func makeStore(seeded: Bool = true) async throws -> SwiftDataStore {
-    let store = try SwiftDataStore.make(.inMemory)
+    let store: SwiftDataStore = try SwiftDataStore.make(.inMemory)
     if seeded {
         try await store.seedDefaults()
     }
@@ -23,7 +23,7 @@ func day(
     _ day: Int,
     hour: Int = 12
 ) throws -> Date {
-    let components = DateComponents(
+    let components: DateComponents = DateComponents(
         year: year,
         month: month,
         day: day,

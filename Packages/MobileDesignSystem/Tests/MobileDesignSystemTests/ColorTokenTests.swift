@@ -13,9 +13,9 @@ struct ColorTokenTests {
 
     @Test("Each token resolves to its light and dark value", arguments: ColorToken.allCases)
     func resolvesBothModes(token: ColorToken) {
-        let uiColor = UIColor(token.color)
-        let light = uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
-        let dark = uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+        let uiColor: UIColor = UIColor(token.color)
+        let light: UIColor = uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        let dark: UIColor = uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
         #expect(components(of: light) == rounded(token.values.light))
         #expect(components(of: dark) == rounded(token.values.dark))
     }

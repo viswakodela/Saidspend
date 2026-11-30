@@ -86,16 +86,16 @@ struct TextStyleSpec: Sendable, Equatable {
     /// Archivo Expanded face when drawn in the brand design.
     let brandFont: BrandFont
 
-    static let extraLargeTitle = TextStyleSpec(name: "extraLargeTitle", size: 52, lineHeight: 52, tracking: -1.0, uppercase: false, design: .brand, scalesWith: .largeTitle, systemWeight: .bold, brandFont: .extraBold)
-    static let largeTitle = TextStyleSpec(name: "largeTitle", size: 34, lineHeight: 41, tracking: -0.4, uppercase: true, design: .brand, scalesWith: .largeTitle, systemWeight: .bold, brandFont: .extraBold)
-    static let title1 = TextStyleSpec(name: "title1", size: 28, lineHeight: 34, tracking: -0.3, uppercase: false, design: .brand, scalesWith: .title1, systemWeight: .bold, brandFont: .extraBold)
-    static let title2 = TextStyleSpec(name: "title2", size: 22, lineHeight: 28, tracking: -0.2, uppercase: true, design: .brand, scalesWith: .title2, systemWeight: .bold, brandFont: .extraBold)
-    static let title3 = TextStyleSpec(name: "title3", size: 20, lineHeight: 25, tracking: 0, uppercase: false, design: .brand, scalesWith: .title3, systemWeight: .semibold, brandFont: .bold)
-    static let headline = TextStyleSpec(name: "headline", size: 17, lineHeight: 22, tracking: 0, uppercase: false, design: .system, scalesWith: .headline, systemWeight: .semibold, brandFont: .bold)
-    static let body = TextStyleSpec(name: "body", size: 17, lineHeight: 22, tracking: 0, uppercase: false, design: .system, scalesWith: .body, systemWeight: .regular, brandFont: .bold)
-    static let callout = TextStyleSpec(name: "callout", size: 16, lineHeight: 21, tracking: 0, uppercase: false, design: .system, scalesWith: .callout, systemWeight: .regular, brandFont: .bold)
-    static let subheadline = TextStyleSpec(name: "subheadline", size: 15, lineHeight: 20, tracking: 0, uppercase: false, design: .system, scalesWith: .subheadline, systemWeight: .semibold, brandFont: .bold)
-    static let footnote = TextStyleSpec(name: "footnote", size: 13, lineHeight: 18, tracking: 0, uppercase: false, design: .system, scalesWith: .footnote, systemWeight: .regular, brandFont: .bold)
-    static let caption1 = TextStyleSpec(name: "caption1", size: 12, lineHeight: 16, tracking: 0, uppercase: false, design: .system, scalesWith: .caption1, systemWeight: .regular, brandFont: .bold)
-    static let caption2 = TextStyleSpec(name: "caption2", size: 11, lineHeight: 13, tracking: 0.8, uppercase: true, design: .mono, scalesWith: .caption2, systemWeight: .semibold, brandFont: .bold)
+    static let extraLargeTitle: TextStyleSpec = TextStyleSpec(name: "extraLargeTitle", size: 52, lineHeight: 52, tracking: -1.0, uppercase: false, design: .brand, scalesWith: .largeTitle, systemWeight: .bold, brandFont: .extraBold)
+    static let largeTitle: TextStyleSpec = TextStyleSpec(name: "largeTitle", size: 34, lineHeight: 41, tracking: -0.4, uppercase: true, design: .brand, scalesWith: .largeTitle, systemWeight: .bold, brandFont: .extraBold)
+    static let title1: TextStyleSpec = TextStyleSpec(name: "title1", size: 28, lineHeight: 34, tracking: -0.3, uppercase: false, design: .brand, scalesWith: .title1, systemWeight: .bold, brandFont: .extraBold)
+    static let title2: TextStyleSpec = TextStyleSpec(name: "title2", size: 22, lineHeight: 28, tracking: -0.2, uppercase: true, design: .brand, scalesWith: .title2, systemWeight: .bold, brandFont: .extraBold)
+    static let title3: TextStyleSpec = TextStyleSpec(name: "title3", size: 20, lineHeight: 25, tracking: 0, uppercase: false, design: .brand, scalesWith: .title3, systemWeight: .semibold, brandFont: .bold)
+    static let headline: TextStyleSpec = TextStyleSpec(name: "headline", size: 17, lineHeight: 22, tracking: 0, uppercase: false, design: .system, scalesWith: .headline, systemWeight: .semibold, brandFont: .bold)
+    static let body: TextStyleSpec = TextStyleSpec(name: "body", size: 17, lineHeight: 22, tracking: 0, uppercase: false, design: .system, scalesWith: .body, systemWeight: .regular, brandFont: .bold)
+    static let callout: TextStyleSpec = TextStyleSpec(name: "callout", size: 16, lineHeight: 21, tracking: 0, uppercase: false, design: .system, scalesWith: .callout, systemWeight: .regular, brandFont: .bold)
+    static let subheadline: TextStyleSpec = TextStyleSpec(name: "subheadline", size: 15, lineHeight: 20, tracking: 0, uppercase: false, design: .system, scalesWith: .subheadline, systemWeight: .semibold, brandFont: .bold)
+    static let footnote: TextStyleSpec = TextStyleSpec(name: "footnote", size: 13, lineHeight: 18, tracking: 0, uppercase: false, design: .system, scalesWith: .footnote, systemWeight: .regular, brandFont: .bold)
+    static let caption1: TextStyleSpec = TextStyleSpec(name: "caption1", size: 12, lineHeight: 16, tracking: 0, uppercase: false, design: .system, scalesWith: .caption1, systemWeight: .regular, brandFont: .bold)
+    static let caption2: TextStyleSpec = TextStyleSpec(name: "caption2", size: 11, lineHeight: 13, tracking: 0.8, uppercase: true, design: .mono, scalesWith: .caption2, systemWeight: .semibold, brandFont: .bold)
 }

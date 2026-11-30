@@ -6,7 +6,7 @@ import SaidspendRepository
 struct BuiltInCategoryTests {
     @Test("Nine defaults in the spec's order, Other last")
     func order() {
-        let names = BuiltInCategory.allCases.sorted {
+        let names: [String] = BuiltInCategory.allCases.sorted {
             $0.sortOrder < $1.sortOrder
         }.map(\.name)
         #expect(names == [

@@ -99,5 +99,5 @@ public enum BuiltInCategory: String, CaseIterable, Codable, Sendable {
         }
     }
 
-    public static let otherSortOrder = 10_000
+    public static let otherSortOrder: Int = 10_000
 }

@@ -22,11 +22,11 @@ final class ChangeBroadcaster: Sendable {
         var continuations: [UInt64: AsyncStream<StoreChange>.Continuation] = [:]
     }
 
-    private let listeners = OSAllocatedUnfairLock(initialState: Listeners())
+    private let listeners: OSAllocatedUnfairLock<Listeners> = OSAllocatedUnfairLock(initialState: Listeners())
 
     func stream() -> AsyncStream<StoreChange> {
-        let (stream, continuation) = AsyncStream<StoreChange>.makeStream(bufferingPolicy: .bufferingNewest(16))
-        let id = listeners.withLock { listeners in
+        let (stream, continuation): (AsyncStream<StoreChange>, AsyncStream<StoreChange>.Continuation) = AsyncStream<StoreChange>.makeStream(bufferingPolicy: .bufferingNewest(16))
+        let id: UInt64 = listeners.withLock { listeners in
             listeners.nextID += 1
             listeners.continuations[listeners.nextID] = continuation
             return listeners.nextID
@@ -38,7 +38,7 @@ final class ChangeBroadcaster: Sendable {
     }
 
     func send(_ change: StoreChange) {
-        let continuations = listeners.withLock { Array($0.continuations.values) }
+        let continuations: [AsyncStream<StoreChange>.Continuation] = listeners.withLock { Array($0.continuations.values) }
         for continuation in continuations {
             continuation.yield(change)
         }

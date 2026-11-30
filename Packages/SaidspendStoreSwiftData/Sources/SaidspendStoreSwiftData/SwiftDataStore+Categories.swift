@@ -9,9 +9,9 @@ extension SwiftDataStore: CategoryRepository {
 
     @discardableResult
     public func createCategory(name: String, symbolName: String) async throws -> ExpenseCategory {
-        let name = try validatedCategoryName(name, excluding: nil)
-        let lastOrder = try allCategoryEntities().filter { !$0.isOther }.map(\.sortOrder).max() ?? -1
-        let category = CategoryEntity(
+        let name: String = try validatedCategoryName(name, excluding: nil)
+        let lastOrder: Int = try allCategoryEntities().filter { !$0.isOther }.map(\.sortOrder).max() ?? -1
+        let category: CategoryEntity = CategoryEntity(
             name: name,
             symbolName: symbolName,
             sortOrder: lastOrder + 1
@@ -42,7 +42,7 @@ extension SwiftDataStore: CategoryRepository {
         guard !category.isBuiltIn else {
             throw RepositoryError.builtInCategoryCannotBeChanged
         }
-        let other = try otherEntity()
+        let other: CategoryEntity = try otherEntity()
         for expense in category.expenses ?? [] {
             expense.category = other
         }
@@ -51,7 +51,7 @@ extension SwiftDataStore: CategoryRepository {
     }
 
     public func seedDefaults() async throws {
-        let existing = Set(try allCategoryEntities().compactMap(\.builtInKey))
+        let existing: Set<String> = Set(try allCategoryEntities().compactMap(\.builtInKey))
         for builtIn in BuiltInCategory.allCases where !existing.contains(builtIn.rawValue) {
             modelContext.insert(CategoryEntity(builtIn))
         }
@@ -70,7 +70,7 @@ extension SwiftDataStore: CategoryRepository {
             copiesByKey[key, default: []].append(category)
         }
         for copies in copiesByKey.values where copies.count > 1 {
-            let sorted = copies.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+            let sorted: [CategoryEntity] = copies.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
             for duplicate in sorted.dropFirst() {
                 for expense in duplicate.expenses ?? [] {
                     expense.category = sorted[0]
