@@ -1,3 +1,4 @@
+import MobileDesignSystem
 import SwiftUI
 
 // Reads the store from the environment and hands it to ManualEntryContentView.
@@ -11,6 +12,9 @@ struct ManualEntryView: View {
 
 #Preview {
     PreviewStoreView {
-        ManualEntryView()
+        Color.systemBackground
+            .bottomSheet(isPresented: .constant(true)) {
+                ManualEntryView()
+            }
     }
 }

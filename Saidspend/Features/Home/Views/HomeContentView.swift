@@ -42,7 +42,7 @@ struct HomeContentView: View {
             }
             .padding(20)
         }
-        .sheet(item: $viewModel.addExpenseSheet) { sheet in
+        .bottomSheet(item: $viewModel.addExpenseSheet) { sheet in
             switch sheet {
             case .manualEntry:
                 ManualEntryView()
@@ -51,7 +51,6 @@ struct HomeContentView: View {
                     String(localized: .homeVoiceComingSoon),
                     systemImage: "mic"
                 )
-                .presentationDetents([.medium])
             }
         }
         .task(id: viewModel.range) {
