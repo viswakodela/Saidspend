@@ -51,14 +51,18 @@ final class HomeViewModel {
         bars.first(where: \.isCurrent)?.total ?? 0
     }
 
-    // Picks the sheet from whether the on-device model is ready right now.
-    func addExpenseTapped() {
-        switch modelAvailability.current {
-        case .available:
-            addExpenseSheet = .voice
-        case .unavailable:
-            addExpenseSheet = .manualEntry
-        }
+    // Home shows the voice bar beside the manual "+" when the on-device
+    // model is ready, and only the full-width "Add expense" button otherwise.
+    var isVoiceAvailable: Bool {
+        modelAvailability.current == .available
+    }
+
+    func addManuallyTapped() {
+        addExpenseSheet = .manualEntry
+    }
+
+    func sayExpenseTapped() {
+        addExpenseSheet = .voice
     }
 
     // The view's only entry point, called from `.task(id: viewModel.range)`.

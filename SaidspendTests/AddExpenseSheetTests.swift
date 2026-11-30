@@ -18,15 +18,25 @@ struct AddExpenseSheetTests {
         )
     }
 
-    @Test func modelUnavailableOpensManualEntry() async throws {
+    @Test func modelUnavailableHidesVoice() async throws {
         let viewModel: HomeViewModel = try await makeViewModel(availability: .unavailable)
-        viewModel.addExpenseTapped()
+        #expect(!viewModel.isVoiceAvailable)
+    }
+
+    @Test func modelAvailableShowsVoice() async throws {
+        let viewModel: HomeViewModel = try await makeViewModel(availability: .available)
+        #expect(viewModel.isVoiceAvailable)
+    }
+
+    @Test func addManuallyOpensManualEntry() async throws {
+        let viewModel: HomeViewModel = try await makeViewModel(availability: .available)
+        viewModel.addManuallyTapped()
         #expect(viewModel.addExpenseSheet == .manualEntry)
     }
 
-    @Test func modelAvailableOpensVoice() async throws {
+    @Test func sayExpenseOpensVoice() async throws {
         let viewModel: HomeViewModel = try await makeViewModel(availability: .available)
-        viewModel.addExpenseTapped()
+        viewModel.sayExpenseTapped()
         #expect(viewModel.addExpenseSheet == .voice)
     }
 

@@ -13,7 +13,7 @@ struct ManualEntryView: View {
 #Preview {
     PreviewStoreView {
         Color.systemBackground
-            .bottomSheet(isPresented: .constant(true)) {
+            .bottomSheet(isPresented: .constant(true), height: .full) {
                 ManualEntryView()
             }
     }

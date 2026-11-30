@@ -537,6 +537,28 @@
           }
         }
       }
+    },
+    "home.addManually": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add expense manually"
+          }
+        }
+      }
+    },
+    "home.sayExpense": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to say an expense"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

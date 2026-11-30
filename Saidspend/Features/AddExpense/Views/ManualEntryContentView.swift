@@ -126,21 +126,14 @@ struct ManualEntryContentView: View {
     }
 
     private var saveButton: some View {
-        Button {
+        PrimaryButton(String(localized: .manualEntrySave)) {
             Task {
                 if await viewModel.save() {
                     dismiss()
                 }
             }
-        } label: {
-            Text(.manualEntrySave)
-                .textStyle(.headline(color: .onPrimaryButton))
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background(.primaryButton, in: .capsule)
         }
-        .buttonStyle(.plain)
         .disabled(!viewModel.canSave)
-        .opacity(viewModel.canSave ? 1 : 0.4)
         .padding(.bottom, 8)
     }
 }
@@ -148,7 +141,7 @@ struct ManualEntryContentView: View {
 #Preview("Light") {
     PreviewStoreView {
         Color.systemBackground
-            .bottomSheet(isPresented: .constant(true)) {
+            .bottomSheet(isPresented: .constant(true), height: .content) {
                 ManualEntryView()
             }
     }
@@ -157,7 +150,7 @@ struct ManualEntryContentView: View {
 #Preview("Dark") {
     PreviewStoreView {
         Color.systemBackground
-            .bottomSheet(isPresented: .constant(true)) {
+            .bottomSheet(isPresented: .constant(true), height: .content) {
                 ManualEntryView()
             }
     }

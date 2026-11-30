@@ -22,7 +22,7 @@ struct HomeContentView: View {
                     .padding(.top, 18)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 96)
+            .padding(.bottom, 24)
         }
         .background {
             ZStack(alignment: .top) {
@@ -33,16 +33,12 @@ struct HomeContentView: View {
             }
             .ignoresSafeArea()
         }
-        .overlay(alignment: .bottomTrailing) {
-            AccentIconButton(
-                systemName: "plus",
-                accessibilityLabel: String(localized: .homeAddExpense)
-            ) {
-                viewModel.addExpenseTapped()
-            }
-            .padding(20)
+        .safeAreaInset(edge: .bottom) {
+            addExpenseBar
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
         }
-        .bottomSheet(item: $viewModel.addExpenseSheet) { sheet in
+        .bottomSheet(item: $viewModel.addExpenseSheet, height: .content) { sheet in
             switch sheet {
             case .manualEntry:
                 ManualEntryView()
@@ -55,6 +51,27 @@ struct HomeContentView: View {
         }
         .task(id: viewModel.range) {
             await viewModel.onViewAppear()
+        }
+    }
+
+    @ViewBuilder
+    private var addExpenseBar: some View {
+        if viewModel.isVoiceAvailable {
+            HStack(spacing: 10) {
+                GlassIconButton(
+                    systemName: "plus",
+                    accessibilityLabel: String(localized: .homeAddManually)
+                ) {
+                    viewModel.addManuallyTapped()
+                }
+                VoiceEntryBarView {
+                    viewModel.sayExpenseTapped()
+                }
+            }
+        } else {
+            PrimaryButton(String(localized: .homeAddExpense), systemName: "plus") {
+                viewModel.addManuallyTapped()
+            }
         }
     }
 
