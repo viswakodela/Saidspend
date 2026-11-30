@@ -153,7 +153,7 @@ extension ColorToken {
 
     /// A colour that switches between the light and dark value with the environment's colour scheme.
     public var color: Color {
-        let (light, dark) = values
+        let (light, dark): (RGBA, RGBA) = values
         return Color(light: light, dark: dark)
     }
 }

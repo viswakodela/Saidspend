@@ -1,0 +1,400 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "expense.amount.spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@"
+          }
+        }
+      },
+      "comment": "An expense amount shown as money going out. Keep the minus sign"
+    },
+    "expense.details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      },
+      "comment": "Under an expense name. 1: place. 2: category"
+    },
+    "home.amount.withOther": {
+      "extractionState": "manual",
+      "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ + %2$@"
+          }
+        }
+      }
+    },
+    "home.chart.axis.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      },
+      "comment": "Chart axis name, read by VoiceOver"
+    },
+    "home.chart.axis.spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spent"
+          }
+        }
+      },
+      "comment": "Chart axis name, read by VoiceOver"
+    },
+    "home.chart.dailySpend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily spend"
+          }
+        }
+      },
+      "comment": "Caption under the chart for week and month"
+    },
+    "home.chart.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your first expense to start the chart."
+          }
+        }
+      },
+      "comment": "Empty chart before any expense"
+    },
+    "home.chart.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your spending shows up here"
+          }
+        }
+      },
+      "comment": "Empty chart before any expense"
+    },
+    "home.chart.monthlySpend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly spend"
+          }
+        }
+      },
+      "comment": "Caption under the chart for the year"
+    },
+    "home.chart.range": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time range"
+          }
+        }
+      },
+      "comment": "Accessibility label for the chart's Week / Month / Year picker"
+    },
+    "home.chart.range.month": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        }
+      },
+      "comment": "Chart range, not the summary tile"
+    },
+    "home.chart.range.month.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "M"
+          }
+        }
+      },
+      "comment": "One-letter Month in the chart range picker"
+    },
+    "home.chart.range.week": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week"
+          }
+        }
+      }
+    },
+    "home.chart.range.week.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "W"
+          }
+        }
+      },
+      "comment": "One-letter Week in the chart range picker"
+    },
+    "home.chart.range.year": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Year"
+          }
+        }
+      }
+    },
+    "home.chart.range.year.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Y"
+          }
+        }
+      },
+      "comment": "One-letter Year in the chart range picker"
+    },
+    "home.chart.tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@"
+          }
+        }
+      },
+      "comment": "Tag above the current bar. 1: Today, or a month like Nov. 2: amount"
+    },
+    "home.chart.tag.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      },
+      "comment": "First half of the tag above today's bar"
+    },
+    "home.header.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · Day %2$lld of %3$lld"
+          }
+        }
+      },
+      "comment": "Under the month title. 1: short date like Sun, Nov 29. 2: day of month. 3: days in the month"
+    },
+    "home.recent.count": {
+      "extractionState": "manual",
+      "comment": "Number of expenses shown in Home's recent list",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld expense"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld expenses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "home.recent.day.today": {
+      "extractionState": "manual",
+      "comment": "Day heading in Home's recent list",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "home.recent.day.yesterday": {
+      "extractionState": "manual",
+      "comment": "Day heading in Home's recent list",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        }
+      }
+    },
+    "home.recent.empty.message": {
+      "extractionState": "manual",
+      "comment": "Empty recent list, under the title",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses you add this month show up here. Say one, or tap + to type it."
+          }
+        }
+      }
+    },
+    "home.recent.empty.title": {
+      "extractionState": "manual",
+      "comment": "Empty recent list. The argument is the month name, like November",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in %@ yet"
+          }
+        }
+      }
+    },
+    "home.recent.summary": {
+      "extractionState": "manual",
+      "comment": "Right of the recent list heading. 1: count like 5 expenses. 2: total",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "home.recent.title.month": {
+      "extractionState": "manual",
+      "comment": "Heading of Home's recent list when it reaches earlier in the month",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month"
+          }
+        }
+      }
+    },
+    "home.recent.title.today": {
+      "extractionState": "manual",
+      "comment": "Heading of Home's recent list when it shows only today",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "home.recent.title.week": {
+      "extractionState": "manual",
+      "comment": "Heading of Home's recent list when every day shown is in this week",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        }
+      }
+    },
+    "home.tile.month": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Month"
+          }
+        }
+      },
+      "comment": "Summary tile: total spent this month"
+    },
+    "home.tile.thisWeek": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week"
+          }
+        }
+      },
+      "comment": "Summary tile: total spent this week"
+    },
+    "home.tile.today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      },
+      "comment": "Summary tile: total spent today"
+    },
+    "tab.home": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        }
+      },
+      "comment": "Tab bar item for the Home screen"
+    }
+  },
+  "version": "1.0"
+}

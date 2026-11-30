@@ -21,7 +21,7 @@ struct TextStyleModifier: ViewModifier {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func body(content: Content) -> some View {
-        let resolved = ResolvedTextStyle(
+        let resolved: ResolvedTextStyle = ResolvedTextStyle(
             spec: style.spec,
             design: designOverride ?? style.spec.design,
             dynamicTypeSize: dynamicTypeSize
@@ -60,14 +60,14 @@ struct ResolvedTextStyle {
     let drawnDesign: TextDesign
 
     init(spec: TextStyleSpec, design: TextDesign, dynamicTypeSize: DynamicTypeSize) {
-        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
-        let metrics = UIFontMetrics(forTextStyle: spec.scalesWith.uiTextStyle)
-        var size = metrics.scaledValue(for: spec.size, compatibleWith: traits)
-        let scale = size / spec.size
+        let traits: UITraitCollection = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(dynamicTypeSize))
+        let metrics: UIFontMetrics = UIFontMetrics(forTextStyle: spec.scalesWith.uiTextStyle)
+        var size: CGFloat = metrics.scaledValue(for: spec.size, compatibleWith: traits)
+        let scale: CGFloat = size / spec.size
 
         // Wide uppercase headings overflow fast at accessibility sizes, so they switch to
         // normal-width SF Pro and grow more slowly.
-        var drawn = design
+        var drawn: TextDesign = design
         if design == .brand && dynamicTypeSize.isAccessibilitySize {
             drawn = .system
             size = min(size, spec.size * 1.35)
@@ -84,7 +84,7 @@ struct ResolvedTextStyle {
                 ?? Self.loadAfterRegistering(MonoFont.semiBold, size: size)
                 ?? UIFont.monospacedSystemFont(ofSize: size, weight: .semibold)
         case .system:
-            let weight = design == .brand ? SystemWeight.bold : spec.systemWeight
+            let weight: SystemWeight = design == .brand ? SystemWeight.bold : spec.systemWeight
             uiFont = UIFont.systemFont(ofSize: size, weight: weight.uiFont)
         }
 

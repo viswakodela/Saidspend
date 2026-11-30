@@ -4,7 +4,7 @@ import SaidspendRepository
 
 @ModelActor
 public actor SwiftDataStore {
-    let broadcaster = ChangeBroadcaster()
+    let broadcaster: ChangeBroadcaster = ChangeBroadcaster()
 
     static let duplicateWindow: TimeInterval = 5 * 60
 }
@@ -18,8 +18,8 @@ extension SwiftDataStore {
     }
 
     public static func make(_ storage: Storage) throws -> SwiftDataStore {
-        let schema = Schema(versionedSchema: SchemaV1.self)
-        let configuration = switch storage {
+        let schema: Schema = Schema(versionedSchema: SchemaV1.self)
+        let configuration: ModelConfiguration = switch storage {
         case .local:
             ModelConfiguration(
                 "Saidspend",
@@ -33,12 +33,21 @@ extension SwiftDataStore {
                 cloudKitDatabase: .none
             )
         }
-        let container = try ModelContainer(
+        let container: ModelContainer = try ModelContainer(
             for: schema,
             migrationPlan: SaidspendMigrationPlan.self,
             configurations: configuration
         )
         return SwiftDataStore(modelContainer: container)
+    }
+
+    // Where the database file lives on disk, or nil for an in-memory store.
+    public nonisolated var storeURL: URL? {
+        guard let configuration = modelContainer.configurations.first,
+              !configuration.isStoredInMemoryOnly else {
+            return nil
+        }
+        return configuration.url
     }
 }
 

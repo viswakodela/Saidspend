@@ -1,0 +1,32 @@
+#if DEBUG
+import SwiftUI
+
+// Builds a HomeViewModel on the preview store and runs its onViewAppear, for
+// previews of Home's parts. Use inside PreviewStoreView.
+struct HomeViewModelPreviewView<Content: View>: View {
+    var range: ChartRange = .month
+    @ViewBuilder var content: (HomeViewModel) -> Content
+
+    @Environment(Repositories.self) private var repositories
+    @State private var viewModel: HomeViewModel?
+
+    var body: some View {
+        Group {
+            if let viewModel {
+                content(viewModel)
+            }
+        }
+        .task {
+            let viewModel: HomeViewModel = HomeViewModel(
+                repositories: repositories,
+                defaults: UserDefaults(suiteName: "preview") ?? .standard
+            )
+            viewModel.range = range
+            self.viewModel = viewModel
+        }
+        .task(id: viewModel?.range) {
+            await viewModel?.onViewAppear()
+        }
+    }
+}
+#endif

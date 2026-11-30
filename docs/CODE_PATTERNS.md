@@ -1,0 +1,144 @@
+# Saidspend — code patterns
+
+How screens, view models and their pieces are put together. Follow these for every new feature. Formatting rules live in [AGENTS.md](../AGENTS.md) under "Code style"; this file is about structure. Home (`Saidspend/Features/Home/`) is the reference implementation.
+
+## Naming and files
+
+- Every SwiftUI view type ends in `View`: `HomeView`, `SummaryTilesView`, `ExpenseRowView`. Debug-only helper views too: `PreviewStoreView`.
+- A screen's state lives in `<Screen>ViewModel` (`HomeViewModel`), never `Model` or `Store`. The property that holds it is always `viewModel`.
+- One view per file, and the file is named after the type. Small pure helpers (`HomePeriods`, `SpendingBars`, `ChartRange`) get their own files too.
+- A feature's files live in `Features/<Feature>/`, sorted into `Views/` (the screen's views, with child views in `Views/Components/`), `Models/` (plain types and logic), `Navigation/` (its route enum) and `Previews/` (debug preview helpers).
+- **A view model sits next to its view**, in the same folder: `Views/HomeView.swift`, `Views/HomeContentView.swift`, `Views/HomeViewModel.swift`. Never a separate `ViewModels/` folder.
+
+## View models
+
+A view model is an `@Observable final class`. It holds the screen's state and talks to the store. It never imports SwiftUI types it doesn't need, and it never reads `@Environment`.
+
+### Dependency injection through `init`
+
+Everything a view model depends on comes in through its initializer: the store (`Repositories`) plus values tests need to swap, such as `HomePeriods`, the currency code or `UserDefaults`.
+
+Rules:
+
+- **Give every dependency except the store a default value** with the real app's value, so the screen creates it with just `HomeViewModel(repositories: repositories)`. Tests override only what they pin.
+- **Callers never repeat a default.** Don't pass `currencyCode: Locale.current…` or `defaults: .standard` when that's already the default.
+- **No dependencies passed into methods.** Write `onViewAppear()`, not `onViewAppear(repositories:)`. Everything the method needs is already stored.
+- **Keep it simple.** Inject plain values (`periods: HomePeriods = HomePeriods()`), not closures or factories that wrap them.
+
+```swift
+init(
+    repositories: Repositories,
+    periods: HomePeriods = HomePeriods(),
+    currencyCode: String = Locale.current.currency?.identifier ?? "USD",
+    defaults: UserDefaults = .standard
+)
+```
+- **`init` only stores things.** No loading, no `Task`, no subscribing. See "Why `init` must stay cheap" below.
+
+### State the user picks
+
+User choices that the view model's loading depends on (like the chart range) are properties on the view model, not `@AppStorage` in the view. If a choice must be remembered, the view model writes it to the injected `UserDefaults` in `didSet` and reads it back in `init`.
+
+### `onViewAppear()`: the one entry point
+
+Every view model has exactly one method that starts its work: `func onViewAppear() async`. It's the only thing that fetches when a screen appears.
+
+- **Views call it from a `.task` modifier, and only from there.** Never from `.onAppear`, an `init`, a button or a `Task { }` in the view.
+- It does the first fetch, then keeps the screen current: it subscribes to `repositories.changes.changes()` (before fetching, so no change is missed) and fetches again on each change. It runs until SwiftUI cancels the task when the view goes away.
+- When a view model property should trigger a fresh load (like the chart range), use it as the task's `id`. Changing it cancels the running `onViewAppear()` and SwiftUI starts a new one.
+- The actual fetching lives in a `private func reload() async` that catches its own errors.
+- **`onViewAppear()` is the only non-private method.** Everything else a view model does is `private`.
+
+```swift
+// View
+.task(id: viewModel.range) {
+    await viewModel.onViewAppear()
+}
+
+// View model
+func onViewAppear() async {
+    let changes = repositories.changes.changes()
+    await reload()
+    for await _ in changes {
+        await reload()
+    }
+}
+```
+
+A screen that needs nothing as its `id` uses a plain `.task { await viewModel.onViewAppear() }`.
+
+**Screens that show "today".** An injected `HomePeriods` is fixed to the moment it was made. A view model that depends on the date also listens for `.NSCalendarDayChanged` inside `onViewAppear()`, running both loops side by side in a `withDiscardingTaskGroup`, and on each one calls a private `dayChanged()`, which rebuilds the periods for `.now` with the injected calendar and reloads. The `NotificationCenter` is injected (default `.default`) so tests can post the notification on their own center.
+
+## Views
+
+### A screen is two views: one reads the environment, one owns the view model
+
+SwiftUI's environment can be read in `body` but not in a view's `init`, and the view model has to be built in `init` so it can get its dependencies there. So each screen is split in two:
+
+- **`<Screen>View`** reads `@Environment(Repositories.self)` and, in its `body`, passes it into the content view's `init`. This is the view the rest of the app uses.
+- **`<Screen>ContentView`** builds the view model in its `init`, owns it with `@State`, and draws the screen.
+
+```swift
+struct HomeView: View {
+    @Environment(Repositories.self) private var repositories
+
+    var body: some View {
+        HomeContentView(repositories: repositories)
+    }
+}
+
+struct HomeContentView: View {
+    @State private var viewModel: HomeViewModel
+
+    init(repositories: Repositories) {
+        _viewModel = State(initialValue: HomeViewModel(repositories: repositories))
+    }
+
+    var body: some View {
+        // the screen
+        .task(id: viewModel.range) {
+            await viewModel.onViewAppear()
+        }
+    }
+}
+```
+
+No factories (`.live`) and no optional view models.
+
+### Why `init` must stay cheap
+
+`State(initialValue:)` is **not** lazy. Unlike `StateObject(wrappedValue:)`, which takes an `@autoclosure` and builds the object only once, `State` evaluates its value every time the view's `init` runs. When the parent's `body` runs again, a new `HomeContentView` is made and so is a new `HomeViewModel`. `@State` keeps the first instance and throws the new one away, so the screen's state is safe, but the view model's `init` itself runs again.
+
+That's harmless as long as `init` only stores its dependencies. If it started a `Task`, subscribed to changes or did real work, that would repeat on every parent render. All work starts in `onViewAppear()`, which only runs from `.task` on the instance `@State` kept.
+
+### Child views
+
+- Child views take the view model as `let viewModel: HomeViewModel`, or `@Bindable var viewModel` when they need bindings like `$viewModel.range`. (These replace `@ObservedObject`.)
+- Only `<Screen>View` reads `@Environment(Repositories.self)`. View models and content views get it through `init`.
+
+## Navigation
+
+- The root is a `TabView`. Each tab has its own `NavigationStack(path:)`, backed by its own `Router` (an `@Observable` class holding a `NavigationPath`), injected into that tab with `.environment(router)`.
+- **Never use `NavigationLink`.** Push by appending a route: `router.path.append(HomeRoute.something)`.
+- Each tab's routes are a `Hashable` enum (`HomeRoute`) whose cases map to destinations in one `navigationDestination(for:)`.
+
+## Strings
+
+- All user-facing text lives in a String Catalog. The app uses `Saidspend/Localizable.xcstrings`; a package that has text gets its own catalog and `defaultLocalization: "en"`.
+- Add the key to the catalog first (dotted keys such as `home.tile.today`, with a comment for translators), then use the symbol Xcode generates: `Text(.homeTileToday)`, `String(localized: .homeTileToday)`, `Text(.homeHeaderDate(date, day, days))`.
+- Never write user-facing English as a literal in Swift. Inside a package, use `String(localized: "key", defaultValue: "English", bundle: .module)`.
+- Counts use plural variations in the catalog, not `if count == 1`.
+
+## Previews
+
+- Every view has a `#Preview`, with a dark variant where it matters.
+- Wrap previews in `PreviewStoreView { … }`; a screen preview is then just `HomeView()`. It builds an in-memory store, fills it with `SampleData` (pass `sampleData: false` for the empty state) and injects it.
+- For a screen's parts, also wrap in a helper that builds and loads the view model, such as `HomeViewModelPreviewView { viewModel in … }`.
+- Preview helpers live behind `#if DEBUG`.
+
+## Tests
+
+- Pure logic (`HomePeriods`, `SpendingBars`) is tested directly.
+- **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
+- View models are tested by injecting `try await Repositories.inMemory()`, pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. Each test starts `onViewAppear()` in a `Task`, waits for the published state, then cancels the task. To test reactions, change the store or post on the test's notification center.
+- One `@Suite` per file, named after the type, and tagged with its feature: `@Suite("Home view model", .tags(.home))`.

@@ -15,7 +15,7 @@ public enum DesignSystem {
 }
 
 enum FontRegistrar {
-    static let fileNames = ["ArchivoExpanded-ExtraBold", "ArchivoExpanded-Bold", "JetBrainsMono-SemiBold"]
+    static let fileNames: [String] = ["ArchivoExpanded-ExtraBold", "ArchivoExpanded-Bold", "JetBrainsMono-SemiBold"]
 
     /// Runs once per process; Swift initialises static lets lazily and thread-safely.
     private static let registration: Void = {

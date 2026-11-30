@@ -19,10 +19,10 @@ extension SwiftDataStore: ExpenseRepository {
         in interval: DateInterval?,
         categoryID: ExpenseCategory.ID?
     ) async throws -> [Expense] {
-        let candidates = try interval.map(expenseEntities(in:)) ?? allExpenseEntities()
-        let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        let otherID = try otherEntity().id
-        let matches = candidates.filter { expense in
+        let candidates: [ExpenseEntity] = try interval.map(expenseEntities(in:)) ?? allExpenseEntities()
+        let query: String = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let otherID: UUID = try otherEntity().id
+        let matches: [ExpenseEntity] = candidates.filter { expense in
             if let categoryID, (expense.category?.id ?? otherID) != categoryID {
                 return false
             }
@@ -38,9 +38,15 @@ extension SwiftDataStore: ExpenseRepository {
         try map(try allExpenseEntities())
     }
 
+    public func hasExpenses() async throws -> Bool {
+        var descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>()
+        descriptor.fetchLimit = 1
+        return try modelContext.fetchCount(descriptor) > 0
+    }
+
     public func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
-        let calendar = Calendar.current
-        let expenses = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }
+        let calendar: Calendar = Calendar.current
+        let expenses: [ExpenseEntity] = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }
         return Dictionary(grouping: expenses) { calendar.startOfDay(for: $0.date) }
             .map { day, expenses in
                 DailyTotal(day: day, total: expenses.reduce(0) { $0 + $1.amount })
@@ -49,8 +55,8 @@ extension SwiftDataStore: ExpenseRepository {
     }
 
     public func categoryTotals(in interval: DateInterval, currencyCode: String) async throws -> [CategoryTotal] {
-        let other = try otherEntity()
-        let expenses = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }
+        let other: CategoryEntity = try otherEntity()
+        let expenses: [ExpenseEntity] = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }
         return Dictionary(grouping: expenses) { $0.category ?? other }
             .map { category, expenses in
                 CategoryTotal(
@@ -66,10 +72,10 @@ extension SwiftDataStore: ExpenseRepository {
         guard let amount = draft.amount else {
             return []
         }
-        let since = Date.now.addingTimeInterval(-Self.duplicateWindow)
-        let place = draft.place.trimmingCharacters(in: .whitespacesAndNewlines)
-        let descriptor = FetchDescriptor<ExpenseEntity>(predicate: #Predicate { $0.createdAt >= since })
-        let matches = try modelContext.fetch(descriptor).filter {
+        let since: Date = Date.now.addingTimeInterval(-Self.duplicateWindow)
+        let place: String = draft.place.trimmingCharacters(in: .whitespacesAndNewlines)
+        let descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>(predicate: #Predicate { $0.createdAt >= since })
+        let matches: [ExpenseEntity] = try modelContext.fetch(descriptor).filter {
             $0.amount == amount
                 && $0.currencyCode == draft.currencyCode
                 && $0.place.compare(place, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
@@ -82,7 +88,7 @@ extension SwiftDataStore: ExpenseRepository {
         guard draft.isComplete else {
             throw RepositoryError.incompleteDraft(missing: draft.missingFields)
         }
-        let entity = ExpenseEntity(category: nil)
+        let entity: ExpenseEntity = ExpenseEntity(category: nil)
         entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
         modelContext.insert(entity)
         try commit(.expenses)
@@ -108,7 +114,7 @@ extension SwiftDataStore: ExpenseRepository {
         guard let entity = try expenseEntity(id: id) else {
             throw RepositoryError.notFound
         }
-        let deleted = Expense(entity, other: try otherCategory())
+        let deleted: Expense = Expense(entity, other: try otherCategory())
         modelContext.delete(entity)
         try commit(.expenses)
         return deleted
@@ -118,12 +124,12 @@ extension SwiftDataStore: ExpenseRepository {
         guard try expenseEntity(id: expense.id) == nil else {
             return
         }
-        let entity = ExpenseEntity(
+        let entity: ExpenseEntity = ExpenseEntity(
             id: expense.id,
             category: nil,
             createdAt: expense.createdAt
         )
-        var draft = ExpenseDraft(editing: expense)
+        var draft: ExpenseDraft = ExpenseDraft(editing: expense)
         draft.categoryID = expense.category.id
         entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
         entity.updatedAt = expense.updatedAt

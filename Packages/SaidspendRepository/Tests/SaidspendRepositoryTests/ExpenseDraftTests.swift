@@ -6,7 +6,7 @@ import SaidspendRepository
 struct ExpenseDraftTests {
     @Test("A new draft is empty and needs an amount")
     func newDraft() {
-        let draft = ExpenseDraft()
+        let draft: ExpenseDraft = ExpenseDraft()
         #expect(draft.amount == nil)
         #expect(draft.categoryID == nil)
         #expect(draft.source == .manual)
@@ -16,25 +16,25 @@ struct ExpenseDraftTests {
 
     @Test("The amount must be more than zero", arguments: [nil, Decimal(0), Decimal(-5)])
     func amountMustBePositive(amount: Decimal?) {
-        let draft = ExpenseDraft(title: "Lunch", amount: amount)
+        let draft: ExpenseDraft = ExpenseDraft(title: "Lunch", amount: amount)
         #expect(draft.missingFields == [.amount])
     }
 
     @Test("An amount is all a draft needs")
     func amountIsEnough() {
-        let draft = ExpenseDraft(amount: Decimal(string: "0.01"))
+        let draft: ExpenseDraft = ExpenseDraft(amount: Decimal(string: "0.01"))
         #expect(draft.isComplete)
     }
 
     @Test("Editing starts from the saved expense's values")
     func editingCopiesValues() {
-        let category = ExpenseCategory(
+        let category: ExpenseCategory = ExpenseCategory(
             name: "Groceries",
             symbolName: "cart",
             sortOrder: 1,
             builtIn: .groceries
         )
-        let expense = Expense(
+        let expense: Expense = Expense(
             title: "Milk",
             amount: 3.5,
             currencyCode: "EUR",
@@ -46,7 +46,7 @@ struct ExpenseDraftTests {
             spokenText: "three fifty on milk"
         )
 
-        let draft = ExpenseDraft(editing: expense)
+        let draft: ExpenseDraft = ExpenseDraft(editing: expense)
 
         #expect(draft.title == "Milk")
         #expect(draft.amount == 3.5)

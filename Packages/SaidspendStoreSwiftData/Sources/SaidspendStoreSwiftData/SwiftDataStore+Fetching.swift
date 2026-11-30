@@ -3,21 +3,21 @@ import SwiftData
 import SaidspendRepository
 
 extension SwiftDataStore {
-    static let newestFirst = [
+    static let newestFirst: [SortDescriptor<ExpenseEntity>] = [
         SortDescriptor(\ExpenseEntity.date, order: .reverse),
         SortDescriptor(\ExpenseEntity.createdAt, order: .reverse),
     ]
 
     func expenseEntity(id: UUID) throws -> ExpenseEntity? {
-        var descriptor = FetchDescriptor<ExpenseEntity>(predicate: #Predicate { $0.id == id })
+        var descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first
     }
 
     func expenseEntities(in interval: DateInterval) throws -> [ExpenseEntity] {
-        let start = interval.start
-        let end = interval.end
-        let descriptor = FetchDescriptor<ExpenseEntity>(
+        let start: Date = interval.start
+        let end: Date = interval.end
+        let descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>(
             predicate: #Predicate { $0.date >= start && $0.date < end },
             sortBy: Self.newestFirst
         )
@@ -29,14 +29,14 @@ extension SwiftDataStore {
     }
 
     func allCategoryEntities() throws -> [CategoryEntity] {
-        let descriptor = FetchDescriptor<CategoryEntity>(
+        let descriptor: FetchDescriptor<CategoryEntity> = FetchDescriptor<CategoryEntity>(
             sortBy: [SortDescriptor(\.sortOrder), SortDescriptor(\.name)]
         )
         return try modelContext.fetch(descriptor)
     }
 
     func categoryEntity(id: UUID) throws -> CategoryEntity? {
-        var descriptor = FetchDescriptor<CategoryEntity>(predicate: #Predicate { $0.id == id })
+        var descriptor: FetchDescriptor<CategoryEntity> = FetchDescriptor<CategoryEntity>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first
     }
@@ -50,8 +50,8 @@ extension SwiftDataStore {
     }
 
     func otherEntity() throws -> CategoryEntity {
-        let key = BuiltInCategory.other.rawValue
-        var descriptor = FetchDescriptor<CategoryEntity>(
+        let key: String = BuiltInCategory.other.rawValue
+        var descriptor: FetchDescriptor<CategoryEntity> = FetchDescriptor<CategoryEntity>(
             predicate: #Predicate { $0.builtInKey == key },
             sortBy: [SortDescriptor(\.createdAt)]
         )
@@ -59,7 +59,7 @@ extension SwiftDataStore {
         if let other = try modelContext.fetch(descriptor).first {
             return other
         }
-        let other = CategoryEntity(.other)
+        let other: CategoryEntity = CategoryEntity(.other)
         modelContext.insert(other)
         return other
     }
@@ -69,16 +69,16 @@ extension SwiftDataStore {
     }
 
     func map(_ entities: [ExpenseEntity]) throws -> [Expense] {
-        let other = try otherCategory()
+        let other: ExpenseCategory = try otherCategory()
         return entities.map { Expense($0, other: other) }
     }
 
     func validatedCategoryName(_ name: String, excluding category: CategoryEntity?) throws -> String {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             throw RepositoryError.emptyCategoryName
         }
-        let taken = try allCategoryEntities().contains {
+        let taken: Bool = try allCategoryEntities().contains {
             $0 !== category
                 && $0.name.compare(trimmed, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
         }

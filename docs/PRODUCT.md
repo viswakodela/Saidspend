@@ -33,7 +33,16 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 
 ## Screens
 
-- **Home:** month summary tiles, a spending chart with an in-card chart switcher, today's expenses, a manual-add button, and the mic button where supported. Settings and All expenses sit in a Liquid Glass toolbar above the large month title.
+- **Home:** month summary tiles, a spending chart with an in-card chart switcher, a recent expenses list, a manual-add button, and the mic button where supported. Settings and All expenses sit in a Liquid Glass toolbar above the large month title.
+- **Home's recent expenses** list the 3 most recent days that have expenses, newest first, so the list is rarely empty:
+  - Days come from this month, plus any days of this week that fall in last month. Future-dated expenses are hidden until their day (they still count in the tiles and chart).
+  - Every expense of those days is shown, with no row limit. If older days exist this month, a "See all N expenses" row opens All expenses.
+  - Day headings read "TODAY", "YESTERDAY", then "THU, NOV 26", each with that day's total.
+  - The heading names the period the shown days reach: TODAY if only today shows, THIS WEEK if every day is in this week, otherwise THIS MONTH. Its detail is the count and total of what's shown ("THIS WEEK · 5 EXPENSES · $133.48").
+  - Rows show their own currency. Totals count only the device currency, like the tiles, with a "+ €12.00" note when other currencies are left out.
+  - Tap a row to open expense detail. Swipe left to delete, with the Undo toast; if that empties a day, the list refills from older days.
+  - The chart's Week / Month / Year picker changes only the chart, never the list.
+  - Nothing this month (future-dated ones don't count): "THIS MONTH · 0 EXPENSES" and a dashed card: "Nothing in November yet. Expenses you add this month show up here. Say one, or tap + to type it." The chart shows empty bars, with no message of its own.
 - **Home variants:** no Apple Intelligence (manual only) and first launch (empty).
 - **Listening:** live transcript, waveform, example phrases, a finish button and "Type instead". Shown as a bottom sheet over Home; swiping it down stops listening and speech-to-text.
 - **Didn't catch that:** sheet after about 5 seconds of silence, with Try again and Type instead.

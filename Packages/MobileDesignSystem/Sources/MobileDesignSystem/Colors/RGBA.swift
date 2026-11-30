@@ -24,8 +24,8 @@ extension Color {
     /// A colour that resolves to `light` or `dark` from the current trait collection,
     /// so it follows light and dark mode everywhere SwiftUI and UIKit draw it.
     init(light: RGBA, dark: RGBA) {
-        let lightColor = light.uiColor
-        let darkColor = dark.uiColor
+        let lightColor: UIColor = light.uiColor
+        let darkColor: UIColor = dark.uiColor
         self.init(uiColor: UIColor { traits in
             traits.userInterfaceStyle == .dark ? darkColor : lightColor
         })

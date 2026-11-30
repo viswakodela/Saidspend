@@ -52,5 +52,5 @@ enum BrandFont: String, CaseIterable, Sendable {
 }
 
 enum MonoFont {
-    static let semiBold = "JetBrainsMono-SemiBold"
+    static let semiBold: String = "JetBrainsMono-SemiBold"
 }
