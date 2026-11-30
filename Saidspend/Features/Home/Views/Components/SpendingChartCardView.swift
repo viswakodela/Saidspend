@@ -64,7 +64,7 @@ struct SpendingChartCardView: View {
             }
         }
         .overlay {
-            if viewModel.hasLoaded && !hasSpending {
+            if viewModel.hasLoaded && !viewModel.hasAnyExpenses {
                 emptyMessage
             }
         }

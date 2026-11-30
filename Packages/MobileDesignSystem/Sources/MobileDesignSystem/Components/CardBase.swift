@@ -17,6 +17,8 @@ public struct CardBase<Content: View>: View {
         /// `inverseBackground`, dark in both light and dark mode. The Home chart card.
         /// Content is drawn in the dark colour scheme so text and native controls stay readable.
         case inverse
+        /// No fill, a dashed `tertiaryLabel` border. Empty states and hints.
+        case dashed
     }
 
     private let style: Style
@@ -49,6 +51,12 @@ public struct CardBase<Content: View>: View {
             content
                 .background(.inverseBackground, in: .rect(cornerRadius: cornerRadius))
                 .environment(\.colorScheme, .dark)
+        case .dashed:
+            content
+                .overlay {
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .strokeBorder(.tertiaryLabel, style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                }
         }
     }
 }
@@ -68,6 +76,11 @@ public struct CardBase<Content: View>: View {
         CardBase(style: .inverse, cornerRadius: 22) {
             Text(verbatim: "Inverse")
                 .textStyle(.body(color: .chartLabel))
+                .padding()
+        }
+        CardBase(style: .dashed, cornerRadius: 18) {
+            Text(verbatim: "Dashed")
+                .textStyle(.body())
                 .padding()
         }
     }

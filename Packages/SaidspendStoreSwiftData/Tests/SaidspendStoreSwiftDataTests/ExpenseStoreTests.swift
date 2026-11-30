@@ -382,4 +382,19 @@ struct ExpenseStoreTests {
         #expect(await first.next() == .categories)
         #expect(await second.next() == .categories)
     }
+
+    @Test("Has expenses is false until one is saved, at any date")
+    func hasExpenses() async throws {
+        let store = try await makeStore()
+        #expect(try await store.hasExpenses() == false)
+
+        let draft = ExpenseDraft(
+            amount: 5,
+            currencyCode: "USD",
+            date: try day(2024, 3, 1)
+        )
+        try await store.save(draft)
+
+        #expect(try await store.hasExpenses())
+    }
 }

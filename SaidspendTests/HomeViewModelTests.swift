@@ -81,7 +81,7 @@ struct HomeViewModelTests {
         #expect(viewModel.todayTotal == 10)
         #expect(viewModel.weekTotal == 15)
         #expect(viewModel.monthTotal == 35)
-        #expect(viewModel.todayExpenses.count == 1)
+        #expect(viewModel.recent.days.first?.expenses.count == 1)
         #expect(viewModel.bars.count == 30)
         #expect(viewModel.currentBarTotal == 10)
     }
@@ -105,7 +105,7 @@ struct HomeViewModelTests {
         try await save(12, on: .now, in: repositories)
 
         try await waitUntil { viewModel.todayTotal == 12 }
-        #expect(viewModel.todayExpenses.count == 1)
+        #expect(viewModel.recent.days.first?.expenses.count == 1)
     }
 
     @Test func dayChangeMovesHomeToToday() async throws {
@@ -165,5 +165,31 @@ struct HomeViewModelTests {
         }
         try await waitUntil { second.hasLoaded }
         #expect(second.bars.count == 12)
+    }
+
+    @Test func olderExpensesCountAsHistory() async throws {
+        let repositories = try await Repositories.inMemory()
+        let viewModel = makeViewModel(
+            repositories: repositories,
+            periods: HomePeriods(
+                now: try day(2026, 11, 28, hour: 15),
+                calendar: testCalendar
+            ),
+            defaults: try freshDefaults()
+        )
+        let task = Task {
+            await viewModel.onViewAppear()
+        }
+        defer {
+            task.cancel()
+        }
+        try await waitUntil { viewModel.hasLoaded }
+        #expect(!viewModel.hasAnyExpenses)
+
+        try await save(30, on: try day(2026, 9, 3), in: repositories)
+
+        try await waitUntil { viewModel.hasAnyExpenses }
+        #expect(viewModel.recent.isEmpty)
+        #expect(viewModel.monthTotal == 0)
     }
 }

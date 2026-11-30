@@ -11,6 +11,8 @@ public protocol ExpenseRepository: Sendable {
         categoryID: ExpenseCategory.ID?
     ) async throws -> [Expense]
     func allExpenses() async throws -> [Expense]
+    // Whether any expense has ever been saved, for first-launch states.
+    func hasExpenses() async throws -> Bool
 
     // MARK: Totals (calculated in the store)
 

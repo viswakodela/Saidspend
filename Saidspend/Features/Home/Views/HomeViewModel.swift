@@ -16,8 +16,9 @@ final class HomeViewModel {
     private(set) var weekTotal: Decimal = 0
     private(set) var monthTotal: Decimal = 0
     private(set) var bars: [SpendingBar] = []
-    private(set) var todayExpenses: [Expense] = []
+    private(set) var recent = RecentExpenses.empty
     private(set) var hasLoaded = false
+    private(set) var hasAnyExpenses = false
 
     let currencyCode: String
 
@@ -85,19 +86,26 @@ final class HomeViewModel {
         let expenses = repositories.expenses
         let code = currencyCode
         do {
-            async let today = expenses.expenses(in: periods.today)
+            async let anyExpenses = expenses.hasExpenses()
+            async let recentFetch = expenses.expenses(in: RecentExpenses.interval(for: periods))
             async let week = expenses.dailyTotals(in: periods.week, currencyCode: code)
             async let month = expenses.dailyTotals(in: periods.month, currencyCode: code)
             async let chart = expenses.dailyTotals(in: periods.interval(for: range), currencyCode: code)
 
-            let todayExpenses = try await today
+            let recentExpenses = try await recentFetch
+            let hasAnyExpenses = try await anyExpenses
             let weekTotals = try await week
             let monthTotals = try await month
             let chartTotals = try await chart
 
-            self.todayExpenses = todayExpenses
-            todayTotal = todayExpenses
-                .filter { $0.currencyCode == code }
+            self.hasAnyExpenses = hasAnyExpenses
+            recent = RecentExpenses.make(
+                from: recentExpenses,
+                periods: periods,
+                currencyCode: code
+            )
+            todayTotal = recentExpenses
+                .filter { $0.currencyCode == code && periods.today.contains($0.date) }
                 .reduce(Decimal.zero) { $0 + $1.amount }
             weekTotal = weekTotals.reduce(Decimal.zero) { $0 + $1.total }
             monthTotal = monthTotals.reduce(Decimal.zero) { $0 + $1.total }

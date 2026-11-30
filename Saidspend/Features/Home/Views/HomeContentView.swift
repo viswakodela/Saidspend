@@ -18,7 +18,7 @@ struct HomeContentView: View {
                     .padding(.top, 18)
                 SpendingChartCardView(viewModel: viewModel)
                     .padding(.top, 14)
-                TodayExpensesSectionView(viewModel: viewModel)
+                RecentExpensesSectionView(viewModel: viewModel)
                     .padding(.top, 18)
             }
             .padding(.horizontal, 20)

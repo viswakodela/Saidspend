@@ -38,6 +38,12 @@ extension SwiftDataStore: ExpenseRepository {
         try map(try allExpenseEntities())
     }
 
+    public func hasExpenses() async throws -> Bool {
+        var descriptor = FetchDescriptor<ExpenseEntity>()
+        descriptor.fetchLimit = 1
+        return try modelContext.fetchCount(descriptor) > 0
+    }
+
     public func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
         let calendar = Calendar.current
         let expenses = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }
