@@ -7,7 +7,8 @@ How screens, view models and their pieces are put together. Follow these for eve
 - Every SwiftUI view type ends in `View`: `HomeView`, `SummaryTilesView`, `ExpenseRowView`. Debug-only helper views too: `PreviewStoreView`.
 - A screen's state lives in `<Screen>ViewModel` (`HomeViewModel`), never `Model` or `Store`. The property that holds it is always `viewModel`.
 - One view per file, and the file is named after the type. Small pure helpers (`HomePeriods`, `SpendingBars`, `ChartRange`) get their own files too.
-- A feature's files live in `Features/<Feature>/`.
+- A feature's files live in `Features/<Feature>/`, sorted into `Views/` (the screen's views, with child views in `Views/Components/`), `Models/` (plain types and logic), `Navigation/` (its route enum) and `Previews/` (debug preview helpers).
+- **A view model sits next to its view**, in the same folder: `Views/HomeView.swift`, `Views/HomeContentView.swift`, `Views/HomeViewModel.swift`. Never a separate `ViewModels/` folder.
 
 ## View models
 
