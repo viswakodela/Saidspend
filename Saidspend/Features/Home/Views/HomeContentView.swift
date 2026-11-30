@@ -33,8 +33,45 @@ struct HomeContentView: View {
             }
             .ignoresSafeArea()
         }
+        .safeAreaInset(edge: .bottom) {
+            addExpenseBar
+                .padding(.horizontal, 20)
+                .padding(.bottom, 12)
+        }
+        .bottomSheet(item: $viewModel.addExpenseSheet) { sheet in
+            switch sheet {
+            case .manualEntry:
+                ManualEntryView()
+            case .voice:
+                ContentUnavailableView(
+                    String(localized: .homeVoiceComingSoon),
+                    systemImage: "mic"
+                )
+            }
+        }
         .task(id: viewModel.range) {
             await viewModel.onViewAppear()
+        }
+    }
+
+    @ViewBuilder
+    private var addExpenseBar: some View {
+        if viewModel.isVoiceAvailable {
+            HStack(spacing: 10) {
+                GlassIconButton(
+                    systemName: "plus",
+                    accessibilityLabel: String(localized: .homeAddManually)
+                ) {
+                    viewModel.addManuallyTapped()
+                }
+                VoiceEntryBarView {
+                    viewModel.sayExpenseTapped()
+                }
+            }
+        } else {
+            PrimaryButton(String(localized: .homeAddExpense), systemName: "plus") {
+                viewModel.addManuallyTapped()
+            }
         }
     }
 

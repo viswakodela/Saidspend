@@ -15,6 +15,8 @@ This file is the single source of truth for AI coding tools. `CLAUDE.md` only po
 | [docs/DECISIONS.md](docs/DECISIONS.md) | What was decided and why. Check here before changing direction |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Design gaps still to settle, grouped by screen. Check the screen's section before building it |
 
+The [design canvas](https://claude.ai/artifact/Eui8kysapj6oq6eT3TfQk7) holds every screen. Read a screen's artboard (`project/<Screen>.dc.html`) before building or changing it, and match it.
+
 If code and docs disagree, ask. Do not silently pick one.
 
 ## Stack

@@ -1,0 +1,85 @@
+import Foundation
+import SaidspendRepository
+
+@Observable
+final class ManualEntryViewModel {
+    var draft: ExpenseDraft
+    // What the amount field shows. AmountInputFormatter has already cleaned it to
+    // digits and the locale's decimal separator; this turns it into the draft's Decimal.
+    var amountText: String = "" {
+        didSet {
+            draft.amount = Decimal(string: amountText, locale: Locale.current)
+        }
+    }
+    private(set) var categories: [ExpenseCategory] = []
+    private(set) var isSaving: Bool = false
+
+    private var originalDraft: ExpenseDraft
+    private let repositories: Repositories
+
+    init(
+        repositories: Repositories,
+        draft: ExpenseDraft = ExpenseDraft()
+    ) {
+        self.repositories = repositories
+        self.draft = draft
+        originalDraft = draft
+    }
+
+    // True once anything differs from how the sheet opened, so swiping it
+    // down asks before throwing the entry away.
+    var hasChanges: Bool {
+        draft != originalDraft
+    }
+
+    var canSave: Bool {
+        draft.isComplete && !isSaving
+    }
+
+    var currencySymbol: String {
+        currencyFormatter.currencySymbol
+    }
+
+    var currencyFractionDigits: Int {
+        currencyFormatter.maximumFractionDigits
+    }
+
+    private var currencyFormatter: NumberFormatter {
+        let formatter: NumberFormatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = draft.currencyCode
+        return formatter
+    }
+
+    // Loads the category list and starts the draft on Other.
+    func onViewAppear() async {
+        do {
+            categories = try await repositories.categories.categories()
+            if draft.categoryID == nil {
+                let otherID: ExpenseCategory.ID? = categories.first(where: \.isOther)?.id
+                draft.categoryID = otherID
+                originalDraft.categoryID = otherID
+            }
+        } catch {
+            assertionFailure("Couldn't load categories: \(error)")
+        }
+    }
+
+    // Returns true once the expense is stored, so the view can dismiss.
+    func save() async -> Bool {
+        guard canSave else {
+            return false
+        }
+        isSaving = true
+        defer {
+            isSaving = false
+        }
+        do {
+            try await repositories.expenses.save(draft)
+            return true
+        } catch {
+            assertionFailure("Couldn't save expense: \(error)")
+            return false
+        }
+    }
+}

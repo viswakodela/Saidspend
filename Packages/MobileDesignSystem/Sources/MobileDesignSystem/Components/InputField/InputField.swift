@@ -1,0 +1,114 @@
+import SwiftUI
+
+/// A text field in one of the design system's input styles. The style only sets the look;
+/// pass a `TextInputFormatter` to clean what gets typed or pasted.
+///
+/// ```swift
+/// InputField(
+///     style: .amount(currencySymbol: "$"),
+///     formatter: AmountInputFormatter(fractionDigits: 2),
+///     text: $amountText
+/// )
+/// InputField(style: .row(label: "What", placeholder: "Optional"), text: $title)
+/// ```
+public struct InputField: View {
+    public enum Style: Sendable {
+        /// A big `extraLargeTitle` amount after the currency symbol, over a 2 pt underline,
+        /// with the decimal keypad. Pair it with `AmountInputFormatter`.
+        case amount(currencySymbol: String, placeholder: String = "0")
+        /// A `body` label on the left and the value on the right, as in a form card row.
+        case row(label: String, placeholder: String)
+    }
+
+    private let style: Style
+    private let formatter: (any TextInputFormatter)?
+    @Binding private var text: String
+
+    public init(
+        style: Style,
+        formatter: (any TextInputFormatter)? = nil,
+        text: Binding<String>
+    ) {
+        self.style = style
+        self.formatter = formatter
+        _text = text
+    }
+
+    public var body: some View {
+        field
+            .onChange(of: text) { _, newValue in
+                guard let formatter else {
+                    return
+                }
+                let formatted: String = formatter.format(newValue)
+                if formatted != newValue {
+                    text = formatted
+                }
+            }
+    }
+
+    @ViewBuilder
+    private var field: some View {
+        switch style {
+        case let .amount(currencySymbol, placeholder):
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: currencySymbol)
+                    .textStyle(.largeTitle(color: .secondaryLabel))
+                    .accessibilityHidden(true)
+                TextField(placeholder, text: $text)
+                    .keyboardType(.decimalPad)
+                    .textStyle(.extraLargeTitle())
+            }
+            .padding(.bottom, 6)
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(.label)
+                    .frame(height: 2)
+            }
+        case let .row(label, placeholder):
+            HStack(spacing: 12) {
+                Text(verbatim: label)
+                    .textStyle(.body())
+                TextField(placeholder, text: $text)
+                    .textStyle(.body())
+                    .multilineTextAlignment(.trailing)
+                    .accessibilityLabel(label)
+            }
+        }
+    }
+}
+
+#Preview("Light") {
+    @Previewable @State var amount: String = ""
+    @Previewable @State var title: String = ""
+    VStack(spacing: 24) {
+        InputField(
+            style: .amount(currencySymbol: "$"),
+            formatter: AmountInputFormatter(),
+            text: $amount
+        )
+        InputField(style: .row(label: "What", placeholder: "Optional"), text: $title)
+            .padding()
+            .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
+    }
+    .padding()
+    .background(Color.systemBackground)
+}
+
+#Preview("Dark") {
+    @Previewable @State var amount: String = "18.75"
+    @Previewable @State var title: String = "Taxi home"
+    VStack(spacing: 24) {
+        InputField(
+            style: .amount(currencySymbol: "$"),
+            formatter: AmountInputFormatter(),
+            text: $amount
+        )
+        InputField(style: .row(label: "What", placeholder: "Optional"), text: $title)
+            .padding()
+            .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
+    }
+    .padding()
+    .background(Color.systemBackground)
+    .preferredColorScheme(.dark)
+}
