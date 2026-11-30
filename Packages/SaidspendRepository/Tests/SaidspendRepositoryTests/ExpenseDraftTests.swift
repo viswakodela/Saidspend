@@ -10,7 +10,7 @@ struct ExpenseDraftTests {
         #expect(draft.amount == nil)
         #expect(draft.categoryID == nil)
         #expect(draft.source == .manual)
-        #expect(draft.missingFields == [.amount])
+        #expect(draft.missingFields == [.amount, .title])
         #expect(!draft.isComplete)
     }
 
@@ -20,10 +20,16 @@ struct ExpenseDraftTests {
         #expect(draft.missingFields == [.amount])
     }
 
-    @Test("An amount is all a draft needs")
-    func amountIsEnough() {
-        let draft: ExpenseDraft = ExpenseDraft(amount: Decimal(string: "0.01"))
+    @Test("An amount and a title are all a draft needs")
+    func amountAndTitleAreEnough() {
+        let draft: ExpenseDraft = ExpenseDraft(title: "Coffee", amount: Decimal(string: "0.01"))
         #expect(draft.isComplete)
+    }
+
+    @Test("An amount without a title is missing the title")
+    func amountNeedsTitle() {
+        let draft: ExpenseDraft = ExpenseDraft(title: "  ", amount: Decimal(12))
+        #expect(draft.missingFields == [.title])
     }
 
     @Test("Editing starts from the saved expense's values")

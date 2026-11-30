@@ -38,7 +38,7 @@ struct HomeContentView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
         }
-        .bottomSheet(item: $viewModel.addExpenseSheet, height: .content) { sheet in
+        .bottomSheet(item: $viewModel.addExpenseSheet) { sheet in
             switch sheet {
             case .manualEntry:
                 ManualEntryView()

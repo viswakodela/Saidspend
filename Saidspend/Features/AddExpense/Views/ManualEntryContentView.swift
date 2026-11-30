@@ -6,6 +6,7 @@ import SwiftUI
 struct ManualEntryContentView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ManualEntryViewModel
+    @State private var isConfirmingDiscard: Bool = false
 
     init(repositories: Repositories) {
         _viewModel = State(initialValue: ManualEntryViewModel(repositories: repositories))
@@ -27,6 +28,20 @@ struct ManualEntryContentView: View {
                 .padding(.horizontal, 16)
             Spacer(minLength: 24)
             saveButton
+        }
+        .blocksDismiss(viewModel.hasChanges) {
+            isConfirmingDiscard = true
+        }
+        .alert(
+            String(localized: .manualEntryDiscardTitle),
+            isPresented: $isConfirmingDiscard
+        ) {
+            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
+            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+                dismiss()
+            }
+        } message: {
+            Text(.manualEntryDiscardMessage)
         }
         .task {
             await viewModel.onViewAppear()
@@ -57,7 +72,7 @@ struct ManualEntryContentView: View {
                 InputField(
                     style: .row(
                         label: String(localized: .manualEntryWhat),
-                        placeholder: String(localized: .manualEntryOptional)
+                        placeholder: String(localized: .manualEntryRequired)
                     ),
                     text: $viewModel.draft.title
                 )
@@ -127,21 +142,25 @@ struct ManualEntryContentView: View {
 
     private var saveButton: some View {
         PrimaryButton(String(localized: .manualEntrySave)) {
-            Task {
-                if await viewModel.save() {
-                    dismiss()
-                }
-            }
+            save()
         }
         .disabled(!viewModel.canSave)
         .padding(.bottom, 8)
+    }
+
+    private func save() {
+        Task {
+            if await viewModel.save() {
+                dismiss()
+            }
+        }
     }
 }
 
 #Preview("Light") {
     PreviewStoreView {
         Color.systemBackground
-            .bottomSheet(isPresented: .constant(true), height: .content) {
+            .bottomSheet(isPresented: .constant(true)) {
                 ManualEntryView()
             }
     }
@@ -150,7 +169,7 @@ struct ManualEntryContentView: View {
 #Preview("Dark") {
     PreviewStoreView {
         Color.systemBackground
-            .bottomSheet(isPresented: .constant(true), height: .content) {
+            .bottomSheet(isPresented: .constant(true)) {
                 ManualEntryView()
             }
     }

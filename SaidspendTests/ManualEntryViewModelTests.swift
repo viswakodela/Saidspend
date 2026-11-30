@@ -19,7 +19,6 @@ struct ManualEntryViewModelTests {
         let separator: String = Locale.current.decimalSeparator ?? "."
         viewModel.amountText = "18" + separator + "75"
         #expect(viewModel.draft.amount == Decimal(string: "18.75"))
-        #expect(viewModel.canSave)
     }
 
     @Test func emptyAmountCannotBeSaved() async throws {
@@ -40,5 +39,46 @@ struct ManualEntryViewModelTests {
     @Test func dollarsAllowTwoDecimalPlaces() async throws {
         let viewModel: ManualEntryViewModel = try await makeViewModel()
         #expect(viewModel.currencyFractionDigits == 2)
+    }
+
+    @Test func opensWithoutChanges() async throws {
+        let viewModel: ManualEntryViewModel = try await makeViewModel()
+        await viewModel.onViewAppear()
+        #expect(!viewModel.hasChanges)
+    }
+
+    @Test func typingInAnyFieldCountsAsAChange() async throws {
+        let viewModel: ManualEntryViewModel = try await makeViewModel()
+        await viewModel.onViewAppear()
+        viewModel.draft.place = "City Cab"
+        #expect(viewModel.hasChanges)
+    }
+
+    @Test func clearingTheFieldAgainRemovesTheChange() async throws {
+        let viewModel: ManualEntryViewModel = try await makeViewModel()
+        await viewModel.onViewAppear()
+        viewModel.amountText = "4"
+        viewModel.amountText = ""
+        #expect(!viewModel.hasChanges)
+    }
+
+    @Test func amountAndWhatTogetherCanBeSaved() async throws {
+        let viewModel: ManualEntryViewModel = try await makeViewModel()
+        viewModel.amountText = "12"
+        viewModel.draft.title = "Taxi home"
+        #expect(viewModel.canSave)
+    }
+
+    @Test func amountWithoutWhatCannotBeSaved() async throws {
+        let viewModel: ManualEntryViewModel = try await makeViewModel()
+        viewModel.amountText = "12"
+        viewModel.draft.place = "City Cab"
+        #expect(!viewModel.canSave)
+    }
+
+    @Test func whatWithoutAmountCannotBeSaved() async throws {
+        let viewModel: ManualEntryViewModel = try await makeViewModel()
+        viewModel.draft.title = "Taxi home"
+        #expect(!viewModel.canSave)
     }
 }

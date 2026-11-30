@@ -11,11 +11,22 @@ Saidspend is a native iOS expense tracker in Swift and SwiftUI. Its main feature
 3. The on-device model turns the transcript into a structured expense: **what** (a short title), **amount**, **where** (plain-text place or merchant), **date** and **category**. The user can also add **notes**.
 4. Dates: an exact date ("November 3") or a relative one ("yesterday", "on Tuesday", "last Friday") is resolved against today in the user's time zone. No date spoken means today.
 5. The app **always** shows a confirm card before saving. It shows every parsed field, lets the user edit any of them, and shows where the date came from (for example "from 'on Tuesday'"). Nothing is saved until the user taps Save. The user can also discard.
-6. If a required detail such as the amount is missing, the confirm card highlights the empty field and asks the user to type it. The app never speaks back.
+6. If a required detail (the amount or what) is missing, the confirm card highlights the empty field and asks the user to type it. The app never speaks back.
 
 ## Manual entry
 
 Always available and the default way to add an expense. A form with amount, what, where, date (Today, Yesterday, or a date picker), category and notes.
+
+Required fields, the same for manual entry, the voice confirm card and edit:
+
+- **Amount** (more than zero) and **what** are both required. One without the other can't be saved, so Save stays disabled until both are filled in. What's placeholder reads "Required".
+- **Date** and **category** are required but always have a value: date starts as today and category as Other.
+- **Where** and **notes** are optional. Their placeholders read "Optional".
+
+Leaving the sheet:
+
+- Swiping the sheet down closes it while nothing has been entered.
+- Once anything differs from how the sheet opened, swiping down keeps it open and asks "Discard this expense?" with Discard and Keep Editing.
 
 ## Device support
 

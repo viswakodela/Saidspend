@@ -6,8 +6,9 @@ import Foundation
 // expense: the manual entry form, the voice confirm card (filled in from
 // what the user said), and the edit screen (started from a saved expense
 // with `init(editing:)`). Unlike `Expense`, fields can be empty here.
-// `missingFields` says what still has to be filled in before saving, which
-// today is only an amount above zero.
+// `missingFields` says what still has to be filled in before saving: an
+// amount above zero and a title (What). Where, notes are optional; date and
+// category always have a value.
 //
 // Nothing is stored until the draft is passed to `ExpenseRepository.save(_:)`
 // or `update(_:with:)`, which turn it into a saved `Expense`. Discarding a
@@ -15,6 +16,7 @@ import Foundation
 public struct ExpenseDraft: Sendable, Hashable {
     public enum Field: String, CaseIterable, Sendable, Hashable {
         case amount
+        case title
     }
 
     public var title: String
@@ -67,6 +69,9 @@ public struct ExpenseDraft: Sendable, Hashable {
         var missing: Set<Field> = []
         if (amount ?? 0) <= 0 {
             missing.insert(.amount)
+        }
+        if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            missing.insert(.title)
         }
         return missing
     }

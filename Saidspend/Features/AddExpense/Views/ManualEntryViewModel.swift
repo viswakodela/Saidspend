@@ -14,6 +14,7 @@ final class ManualEntryViewModel {
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
+    private var originalDraft: ExpenseDraft
     private let repositories: Repositories
 
     init(
@@ -22,6 +23,13 @@ final class ManualEntryViewModel {
     ) {
         self.repositories = repositories
         self.draft = draft
+        originalDraft = draft
+    }
+
+    // True once anything differs from how the sheet opened, so swiping it
+    // down asks before throwing the entry away.
+    var hasChanges: Bool {
+        draft != originalDraft
     }
 
     var canSave: Bool {
@@ -48,7 +56,9 @@ final class ManualEntryViewModel {
         do {
             categories = try await repositories.categories.categories()
             if draft.categoryID == nil {
-                draft.categoryID = categories.first(where: \.isOther)?.id
+                let otherID: ExpenseCategory.ID? = categories.first(where: \.isOther)?.id
+                draft.categoryID = otherID
+                originalDraft.categoryID = otherID
             }
         } catch {
             assertionFailure("Couldn't load categories: \(error)")

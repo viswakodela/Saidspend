@@ -44,11 +44,20 @@ struct ExpenseStoreTests {
         #expect(try await store.allExpenses().isEmpty)
     }
 
+    @Test("A draft without a title can't be saved")
+    func draftNeedsTitle() async throws {
+        let store: SwiftDataStore = try await makeStore()
+        await #expect(throws: RepositoryError.incompleteDraft(missing: [.title])) {
+            try await store.save(ExpenseDraft(amount: 5))
+        }
+        #expect(try await store.allExpenses().isEmpty)
+    }
+
     @Test("A draft with no category, or a category that's gone, is saved as Other")
     func missingCategoryBecomesOther() async throws {
         let store: SwiftDataStore = try await makeStore()
-        let noCategory: Expense = try await store.save(ExpenseDraft(amount: 5))
-        let goneCategory: Expense = try await store.save(ExpenseDraft(amount: 5, categoryID: UUID()))
+        let noCategory: Expense = try await store.save(ExpenseDraft(title: "Test", amount: 5))
+        let goneCategory: Expense = try await store.save(ExpenseDraft(title: "Test", amount: 5, categoryID: UUID()))
 
         #expect(noCategory.category.isOther)
         #expect(goneCategory.category.isOther)
@@ -58,7 +67,7 @@ struct ExpenseStoreTests {
     func amountIsExact(text: String) async throws {
         let store: SwiftDataStore = try await makeStore()
         let amount: Decimal = try #require(Decimal(string: text))
-        let saved: Expense = try await store.save(ExpenseDraft(amount: amount))
+        let saved: Expense = try await store.save(ExpenseDraft(title: "Test", amount: amount))
         #expect(try await store.expense(id: saved.id)?.amount == amount)
     }
 
@@ -79,6 +88,7 @@ struct ExpenseStoreTests {
         let store: SwiftDataStore = try await makeStore()
         let saved: Expense = try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: 5,
                 date: try day(2026, 11, 3, hour: 15)
             )
@@ -113,7 +123,7 @@ struct ExpenseStoreTests {
     func unknownExpense() async throws {
         let store: SwiftDataStore = try await makeStore()
         await #expect(throws: RepositoryError.notFound) {
-            try await store.update(UUID(), with: ExpenseDraft(amount: 1))
+            try await store.update(UUID(), with: ExpenseDraft(title: "Test", amount: 1))
         }
         await #expect(throws: RepositoryError.notFound) {
             try await store.delete(UUID())
@@ -145,7 +155,7 @@ struct ExpenseStoreTests {
     func deleteAll() async throws {
         let store: SwiftDataStore = try await makeStore()
         try await store.createCategory(name: "Pets", symbolName: "pawprint")
-        try await store.save(ExpenseDraft(amount: 1))
+        try await store.save(ExpenseDraft(title: "Test", amount: 1))
 
         try await store.deleteAll()
 
@@ -247,6 +257,7 @@ struct ExpenseStoreTests {
         let store: SwiftDataStore = try await makeStore()
         try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: Decimal(string: "0.1"),
                 currencyCode: "USD",
                 date: day(2026, 11, 3, hour: 9)
@@ -254,6 +265,7 @@ struct ExpenseStoreTests {
         )
         try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: Decimal(string: "0.2"),
                 currencyCode: "USD",
                 date: day(2026, 11, 3, hour: 20)
@@ -261,6 +273,7 @@ struct ExpenseStoreTests {
         )
         try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: 10,
                 currencyCode: "USD",
                 date: day(2026, 11, 1)
@@ -268,6 +281,7 @@ struct ExpenseStoreTests {
         )
         try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: 99,
                 currencyCode: "EUR",
                 date: day(2026, 11, 3)
@@ -289,6 +303,7 @@ struct ExpenseStoreTests {
         let food: ExpenseCategory = try await store.category(.foodAndDining)
         try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: 30,
                 currencyCode: "USD",
                 date: day(2026, 11, 2),
@@ -297,6 +312,7 @@ struct ExpenseStoreTests {
         )
         try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: 20,
                 currencyCode: "USD",
                 date: day(2026, 11, 3),
@@ -305,6 +321,7 @@ struct ExpenseStoreTests {
         )
         try await store.save(
             ExpenseDraft(
+                title: "Test",
                 amount: 5,
                 currencyCode: "USD",
                 date: day(2026, 11, 4)
@@ -333,16 +350,19 @@ struct ExpenseStoreTests {
         )
 
         let sameAgain: ExpenseDraft = ExpenseDraft(
+            title: "Test",
             amount: 42.5,
             currencyCode: "USD",
             place: "sakura sushi "
         )
         let differentAmount: ExpenseDraft = ExpenseDraft(
+            title: "Test",
             amount: 40,
             currencyCode: "USD",
             place: "Sakura Sushi"
         )
         let differentPlace: ExpenseDraft = ExpenseDraft(
+            title: "Test",
             amount: 42.5,
             currencyCode: "USD",
             place: "Ramen Bar"
@@ -351,7 +371,7 @@ struct ExpenseStoreTests {
         #expect(try await store.possibleDuplicates(of: sameAgain).map(\.id) == [first.id])
         #expect(try await store.possibleDuplicates(of: differentAmount).isEmpty)
         #expect(try await store.possibleDuplicates(of: differentPlace).isEmpty)
-        #expect(try await store.possibleDuplicates(of: ExpenseDraft(place: "Sakura Sushi")).isEmpty)
+        #expect(try await store.possibleDuplicates(of: ExpenseDraft(title: "Test", place: "Sakura Sushi")).isEmpty)
     }
 
     // MARK: Change stream
@@ -361,10 +381,10 @@ struct ExpenseStoreTests {
         let store: SwiftDataStore = try await makeStore()
         var changes: AsyncStream<StoreChange>.Iterator = store.changes().makeAsyncIterator()
 
-        let saved: Expense = try await store.save(ExpenseDraft(amount: 5))
+        let saved: Expense = try await store.save(ExpenseDraft(title: "Test", amount: 5))
         #expect(await changes.next() == .expenses)
 
-        try await store.update(saved.id, with: ExpenseDraft(amount: 6))
+        try await store.update(saved.id, with: ExpenseDraft(title: "Test", amount: 6))
         #expect(await changes.next() == .expenses)
 
         try await store.delete(saved.id)
@@ -389,6 +409,7 @@ struct ExpenseStoreTests {
         #expect(try await store.hasExpenses() == false)
 
         let draft: ExpenseDraft = ExpenseDraft(
+            title: "Test",
             amount: 5,
             currencyCode: "USD",
             date: try day(2024, 3, 1)
