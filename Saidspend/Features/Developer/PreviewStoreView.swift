@@ -6,7 +6,7 @@ import SwiftUI
 // SampleData, and injects it the same way SaidspendApp does. The store is
 // built in `.task` because creating and seeding it is async.
 struct PreviewStoreView<Content: View>: View {
-    var sampleData = true
+    var sampleData: Bool = true
     @ViewBuilder var content: () -> Content
 
     @State private var repositories: Repositories?
@@ -24,7 +24,7 @@ struct PreviewStoreView<Content: View>: View {
         .task {
             DesignSystem.registerFonts()
             do {
-                let store = try await Repositories.inMemory()
+                let store: Repositories = try await Repositories.inMemory()
                 if sampleData {
                     try await SampleData.seed(into: store)
                 }

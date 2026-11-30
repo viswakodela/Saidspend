@@ -41,8 +41,8 @@ struct SpendingChartCardView: View {
     }
 
     private var bars: some View {
-        let maxTotal = max(viewModel.bars.map(\.total.doubleValue).max() ?? 0, 1)
-        let sliver = maxTotal * 0.035
+        let maxTotal: Double = max(viewModel.bars.map(\.total.doubleValue).max() ?? 0, 1)
+        let sliver: Double = maxTotal * 0.035
         return Chart(viewModel.bars) { bar in
             BarMark(
                 x: .value(String(localized: .homeChartAxisDate), bar.start, unit: range.barUnit),
@@ -75,7 +75,7 @@ struct SpendingChartCardView: View {
     }
 
     private var currentTag: some View {
-        let label = range == .year
+        let label: String = range == .year
             ? viewModel.periods.now.formatted(.dateTime.month(.abbreviated))
             : String(localized: .homeChartTagToday)
         return AccentTag(String(localized: .homeChartTag(label, viewModel.currentBarTotal.currency(viewModel.currencyCode))))

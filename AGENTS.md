@@ -142,6 +142,7 @@ The Foundation Models and speech paths only work on a real device or a simulator
   ```
 - Short single-expression closures passed as an argument can stay inline, for example `.filter { $0.isBuiltIn }` or `.map(\.name)`. So can short unlabeled values such as `day(2026, 11, 3)` or `Schema.Version(1, 0, 0)`.
 - Long array literals put one element per line.
+- Always write the type on a variable or constant, even when Swift could infer it: `let slotStart: Date = start`, `var bars: [SpendingBar] = []`, `private(set) var hasLoaded: Bool = false`. This covers stored properties, locals, `async let` and tuple bindings. `if let` / `guard let` unwrapping is the exception.
 - Never force unwrap: no `!` on optionals, no `try!`, no `as!`. Unwrap with `guard let` or `if let`, or give a default with `??`. In tests, use `try #require(...)`.
 - Comments: no comment on every property, method or enum case. Put one short block above a type when it uses something unfamiliar (a lock, `AsyncStream`, an actor) or its purpose isn't obvious, saying what it does and why.
 

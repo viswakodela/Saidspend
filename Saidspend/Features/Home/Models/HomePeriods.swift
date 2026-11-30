@@ -42,7 +42,7 @@ struct HomePeriods: Hashable {
         if let interval = calendar.dateInterval(of: component, for: now) {
             return interval
         }
-        let start = calendar.startOfDay(for: now)
+        let start: Date = calendar.startOfDay(for: now)
         return DateInterval(start: start, duration: 24 * 60 * 60)
     }
 }

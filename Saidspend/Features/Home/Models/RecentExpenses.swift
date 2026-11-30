@@ -42,7 +42,7 @@ struct RecentExpenses: Hashable {
         days.isEmpty
     }
 
-    static let empty = RecentExpenses(
+    static let empty: RecentExpenses = RecentExpenses(
         scope: .month,
         days: [],
         total: 0,
@@ -65,16 +65,16 @@ struct RecentExpenses: Hashable {
         currencyCode: String,
         dayLimit: Int = 3
     ) -> RecentExpenses {
-        let calendar = periods.calendar
-        let interval = interval(for: periods)
-        let inRange = expenses.filter { $0.date >= interval.start && $0.date < interval.end }
-        let byDay = Dictionary(grouping: inRange) { calendar.startOfDay(for: $0.date) }
-        let days = byDay.keys
+        let calendar: Calendar = periods.calendar
+        let interval: DateInterval = interval(for: periods)
+        let inRange: [Expense] = expenses.filter { $0.date >= interval.start && $0.date < interval.end }
+        let byDay: [Date: [Expense]] = Dictionary(grouping: inRange) { calendar.startOfDay(for: $0.date) }
+        let days: [Day] = byDay.keys
             .sorted(by: >)
             .prefix(dayLimit)
             .map { date in
-                let dayExpenses = (byDay[date] ?? []).sorted { $0.createdAt > $1.createdAt }
-                let (total, others) = sums(of: dayExpenses, currencyCode: currencyCode)
+                let dayExpenses: [Expense] = (byDay[date] ?? []).sorted { $0.createdAt > $1.createdAt }
+                let (total, others): (Decimal, [String: Decimal]) = sums(of: dayExpenses, currencyCode: currencyCode)
                 return Day(
                     date: date,
                     expenses: dayExpenses,
@@ -82,7 +82,7 @@ struct RecentExpenses: Hashable {
                     otherCurrencies: others
                 )
             }
-        let (total, others) = sums(
+        let (total, others): (Decimal, [String: Decimal]) = sums(
             of: days.flatMap(\.expenses),
             currencyCode: currencyCode
         )
@@ -112,7 +112,7 @@ struct RecentExpenses: Hashable {
         of expenses: [Expense],
         currencyCode: String
     ) -> (Decimal, [String: Decimal]) {
-        var total = Decimal.zero
+        var total: Decimal = Decimal.zero
         var others: [String: Decimal] = [:]
         for expense in expenses {
             if expense.currencyCode == currencyCode {

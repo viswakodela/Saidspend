@@ -17,7 +17,7 @@ struct HomeViewModelPreviewView<Content: View>: View {
             }
         }
         .task {
-            let viewModel = HomeViewModel(
+            let viewModel: HomeViewModel = HomeViewModel(
                 repositories: repositories,
                 defaults: UserDefaults(suiteName: "preview") ?? .standard
             )

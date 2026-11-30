@@ -5,7 +5,7 @@ import Testing
 
 @Suite("Recent expenses", .tags(.home))
 struct RecentExpensesTests {
-    private let category = ExpenseCategory(
+    private let category: ExpenseCategory = ExpenseCategory(
         name: "Other",
         symbolName: "square.grid.2x2",
         sortOrder: 0
@@ -45,7 +45,7 @@ struct RecentExpensesTests {
     }
 
     @Test func todayComesFirstThenEarlierDaysUpToThree() throws {
-        let result = recent(
+        let result: RecentExpenses = recent(
             [
                 expense(9, on: try day(2026, 11, 28)),
                 expense(64, on: try day(2026, 11, 28)),
@@ -70,7 +70,7 @@ struct RecentExpensesTests {
     }
 
     @Test func onlyTodayIsTheTodayScope() throws {
-        let result = recent(
+        let result: RecentExpenses = recent(
             [expense(9, on: try day(2026, 11, 28))],
             periods: try saturday()
         )
@@ -80,7 +80,7 @@ struct RecentExpensesTests {
     }
 
     @Test func daysBeforeThisWeekMakeItTheMonthScope() throws {
-        let result = recent(
+        let result: RecentExpenses = recent(
             [
                 expense(64, on: try day(2026, 11, 20)),
                 expense(46, on: try day(2026, 11, 18)),
@@ -93,7 +93,7 @@ struct RecentExpensesTests {
     }
 
     @Test func futureDatesAreLeftOut() throws {
-        let result = recent(
+        let result: RecentExpenses = recent(
             [
                 expense(1200, on: try day(2026, 11, 30)),
                 expense(9, on: try day(2026, 11, 26)),
@@ -106,7 +106,7 @@ struct RecentExpensesTests {
     }
 
     @Test func onlyFutureExpensesLeaveTheListEmpty() throws {
-        let result = recent(
+        let result: RecentExpenses = recent(
             [expense(1200, on: try day(2026, 11, 30))],
             periods: try saturday()
         )
@@ -117,11 +117,11 @@ struct RecentExpensesTests {
 
     @Test func thisWeeksDaysInLastMonthAreIncluded() throws {
         // Tuesday 1 December 2026; the week started Monday 30 November.
-        let periods = HomePeriods(
+        let periods: HomePeriods = HomePeriods(
             now: try day(2026, 12, 1, hour: 9),
             calendar: testCalendar
         )
-        let result = recent(
+        let result: RecentExpenses = recent(
             [
                 expense(30, on: try day(2026, 11, 30)),
                 expense(99, on: try day(2026, 11, 29)),
@@ -134,7 +134,7 @@ struct RecentExpensesTests {
     }
 
     @Test func otherCurrenciesAreKeptOutOfTheTotal() throws {
-        let result = recent(
+        let result: RecentExpenses = recent(
             [
                 expense(64, on: try day(2026, 11, 24)),
                 expense(12, on: try day(2026, 11, 24), currencyCode: "EUR"),

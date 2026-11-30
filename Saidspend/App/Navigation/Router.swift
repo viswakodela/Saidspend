@@ -5,7 +5,7 @@ import SwiftUI
 // use NavigationLink.
 @Observable
 final class Router {
-    var path = NavigationPath()
+    var path: NavigationPath = NavigationPath()
 
     func popToRoot() {
         path = NavigationPath()

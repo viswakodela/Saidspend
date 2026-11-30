@@ -13,7 +13,7 @@ struct SpendingBarsTests {
     }
 
     @Test func monthHasOneBarPerDay() throws {
-        let bars = SpendingBars.make(
+        let bars: [SpendingBar] = SpendingBars.make(
             range: .month,
             periods: try periods(),
             dailyTotals: []
@@ -24,12 +24,12 @@ struct SpendingBarsTests {
     }
 
     @Test func weekHasSevenBarsAndYearHasTwelve() throws {
-        let week = SpendingBars.make(
+        let week: [SpendingBar] = SpendingBars.make(
             range: .week,
             periods: try periods(),
             dailyTotals: []
         )
-        let year = SpendingBars.make(
+        let year: [SpendingBar] = SpendingBars.make(
             range: .year,
             periods: try periods(),
             dailyTotals: []
@@ -40,7 +40,7 @@ struct SpendingBarsTests {
     }
 
     @Test func todayIsCurrentAndLaterDaysAreFuture() throws {
-        let bars = SpendingBars.make(
+        let bars: [SpendingBar] = SpendingBars.make(
             range: .month,
             periods: try periods(),
             dailyTotals: []
@@ -54,11 +54,11 @@ struct SpendingBarsTests {
     }
 
     @Test func totalsLandOnTheirDay() throws {
-        let totals = [
+        let totals: [DailyTotal] = [
             DailyTotal(day: try day(2026, 11, 3, hour: 0), total: 12.5),
             DailyTotal(day: try day(2026, 11, 28, hour: 0), total: 92.33),
         ]
-        let bars = SpendingBars.make(
+        let bars: [SpendingBar] = SpendingBars.make(
             range: .month,
             periods: try periods(),
             dailyTotals: totals
@@ -70,12 +70,12 @@ struct SpendingBarsTests {
     }
 
     @Test func yearAddsDaysUpIntoMonths() throws {
-        let totals = [
+        let totals: [DailyTotal] = [
             DailyTotal(day: try day(2026, 3, 2, hour: 0), total: 10),
             DailyTotal(day: try day(2026, 3, 30, hour: 0), total: 15),
             DailyTotal(day: try day(2026, 11, 1, hour: 0), total: 7),
         ]
-        let bars = SpendingBars.make(
+        let bars: [SpendingBar] = SpendingBars.make(
             range: .year,
             periods: try periods(),
             dailyTotals: totals

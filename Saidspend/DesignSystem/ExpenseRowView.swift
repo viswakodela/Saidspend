@@ -26,7 +26,7 @@ struct ExpenseRowView: View {
 
 #if DEBUG
 #Preview {
-    let category = ExpenseCategory(
+    let category: ExpenseCategory = ExpenseCategory(
         name: BuiltInCategory.foodAndDining.name,
         symbolName: BuiltInCategory.foodAndDining.symbolName,
         sortOrder: 0,

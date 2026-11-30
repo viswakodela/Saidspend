@@ -16,9 +16,9 @@ final class HomeViewModel {
     private(set) var weekTotal: Decimal = 0
     private(set) var monthTotal: Decimal = 0
     private(set) var bars: [SpendingBar] = []
-    private(set) var recent = RecentExpenses.empty
-    private(set) var hasLoaded = false
-    private(set) var hasAnyExpenses = false
+    private(set) var recent: RecentExpenses = RecentExpenses.empty
+    private(set) var hasLoaded: Bool = false
+    private(set) var hasAnyExpenses: Bool = false
 
     let currencyCode: String
 
@@ -26,7 +26,7 @@ final class HomeViewModel {
     private let defaults: UserDefaults
     private let notificationCenter: NotificationCenter
 
-    private static let rangeKey = "home.chartRange"
+    private static let rangeKey: String = "home.chartRange"
 
     init(
         repositories: Repositories,
@@ -54,8 +54,8 @@ final class HomeViewModel {
     // day changed (at midnight, or on waking if midnight passed while asleep).
     // Changing the range cancels the task and SwiftUI starts it again.
     func onViewAppear() async {
-        let changes = repositories.changes.changes()
-        let dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
+        let changes: AsyncStream<StoreChange> = repositories.changes.changes()
+        let dayChanges: NotificationCenter.Notifications = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()
         await withDiscardingTaskGroup { group in
             group.addTask {
@@ -81,22 +81,22 @@ final class HomeViewModel {
     }
 
     private func reload() async {
-        let periods = periods
-        let range = range
-        let expenses = repositories.expenses
-        let code = currencyCode
+        let periods: HomePeriods = periods
+        let range: ChartRange = range
+        let expenses: any ExpenseRepository = repositories.expenses
+        let code: String = currencyCode
         do {
-            async let anyExpenses = expenses.hasExpenses()
-            async let recentFetch = expenses.expenses(in: RecentExpenses.interval(for: periods))
-            async let week = expenses.dailyTotals(in: periods.week, currencyCode: code)
-            async let month = expenses.dailyTotals(in: periods.month, currencyCode: code)
-            async let chart = expenses.dailyTotals(in: periods.interval(for: range), currencyCode: code)
+            async let anyExpenses: Bool = expenses.hasExpenses()
+            async let recentFetch: [Expense] = expenses.expenses(in: RecentExpenses.interval(for: periods))
+            async let week: [DailyTotal] = expenses.dailyTotals(in: periods.week, currencyCode: code)
+            async let month: [DailyTotal] = expenses.dailyTotals(in: periods.month, currencyCode: code)
+            async let chart: [DailyTotal] = expenses.dailyTotals(in: periods.interval(for: range), currencyCode: code)
 
-            let recentExpenses = try await recentFetch
-            let hasAnyExpenses = try await anyExpenses
-            let weekTotals = try await week
-            let monthTotals = try await month
-            let chartTotals = try await chart
+            let recentExpenses: [Expense] = try await recentFetch
+            let hasAnyExpenses: Bool = try await anyExpenses
+            let weekTotals: [DailyTotal] = try await week
+            let monthTotals: [DailyTotal] = try await month
+            let chartTotals: [DailyTotal] = try await chart
 
             self.hasAnyExpenses = hasAnyExpenses
             recent = RecentExpenses.make(

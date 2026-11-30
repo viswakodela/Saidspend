@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootTabView: View {
     @State private var selection: AppTab = .home
-    @State private var homeRouter = Router()
+    @State private var homeRouter: Router = Router()
 
     var body: some View {
         TabView(selection: $selection) {

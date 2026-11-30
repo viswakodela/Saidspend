@@ -5,7 +5,7 @@ import Testing
 @Suite("Home periods", .tags(.home))
 struct HomePeriodsTests {
     @Test func monthCoversTheWholeMonth() throws {
-        let periods = HomePeriods(
+        let periods: HomePeriods = HomePeriods(
             now: try day(2026, 11, 28),
             calendar: testCalendar
         )
@@ -18,7 +18,7 @@ struct HomePeriodsTests {
 
     @Test func weekStartsOnTheCalendarsFirstWeekday() throws {
         // Saturday 28 November 2026; the week starts Monday the 23rd.
-        let periods = HomePeriods(
+        let periods: HomePeriods = HomePeriods(
             now: try day(2026, 11, 28),
             calendar: testCalendar
         )
@@ -28,7 +28,7 @@ struct HomePeriodsTests {
     }
 
     @Test func todayIsOneDay() throws {
-        let periods = HomePeriods(
+        let periods: HomePeriods = HomePeriods(
             now: try day(2026, 2, 28, hour: 23),
             calendar: testCalendar
         )
@@ -38,11 +38,11 @@ struct HomePeriodsTests {
     }
 
     @Test func yearRangeCoversTheYear() throws {
-        let periods = HomePeriods(
+        let periods: HomePeriods = HomePeriods(
             now: try day(2026, 6, 15),
             calendar: testCalendar
         )
-        let year = periods.interval(for: .year)
+        let year: DateInterval = periods.interval(for: .year)
 
         #expect(year.start == (try day(2026, 1, 1, hour: 0)))
         #expect(year.end == (try day(2027, 1, 1, hour: 0)))

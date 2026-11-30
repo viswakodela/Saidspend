@@ -39,8 +39,8 @@ struct HomeContentView: View {
     }
 
     private var header: some View {
-        let periods = viewModel.periods
-        let date = periods.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        let periods: HomePeriods = viewModel.periods
+        let date: String = periods.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         return VStack(alignment: .leading, spacing: 6) {
             Text(periods.now.formatted(.dateTime.month(.wide)))
                 .textStyle(.largeTitle(lineLimit: 1))

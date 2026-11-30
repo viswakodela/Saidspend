@@ -10,7 +10,7 @@ import Testing
 @MainActor
 @Suite("Home view model", .tags(.home))
 struct HomeViewModelTests {
-    private let notificationCenter = NotificationCenter()
+    private let notificationCenter: NotificationCenter = NotificationCenter()
 
     private func makeViewModel(
         repositories: Repositories,
@@ -35,7 +35,7 @@ struct HomeViewModelTests {
         on date: Date,
         in repositories: Repositories
     ) async throws {
-        let draft = ExpenseDraft(
+        let draft: ExpenseDraft = ExpenseDraft(
             title: "Test",
             amount: amount,
             currencyCode: "USD",
@@ -55,14 +55,14 @@ struct HomeViewModelTests {
     }
 
     @Test func appearingAddsUpTodayWeekAndMonth() async throws {
-        let repositories = try await Repositories.inMemory()
+        let repositories: Repositories = try await Repositories.inMemory()
         // Saturday 28 November 2026; the test calendar's week starts Monday the 23rd.
         try await save(10, on: try day(2026, 11, 28), in: repositories)
         try await save(5, on: try day(2026, 11, 24), in: repositories)
         try await save(20, on: try day(2026, 11, 2), in: repositories)
         try await save(99, on: try day(2026, 10, 31), in: repositories)
 
-        let viewModel = makeViewModel(
+        let viewModel: HomeViewModel = makeViewModel(
             repositories: repositories,
             periods: HomePeriods(
                 now: try day(2026, 11, 28, hour: 15),
@@ -70,7 +70,7 @@ struct HomeViewModelTests {
             ),
             defaults: try freshDefaults()
         )
-        let task = Task {
+        let task: Task<Void, Never> = Task {
             await viewModel.onViewAppear()
         }
         defer {
@@ -87,13 +87,13 @@ struct HomeViewModelTests {
     }
 
     @Test func savingAnExpenseUpdatesHome() async throws {
-        let repositories = try await Repositories.inMemory()
-        let viewModel = makeViewModel(
+        let repositories: Repositories = try await Repositories.inMemory()
+        let viewModel: HomeViewModel = makeViewModel(
             repositories: repositories,
             periods: HomePeriods(),
             defaults: try freshDefaults()
         )
-        let task = Task {
+        let task: Task<Void, Never> = Task {
             await viewModel.onViewAppear()
         }
         defer {
@@ -109,17 +109,17 @@ struct HomeViewModelTests {
     }
 
     @Test func dayChangeMovesHomeToToday() async throws {
-        let repositories = try await Repositories.inMemory()
-        let yesterday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: .now))
+        let repositories: Repositories = try await Repositories.inMemory()
+        let yesterday: Date = try #require(Calendar.current.date(byAdding: .day, value: -1, to: .now))
         try await save(10, on: yesterday, in: repositories)
         try await save(4, on: .now, in: repositories)
 
-        let viewModel = makeViewModel(
+        let viewModel: HomeViewModel = makeViewModel(
             repositories: repositories,
             periods: HomePeriods(now: yesterday),
             defaults: try freshDefaults()
         )
-        let task = Task {
+        let task: Task<Void, Never> = Task {
             await viewModel.onViewAppear()
         }
         defer {
@@ -135,14 +135,14 @@ struct HomeViewModelTests {
     }
 
     @Test func rangeIsRememberedInDefaults() async throws {
-        let repositories = try await Repositories.inMemory()
-        let defaults = try freshDefaults()
-        let periods = HomePeriods(
+        let repositories: Repositories = try await Repositories.inMemory()
+        let defaults: UserDefaults = try freshDefaults()
+        let periods: HomePeriods = HomePeriods(
             now: try day(2026, 11, 28),
             calendar: testCalendar
         )
 
-        let first = makeViewModel(
+        let first: HomeViewModel = makeViewModel(
             repositories: repositories,
             periods: periods,
             defaults: defaults
@@ -150,14 +150,14 @@ struct HomeViewModelTests {
         #expect(first.range == .month)
         first.range = .year
 
-        let second = makeViewModel(
+        let second: HomeViewModel = makeViewModel(
             repositories: repositories,
             periods: periods,
             defaults: defaults
         )
         #expect(second.range == .year)
 
-        let task = Task {
+        let task: Task<Void, Never> = Task {
             await second.onViewAppear()
         }
         defer {
@@ -168,8 +168,8 @@ struct HomeViewModelTests {
     }
 
     @Test func olderExpensesCountAsHistory() async throws {
-        let repositories = try await Repositories.inMemory()
-        let viewModel = makeViewModel(
+        let repositories: Repositories = try await Repositories.inMemory()
+        let viewModel: HomeViewModel = makeViewModel(
             repositories: repositories,
             periods: HomePeriods(
                 now: try day(2026, 11, 28, hour: 15),
@@ -177,7 +177,7 @@ struct HomeViewModelTests {
             ),
             defaults: try freshDefaults()
         )
-        let task = Task {
+        let task: Task<Void, Never> = Task {
             await viewModel.onViewAppear()
         }
         defer {

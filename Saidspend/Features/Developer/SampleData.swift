@@ -16,7 +16,7 @@ enum SampleData {
         let amounts: ClosedRange<Double>
     }
 
-    private static let templates = [
+    private static let templates: [Template] = [
         Template(
             title: "Coffee & croissant",
             place: "Corner Café",
@@ -96,20 +96,20 @@ enum SampleData {
         now: Date = .now,
         calendar: Calendar = .current
     ) async throws {
-        let categories = try await repositories.categories.categories()
-        var generator = SeededGenerator(seed: 2026)
-        let today = calendar.startOfDay(for: now)
-        let days = 400
+        let categories: [ExpenseCategory] = try await repositories.categories.categories()
+        var generator: SeededGenerator = SeededGenerator(seed: 2026)
+        let today: Date = calendar.startOfDay(for: now)
+        let days: Int = 400
 
         for offset in 0..<days {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else {
                 continue
             }
-            let count = Int.random(in: 0...3, using: &generator)
+            let count: Int = Int.random(in: 0...3, using: &generator)
             for _ in 0..<count {
-                let template = templates[Int.random(in: 0..<templates.count, using: &generator)]
-                let cents = Int(Double.random(in: template.amounts, using: &generator) * 100)
-                let draft = ExpenseDraft(
+                let template: Template = templates[Int.random(in: 0..<templates.count, using: &generator)]
+                let cents: Int = Int(Double.random(in: template.amounts, using: &generator) * 100)
+                let draft: ExpenseDraft = ExpenseDraft(
                     title: template.title,
                     amount: Decimal(cents) / 100,
                     place: template.place,
@@ -132,7 +132,7 @@ private struct SeededGenerator: RandomNumberGenerator {
 
     mutating func next() -> UInt64 {
         state &+= 0x9E37_79B9_7F4A_7C15
-        var z = state
+        var z: UInt64 = state
         z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
         z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
         return z ^ (z >> 31)

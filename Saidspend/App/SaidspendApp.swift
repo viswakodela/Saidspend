@@ -25,7 +25,7 @@ struct SaidspendApp: App {
         seedsSampleData = false
         #endif
         do {
-            let store = try SwiftDataStore.make(seedsSampleData ? .inMemory : .local)
+            let store: SwiftDataStore = try SwiftDataStore.make(seedsSampleData ? .inMemory : .local)
             repositories = Repositories(store)
             #if DEBUG
             print("SwiftData store: \(store.storeURL?.path(percentEncoded: false) ?? "in memory")")
@@ -70,7 +70,7 @@ private extension Repositories {
 extension Repositories {
     // An empty in-memory store with the default categories, for previews.
     static func inMemory() async throws -> Repositories {
-        let repositories = Repositories(try SwiftDataStore.make(.inMemory))
+        let repositories: Repositories = Repositories(try SwiftDataStore.make(.inMemory))
         try await repositories.categories.seedDefaults()
         return repositories
     }

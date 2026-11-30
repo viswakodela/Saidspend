@@ -44,7 +44,7 @@ struct RecentExpensesSectionView: View {
     }
 
     private var summary: String {
-        let count = String(localized: .homeRecentCount(recent.count))
+        let count: String = String(localized: .homeRecentCount(recent.count))
         if recent.isEmpty {
             return count
         }
@@ -68,8 +68,8 @@ struct RecentExpensesSectionView: View {
     }
 
     private func label(for date: Date) -> String {
-        let periods = viewModel.periods
-        let calendar = periods.calendar
+        let periods: HomePeriods = viewModel.periods
+        let calendar: Calendar = periods.calendar
         if calendar.isDate(date, inSameDayAs: periods.now) {
             return String(localized: .homeRecentDayToday)
         }

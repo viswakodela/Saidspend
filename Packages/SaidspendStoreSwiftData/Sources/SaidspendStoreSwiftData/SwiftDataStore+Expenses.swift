@@ -39,7 +39,7 @@ extension SwiftDataStore: ExpenseRepository {
     }
 
     public func hasExpenses() async throws -> Bool {
-        var descriptor = FetchDescriptor<ExpenseEntity>()
+        var descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>()
         descriptor.fetchLimit = 1
         return try modelContext.fetchCount(descriptor) > 0
     }

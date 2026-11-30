@@ -21,18 +21,18 @@ enum SpendingBars {
         periods: HomePeriods,
         dailyTotals: [DailyTotal]
     ) -> [SpendingBar] {
-        let calendar = periods.calendar
-        let interval = periods.interval(for: range)
-        let unit = range.barUnit
+        let calendar: Calendar = periods.calendar
+        let interval: DateInterval = periods.interval(for: range)
+        let unit: Calendar.Component = range.barUnit
 
         var bars: [SpendingBar] = []
-        var start = interval.start
+        var start: Date = interval.start
         while start < interval.end {
-            let slotStart = start
-            let total = dailyTotals
+            let slotStart: Date = start
+            let total: Decimal = dailyTotals
                 .filter { calendar.isDate($0.day, equalTo: slotStart, toGranularity: unit) }
                 .reduce(Decimal.zero) { $0 + $1.total }
-            let isCurrent = calendar.isDate(periods.now, equalTo: slotStart, toGranularity: unit)
+            let isCurrent: Bool = calendar.isDate(periods.now, equalTo: slotStart, toGranularity: unit)
             bars.append(
                 SpendingBar(
                     start: slotStart,
