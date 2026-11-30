@@ -22,7 +22,7 @@ struct HomeContentView: View {
                     .padding(.top, 18)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 96)
         }
         .background {
             ZStack(alignment: .top) {
@@ -32,6 +32,27 @@ struct HomeContentView: View {
                     .frame(height: 340)
             }
             .ignoresSafeArea()
+        }
+        .overlay(alignment: .bottomTrailing) {
+            AccentIconButton(
+                systemName: "plus",
+                accessibilityLabel: String(localized: .homeAddExpense)
+            ) {
+                viewModel.addExpenseTapped()
+            }
+            .padding(20)
+        }
+        .sheet(item: $viewModel.addExpenseSheet) { sheet in
+            switch sheet {
+            case .manualEntry:
+                ManualEntryView()
+            case .voice:
+                ContentUnavailableView(
+                    String(localized: .homeVoiceComingSoon),
+                    systemImage: "mic"
+                )
+                .presentationDetents([.medium])
+            }
         }
         .task(id: viewModel.range) {
             await viewModel.onViewAppear()

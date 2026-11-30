@@ -19,12 +19,14 @@ final class HomeViewModel {
     private(set) var recent: RecentExpenses = RecentExpenses.empty
     private(set) var hasLoaded: Bool = false
     private(set) var hasAnyExpenses: Bool = false
+    var addExpenseSheet: AddExpenseSheet?
 
     let currencyCode: String
 
     private let repositories: Repositories
     private let defaults: UserDefaults
     private let notificationCenter: NotificationCenter
+    private let modelAvailability: any LanguageModelAvailability
 
     private static let rangeKey: String = "home.chartRange"
 
@@ -33,9 +35,11 @@ final class HomeViewModel {
         periods: HomePeriods = HomePeriods(),
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         defaults: UserDefaults = .standard,
-        notificationCenter: NotificationCenter = .default
+        notificationCenter: NotificationCenter = .default,
+        modelAvailability: any LanguageModelAvailability = SystemLanguageModelAvailability()
     ) {
         self.repositories = repositories
+        self.modelAvailability = modelAvailability
         self.periods = periods
         self.currencyCode = currencyCode
         self.defaults = defaults
@@ -45,6 +49,16 @@ final class HomeViewModel {
 
     var currentBarTotal: Decimal {
         bars.first(where: \.isCurrent)?.total ?? 0
+    }
+
+    // Picks the sheet from whether the on-device model is ready right now.
+    func addExpenseTapped() {
+        switch modelAvailability.current {
+        case .available:
+            addExpenseSheet = .voice
+        case .unavailable:
+            addExpenseSheet = .manualEntry
+        }
     }
 
     // The view's only entry point, called from `.task(id: viewModel.range)`.
