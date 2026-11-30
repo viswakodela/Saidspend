@@ -10,12 +10,6 @@
       "Base",
     ],
   },
-  "packages": [
-    {
-      "kind": "local",
-      "path": "MobileDesignSystem",
-    },
-  ],
   "files": [
     { "kind": "folder", "path": "Saidspend", "target-membership": [ "Saidspend" ] },
     {
@@ -42,6 +36,12 @@
       "package-product-members": [
         {
           "product-name": "MobileDesignSystem",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "SaidspendRepository",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "SaidspendStoreSwiftData",
           "build-phase": { "build-phase": "frameworks" },
         },
       ],

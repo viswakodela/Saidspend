@@ -1,0 +1,84 @@
+# Saidspend — architecture
+
+How the code is split into modules and how stored data reaches the screens. Decisions and their reasons are in [DECISIONS.md](DECISIONS.md).
+
+## Modules
+
+```
+Saidspend (app)
+  │  imports SaidspendRepository everywhere
+  │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
+  ▼
+Packages/SaidspendRepository        structs + protocols        Foundation only
+  ▲
+  │ implements
+Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRepository, SwiftData
+
+Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
+```
+
+| Module | May import | Never imports |
+| --- | --- | --- |
+| `SaidspendRepository` | Foundation | SwiftData, SwiftUI, any of our modules |
+| `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
+| `MobileDesignSystem` | SwiftUI | The storage modules, the app |
+| App | All three | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
+
+## SaidspendRepository
+
+Plain value types that screens use. All are `Sendable` and `Hashable`; the saved ones are `Identifiable` by our own `UUID`, never a SwiftData identifier.
+
+| Type | What it is |
+| --- | --- |
+| `Expense` | A saved expense. Always complete: it has an amount and a category (Other if nothing else), and carries a copy of that category for list rows. |
+| `ExpenseCategory` | A category. `builtIn` is set for the nine defaults and `nil` for custom ones. (Not `Category`: that name clashes with an Objective-C runtime type.) |
+| `ExpenseDraft` | An expense being filled in or checked: the voice confirm card, manual entry, or the edit screen. Fields can be empty; `missingFields` says what the confirm card should highlight. Only the amount is required. |
+| `BuiltInCategory` | The nine defaults, with their names, SF Symbols and order. |
+| `DailyTotal`, `CategoryTotal` | Totals calculated in the store for the charts and Categories screen. |
+| `RepositoryError` | `incompleteDraft(missing:)`, `notFound`, and the category name rules. |
+
+Protocols:
+
+- **`ExpenseRepository`**: read (by ID, by date range, search, all), totals per currency, possible duplicates for a draft, and save / update / delete / restore (Undo) / delete all.
+- **`CategoryRepository`**: list, create, rename, delete (moves expenses to Other), and seed the defaults.
+- **`StoreChanges`**: `changes()` returns an `AsyncStream<StoreChange>` (`.expenses`, `.categories`). Every listener gets every change.
+
+Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). They never take SwiftData types such as `#Predicate`, `SortDescriptor` or `PersistentIdentifier`.
+
+## SaidspendStoreSwiftData
+
+- `ExpenseEntity` and `CategoryEntity` are the `@Model` classes. They're `internal` and never leave the module. They follow CloudKit's rules: defaults or optionals everywhere, optional relationships, no `.unique`.
+- `SchemaV1` and `SaidspendMigrationPlan` version the stored data. A change to an entity means adding `SchemaV2` and a migration stage.
+- `SwiftDataStore` is a `@ModelActor` that implements all three protocols. It runs off the main thread and only returns structs. It owns the business rules: unique category names (ignoring case), fixed built-ins, moving expenses to Other, merging duplicate built-ins, and the duplicate-expense check.
+- Expenses are saved with the day only: the store sets the date to the start of the day, so no time of day is kept.
+- `SwiftDataStore.make(.local)` opens `Saidspend.store` on disk; `.inMemory` is for tests and previews.
+- After every successful save, the store sends the matching `StoreChange` to all listeners.
+
+## How a screen gets data
+
+1. `SaidspendApp` creates the store, wraps it in a `Repositories` object (`expenses`, `categories`, `changes`, each typed as its protocol) and injects it with `.environment(repositories)`. It seeds the default categories on launch.
+2. A screen reads it with `@Environment(Repositories.self)`. Its `@Observable` view model loads what it needs through the repository (for example `expenses(in:)` for this month).
+3. It then listens to `repositories.changes.changes()`. When a change it cares about arrives, it runs its query again.
+
+There's no `@Query`, and screens never see SwiftData.
+
+## iCloud (not on yet)
+
+Turning on sync changes only `SaidspendStoreSwiftData` and the app's capabilities:
+
+- A new `Storage` case that configures the container with `cloudKitDatabase: .private("iCloud.…")`.
+- The app target gets the iCloud (CloudKit) capability and Background Modes ▸ Remote notifications.
+- The store listens for remote-change notifications, merges duplicate built-ins, and sends `.expenses` / `.categories` down the same change stream. Screens need no changes.
+
+Before that, settle the bundle ID (`com.viswakodela.saisspend.Saidspend`): CloudKit container IDs can never be deleted. CloudKit's production schema can only grow, so entity changes need care. The structs in `SaidspendRepository` aren't stored, so they can change freely.
+
+## Tests
+
+| Target | Covers |
+| --- | --- |
+| `SaidspendRepositoryTests` | `ExpenseDraft` rules and the built-in category list |
+| `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
+| `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
+| `MobileDesignSystemTests` | Text styles and colour tokens |
+
+All four are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.

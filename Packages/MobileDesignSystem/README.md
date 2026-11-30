@@ -4,13 +4,16 @@ The Saidspend design system as a Swift package: the twelve text styles, 40 colou
 
 - iOS 17+, Swift 6 tools
 - One library product: `MobileDesignSystem`
-- Source of truth for values: [docs/DESIGN_SYSTEM.md](../docs/DESIGN_SYSTEM.md) and the design canvas
+- Source of truth for values: [docs/DESIGN_SYSTEM.md](../../docs/DESIGN_SYSTEM.md) and the design canvas
 
 ## Add it to the app (local package)
 
-1. In Xcode, choose **File → Add Package Dependencies…**, then **Add Local…**.
-2. Select the `MobileDesignSystem` folder at the root of this repo.
-3. Add the `MobileDesignSystem` library to the **Saidspend** target.
+The package lives in `Packages/MobileDesignSystem` and is already set up in this repo:
+
+1. `Saidspend.xcworkspace` lists the package folder as a top-level member, so Xcode shows its files and tests.
+2. The **Saidspend** target links the `MobileDesignSystem` library (target ▸ General ▸ Frameworks, Libraries, and Embedded Content).
+
+Don't also add it with **File → Add Package Dependencies… → Add Local…**. A package listed both in the workspace and as a project dependency shows up empty in Xcode's navigator.
 
 Then register the fonts once at launch:
 

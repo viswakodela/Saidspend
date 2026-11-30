@@ -1,0 +1,35 @@
+import Foundation
+
+public protocol ExpenseRepository: Sendable {
+    // MARK: Reading
+
+    func expense(id: Expense.ID) async throws -> Expense?
+    func expenses(in interval: DateInterval) async throws -> [Expense]
+    func search(
+        _ text: String,
+        in interval: DateInterval?,
+        categoryID: ExpenseCategory.ID?
+    ) async throws -> [Expense]
+    func allExpenses() async throws -> [Expense]
+
+    // MARK: Totals (calculated in the store)
+
+    func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal]
+    func categoryTotals(in interval: DateInterval, currencyCode: String) async throws -> [CategoryTotal]
+
+    // MARK: Confirm card
+
+    func possibleDuplicates(of draft: ExpenseDraft) async throws -> [Expense]
+
+    // MARK: Writing
+
+    @discardableResult
+    func save(_ draft: ExpenseDraft) async throws -> Expense
+    @discardableResult
+    func update(_ id: Expense.ID, with draft: ExpenseDraft) async throws -> Expense
+    @discardableResult
+    func delete(_ id: Expense.ID) async throws -> Expense
+    func restore(_ expense: Expense) async throws
+    // Deletes all expenses and custom categories. Built-ins stay.
+    func deleteAll() async throws
+}

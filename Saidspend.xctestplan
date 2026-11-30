@@ -19,9 +19,23 @@
     },
     {
       "target" : {
-        "containerPath" : "container:MobileDesignSystem",
+        "containerPath" : "container:Packages/MobileDesignSystem",
         "identifier" : "MobileDesignSystemTests",
         "name" : "MobileDesignSystemTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages/SaidspendRepository",
+        "identifier" : "SaidspendRepositoryTests",
+        "name" : "SaidspendRepositoryTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages/SaidspendStoreSwiftData",
+        "identifier" : "SaidspendStoreSwiftDataTests",
+        "name" : "SaidspendStoreSwiftDataTests"
       }
     }
   ],

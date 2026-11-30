@@ -5,6 +5,12 @@
       location = "group:Saidspend.xcodeproj">
    </FileRef>
    <FileRef
-      location = "group:MobileDesignSystem">
+      location = "group:Packages/MobileDesignSystem">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/SaidspendRepository">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/SaidspendStoreSwiftData">
    </FileRef>
 </Workspace>

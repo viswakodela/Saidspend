@@ -6,6 +6,12 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | **The store is injected as one `Repositories` object** (`@Observable`, read with `@Environment(Repositories.self)`), not three environment keys. | Environment keys need a default value, which meant a fake repository whose methods all crash. Inject-by-type needs no default, and SwiftUI reports a missing object itself. |
+| 2026-11-29 | **Storage is split into two local packages.** `SaidspendRepository` has plain `Sendable` structs and protocols (Foundation only). `SaidspendStoreSwiftData` has the `@Model` entities and a `@ModelActor` (`SwiftDataStore`) that implements the protocols. Only the store imports SwiftData, and in the app only `SaidspendApp.swift` imports the store. See [ARCHITECTURE.md](ARCHITECTURE.md). | Swift 6 concurrency: structs can cross actors, so parsing, export and notifications can work off the main thread. It also gives a compiler-enforced boundary, simple fakes for previews and tests, and stored entities that can change apart from what screens see (CloudKit's schema can only grow). Replaces the in-app `Models/` folder. |
+| 2026-11-29 | **No `@Query`.** Screens load through the repositories and listen to one change stream (`StoreChanges`). | Viswa's preference. One stream covers local saves and, later, iCloud changes. |
+| 2026-11-29 | **Our own packages live in `Packages/`.** `MobileDesignSystem` moved there. | Keeps the repo root tidy as modules are added. |
+| 2026-11-29 | **The category struct is `ExpenseCategory`, not `Category`.** | `Category` clashes with an Objective-C runtime type that SwiftUI and SwiftData bring in, which made the name ambiguous in every importing module. |
+| 2026-11-29 | **The store file is `Saidspend.store`.** | A named store keeps clear of the `default.store` an earlier build created. |
 | 2026-11-29 | **iCloud sync is off for now.** The store is local (`cloudKitDatabase: .none`), but the models already follow every CloudKit rule. | CloudKit container IDs can never be deleted, and the bundle ID is `com.viswakodela.saisspend.Saidspend` ("saisspend"). Settle the bundle ID before creating a container. |
 | 2026-11-29 | **Versioned schema from day one** (`SchemaV1` plus an empty migration plan). | Changing models later becomes adding `SchemaV2` and a stage, with no unversioned store to rescue. |
 | 2026-11-29 | **App tests live in `SaidspendTests`** (Swift Testing, hosted by the app) and run from `Saidspend.xctestplan` with the package tests. | One ⌘U runs everything. |
@@ -22,6 +28,11 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-11-29 | **`updatedAt` is set only when the user edits an expense.** It's empty for a new expense, and moving expenses to Other after a category is deleted doesn't set it. | It answers "has the user edited this?" honestly. Anything needing a last-changed time can use `updatedAt ?? createdAt`. |
+| 2026-11-29 | **Unsaved expenses are `ExpenseDraft`s** (voice confirm card, manual entry, edit screen). Only the amount is required to save, and it must be more than zero. An empty title shows the category name. | A saved `Expense` is always complete; the draft is where fields can still be empty. The spec only names the amount as required. |
+| 2026-11-29 | **An `Expense` carries a copy of its category.** A stored expense with no category is shown as Other. | Every list row needs the name and icon. The change stream refreshes copies after a rename. |
+| 2026-11-29 | **Totals are per currency** (`dailyTotals` / `categoryTotals` take a currency code). | Expenses saved in another region aren't mixed into this month's numbers. |
+| 2026-11-29 | **Possible duplicate:** same amount, currency and place (ignoring case), saved within the last 5 minutes. | PRODUCT.md says "within a few minutes". |
 | 2026-11-29 | **Expenses store a date only, no time of day.** `createdAt` records when one was added (shown as "Added by voice · Nov 28, 6:41 PM"). | The designs only show dates. Revisit if a screen needs times. |
 | 2026-11-29 | **Categories are recognised by an SF Symbol. Colours stay by rank, as designed:** the biggest category gets the accent and the rest get the `chart2`–`chart6` greys. No per-category colour. | Symbols work in light and dark, at small sizes and for colour-blind users, and keep the minimal look. Per-category colours would need a new palette designed first; a `colour` field can still be added before release. |
 | 2026-11-29 | **Built-in categories can't be renamed or deleted. Custom ones can.** Category names are unique ignoring case. Other always sorts last. | PRODUCT.md says users can rename and delete "their own". Fixed built-ins keep charts and the model's category list stable. |
