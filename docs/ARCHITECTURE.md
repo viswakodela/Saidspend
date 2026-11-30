@@ -41,7 +41,7 @@ Protocols:
 
 - **`ExpenseRepository`**: read (by ID, by date range, search, all), totals per currency, possible duplicates for a draft, and save / update / delete / restore (Undo) / delete all.
 - **`CategoryRepository`**: list, create, rename, delete (moves expenses to Other), and seed the defaults.
-- **`StoreChanges`**: `changes()` returns an `AsyncStream<StoreChange>` (`.expenses`, `.categories`). Every listener gets every change.
+- **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`). Every listener gets every change.
 
 Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). They never take SwiftData types such as `#Predicate`, `SortDescriptor` or `PersistentIdentifier`.
 
@@ -52,7 +52,7 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 - `SwiftDataStore` is a `@ModelActor` that implements all three protocols. It runs off the main thread and only returns structs. It owns the business rules: unique category names (ignoring case), fixed built-ins, moving expenses to Other, merging duplicate built-ins, and the duplicate-expense check.
 - Expenses are saved with the day only: the store sets the date to the start of the day, so no time of day is kept.
 - `SwiftDataStore.make(.local)` opens `Saidspend.store` on disk; `.inMemory` is for tests and previews.
-- After every successful save, the store sends the matching `StoreChange` to all listeners.
+- It keeps the list of listeners itself. After every successful save, it sends one `Set<StoreChange>` to all of them.
 
 ## How a screen gets data
 
