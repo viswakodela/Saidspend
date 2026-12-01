@@ -11,6 +11,7 @@ This file is the single source of truth for AI coding tools. `CLAUDE.md` only po
 | [docs/PRODUCT.md](docs/PRODUCT.md) | Full product spec: flows, screens, edge cases, data, settings, developer mode |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Text styles, colour tokens, gradient, components, links to the design canvas and Inspect page |
 | [docs/CODE_PATTERNS.md](docs/CODE_PATTERNS.md) | How to build a feature: view and view model naming, dependency injection, loading, navigation, strings, previews, tests |
+| [docs/CODE_STYLE.md](docs/CODE_STYLE.md) | How Swift is written: formatting, explicit types, optionals, `self.`, member order with MARKs, design tokens, comments |
 | [docs/TESTING.md](docs/TESTING.md) | How tests are written: Swift Testing, one suite per file, feature tags, `makeSUT()` / `sut`, testing view models and the store |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, dependency rules, and how storage works (repositories, store, change stream, iCloud) |
 | [docs/LOCAL_STORE_UPDATES.md](docs/LOCAL_STORE_UPDATES.md) | How screens learn that stored data changed and refresh without `@Query`, and the rules for new screens, store writes and entities |
@@ -126,29 +127,7 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - Always show the confirm card before saving a voice expense.
 
 **Code style**
-- Bodies never share a line with their declaration or condition. Computed properties, functions, `if`, `guard … else`, `for` and `do` / `catch` blocks always open `{` and put the body on the next line:
-  ```swift
-  static var schemas: [any VersionedSchema.Type] {
-      [SchemaV1.self]
-  }
-
-  guard let entity else {
-      throw RepositoryError.notFound
-  }
-  ```
-- A call or declaration with 3 or more parameters puts each one on its own line, indented, with the closing `)` on its own line:
-  ```swift
-  self.init(
-      id: entity.id,
-      name: entity.name,
-      symbolName: entity.symbolName
-  )
-  ```
-- Short single-expression closures passed as an argument can stay inline, for example `.filter { $0.isBuiltIn }` or `.map(\.name)`. So can short unlabeled values such as `day(2026, 11, 3)` or `Schema.Version(1, 0, 0)`.
-- Long array literals put one element per line.
-- Always write the type on a variable or constant, even when Swift could infer it: `let slotStart: Date = start`, `var bars: [SpendingBar] = []`, `private(set) var hasLoaded: Bool = false`. This covers stored properties, locals, `async let` and tuple bindings. `if let` / `guard let` unwrapping is the exception.
-- Never force unwrap: no `!` on optionals, no `try!`, no `as!`. Unwrap with `guard let` or `if let`, or give a default with `??`. In tests, use `try #require(...)`.
-- Comments: no comment on every property, method or enum case. Put one short block above a type when it uses something unfamiliar (a lock, `AsyncStream`, an actor) or its purpose isn't obvious, saying what it does and why.
+- All formatting and line-level rules (explicit types, no force unwraps, `guard` for early exit, `self.` only when required, member order with MARKs, design tokens, comments) are in [docs/CODE_STYLE.md](docs/CODE_STYLE.md).
 
 **Debug-only code**
 - Developer options, feature flags, the mock parser and device simulation live behind `#if DEBUG` so they never ship.

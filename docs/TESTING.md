@@ -13,38 +13,47 @@ How tests are written in this project. Building and running them is in [AGENTS.m
 - One `@Suite` per file, and the file is named after the suite's type: `ExpenseDraftTests.swift` holds `struct ExpenseDraftTests`. Never put two suites in one file.
 - Each feature gets a Swift Testing tag, for example `extension Tag { @Tag static var home: Self }`, and that feature's suites use it: `@Suite("Home view model", .tags(.home))`. The storage and design-system suites don't need tags.
 
-## Naming the object under test
+## Writing a test
 
-The object a test is about is the system under test (SUT).
-
-- Create it with a helper named `makeSUT(...)`, with SUT in capitals.
-- Store it in a variable named `sut`.
+- **Name the test with its function name only.** No display string in `@Test`. The name says what's done and what should happen, as `<action>_<result>`, with `_when<Condition>` at the end when it matters: `renameCategory_sendsOneChange`, `reload_showsEmptyState_whenNoExpenses`. Suites keep their display name and tag: `@Suite("Home view model", .tags(.home))`.
+- **Name the object under test `sut`** (system under test), created by a helper named `makeSUT(...)`, with SUT in capitals. Only the tested object is `sut`; fakes, sample data and other helpers keep descriptive names.
+- **Lay out the body as Given / When / Then**, each part under its comment.
+- **Helpers go at the bottom of the suite**, `private`, under `// MARK: - Helpers`. Helpers several suites share (dates, tags) go in a shared support file.
 
 ```swift
-@Test("Loads this month's total")
-func monthTotal() async throws {
-    let sut: HomeViewModel = try await makeSUT()
-    // …
-    #expect(sut.monthTotal == 42)
-}
+@Suite("Home view model", .tags(.home))
+struct HomeViewModelTests {
+    @Test
+    func reload_showsMonthTotal() async throws {
+        // Given
+        let sut: HomeViewModel = try await makeSUT()
+        …
 
-private func makeSUT(
-    periods: HomePeriods = HomePeriods(now: fixedDate, calendar: testCalendar)
-) async throws -> HomeViewModel {
-    HomeViewModel(
-        repositories: try await Repositories.inMemory(),
-        periods: periods
-    )
+        // When
+        …
+
+        // Then
+        #expect(sut.monthTotal == 42)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT(
+        periods: HomePeriods = HomePeriods(now: fixedDate, calendar: testCalendar)
+    ) async throws -> HomeViewModel {
+        HomeViewModel(
+            repositories: try await Repositories.inMemory(),
+            periods: periods
+        )
+    }
 }
 ```
-
-Only the tested object is `sut`. Fakes, sample data and other helpers keep descriptive names.
 
 ## How to test
 
 - Pure logic (`HomePeriods`, `SpendingBars`) is tested directly.
 - **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
-- View models are tested by injecting `try await Repositories.inMemory()`, pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. Each test starts `onViewAppear()` in a `Task`, waits for the published state, then cancels the task. To test reactions, change the store or post on the test's notification center.
+- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. Each test starts `onViewAppear()` in a `Task`, waits for the published state, then cancels the task. To test reactions, change the store or post on the test's notification center.
 - Store write methods are tested against an in-memory store, including the change they send (see [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md)).
 
 ## Code style in tests
