@@ -73,6 +73,12 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- |
 | 27 | Screen 1 for devices without voice isn't designed. | Same layout, with a typed example. |
 
+## Analytics
+
+| # | Question | Suggestion |
+| --- | --- | --- |
+| 38 | **The prediction notification** ("last year this was your highest-spending month"): when is it sent, and does it show the amount? Local notifications fix their text when scheduled, so it's rescheduled each time the app opens. | 3 days before last year's top month starts, scheduled on each app open. No "you're ahead of last year's pace" check in v1, since that needs background work. |
+
 ## Outside the screens
 
 | # | Question | Suggestion |
