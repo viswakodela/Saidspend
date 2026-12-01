@@ -2,9 +2,11 @@ import Foundation
 import SwiftData
 import SaidspendRepository
 
+// The store runs on its own actor, so only one caller at a time can touch
+// the database or the list of listeners. That's why `listeners` needs no lock.
 @ModelActor
 public actor SwiftDataStore {
-    let broadcaster: ChangeBroadcaster = ChangeBroadcaster()
+    private var listeners: [UUID: AsyncStream<Set<StoreChange>>.Continuation] = [:]
 
     static let duplicateWindow: TimeInterval = 5 * 60
 }
@@ -53,18 +55,34 @@ extension SwiftDataStore {
 
 // MARK: - StoreChanges
 
+// Each listener is the sending end (`Continuation`) of one screen's stream,
+// kept under an ID so it can be removed when that screen stops listening.
 extension SwiftDataStore: StoreChanges {
-    public nonisolated func changes() -> AsyncStream<StoreChange> {
-        broadcaster.stream()
+    public func changes() -> AsyncStream<Set<StoreChange>> {
+        let id: UUID = UUID()
+        return AsyncStream { continuation in
+            listeners[id] = continuation
+            continuation.onTermination = { _ in
+                Task {
+                    await self.removeListener(id)
+                }
+            }
+        }
     }
 
+    // Saves continuations in listeners, then tells every listener what the save changed, in one value.
     func commit(_ changes: StoreChange...) throws {
         guard modelContext.hasChanges else {
             return
         }
         try modelContext.save()
-        for change in changes {
-            broadcaster.send(change)
+        let changed: Set<StoreChange> = Set(changes)
+        for listener in listeners.values {
+            listener.yield(changed)
         }
+    }
+
+    private func removeListener(_ id: UUID) {
+        listeners[id] = nil
     }
 }
