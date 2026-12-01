@@ -3,40 +3,108 @@ import MobileDesignSystem
 
 @Suite("Amount input formatter")
 struct AmountInputFormatterTests {
-    private func format(
-        _ text: String,
+    @Test
+    func format_dropsLetters() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT()
+
+        // When
+        let result: String = sut.format("1a2b.5c")
+
+        // Then
+        #expect(result == "12.5")
+    }
+
+    @Test
+    func format_keepsOnlyTheFirstSeparator() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT()
+
+        // When
+        let result: String = sut.format("1.2.3")
+
+        // Then
+        #expect(result == "1.23")
+    }
+
+    @Test
+    func format_cutsTheFractionToTheCurrencyDigits() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT()
+
+        // When
+        let result: String = sut.format("4.999")
+
+        // Then
+        #expect(result == "4.99")
+    }
+
+    @Test
+    func format_dropsTheSeparator_whenCurrencyHasNoCents() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT(fractionDigits: 0)
+
+        // When
+        let result: String = sut.format("1200.5")
+
+        // Then
+        #expect(result == "12005")
+    }
+
+    @Test
+    func format_keepsTheGivenSeparator() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT(separator: ",")
+
+        // When
+        let result: String = sut.format("3,50")
+
+        // Then
+        #expect(result == "3,50")
+    }
+
+    @Test
+    func format_dropsOtherSeparators() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT(separator: ",")
+
+        // When
+        let result: String = sut.format("3.50")
+
+        // Then
+        #expect(result == "350")
+    }
+
+    @Test
+    func format_keepsATrailingSeparatorWhileTyping() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT()
+
+        // When
+        let result: String = sut.format("7.")
+
+        // Then
+        #expect(result == "7.")
+    }
+
+    @Test
+    func format_dropsNonASCIIDigits() {
+        // Given
+        let sut: AmountInputFormatter = makeSUT()
+
+        // When
+        let result: String = sut.format("٣5")
+
+        // Then
+        #expect(result == "5")
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT(
         separator: String = ".",
         fractionDigits: Int = 2
-    ) -> String {
-        AmountInputFormatter(decimalSeparator: separator, fractionDigits: fractionDigits).format(text)
-    }
-
-    @Test func dropsLetters() {
-        #expect(format("1a2b.5c") == "12.5")
-    }
-
-    @Test func keepsOnlyTheFirstSeparator() {
-        #expect(format("1.2.3") == "1.23")
-    }
-
-    @Test func cutsTheFractionToTheCurrencyDigits() {
-        #expect(format("4.999") == "4.99")
-    }
-
-    @Test func noSeparatorForCurrenciesWithoutCents() {
-        #expect(format("1200.5", fractionDigits: 0) == "12005")
-    }
-
-    @Test func usesTheGivenSeparator() {
-        #expect(format("3,50", separator: ",") == "3,50")
-        #expect(format("3.50", separator: ",") == "350")
-    }
-
-    @Test func keepsATrailingSeparatorWhileTyping() {
-        #expect(format("7.") == "7.")
-    }
-
-    @Test func dropsNonASCIIDigits() {
-        #expect(format("٣5") == "5")
+    ) -> AmountInputFormatter {
+        AmountInputFormatter(decimalSeparator: separator, fractionDigits: fractionDigits)
     }
 }

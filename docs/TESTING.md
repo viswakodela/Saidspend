@@ -17,7 +17,9 @@ How tests are written in this project. Building and running them is in [AGENTS.m
 
 - **Name the test with its function name only.** No display string in `@Test`. The name says what's done and what should happen, as `<action>_<result>`, with `_when<Condition>` at the end when it matters: `renameCategory_sendsOneChange`, `reload_showsEmptyState_whenNoExpenses`. Suites keep their display name and tag: `@Suite("Home view model", .tags(.home))`.
 - **Name the object under test `sut`** (system under test), created by a helper named `makeSUT(...)`, with SUT in capitals. Only the tested object is `sut`; fakes, sample data and other helpers keep descriptive names.
-- **Lay out the body as Given / When / Then**, each part under its comment.
+- **Every suite has a `makeSUT(...)`**, even when the thing under test is a static function or a plain value: it then returns that function's output (`SpendingBars.make(…)`) or the value (`ExpenseDraft(…)`). A suite that tests more than one kind of thing has one overload per kind, told apart by labels (`makeSUT(colorFor:)`, `makeSUT(valuesFor:)`).
+- **Lay out the body as Given / When / Then**, each part under its comment. Leave out Given when there's nothing to set up. When the action can't be pulled out of the check, as with `#expect(throws:)`, label it `// When / Then`.
+- **One When per test.** A test that would act, check, then act again is split into separate tests, one per action.
 - **Helpers go at the bottom of the suite**, `private`, under `// MARK: - Helpers`. Helpers several suites share (dates, tags) go in a shared support file.
 
 ```swift

@@ -4,36 +4,49 @@ import SaidspendRepository
 
 @Suite("Expense draft")
 struct ExpenseDraftTests {
-    @Test("A new draft is empty and needs an amount")
-    func newDraft() {
-        let draft: ExpenseDraft = ExpenseDraft()
-        #expect(draft.amount == nil)
-        #expect(draft.categoryID == nil)
-        #expect(draft.source == .manual)
-        #expect(draft.missingFields == [.amount, .title])
-        #expect(!draft.isComplete)
+    @Test
+    func init_isEmptyAndNeedsAmountAndTitle() {
+        // When
+        let sut: ExpenseDraft = makeSUT()
+
+        // Then
+        #expect(sut.amount == nil)
+        #expect(sut.categoryID == nil)
+        #expect(sut.source == .manual)
+        #expect(sut.missingFields == [.amount, .title])
+        #expect(!sut.isComplete)
     }
 
-    @Test("The amount must be more than zero", arguments: [nil, Decimal(0), Decimal(-5)])
-    func amountMustBePositive(amount: Decimal?) {
-        let draft: ExpenseDraft = ExpenseDraft(title: "Lunch", amount: amount)
-        #expect(draft.missingFields == [.amount])
+    @Test(arguments: [nil, Decimal(0), Decimal(-5)])
+    func missingFields_containsAmount_whenAmountIsNotPositive(amount: Decimal?) {
+        // When
+        let sut: ExpenseDraft = makeSUT(title: "Lunch", amount: amount)
+
+        // Then
+        #expect(sut.missingFields == [.amount])
     }
 
-    @Test("An amount and a title are all a draft needs")
-    func amountAndTitleAreEnough() {
-        let draft: ExpenseDraft = ExpenseDraft(title: "Coffee", amount: Decimal(string: "0.01"))
-        #expect(draft.isComplete)
+    @Test
+    func isComplete_isTrue_whenAmountAndTitleAreSet() {
+        // When
+        let sut: ExpenseDraft = makeSUT(title: "Coffee", amount: Decimal(string: "0.01"))
+
+        // Then
+        #expect(sut.isComplete)
     }
 
-    @Test("An amount without a title is missing the title")
-    func amountNeedsTitle() {
-        let draft: ExpenseDraft = ExpenseDraft(title: "  ", amount: Decimal(12))
-        #expect(draft.missingFields == [.title])
+    @Test
+    func missingFields_containsTitle_whenTitleIsBlank() {
+        // When
+        let sut: ExpenseDraft = makeSUT(title: "  ", amount: Decimal(12))
+
+        // Then
+        #expect(sut.missingFields == [.title])
     }
 
-    @Test("Editing starts from the saved expense's values")
-    func editingCopiesValues() {
+    @Test
+    func initEditing_copiesTheExpensesValues() {
+        // Given
         let category: ExpenseCategory = ExpenseCategory(
             name: "Groceries",
             symbolName: "cart",
@@ -52,16 +65,31 @@ struct ExpenseDraftTests {
             spokenText: "three fifty on milk"
         )
 
-        let draft: ExpenseDraft = ExpenseDraft(editing: expense)
+        // When
+        let sut: ExpenseDraft = makeSUT(editing: expense)
 
-        #expect(draft.title == "Milk")
-        #expect(draft.amount == 3.5)
-        #expect(draft.currencyCode == "EUR")
-        #expect(draft.place == "Corner shop")
-        #expect(draft.date == expense.date)
-        #expect(draft.notes == "2 litres")
-        #expect(draft.categoryID == category.id)
-        #expect(draft.source == .voice)
-        #expect(draft.spokenText == "three fifty on milk")
+        // Then
+        #expect(sut.title == "Milk")
+        #expect(sut.amount == 3.5)
+        #expect(sut.currencyCode == "EUR")
+        #expect(sut.place == "Corner shop")
+        #expect(sut.date == expense.date)
+        #expect(sut.notes == "2 litres")
+        #expect(sut.categoryID == category.id)
+        #expect(sut.source == .voice)
+        #expect(sut.spokenText == "three fifty on milk")
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT(
+        title: String = "",
+        amount: Decimal? = nil
+    ) -> ExpenseDraft {
+        ExpenseDraft(title: title, amount: amount)
+    }
+
+    private func makeSUT(editing expense: Expense) -> ExpenseDraft {
+        ExpenseDraft(editing: expense)
     }
 }

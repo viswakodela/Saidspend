@@ -6,79 +6,139 @@ import Testing
 @MainActor
 @Suite("Manual entry view model", .tags(.addExpense))
 struct ManualEntryViewModelTests {
-    private func makeViewModel() async throws -> ManualEntryViewModel {
+    @Test
+    func amountText_setsTheDraftAmount() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+        let separator: String = Locale.current.decimalSeparator ?? "."
+
+        // When
+        sut.amountText = "18" + separator + "75"
+
+        // Then
+        #expect(sut.draft.amount == Decimal(string: "18.75"))
+    }
+
+    @Test
+    func canSave_isFalse_whenAmountIsCleared() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+        sut.amountText = "5"
+
+        // When
+        sut.amountText = ""
+
+        // Then
+        #expect(sut.draft.amount == nil)
+        #expect(!sut.canSave)
+    }
+
+    @Test
+    func onViewAppear_selectsOther() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        let other: ExpenseCategory? = sut.categories.first(where: \.isOther)
+        #expect(sut.draft.categoryID == other?.id)
+    }
+
+    @Test
+    func currencyFractionDigits_isTwo_forDollars() async throws {
+        // When
+        let sut: ManualEntryViewModel = try await makeSUT()
+
+        // Then
+        #expect(sut.currencyFractionDigits == 2)
+    }
+
+    @Test
+    func hasChanges_isFalse_whenOpened() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(!sut.hasChanges)
+    }
+
+    @Test
+    func hasChanges_isTrue_whenAFieldIsTyped() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+        await sut.onViewAppear()
+
+        // When
+        sut.draft.place = "City Cab"
+
+        // Then
+        #expect(sut.hasChanges)
+    }
+
+    @Test
+    func hasChanges_isFalse_whenAFieldIsClearedAgain() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+        await sut.onViewAppear()
+        sut.amountText = "4"
+
+        // When
+        sut.amountText = ""
+
+        // Then
+        #expect(!sut.hasChanges)
+    }
+
+    @Test
+    func canSave_isTrue_whenAmountAndTitleAreSet() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+
+        // When
+        sut.amountText = "12"
+        sut.draft.title = "Taxi home"
+
+        // Then
+        #expect(sut.canSave)
+    }
+
+    @Test
+    func canSave_isFalse_whenTitleIsMissing() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+
+        // When
+        sut.amountText = "12"
+        sut.draft.place = "City Cab"
+
+        // Then
+        #expect(!sut.canSave)
+    }
+
+    @Test
+    func canSave_isFalse_whenAmountIsMissing() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+
+        // When
+        sut.draft.title = "Taxi home"
+
+        // Then
+        #expect(!sut.canSave)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT() async throws -> ManualEntryViewModel {
         let repositories: Repositories = try await Repositories.inMemory()
         return ManualEntryViewModel(
             repositories: repositories,
             draft: ExpenseDraft(currencyCode: "USD")
         )
-    }
-
-    @Test func amountTextBecomesTheDraftAmount() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        let separator: String = Locale.current.decimalSeparator ?? "."
-        viewModel.amountText = "18" + separator + "75"
-        #expect(viewModel.draft.amount == Decimal(string: "18.75"))
-    }
-
-    @Test func emptyAmountCannotBeSaved() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        viewModel.amountText = "5"
-        viewModel.amountText = ""
-        #expect(viewModel.draft.amount == nil)
-        #expect(!viewModel.canSave)
-    }
-
-    @Test func startsOnOther() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        await viewModel.onViewAppear()
-        let other: ExpenseCategory? = viewModel.categories.first(where: \.isOther)
-        #expect(viewModel.draft.categoryID == other?.id)
-    }
-
-    @Test func dollarsAllowTwoDecimalPlaces() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        #expect(viewModel.currencyFractionDigits == 2)
-    }
-
-    @Test func opensWithoutChanges() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        await viewModel.onViewAppear()
-        #expect(!viewModel.hasChanges)
-    }
-
-    @Test func typingInAnyFieldCountsAsAChange() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        await viewModel.onViewAppear()
-        viewModel.draft.place = "City Cab"
-        #expect(viewModel.hasChanges)
-    }
-
-    @Test func clearingTheFieldAgainRemovesTheChange() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        await viewModel.onViewAppear()
-        viewModel.amountText = "4"
-        viewModel.amountText = ""
-        #expect(!viewModel.hasChanges)
-    }
-
-    @Test func amountAndWhatTogetherCanBeSaved() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        viewModel.amountText = "12"
-        viewModel.draft.title = "Taxi home"
-        #expect(viewModel.canSave)
-    }
-
-    @Test func amountWithoutWhatCannotBeSaved() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        viewModel.amountText = "12"
-        viewModel.draft.place = "City Cab"
-        #expect(!viewModel.canSave)
-    }
-
-    @Test func whatWithoutAmountCannotBeSaved() async throws {
-        let viewModel: ManualEntryViewModel = try await makeViewModel()
-        viewModel.draft.title = "Taxi home"
-        #expect(!viewModel.canSave)
     }
 }

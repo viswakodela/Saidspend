@@ -6,12 +6,18 @@ import SaidspendRepository
 
 @Suite("Categories")
 struct CategoryStoreTests {
-    // MARK: Seeding
+    // MARK: - Seeding
 
-    @Test("Seeding creates the nine built-ins in order, with Other last")
-    func seedsDefaults() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let categories: [ExpenseCategory] = try await store.categories()
+    @Test
+    func seedDefaults_createsNineBuiltInsWithOtherLast() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT(seeded: false)
+
+        // When
+        try await sut.seedDefaults()
+
+        // Then
+        let categories: [ExpenseCategory] = try await sut.categories()
         #expect(categories.map(\.name) == [
             "Food & Dining",
             "Groceries",
@@ -26,20 +32,25 @@ struct CategoryStoreTests {
         #expect(categories.allSatisfy { $0.isBuiltIn })
     }
 
-    @Test("Seeding again adds nothing")
-    func seedingIsIdempotent() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        try await store.seedDefaults()
-        #expect(try await store.categories().count == BuiltInCategory.allCases.count)
+    @Test
+    func seedDefaults_addsNothing_whenAlreadySeeded() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When
+        try await sut.seedDefaults()
+
+        // Then
+        #expect(try await sut.categories().count == BuiltInCategory.allCases.count)
     }
 
-    @Test("Duplicate built-ins from two devices merge into the oldest, keeping their expenses")
-    func mergesDuplicates() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let original: ExpenseCategory = try await store.category(.groceries)
-
+    @Test
+    func seedDefaults_mergesDuplicateBuiltInsIntoTheOldest() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let original: ExpenseCategory = try await sut.category(.groceries)
         // A copy seeded on another device, arriving later through iCloud.
-        let context: ModelContext = ModelContext(store.modelContainer)
+        let context: ModelContext = ModelContext(sut.modelContainer)
         let synced: CategoryEntity = CategoryEntity(
             name: "Groceries",
             symbolName: "cart",
@@ -52,83 +63,130 @@ struct CategoryStoreTests {
         context.insert(synced)
         context.insert(milk)
         try context.save()
-        #expect(try await store.categories().filter { $0.builtIn == .groceries }.count == 2)
+        try #require(try await sut.categories().filter { $0.builtIn == .groceries }.count == 2)
 
-        try await store.seedDefaults()
+        // When
+        try await sut.seedDefaults()
 
-        let groceries: [ExpenseCategory] = try await store.categories().filter { $0.builtIn == .groceries }
+        // Then
+        let groceries: [ExpenseCategory] = try await sut.categories().filter { $0.builtIn == .groceries }
         #expect(groceries.map(\.id) == [original.id])
-        #expect(try await store.expense(id: milk.id)?.category.id == original.id)
+        #expect(try await sut.expense(id: milk.id)?.category.id == original.id)
     }
 
-    // MARK: Custom categories
+    // MARK: - Custom categories
 
-    @Test("A new category goes after the built-ins and before Other")
-    func createOrder() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let pets: ExpenseCategory = try await store.createCategory(name: "  Pets  ", symbolName: "pawprint")
+    @Test
+    func createCategory_trimsTheNameAndPlacesItBeforeOther() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
 
+        // When
+        let pets: ExpenseCategory = try await sut.createCategory(name: "  Pets  ", symbolName: "pawprint")
+
+        // Then
         #expect(pets.name == "Pets")
         #expect(!pets.isBuiltIn)
-        #expect(try await store.categories().map(\.name).suffix(2) == ["Pets", "Other"])
+        #expect(try await sut.categories().map(\.name).suffix(2) == ["Pets", "Other"])
     }
 
-    @Test("Empty names are rejected", arguments: ["", "   ", "\n"])
-    func rejectsEmptyName(name: String) async throws {
-        let store: SwiftDataStore = try await makeStore()
+    @Test(arguments: ["", "   ", "\n"])
+    func createCategory_throws_whenNameIsEmpty(name: String) async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When / Then
         await #expect(throws: RepositoryError.emptyCategoryName) {
-            try await store.createCategory(name: name, symbolName: "tag")
+            try await sut.createCategory(name: name, symbolName: "tag")
         }
     }
 
-    @Test(
-        "Names already in use are rejected, ignoring case and spaces",
-        arguments: ["Groceries", "groceries", " FOOD & DINING ", "other"]
-    )
-    func rejectsDuplicateName(name: String) async throws {
-        let store: SwiftDataStore = try await makeStore()
+    @Test(arguments: ["Groceries", "groceries", " FOOD & DINING ", "other"])
+    func createCategory_throws_whenNameIsInUseIgnoringCaseAndSpaces(name: String) async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When / Then
         await #expect(throws: RepositoryError.duplicateCategoryName) {
-            try await store.createCategory(name: name, symbolName: "tag")
+            try await sut.createCategory(name: name, symbolName: "tag")
         }
     }
 
-    @Test("A custom category can be renamed, but not to a name in use")
-    func renameCustom() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let pets: ExpenseCategory = try await store.createCategory(name: "Pets", symbolName: "pawprint")
+    @Test
+    func renameCategory_trimsTheNewName() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
 
-        #expect(try await store.renameCategory(pets.id, to: " Pet care ").name == "Pet care")
-        #expect(try await store.renameCategory(pets.id, to: "PET CARE").name == "PET CARE")
+        // When
+        let renamed: ExpenseCategory = try await sut.renameCategory(pets.id, to: " Pet care ")
+
+        // Then
+        #expect(renamed.name == "Pet care")
+    }
+
+    @Test
+    func renameCategory_allowsChangingTheCaseOfItsOwnName() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let petCare: ExpenseCategory = try await sut.createCategory(name: "Pet care", symbolName: "pawprint")
+
+        // When
+        let renamed: ExpenseCategory = try await sut.renameCategory(petCare.id, to: "PET CARE")
+
+        // Then
+        #expect(renamed.name == "PET CARE")
+    }
+
+    @Test
+    func renameCategory_throws_whenNameIsInUse() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+
+        // When / Then
         await #expect(throws: RepositoryError.duplicateCategoryName) {
-            try await store.renameCategory(pets.id, to: "Travel")
+            try await sut.renameCategory(pets.id, to: "Travel")
         }
     }
 
-    @Test("Built-ins can't be renamed or deleted")
-    func builtInsAreFixed() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let travel: ExpenseCategory = try await store.category(.travel)
+    @Test
+    func renameCategory_throws_whenCategoryIsBuiltIn() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let travel: ExpenseCategory = try await sut.category(.travel)
 
+        // When / Then
         await #expect(throws: RepositoryError.builtInCategoryCannotBeChanged) {
-            try await store.renameCategory(travel.id, to: "Trips")
-        }
-        await #expect(throws: RepositoryError.builtInCategoryCannotBeChanged) {
-            try await store.deleteCategory(travel.id)
+            try await sut.renameCategory(travel.id, to: "Trips")
         }
     }
 
-    @Test("Deleting a category moves its expenses to Other")
-    func deleteMovesExpensesToOther() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let pets: ExpenseCategory = try await store.createCategory(name: "Pets", symbolName: "pawprint")
-        let food: Expense = try await store.save(
+    @Test
+    func deleteCategory_throws_whenCategoryIsBuiltIn() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let travel: ExpenseCategory = try await sut.category(.travel)
+
+        // When / Then
+        await #expect(throws: RepositoryError.builtInCategoryCannotBeChanged) {
+            try await sut.deleteCategory(travel.id)
+        }
+    }
+
+    @Test
+    func deleteCategory_movesItsExpensesToOther() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+        let food: Expense = try await sut.save(
             ExpenseDraft(
                 title: "Dog food",
                 amount: 30,
                 categoryID: pets.id
             )
         )
-        let vet: Expense = try await store.save(
+        let vet: Expense = try await sut.save(
             ExpenseDraft(
                 title: "Vet",
                 amount: 120,
@@ -136,25 +194,32 @@ struct CategoryStoreTests {
             )
         )
 
-        try await store.deleteCategory(pets.id)
+        // When
+        try await sut.deleteCategory(pets.id)
 
-        #expect(try await store.categories().contains { $0.id == pets.id } == false)
-        let movedFood: Expense? = try await store.expense(id: food.id)
-        let movedVet: Expense? = try await store.expense(id: vet.id)
+        // Then
+        #expect(try await sut.categories().contains { $0.id == pets.id } == false)
+        let movedFood: Expense? = try await sut.expense(id: food.id)
+        let movedVet: Expense? = try await sut.expense(id: vet.id)
         #expect(movedFood?.category.isOther == true)
         #expect(movedVet?.category.isOther == true)
         #expect(movedFood?.updatedAt == nil)
         #expect(movedVet?.updatedAt == nil)
     }
 
-    @Test("Renaming a category sends one change naming both categories and expenses")
-    func renameNotifies() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let pets: ExpenseCategory = try await store.createCategory(name: "Pets", symbolName: "pawprint")
-        var changes: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
+    // MARK: - Change stream
 
-        try await store.renameCategory(pets.id, to: "Pet care")
+    @Test
+    func renameCategory_sendsOneChangeForCategoriesAndExpenses() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+        var changes: AsyncStream<Set<StoreChange>>.Iterator = await sut.changes().makeAsyncIterator()
 
+        // When
+        try await sut.renameCategory(pets.id, to: "Pet care")
+
+        // Then
         #expect(await changes.next() == [.categories, .expenses])
     }
 }

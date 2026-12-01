@@ -6,34 +6,67 @@ import UIKit
 @MainActor
 @Suite("Colour tokens")
 struct ColorTokenTests {
-    @Test("There are 40 solid tokens, which with 2 gradients makes the 42 on the palette board")
-    func tokenCount() {
-        #expect(ColorToken.allCases.count == 40)
+    // 40 solid tokens plus 2 gradients make the 42 on the palette board.
+    @Test
+    func allCases_hasFortySolidTokens() {
+        // When
+        let sut: [ColorToken] = makeSUT()
+
+        // Then
+        #expect(sut.count == 40)
     }
 
-    @Test("Each token resolves to its light and dark value", arguments: ColorToken.allCases)
-    func resolvesBothModes(token: ColorToken) {
-        let uiColor: UIColor = UIColor(token.color)
-        let light: UIColor = uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
-        let dark: UIColor = uiColor.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+    @Test(arguments: ColorToken.allCases)
+    func color_resolvesToItsLightAndDarkValues(token: ColorToken) {
+        // Given
+        let sut: UIColor = makeSUT(colorFor: token)
+
+        // When
+        let light: UIColor = sut.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+        let dark: UIColor = sut.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+
+        // Then
         #expect(components(of: light) == rounded(token.values.light))
         #expect(components(of: dark) == rounded(token.values.dark))
     }
 
-    @Test("Spot-check values from the palette board")
-    func spotCheck() {
-        #expect(ColorToken.systemBackground.values.light == RGBA(0xF3EFE7))
-        #expect(ColorToken.systemBackground.values.dark == RGBA(0x0F0E0D))
-        #expect(ColorToken.secondaryLabel.values.light == RGBA(0x5E5A53))
-        #expect(ColorToken.secondaryLabel.values.dark == RGBA(0xA39E94))
-        #expect(ColorToken.secondarySystemBackground.values.dark == RGBA(0x1C1C1E))
-        #expect(ColorToken.scrim.values.dark == RGBA(0x000000, alpha: 0.62))
+    @Test
+    func values_matchThePaletteBoard() {
+        // When / Then
+        #expect(makeSUT(valuesFor: .systemBackground).light == RGBA(0xF3EFE7))
+        #expect(makeSUT(valuesFor: .systemBackground).dark == RGBA(0x0F0E0D))
+        #expect(makeSUT(valuesFor: .secondaryLabel).light == RGBA(0x5E5A53))
+        #expect(makeSUT(valuesFor: .secondaryLabel).dark == RGBA(0xA39E94))
+        #expect(makeSUT(valuesFor: .secondarySystemBackground).dark == RGBA(0x1C1C1E))
+        #expect(makeSUT(valuesFor: .scrim).dark == RGBA(0x000000, alpha: 0.62))
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT() -> [ColorToken] {
+        ColorToken.allCases
+    }
+
+    private func makeSUT(colorFor token: ColorToken) -> UIColor {
+        UIColor(token.color)
+    }
+
+    private func makeSUT(valuesFor token: ColorToken) -> (light: RGBA, dark: RGBA) {
+        token.values
     }
 
     private func components(of color: UIColor) -> [Int] {
-        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        color.getRed(&r, green: &g, blue: &b, alpha: &a)
-        return [r, g, b, a].map { Int(($0 * 255).rounded()) }
+        var red: CGFloat = 0
+        var green: CGFloat = 0
+        var blue: CGFloat = 0
+        var alpha: CGFloat = 0
+        color.getRed(
+            &red,
+            green: &green,
+            blue: &blue,
+            alpha: &alpha
+        )
+        return [red, green, blue, alpha].map { Int(($0 * 255).rounded()) }
     }
 
     private func rounded(_ value: RGBA) -> [Int] {

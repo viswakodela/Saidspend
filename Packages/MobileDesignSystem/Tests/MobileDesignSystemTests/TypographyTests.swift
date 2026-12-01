@@ -6,60 +6,158 @@ import UIKit
 @MainActor
 @Suite("Typography")
 struct TypographyTests {
-    @Test("There are twelve styles, using Apple's names in size order")
-    func styleNames() {
-        #expect(AppTextStyle.allStyles.map(\.name) == [
-            "extraLargeTitle", "largeTitle", "title1", "title2", "title3", "headline",
-            "body", "callout", "subheadline", "footnote", "caption1", "caption2",
+    @Test
+    func allStyles_useAppleNamesInSizeOrder() {
+        // Given
+        let sut: [AppTextStyle] = makeSUT()
+
+        // When
+        let names: [String] = sut.map(\.name)
+
+        // Then
+        #expect(names == [
+            "extraLargeTitle",
+            "largeTitle",
+            "title1",
+            "title2",
+            "title3",
+            "headline",
+            "body",
+            "callout",
+            "subheadline",
+            "footnote",
+            "caption1",
+            "caption2",
         ])
     }
 
-    @Test("Default sizes match Apple's at the Large Dynamic Type size")
-    func defaultSizes() {
-        #expect(AppTextStyle.allStyles.map(\.spec.size) == [52, 34, 28, 22, 20, 17, 17, 16, 15, 13, 12, 11])
+    @Test
+    func allStyles_matchAppleSizesAtLargeDynamicType() {
+        // Given
+        let sut: [AppTextStyle] = makeSUT()
+
+        // When
+        let sizes: [CGFloat] = sut.map(\.spec.size)
+
+        // Then
+        #expect(sizes == [52, 34, 28, 22, 20, 17, 17, 16, 15, 13, 12, 11])
     }
 
-    @Test("Bundled fonts register", arguments: ["ArchivoExpanded-ExtraBold", "ArchivoExpanded-Bold", "JetBrainsMono-SemiBold"])
-    func fontsRegister(postScriptName: String) {
+    @Test(arguments: ["ArchivoExpanded-ExtraBold", "ArchivoExpanded-Bold", "JetBrainsMono-SemiBold"])
+    func registerFonts_makesBundledFontsAvailable(postScriptName: String) {
+        // When
         DesignSystem.registerFonts()
+
+        // Then
         #expect(FontRegistrar.isAvailable(postScriptName))
     }
 
-    @Test("Styles resolve at their default size for the Large Dynamic Type size", arguments: AppTextStyle.allStyles.map(\.spec))
-    func largeSize(spec: TextStyleSpec) {
-        let resolved: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: spec.design, dynamicTypeSize: .large)
-        #expect(abs(resolved.pointSize - spec.size) < 0.5)
-        #expect(resolved.drawnDesign == spec.design)
+    @Test(arguments: AppTextStyle.allStyles.map(\.spec))
+    func resolve_usesDefaultSize_atLargeDynamicType(spec: TextStyleSpec) {
+        // When
+        let sut: ResolvedTextStyle = makeSUT(
+            spec: spec,
+            design: spec.design,
+            dynamicTypeSize: .large
+        )
+
+        // Then
+        #expect(abs(sut.pointSize - spec.size) < 0.5)
+        #expect(sut.drawnDesign == spec.design)
     }
 
-    @Test("Styles grow with Dynamic Type")
-    func scales() {
+    @Test
+    func resolve_growsWithDynamicType() {
+        // Given
         let spec: TextStyleSpec = AppTextStyle.body().spec
-        let large: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .system, dynamicTypeSize: .large)
-        let xxxLarge: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .system, dynamicTypeSize: .xxxLarge)
-        #expect(xxxLarge.pointSize > large.pointSize)
+
+        // When
+        let largeSize: CGFloat = makeSUT(
+            spec: spec,
+            design: .system,
+            dynamicTypeSize: .large
+        ).pointSize
+        let xxxLargeSize: CGFloat = makeSUT(
+            spec: spec,
+            design: .system,
+            dynamicTypeSize: .xxxLarge
+        ).pointSize
+
+        // Then
+        #expect(xxxLargeSize > largeSize)
     }
 
-    @Test("Brand headings switch to SF Pro at accessibility sizes")
-    func accessibilityFallback() {
+    @Test
+    func resolve_switchesBrandToSystem_atAccessibilitySizes() {
+        // Given
         let spec: TextStyleSpec = AppTextStyle.largeTitle().spec
-        let resolved: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .brand, dynamicTypeSize: .accessibility3)
-        #expect(resolved.drawnDesign == .system)
-        #expect(resolved.pointSize <= spec.size * 1.35 + 0.01)
+
+        // When
+        let sut: ResolvedTextStyle = makeSUT(
+            spec: spec,
+            design: .brand,
+            dynamicTypeSize: .accessibility3
+        )
+
+        // Then
+        #expect(sut.drawnDesign == .system)
+        #expect(sut.pointSize <= spec.size * 1.35 + 0.01)
     }
 
-    @Test("Mono is always uppercase")
-    func monoUppercase() {
+    @Test
+    func resolve_isUppercase_whenDesignIsMono() {
+        // Given
         let spec: TextStyleSpec = AppTextStyle.body().spec
-        let resolved: ResolvedTextStyle = ResolvedTextStyle(spec: spec, design: .mono, dynamicTypeSize: .large)
-        #expect(resolved.uppercase)
+
+        // When
+        let sut: ResolvedTextStyle = makeSUT(
+            spec: spec,
+            design: .mono,
+            dynamicTypeSize: .large
+        )
+
+        // Then
+        #expect(sut.uppercase)
     }
 
-    @Test("Colour and line limit pass through")
-    func associatedValues() {
-        let style: AppTextStyle = AppTextStyle.body(color: .secondaryLabel, lineLimit: 2)
-        #expect(style.lineLimit == 2)
-        #expect(style.color != nil)
-        #expect(AppTextStyle.body().color == nil)
+    @Test
+    func body_keepsColorAndLineLimit() {
+        // When
+        let sut: AppTextStyle = makeSUT(bodyColor: .secondaryLabel, lineLimit: 2)
+
+        // Then
+        #expect(sut.lineLimit == 2)
+        #expect(sut.color != nil)
+    }
+
+    @Test
+    func body_hasNoColor_byDefault() {
+        // When
+        let sut: AppTextStyle = makeSUT(bodyColor: nil, lineLimit: nil)
+
+        // Then
+        #expect(sut.color == nil)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT() -> [AppTextStyle] {
+        AppTextStyle.allStyles
+    }
+
+    private func makeSUT(
+        spec: TextStyleSpec,
+        design: TextDesign,
+        dynamicTypeSize: DynamicTypeSize
+    ) -> ResolvedTextStyle {
+        ResolvedTextStyle(
+            spec: spec,
+            design: design,
+            dynamicTypeSize: dynamicTypeSize
+        )
+    }
+
+    private func makeSUT(bodyColor: Color?, lineLimit: Int?) -> AppTextStyle {
+        AppTextStyle.body(color: bodyColor, lineLimit: lineLimit)
     }
 }

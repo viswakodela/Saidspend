@@ -3,7 +3,7 @@ import SaidspendRepository
 import Testing
 @testable import SaidspendStoreSwiftData
 
-func makeStore(seeded: Bool = true) async throws -> SwiftDataStore {
+func makeSUT(seeded: Bool = true) async throws -> SwiftDataStore {
     let store: SwiftDataStore = try SwiftDataStore.make(.inMemory)
     if seeded {
         try await store.seedDefaults()
