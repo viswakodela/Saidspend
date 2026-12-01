@@ -140,7 +140,8 @@ The Foundation Models and speech paths only work on a real device or a simulator
 
 ## Working agreements
 
-- Don't commit, push or open PRs unless Viswa asks. GitHub is not connected yet.
+- Don't commit, push or open PRs unless Viswa asks.
+- A PR description fills in [.github/pull_request_template.md](.github/pull_request_template.md) and nothing more: short What bullets, one Testing line, Screenshots only when a screen changes. Keep it short.
 - Don't change build settings, bundle ID, signing or deployment targets without asking.
 - Don't add third-party packages. New local packages of our own go in `Packages/`, and only after agreeing on them.
 - Follow Apple's naming for text styles (largeTitle, title1, caption2 …) and colours (label, secondaryLabel, systemBackground …). Never invent names like `displayHero`.
