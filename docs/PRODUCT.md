@@ -59,7 +59,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Didn't catch that:** sheet after about 5 seconds of silence, with Try again and Type instead.
 - **Confirm:** bottom sheet over Home showing what the user said on a glass card above it, including a version with the amount missing.
 - **Manual entry** form.
-- **All expenses:** grouped by day, with search, a Week / Month / All control and a category filter.
+- **All expenses:** grouped by day, with search, a month strip under the search bar (All, then each month, newest first) and a category filter. Opens on the current month.
 - **Expense detail and edit:** shows the original spoken words when added by voice.
 - **Categories:** built-in and custom, with monthly totals.
 - **Settings** and **Developer options** (debug builds only).

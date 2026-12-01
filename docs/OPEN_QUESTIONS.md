@@ -2,13 +2,12 @@
 
 Gaps found by checking every screen on the [design canvas](https://claude.ai/artifact/Eui8kysapj6oq6eT3TfQk7) against [PRODUCT.md](PRODUCT.md) on 2026-11-29. Each has a suggested answer. Settle the questions for a screen when you start building it, then move the answer to [DECISIONS.md](DECISIONS.md) and delete it here.
 
-Numbers match the original review, so gaps in the numbering are questions already settled (1: categories use an SF Symbol with rank colours; 2: expenses store a date only; 5: iPhone and iPad).
+Numbers match the original review, so gaps in the numbering are questions already settled (1: categories use an SF Symbol with rank colours; 2: expenses store a date only; 3: All expenses has a month strip; 5: iPhone and iPad; 30: the chart switcher Home is the real one).
 
 ## Foundational
 
 | # | Question | Suggestion | Decide when |
 | --- | --- | --- | --- |
-| 3 | **Looking at past months.** Every screen is fixed on the current month, and nothing opens October's list or totals. | All expenses gets a month picker in its title. Home always shows the current month. | Building All expenses |
 | 4 | **Onboarding contradicts iCloud sync.** Screen 2 says "No account and no cloud… your expenses never leave it", but Settings has iCloud Sync. | Reword to "No account, no servers. Synced only through your own iCloud, if you turn it on." | Building onboarding, or turning on iCloud |
 
 ## Settings
@@ -65,7 +64,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 30 | Three Home layouts exist: the chart switcher, "Where it went" donut, and "Spent so far" trend. Which is real? Do the extras ("−8% vs Oct", "$65.80 / day avg", "Top categories · See all") belong on it? | The chart switcher Home is the real one. The other two are references only. |
 | 31 | Do the tiles, bars and donut slices do anything when tapped? | A bar shows that day's total, and a slice opens All expenses filtered to that category. The tiles don't do anything. |
 | 37 | The "Tap to say an expense" bar uses 13 pt Archivo Expanded in uppercase, which matches no text style. It uses `subheadline` for now. | Add a brand style for it to MobileDesignSystem, or settle on an existing one. |
 
