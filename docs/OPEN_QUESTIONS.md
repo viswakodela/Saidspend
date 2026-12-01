@@ -2,7 +2,7 @@
 
 Gaps found by checking every screen on the [design canvas](https://claude.ai/artifact/Eui8kysapj6oq6eT3TfQk7) against [PRODUCT.md](PRODUCT.md) on 2026-11-29. Each has a suggested answer. Settle the questions for a screen when you start building it, then move the answer to [DECISIONS.md](DECISIONS.md) and delete it here.
 
-Numbers match the original review, so gaps in the numbering are questions already settled (1: categories use an SF Symbol with rank colours; 2: expenses store a date only).
+Numbers match the original review, so gaps in the numbering are questions already settled (1: categories use an SF Symbol with rank colours; 2: expenses store a date only; 5: iPhone and iPad).
 
 ## Foundational
 
@@ -10,7 +10,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- | --- |
 | 3 | **Looking at past months.** Every screen is fixed on the current month, and nothing opens October's list or totals. | All expenses gets a month picker in its title. Home always shows the current month. | Building All expenses |
 | 4 | **Onboarding contradicts iCloud sync.** Screen 2 says "No account and no cloud… your expenses never leave it", but Settings has iCloud Sync. | Reword to "No account, no servers. Synced only through your own iCloud, if you turn it on." | Building onboarding, or turning on iCloud |
-| 5 | **iPhone only?** DECISIONS.md says iPhone only, but the project builds for iPhone and iPad (`TARGETED_DEVICE_FAMILY = 1,2`). | Switch to iPhone only. It's a build setting, so it needs Viswa's OK. | Any time |
 
 ## Settings
 
