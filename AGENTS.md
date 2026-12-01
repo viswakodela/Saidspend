@@ -11,6 +11,7 @@ This file is the single source of truth for AI coding tools. `CLAUDE.md` only po
 | [docs/PRODUCT.md](docs/PRODUCT.md) | Full product spec: flows, screens, edge cases, data, settings, developer mode |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Text styles, colour tokens, gradient, components, links to the design canvas and Inspect page |
 | [docs/CODE_PATTERNS.md](docs/CODE_PATTERNS.md) | How to build a feature: view and view model naming, dependency injection, loading, navigation, strings, previews, tests |
+| [docs/TESTING.md](docs/TESTING.md) | How tests are written: Swift Testing, one suite per file, feature tags, `makeSUT()` / `sut`, testing view models and the store |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, dependency rules, and how storage works (repositories, store, change stream, iCloud) |
 | [docs/LOCAL_STORE_UPDATES.md](docs/LOCAL_STORE_UPDATES.md) | How screens learn that stored data changed and refresh without `@Query`, and the rules for new screens, store writes and entities |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | What was decided and why. Check here before changing direction |
@@ -156,10 +157,7 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - English only in v1, but write user-facing text as `String(localized:)` / `LocalizedStringKey` so the String Catalog picks it up.
 
 **Testing**
-- Swift Testing for logic: date resolution ("last Friday"), amount parsing, category fallback, CSV export, notification scheduling.
-- Keep the expense parser behind a protocol so tests and the debug mock parser can replace Foundation Models.
-- One `@Suite` per file, and the file is named after the suite's type (`ExpenseDraftTests.swift` holds `struct ExpenseDraftTests`). Never put two suites in one file.
-- Each feature gets a Swift Testing tag (for example `extension Tag { @Tag static var home: Self }`), and that feature's suites are tagged with it, such as `@Suite("Home", .tags(.home))`. Start this with the first feature. The storage and design-system suites don't need tags.
+- All testing rules (framework, files and tags, naming the object under test `sut`, how to test view models and the store) are in [docs/TESTING.md](docs/TESTING.md).
 
 ## Working agreements
 

@@ -146,7 +146,4 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 ## Tests
 
-- Pure logic (`HomePeriods`, `SpendingBars`) is tested directly.
-- **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
-- View models are tested by injecting `try await Repositories.inMemory()`, pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. Each test starts `onViewAppear()` in a `Task`, waits for the published state, then cancels the task. To test reactions, change the store or post on the test's notification center.
-- One `@Suite` per file, named after the type, and tagged with its feature: `@Suite("Home view model", .tags(.home))`.
+How to write tests, including how view models are tested, is in [TESTING.md](TESTING.md).
