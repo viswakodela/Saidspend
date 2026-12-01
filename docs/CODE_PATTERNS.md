@@ -1,6 +1,6 @@
 # Saidspend — code patterns
 
-How screens, view models and their pieces are put together. Follow these for every new feature. Formatting rules live in [AGENTS.md](../AGENTS.md) under "Code style"; this file is about structure. Home (`Saidspend/Features/Home/`) is the reference implementation.
+How screens, view models and their pieces are put together. Follow these for every new feature. Formatting and line-level rules are in [CODE_STYLE.md](CODE_STYLE.md); this file is about structure. Home (`Saidspend/Features/Home/`) is the reference implementation.
 
 ## Naming and files
 
@@ -44,9 +44,23 @@ User choices that the view model's loading depends on (like the chart range) are
 Every view model has exactly one method that starts its work: `func onViewAppear() async`. It's the only thing that fetches when a screen appears.
 
 - **Views call it from a `.task` modifier, and only from there.** Never from `.onAppear`, an `init`, a button or a `Task { }` in the view.
-- It does the first fetch, then keeps the screen current: it subscribes to `repositories.changes.changes()` (before fetching, so no change is missed) and fetches again on each change. It runs until SwiftUI cancels the task when the view goes away.
+- It does the first fetch, then keeps the screen current: it subscribes with `await repositories.changes.changes()` (before fetching, so no change is missed) and fetches again on each change. See [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md). It runs until SwiftUI cancels the task when the view goes away.
 - When a view model property should trigger a fresh load (like the chart range), use it as the task's `id`. Changing it cancels the running `onViewAppear()` and SwiftUI starts a new one.
-- The actual fetching lives in a `private func reload() async` that catches its own errors.
+- The actual fetching lives in a `private func reload() async` that catches its own errors and logs them with `os.Logger`. Nothing is shown on screen yet; error UI comes once the design has it.
+  ```swift
+  private static let logger: Logger = Logger(
+      subsystem: Bundle.main.bundleIdentifier ?? "Saidspend",
+      category: "Home"
+  )
+
+  private func reload() async {
+      do {
+          …
+      } catch {
+          Self.logger.error("Home couldn't load: \(error)")
+      }
+  }
+  ```
 - **`onViewAppear()` is the only non-private method.** Everything else a view model does is `private`.
 
 ```swift
@@ -57,7 +71,7 @@ Every view model has exactly one method that starts its work: `func onViewAppear
 
 // View model
 func onViewAppear() async {
-    let changes = repositories.changes.changes()
+    let changes: AsyncStream<Set<StoreChange>> = await repositories.changes.changes()
     await reload()
     for await _ in changes {
         await reload()
@@ -111,6 +125,26 @@ No factories (`.live`) and no optional view models.
 
 That's harmless as long as `init` only stores its dependencies. If it started a `Task`, subscribed to changes or did real work, that would repeat on every parent render. All work starts in `onViewAppear()`, which only runs from `.task` on the instance `@State` kept.
 
+### Splitting a long `body`
+
+- **A piece that can be reused** becomes its own `View` struct in `Views/Components/` (or `DesignSystem/` when other features use it), like `SummaryTilesView`.
+- **A piece used only here** stays in the same file as a private computed property, under `// MARK: - Pieces`:
+  ```swift
+  var body: some View {
+      VStack {
+          header
+          SummaryTilesView(viewModel: viewModel)
+      }
+  }
+
+  // MARK: - Pieces
+
+  private var header: some View {
+      Text(.homeTitle)
+          .textStyle(.title1)
+  }
+  ```
+
 ### Child views
 
 - Child views take the view model as `let viewModel: HomeViewModel`, or `@Bindable var viewModel` when they need bindings like `$viewModel.range`. (These replace `@ObservedObject`.)
@@ -146,7 +180,4 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 ## Tests
 
-- Pure logic (`HomePeriods`, `SpendingBars`) is tested directly.
-- **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
-- View models are tested by injecting `try await Repositories.inMemory()`, pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. Each test starts `onViewAppear()` in a `Task`, waits for the published state, then cancels the task. To test reactions, change the store or post on the test's notification center.
-- One `@Suite` per file, named after the type, and tagged with its feature: `@Suite("Home view model", .tags(.home))`.
+How to write tests, including how view models are tested, is in [TESTING.md](TESTING.md).

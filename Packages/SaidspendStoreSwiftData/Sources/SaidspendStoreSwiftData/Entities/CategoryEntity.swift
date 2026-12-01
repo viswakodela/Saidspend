@@ -8,7 +8,10 @@ final class CategoryEntity {
     var name: String = ""
     var symbolName: String = "tag"
     var sortOrder: Int = 0
-    // Identifies a built-in across devices, so copies seeded on two devices
+    // The raw value of the `BuiltInCategory` this is ("groceries", "other"…),
+    // or nil for a category the user created. It's stored as a String, not the
+    // enum, so a key from a newer app version still loads on an older one.
+    // It identifies a built-in across devices, so copies seeded on two devices
     // can be merged after iCloud sync.
     var builtInKey: String?
     var createdAt: Date = Date.now

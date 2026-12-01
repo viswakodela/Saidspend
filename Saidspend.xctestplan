@@ -7,7 +7,7 @@
     }
   ],
   "defaultOptions" : {
-    "codeCoverage" : false
+    "codeCoverage" : true
   },
   "testTargets" : [
     {

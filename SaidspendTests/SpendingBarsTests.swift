@@ -5,85 +5,98 @@ import Testing
 
 @Suite("Spending bars", .tags(.home))
 struct SpendingBarsTests {
-    private func periods() throws -> HomePeriods {
-        HomePeriods(
-            now: try day(2026, 11, 28, hour: 15),
-            calendar: testCalendar
-        )
+    @Test
+    func month_hasOneEmptyBarPerDay() throws {
+        // When
+        let sut: [SpendingBar] = try makeSUT(range: .month)
+
+        // Then
+        #expect(sut.count == 30)
+        #expect(sut.allSatisfy { $0.total == 0 })
     }
 
-    @Test func monthHasOneBarPerDay() throws {
-        let bars: [SpendingBar] = SpendingBars.make(
-            range: .month,
-            periods: try periods(),
-            dailyTotals: []
-        )
+    @Test
+    func week_hasSevenBars() throws {
+        // When
+        let sut: [SpendingBar] = try makeSUT(range: .week)
 
-        #expect(bars.count == 30)
-        #expect(bars.allSatisfy { $0.total == 0 })
+        // Then
+        #expect(sut.count == 7)
     }
 
-    @Test func weekHasSevenBarsAndYearHasTwelve() throws {
-        let week: [SpendingBar] = SpendingBars.make(
-            range: .week,
-            periods: try periods(),
-            dailyTotals: []
-        )
-        let year: [SpendingBar] = SpendingBars.make(
-            range: .year,
-            periods: try periods(),
-            dailyTotals: []
-        )
+    @Test
+    func year_hasTwelveBars() throws {
+        // When
+        let sut: [SpendingBar] = try makeSUT(range: .year)
 
-        #expect(week.count == 7)
-        #expect(year.count == 12)
+        // Then
+        #expect(sut.count == 12)
     }
 
-    @Test func todayIsCurrentAndLaterDaysAreFuture() throws {
-        let bars: [SpendingBar] = SpendingBars.make(
-            range: .month,
-            periods: try periods(),
-            dailyTotals: []
-        )
+    @Test
+    func month_marksTodayCurrentAndLaterDaysFuture() throws {
+        // When
+        let sut: [SpendingBar] = try makeSUT(range: .month)
 
-        #expect(bars.filter(\.isCurrent).count == 1)
-        #expect(bars[27].isCurrent)
-        #expect(!bars[26].isFuture)
-        #expect(bars[28].isFuture)
-        #expect(bars[29].isFuture)
+        // Then
+        #expect(sut.filter(\.isCurrent).count == 1)
+        #expect(sut[27].isCurrent)
+        #expect(!sut[26].isFuture)
+        #expect(sut[28].isFuture)
+        #expect(sut[29].isFuture)
     }
 
-    @Test func totalsLandOnTheirDay() throws {
+    @Test
+    func month_putsTotalsOnTheirDay() throws {
+        // Given
         let totals: [DailyTotal] = [
             DailyTotal(day: try day(2026, 11, 3, hour: 0), total: 12.5),
             DailyTotal(day: try day(2026, 11, 28, hour: 0), total: 92.33),
         ]
-        let bars: [SpendingBar] = SpendingBars.make(
-            range: .month,
-            periods: try periods(),
-            dailyTotals: totals
-        )
 
-        #expect(bars[2].total == 12.5)
-        #expect(bars[27].total == 92.33)
-        #expect(bars.reduce(Decimal.zero) { $0 + $1.total } == 104.83)
+        // When
+        let sut: [SpendingBar] = try makeSUT(range: .month, dailyTotals: totals)
+
+        // Then
+        #expect(sut[2].total == 12.5)
+        #expect(sut[27].total == 92.33)
+        #expect(sut.reduce(Decimal.zero) { $0 + $1.total } == 104.83)
     }
 
-    @Test func yearAddsDaysUpIntoMonths() throws {
+    @Test
+    func year_addsDaysUpIntoMonths() throws {
+        // Given
         let totals: [DailyTotal] = [
             DailyTotal(day: try day(2026, 3, 2, hour: 0), total: 10),
             DailyTotal(day: try day(2026, 3, 30, hour: 0), total: 15),
             DailyTotal(day: try day(2026, 11, 1, hour: 0), total: 7),
         ]
-        let bars: [SpendingBar] = SpendingBars.make(
-            range: .year,
-            periods: try periods(),
-            dailyTotals: totals
-        )
 
-        #expect(bars[2].total == 25)
-        #expect(bars[10].total == 7)
-        #expect(bars[10].isCurrent)
-        #expect(bars[11].isFuture)
+        // When
+        let sut: [SpendingBar] = try makeSUT(range: .year, dailyTotals: totals)
+
+        // Then
+        #expect(sut[2].total == 25)
+        #expect(sut[10].total == 7)
+        #expect(sut[10].isCurrent)
+        #expect(sut[11].isFuture)
+    }
+
+    // MARK: - Helpers
+
+    // Saturday 28 November 2026, mid-afternoon.
+    private func makeSUT(
+        range: ChartRange,
+        dailyTotals: [DailyTotal] = []
+    ) throws -> [SpendingBar] {
+        let periods: HomePeriods = HomePeriods(
+            now: try day(2026, 11, 28, hour: 15),
+            calendar: testCalendar
+        )
+        return SpendingBars.make(
+            range: range,
+            periods: periods,
+            dailyTotals: dailyTotals
+        )
     }
 }

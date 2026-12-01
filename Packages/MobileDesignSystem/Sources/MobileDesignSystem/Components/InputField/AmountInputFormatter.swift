@@ -1,16 +1,17 @@
 import Foundation
 
-/// Keeps digits and the first decimal separator, and cuts the fraction to the
-/// currency's digits. Anything else, such as letters from an iPad keyboard, is dropped.
+/// Keeps digits and the first decimal separator of `locale` (a comma in Germany,
+/// a dot in the US), and cuts the fraction to the currency's digits. Anything else,
+/// such as letters from an iPad keyboard, is dropped.
 public struct AmountInputFormatter: TextInputFormatter {
     private let decimalSeparator: String
     private let fractionDigits: Int
 
     public init(
-        decimalSeparator: String = Locale.current.decimalSeparator ?? ".",
+        locale: Locale = .current,
         fractionDigits: Int = 2
     ) {
-        self.decimalSeparator = decimalSeparator
+        decimalSeparator = locale.decimalSeparator ?? "."
         self.fractionDigits = fractionDigits
     }
 

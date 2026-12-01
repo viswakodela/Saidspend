@@ -6,12 +6,13 @@ import SaidspendRepository
 
 @Suite("Expenses")
 struct ExpenseStoreTests {
-    // MARK: Saving
+    // MARK: - Saving
 
-    @Test("Saving a draft returns a complete expense that hasn't been edited yet")
-    func save() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let groceries: ExpenseCategory = try await store.category(.groceries)
+    @Test
+    func save_returnsACompleteExpenseThatHasNotBeenEdited() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let groceries: ExpenseCategory = try await sut.category(.groceries)
         let draft: ExpenseDraft = try ExpenseDraft(
             title: " Milk ",
             amount: 3.5,
@@ -23,8 +24,10 @@ struct ExpenseStoreTests {
             spokenText: "three fifty on milk"
         )
 
-        let saved: Expense = try await store.save(draft)
+        // When
+        let saved: Expense = try await sut.save(draft)
 
+        // Then
         #expect(saved.title == "Milk")
         #expect(saved.amount == 3.5)
         #expect(saved.currencyCode == "EUR")
@@ -32,164 +35,139 @@ struct ExpenseStoreTests {
         #expect(saved.source == .voice)
         #expect(saved.spokenText == "three fifty on milk")
         #expect(saved.updatedAt == nil)
-        #expect(try await store.expense(id: saved.id) == saved)
+        #expect(try await sut.expense(id: saved.id) == saved)
     }
 
-    @Test("A draft without an amount can't be saved")
-    func incompleteDraft() async throws {
-        let store: SwiftDataStore = try await makeStore()
+    @Test
+    func save_throws_whenAmountIsMissing() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When / Then
         await #expect(throws: RepositoryError.incompleteDraft(missing: [.amount])) {
-            try await store.save(ExpenseDraft(title: "Lunch"))
+            try await sut.save(ExpenseDraft(title: "Lunch"))
         }
-        #expect(try await store.allExpenses().isEmpty)
+        #expect(try await sut.allExpenses().isEmpty)
     }
 
-    @Test("A draft without a title can't be saved")
-    func draftNeedsTitle() async throws {
-        let store: SwiftDataStore = try await makeStore()
+    @Test
+    func save_throws_whenTitleIsMissing() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When / Then
         await #expect(throws: RepositoryError.incompleteDraft(missing: [.title])) {
-            try await store.save(ExpenseDraft(amount: 5))
+            try await sut.save(ExpenseDraft(amount: 5))
         }
-        #expect(try await store.allExpenses().isEmpty)
+        #expect(try await sut.allExpenses().isEmpty)
     }
 
-    @Test("A draft with no category, or a category that's gone, is saved as Other")
-    func missingCategoryBecomesOther() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let noCategory: Expense = try await store.save(ExpenseDraft(title: "Test", amount: 5))
-        let goneCategory: Expense = try await store.save(ExpenseDraft(title: "Test", amount: 5, categoryID: UUID()))
+    @Test
+    func save_usesOther_whenDraftHasNoCategory() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
 
-        #expect(noCategory.category.isOther)
-        #expect(goneCategory.category.isOther)
+        // When
+        let saved: Expense = try await sut.save(ExpenseDraft(title: "Test", amount: 5))
+
+        // Then
+        #expect(saved.category.isOther)
     }
 
-    @Test("Amounts are saved exactly", arguments: ["0.30", "42.50", "1999.99", "0.01"])
-    func amountIsExact(text: String) async throws {
-        let store: SwiftDataStore = try await makeStore()
+    @Test
+    func save_usesOther_whenCategoryNoLongerExists() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When
+        let saved: Expense = try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: 5,
+                categoryID: UUID()
+            )
+        )
+
+        // Then
+        #expect(saved.category.isOther)
+    }
+
+    @Test(arguments: ["0.30", "42.50", "1999.99", "0.01"])
+    func save_keepsTheAmountExactly(text: String) async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
         let amount: Decimal = try #require(Decimal(string: text))
-        let saved: Expense = try await store.save(ExpenseDraft(title: "Test", amount: amount))
-        #expect(try await store.expense(id: saved.id)?.amount == amount)
+
+        // When
+        let saved: Expense = try await sut.save(ExpenseDraft(title: "Test", amount: amount))
+
+        // Then
+        #expect(try await sut.expense(id: saved.id)?.amount == amount)
     }
 
-    @Test("A stored expense with no category is shown as Other")
-    func nilCategoryMapsToOther() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let context: ModelContext = ModelContext(store.modelContainer)
-        let orphan: ExpenseEntity = ExpenseEntity(category: nil)
-        orphan.amount = 9
-        context.insert(orphan)
-        try context.save()
+    @Test
+    func save_keepsTheDayOnly() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
 
-        #expect(try await store.expense(id: orphan.id)?.category.isOther == true)
-    }
-
-    @Test("Saving and updating keep the day only, not the time")
-    func dateOnly() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let saved: Expense = try await store.save(
+        // When
+        let saved: Expense = try await sut.save(
             ExpenseDraft(
                 title: "Test",
                 amount: 5,
                 date: try day(2026, 11, 3, hour: 15)
             )
         )
+
+        // Then
         #expect(saved.date == (try day(2026, 11, 3, hour: 0)))
-
-        var draft: ExpenseDraft = ExpenseDraft(editing: saved)
-        draft.date = try day(2026, 11, 4, hour: 21)
-        let updated: Expense = try await store.update(saved.id, with: draft)
-        #expect(updated.date == (try day(2026, 11, 4, hour: 0)))
     }
 
-    // MARK: Updating, deleting, undo
+    // MARK: - Reading
 
-    @Test("Updating changes the fields and sets the updated date, not the created date")
-    func update() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let saved: Expense = try await store.save(ExpenseDraft(title: "Lunch", amount: 12))
-        var draft: ExpenseDraft = ExpenseDraft(editing: saved)
-        draft.title = "Team lunch"
-        draft.amount = 48
+    @Test
+    func expense_showsOther_whenStoredCategoryIsMissing() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let context: ModelContext = ModelContext(sut.modelContainer)
+        let orphan: ExpenseEntity = ExpenseEntity(category: nil)
+        orphan.amount = 9
+        context.insert(orphan)
+        try context.save()
 
-        let updated: Expense = try await store.update(saved.id, with: draft)
+        // When
+        let expense: Expense? = try await sut.expense(id: orphan.id)
 
-        #expect(updated.title == "Team lunch")
-        #expect(updated.amount == 48)
-        #expect(updated.createdAt == saved.createdAt)
-        #expect(updated.updatedAt != nil)
+        // Then
+        #expect(expense?.category.isOther == true)
     }
 
-    @Test("Updating or deleting an unknown expense fails")
-    func unknownExpense() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        await #expect(throws: RepositoryError.notFound) {
-            try await store.update(UUID(), with: ExpenseDraft(title: "Test", amount: 1))
-        }
-        await #expect(throws: RepositoryError.notFound) {
-            try await store.delete(UUID())
-        }
-    }
-
-    @Test("Delete then Undo puts the expense back exactly as it was")
-    func deleteAndRestore() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let travel: ExpenseCategory = try await store.category(.travel)
-        let saved: Expense = try await store.save(
-            ExpenseDraft(
-                title: "Train",
-                amount: 27,
-                place: "Station",
-                categoryID: travel.id
-            )
-        )
-
-        let deleted: Expense = try await store.delete(saved.id)
-        #expect(deleted == saved)
-        #expect(try await store.expense(id: saved.id) == nil)
-
-        try await store.restore(deleted)
-        #expect(try await store.expense(id: saved.id) == saved)
-    }
-
-    @Test("Delete all removes expenses and custom categories, but keeps the built-ins")
-    func deleteAll() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        try await store.createCategory(name: "Pets", symbolName: "pawprint")
-        try await store.save(ExpenseDraft(title: "Test", amount: 1))
-
-        try await store.deleteAll()
-
-        #expect(try await store.allExpenses().isEmpty)
-        #expect(try await store.categories().count == BuiltInCategory.allCases.count)
-    }
-
-    // MARK: Reading
-
-    @Test("Expenses in a range are newest first and exclude the range's end")
-    func expensesInRange() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        try await store.save(
+    @Test
+    func expensesIn_areNewestFirstAndExcludeTheRangeEnd() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await sut.save(
             ExpenseDraft(
                 title: "Oct 31",
                 amount: 1,
                 date: day(2026, 10, 31)
             )
         )
-        try await store.save(
+        try await sut.save(
             ExpenseDraft(
                 title: "Nov 2",
                 amount: 1,
                 date: day(2026, 11, 2)
             )
         )
-        try await store.save(
+        try await sut.save(
             ExpenseDraft(
                 title: "Nov 20",
                 amount: 1,
                 date: day(2026, 11, 20)
             )
         )
-        try await store.save(
+        try await sut.save(
             ExpenseDraft(
                 title: "Dec 1",
                 amount: 1,
@@ -197,14 +175,466 @@ struct ExpenseStoreTests {
             )
         )
 
-        let november: [Expense] = try await store.expenses(in: november2026())
+        // When
+        let november: [Expense] = try await sut.expenses(in: november2026())
 
+        // Then
         #expect(november.map(\.title) == ["Nov 20", "Nov 2"])
     }
 
-    @Test("Search matches title, place and notes, ignoring case and accents")
-    func search() async throws {
-        let store: SwiftDataStore = try await makeStore()
+    @Test
+    func search_matchesPlace_ignoringCase() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveSearchSamples(in: sut)
+
+        // When
+        let results: [Expense] = try await sut.search(
+            "sakura",
+            in: nil,
+            categoryID: nil
+        )
+
+        // Then
+        #expect(results.map(\.title) == ["Dinner"])
+    }
+
+    @Test
+    func search_matchesNotes_ignoringAccents() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveSearchSamples(in: sut)
+
+        // When
+        let results: [Expense] = try await sut.search(
+            "cafe",
+            in: nil,
+            categoryID: nil
+        )
+
+        // Then
+        #expect(results.map(\.title) == ["Coffee"])
+    }
+
+    @Test
+    func search_filtersByCategory() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveSearchSamples(in: sut)
+        let food: ExpenseCategory = try await sut.category(.foodAndDining)
+
+        // When
+        let results: [Expense] = try await sut.search(
+            "",
+            in: nil,
+            categoryID: food.id
+        )
+
+        // Then
+        #expect(results.map(\.title) == ["Dinner"])
+    }
+
+    @Test
+    func search_returnsEverything_whenQueryAndCategoryAreEmpty() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveSearchSamples(in: sut)
+
+        // When
+        let results: [Expense] = try await sut.search(
+            "",
+            in: nil,
+            categoryID: nil
+        )
+
+        // Then
+        #expect(results.count == 3)
+    }
+
+    @Test
+    func hasExpenses_isFalse_whenNothingIsSaved() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When
+        let hasExpenses: Bool = try await sut.hasExpenses()
+
+        // Then
+        #expect(hasExpenses == false)
+    }
+
+    @Test
+    func hasExpenses_isTrue_whenAnOldExpenseIsSaved() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: 5,
+                currencyCode: "USD",
+                date: try day(2024, 3, 1)
+            )
+        )
+
+        // When
+        let hasExpenses: Bool = try await sut.hasExpenses()
+
+        // Then
+        #expect(hasExpenses)
+    }
+
+    // MARK: - Updating, deleting, undo
+
+    @Test
+    func update_changesTheFieldsAndSetsUpdatedDateNotCreatedDate() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let saved: Expense = try await sut.save(ExpenseDraft(title: "Lunch", amount: 12))
+        var draft: ExpenseDraft = ExpenseDraft(editing: saved)
+        draft.title = "Team lunch"
+        draft.amount = 48
+
+        // When
+        let updated: Expense = try await sut.update(saved.id, with: draft)
+
+        // Then
+        #expect(updated.title == "Team lunch")
+        #expect(updated.amount == 48)
+        #expect(updated.createdAt == saved.createdAt)
+        #expect(updated.updatedAt != nil)
+    }
+
+    @Test
+    func update_keepsTheDayOnly() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let saved: Expense = try await sut.save(ExpenseDraft(title: "Test", amount: 5))
+        var draft: ExpenseDraft = ExpenseDraft(editing: saved)
+        draft.date = try day(2026, 11, 4, hour: 21)
+
+        // When
+        let updated: Expense = try await sut.update(saved.id, with: draft)
+
+        // Then
+        #expect(updated.date == (try day(2026, 11, 4, hour: 0)))
+    }
+
+    @Test
+    func update_throws_whenExpenseIsUnknown() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When / Then
+        await #expect(throws: RepositoryError.notFound) {
+            try await sut.update(UUID(), with: ExpenseDraft(title: "Test", amount: 1))
+        }
+    }
+
+    @Test
+    func delete_throws_whenExpenseIsUnknown() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When / Then
+        await #expect(throws: RepositoryError.notFound) {
+            try await sut.delete(UUID())
+        }
+    }
+
+    @Test
+    func delete_removesTheExpenseAndReturnsIt() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let saved: Expense = try await saveTrain(in: sut)
+
+        // When
+        let deleted: Expense = try await sut.delete(saved.id)
+
+        // Then
+        #expect(deleted == saved)
+        #expect(try await sut.expense(id: saved.id) == nil)
+    }
+
+    @Test
+    func restore_putsADeletedExpenseBackExactlyAsItWas() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let saved: Expense = try await saveTrain(in: sut)
+        let deleted: Expense = try await sut.delete(saved.id)
+
+        // When
+        try await sut.restore(deleted)
+
+        // Then
+        #expect(try await sut.expense(id: saved.id) == saved)
+    }
+
+    @Test
+    func deleteAll_removesExpensesAndCustomCategoriesButKeepsBuiltIns() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+        try await sut.save(ExpenseDraft(title: "Test", amount: 1))
+
+        // When
+        try await sut.deleteAll()
+
+        // Then
+        #expect(try await sut.allExpenses().isEmpty)
+        #expect(try await sut.categories().count == BuiltInCategory.allCases.count)
+    }
+
+    // MARK: - Totals
+
+    @Test
+    func dailyTotals_addUpEachDayInOneCurrencyOldestFirst() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: Decimal(string: "0.1"),
+                currencyCode: "USD",
+                date: day(2026, 11, 3, hour: 9)
+            )
+        )
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: Decimal(string: "0.2"),
+                currencyCode: "USD",
+                date: day(2026, 11, 3, hour: 20)
+            )
+        )
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: 10,
+                currencyCode: "USD",
+                date: day(2026, 11, 1)
+            )
+        )
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: 99,
+                currencyCode: "EUR",
+                date: day(2026, 11, 3)
+            )
+        )
+
+        // When
+        let totals: [DailyTotal] = try await sut.dailyTotals(in: november2026(), currencyCode: "USD")
+
+        // Then
+        let expected: [DailyTotal] = [
+            DailyTotal(day: try day(2026, 11, 1, hour: 0), total: 10),
+            DailyTotal(day: try day(2026, 11, 3, hour: 0), total: try #require(Decimal(string: "0.3"))),
+        ]
+        #expect(totals == expected)
+    }
+
+    @Test
+    func categoryTotals_areBiggestFirstWithUncategorisedAsOther() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let food: ExpenseCategory = try await sut.category(.foodAndDining)
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: 30,
+                currencyCode: "USD",
+                date: day(2026, 11, 2),
+                categoryID: food.id
+            )
+        )
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: 20,
+                currencyCode: "USD",
+                date: day(2026, 11, 3),
+                categoryID: food.id
+            )
+        )
+        try await sut.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: 5,
+                currencyCode: "USD",
+                date: day(2026, 11, 4)
+            )
+        )
+
+        // When
+        let totals: [CategoryTotal] = try await sut.categoryTotals(in: november2026(), currencyCode: "USD")
+
+        // Then
+        #expect(totals.map(\.category.name) == ["Food & Dining", "Other"])
+        #expect(totals.map(\.total) == [50, 5])
+        #expect(totals.map(\.count) == [2, 1])
+    }
+
+    // MARK: - Duplicates
+
+    @Test
+    func possibleDuplicates_findsARecentExpenseWithSameAmountAndPlace() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let dinner: Expense = try await saveDinner(in: sut)
+        let draft: ExpenseDraft = ExpenseDraft(
+            title: "Test",
+            amount: 42.5,
+            currencyCode: "USD",
+            place: "sakura sushi "
+        )
+
+        // When
+        let duplicates: [Expense] = try await sut.possibleDuplicates(of: draft)
+
+        // Then
+        #expect(duplicates.map(\.id) == [dinner.id])
+    }
+
+    @Test
+    func possibleDuplicates_isEmpty_whenAmountDiffers() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveDinner(in: sut)
+        let draft: ExpenseDraft = ExpenseDraft(
+            title: "Test",
+            amount: 40,
+            currencyCode: "USD",
+            place: "Sakura Sushi"
+        )
+
+        // When
+        let duplicates: [Expense] = try await sut.possibleDuplicates(of: draft)
+
+        // Then
+        #expect(duplicates.isEmpty)
+    }
+
+    @Test
+    func possibleDuplicates_isEmpty_whenPlaceDiffers() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveDinner(in: sut)
+        let draft: ExpenseDraft = ExpenseDraft(
+            title: "Test",
+            amount: 42.5,
+            currencyCode: "USD",
+            place: "Ramen Bar"
+        )
+
+        // When
+        let duplicates: [Expense] = try await sut.possibleDuplicates(of: draft)
+
+        // Then
+        #expect(duplicates.isEmpty)
+    }
+
+    @Test
+    func possibleDuplicates_isEmpty_whenDraftHasNoAmount() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveDinner(in: sut)
+        let draft: ExpenseDraft = ExpenseDraft(title: "Test", place: "Sakura Sushi")
+
+        // When
+        let duplicates: [Expense] = try await sut.possibleDuplicates(of: draft)
+
+        // Then
+        #expect(duplicates.isEmpty)
+    }
+
+    // MARK: - Change stream
+
+    @Test
+    func save_sendsAnExpensesChange() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        var changes: AsyncStream<Set<StoreChange>>.Iterator = await sut.changes().makeAsyncIterator()
+
+        // When
+        try await sut.save(ExpenseDraft(title: "Test", amount: 5))
+
+        // Then
+        #expect(await changes.next() == [.expenses])
+    }
+
+    @Test
+    func update_sendsAnExpensesChange() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let saved: Expense = try await sut.save(ExpenseDraft(title: "Test", amount: 5))
+        var changes: AsyncStream<Set<StoreChange>>.Iterator = await sut.changes().makeAsyncIterator()
+
+        // When
+        try await sut.update(saved.id, with: ExpenseDraft(title: "Test", amount: 6))
+
+        // Then
+        #expect(await changes.next() == [.expenses])
+    }
+
+    @Test
+    func delete_sendsAnExpensesChange() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let saved: Expense = try await sut.save(ExpenseDraft(title: "Test", amount: 5))
+        var changes: AsyncStream<Set<StoreChange>>.Iterator = await sut.changes().makeAsyncIterator()
+
+        // When
+        try await sut.delete(saved.id)
+
+        // Then
+        #expect(await changes.next() == [.expenses])
+    }
+
+    @Test
+    func createCategory_sendsTheChangeToEveryListener() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        var first: AsyncStream<Set<StoreChange>>.Iterator = await sut.changes().makeAsyncIterator()
+        var second: AsyncStream<Set<StoreChange>>.Iterator = await sut.changes().makeAsyncIterator()
+
+        // When
+        try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+
+        // Then
+        #expect(await first.next() == [.categories])
+        #expect(await second.next() == [.categories])
+    }
+
+    // MARK: - Helpers
+
+    @discardableResult
+    private func saveDinner(in store: SwiftDataStore) async throws -> Expense {
+        try await store.save(
+            ExpenseDraft(
+                title: "Dinner",
+                amount: 42.5,
+                currencyCode: "USD",
+                place: "Sakura Sushi"
+            )
+        )
+    }
+
+    private func saveTrain(in store: SwiftDataStore) async throws -> Expense {
+        let travel: ExpenseCategory = try await store.category(.travel)
+        return try await store.save(
+            ExpenseDraft(
+                title: "Train",
+                amount: 27,
+                place: "Station",
+                categoryID: travel.id
+            )
+        )
+    }
+
+    // Dinner at Sakura Sushi (Food & Dining), coffee with "Café" in its
+    // notes, and a bus ride with neither.
+    private func saveSearchSamples(in store: SwiftDataStore) async throws {
         let food: ExpenseCategory = try await store.category(.foodAndDining)
         try await store.save(
             ExpenseDraft(
@@ -222,200 +652,5 @@ struct ExpenseStoreTests {
             )
         )
         try await store.save(ExpenseDraft(title: "Bus", amount: 2))
-
-        let sakura: [Expense] = try await store.search(
-            "sakura",
-            in: nil,
-            categoryID: nil
-        )
-        let cafe: [Expense] = try await store.search(
-            "cafe",
-            in: nil,
-            categoryID: nil
-        )
-        let inFood: [Expense] = try await store.search(
-            "",
-            in: nil,
-            categoryID: food.id
-        )
-        let everything: [Expense] = try await store.search(
-            "",
-            in: nil,
-            categoryID: nil
-        )
-
-        #expect(sakura.map(\.title) == ["Dinner"])
-        #expect(cafe.map(\.title) == ["Coffee"])
-        #expect(inFood.map(\.title) == ["Dinner"])
-        #expect(everything.count == 3)
-    }
-
-    // MARK: Totals
-
-    @Test("Daily totals add up each day in one currency, oldest first")
-    func dailyTotals() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        try await store.save(
-            ExpenseDraft(
-                title: "Test",
-                amount: Decimal(string: "0.1"),
-                currencyCode: "USD",
-                date: day(2026, 11, 3, hour: 9)
-            )
-        )
-        try await store.save(
-            ExpenseDraft(
-                title: "Test",
-                amount: Decimal(string: "0.2"),
-                currencyCode: "USD",
-                date: day(2026, 11, 3, hour: 20)
-            )
-        )
-        try await store.save(
-            ExpenseDraft(
-                title: "Test",
-                amount: 10,
-                currencyCode: "USD",
-                date: day(2026, 11, 1)
-            )
-        )
-        try await store.save(
-            ExpenseDraft(
-                title: "Test",
-                amount: 99,
-                currencyCode: "EUR",
-                date: day(2026, 11, 3)
-            )
-        )
-
-        let totals: [DailyTotal] = try await store.dailyTotals(in: november2026(), currencyCode: "USD")
-
-        let expected: [DailyTotal] = [
-            DailyTotal(day: try day(2026, 11, 1, hour: 0), total: 10),
-            DailyTotal(day: try day(2026, 11, 3, hour: 0), total: try #require(Decimal(string: "0.3"))),
-        ]
-        #expect(totals == expected)
-    }
-
-    @Test("Category totals are biggest first, and uncategorised spending counts as Other")
-    func categoryTotals() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let food: ExpenseCategory = try await store.category(.foodAndDining)
-        try await store.save(
-            ExpenseDraft(
-                title: "Test",
-                amount: 30,
-                currencyCode: "USD",
-                date: day(2026, 11, 2),
-                categoryID: food.id
-            )
-        )
-        try await store.save(
-            ExpenseDraft(
-                title: "Test",
-                amount: 20,
-                currencyCode: "USD",
-                date: day(2026, 11, 3),
-                categoryID: food.id
-            )
-        )
-        try await store.save(
-            ExpenseDraft(
-                title: "Test",
-                amount: 5,
-                currencyCode: "USD",
-                date: day(2026, 11, 4)
-            )
-        )
-
-        let totals: [CategoryTotal] = try await store.categoryTotals(in: november2026(), currencyCode: "USD")
-
-        #expect(totals.map(\.category.name) == ["Food & Dining", "Other"])
-        #expect(totals.map(\.total) == [50, 5])
-        #expect(totals.map(\.count) == [2, 1])
-    }
-
-    // MARK: Duplicates
-
-    @Test("A recent expense with the same amount and place is a possible duplicate")
-    func possibleDuplicates() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        let first: Expense = try await store.save(
-            ExpenseDraft(
-                title: "Dinner",
-                amount: 42.5,
-                currencyCode: "USD",
-                place: "Sakura Sushi"
-            )
-        )
-
-        let sameAgain: ExpenseDraft = ExpenseDraft(
-            title: "Test",
-            amount: 42.5,
-            currencyCode: "USD",
-            place: "sakura sushi "
-        )
-        let differentAmount: ExpenseDraft = ExpenseDraft(
-            title: "Test",
-            amount: 40,
-            currencyCode: "USD",
-            place: "Sakura Sushi"
-        )
-        let differentPlace: ExpenseDraft = ExpenseDraft(
-            title: "Test",
-            amount: 42.5,
-            currencyCode: "USD",
-            place: "Ramen Bar"
-        )
-
-        #expect(try await store.possibleDuplicates(of: sameAgain).map(\.id) == [first.id])
-        #expect(try await store.possibleDuplicates(of: differentAmount).isEmpty)
-        #expect(try await store.possibleDuplicates(of: differentPlace).isEmpty)
-        #expect(try await store.possibleDuplicates(of: ExpenseDraft(title: "Test", place: "Sakura Sushi")).isEmpty)
-    }
-
-    // MARK: Change stream
-
-    @Test("Saving, updating and deleting each send an expenses change")
-    func changeStream() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        var changes: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
-
-        let saved: Expense = try await store.save(ExpenseDraft(title: "Test", amount: 5))
-        #expect(await changes.next() == [.expenses])
-
-        try await store.update(saved.id, with: ExpenseDraft(title: "Test", amount: 6))
-        #expect(await changes.next() == [.expenses])
-
-        try await store.delete(saved.id)
-        #expect(await changes.next() == [.expenses])
-    }
-
-    @Test("Every listener gets every change")
-    func multipleListeners() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        var first: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
-        var second: AsyncStream<Set<StoreChange>>.Iterator = await store.changes().makeAsyncIterator()
-
-        try await store.createCategory(name: "Pets", symbolName: "pawprint")
-
-        #expect(await first.next() == [.categories])
-        #expect(await second.next() == [.categories])
-    }
-
-    @Test("Has expenses is false until one is saved, at any date")
-    func hasExpenses() async throws {
-        let store: SwiftDataStore = try await makeStore()
-        #expect(try await store.hasExpenses() == false)
-
-        let draft: ExpenseDraft = ExpenseDraft(
-            title: "Test",
-            amount: 5,
-            currencyCode: "USD",
-            date: try day(2024, 3, 1)
-        )
-        try await store.save(draft)
-
-        #expect(try await store.hasExpenses())
     }
 }
