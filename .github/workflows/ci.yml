@@ -1,0 +1,90 @@
+# A GitHub Actions "workflow": a list of jobs GitHub runs for us on its own
+# machines. GitHub finds every .yml file in .github/workflows/ automatically.
+# YAML basics: "key: value" pairs, nesting is shown by indentation (2 spaces),
+# "- item" is a list entry, and anything after "#" is a comment.
+
+# The name shown in the GitHub "Actions" tab and next to the check on a PR.
+name: CI
+
+# "on" says WHEN this workflow runs. Each key below is a GitHub event.
+on:
+  # Run when a pull request into main is opened, or gets new commits pushed.
+  pull_request:
+    branches: [main]
+  # Also run after anything lands on main (for example, a merged PR),
+  # so main itself is always known to be green or red.
+  push:
+    branches: [main]
+  # Adds a "Run workflow" button in the Actions tab, to run it by hand.
+  workflow_dispatch:
+
+# If you push twice to the same PR quickly, cancel the older, now useless run
+# instead of paying for both. "group" names runs that replace each other:
+# one group per workflow and branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# A workflow is made of one or more "jobs". Each job gets a fresh machine.
+jobs:
+  # "build-and-test" is our own id for the job; any name works.
+  build-and-test:
+    # The human-readable name shown on the PR's checks list.
+    name: Build and test
+    # Which machine to borrow. "xcode-27" is GitHub's macOS image with
+    # Xcode 27 installed (an iOS app can only be built on a Mac).
+    runs-on: xcode-27
+    # Stop the job if it hangs, so it can't burn macOS minutes forever.
+    timeout-minutes: 30
+
+    # A job is a list of "steps" that run one after another on that machine.
+    # If any step fails, the job stops and the PR shows a red cross.
+    steps:
+      # Step 1: download this repository's code onto the machine.
+      # "uses" runs a ready-made step ("action") published by GitHub itself;
+      # @v7 pins its major version so it can't change under us.
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Step 2: the image has several Xcodes; pick 27.2, the same version
+      # used on Viswa's Mac. "run" executes shell commands, like Terminal.
+      # "sudo" is needed because switching Xcode changes a system setting.
+      - name: Select Xcode 27.2
+        run: sudo xcode-select --switch /Applications/Xcode_27.2.app
+
+      # Step 3: print versions into the log. Not required, but when a run
+      # fails, the first question is "which Xcode and simulators were there?"
+      - name: Show Xcode and simulators
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available | grep "iPhone 17"
+
+      # Step 4: the real work. Same command as "Build and test" in AGENTS.md:
+      # build the app and run every test in Saidspend.xctestplan (the app
+      # and all three local packages) on an iPhone 17 simulator.
+      # "|" lets a command span several lines; "\" joins them into one.
+      #   -workspace / -scheme         what to build (always the workspace)
+      #   -destination                 which simulator to run the tests on
+      #   -resultBundlePath            save a detailed report (.xcresult)
+      #   CODE_SIGNING_ALLOWED=NO      simulator builds need no signing,
+      #                                and the machine has no certificates
+      - name: Build and run tests
+        run: |
+          xcodebuild test \
+            -workspace Saidspend.xcworkspace \
+            -scheme Saidspend \
+            -destination 'platform=iOS Simulator,name=iPhone 17' \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      # Step 5: if the tests failed, upload the report so it can be downloaded
+      # from the run's page and opened in Xcode to see exactly what broke.
+      # "if: failure()" means: only run this step when an earlier step failed.
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: TestResults
+          path: TestResults.xcresult
+          # Delete the upload after a week; it's only useful for a fresh failure.
+          retention-days: 7

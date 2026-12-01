@@ -87,7 +87,7 @@ xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-In Xcode, ⌘U on the Saidspend scheme does the same. The Test navigator also lets you run a single package, suite or test.
+In Xcode, ⌘U on the Saidspend scheme does the same. GitHub Actions runs the same test command on every pull request into `main` and every push to `main` ([.github/workflows/ci.yml](.github/workflows/ci.yml)), on the `xcode-27` runner with Xcode 27.2. The Test navigator also lets you run a single package, suite or test.
 
 **Adding a new local package's tests to ⌘U:**
 1. Create it in `Packages/NewPackage` and add `<FileRef location = "group:Packages/NewPackage"></FileRef>` to `Saidspend.xcworkspace/contents.xcworkspacedata`. If the app uses it, link its product to the Saidspend target, but **don't** also add it as a package dependency in `project.xcproj` (no `"packages"` entry). A package listed both in the workspace and as a project dependency shows up empty in Xcode's navigator.
