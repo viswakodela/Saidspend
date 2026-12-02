@@ -5,7 +5,7 @@ import SaidspendRepository
 // default to the device's values, so tests only pass what they pin.
 @Observable
 final class HomeViewModel {
-    var range: ChartRange {
+    private(set) var range: ChartRange {
         didSet {
             defaults.set(range.rawValue, forKey: Self.rangeKey)
         }
@@ -57,15 +57,19 @@ final class HomeViewModel {
         modelAvailability.current == .available
     }
 
-    func addManuallyTapped() {
+    func onUserDidSelectRange(_ range: ChartRange) {
+        self.range = range
+    }
+
+    func onUserDidTapAddManually() {
         addExpenseSheet = .manualEntry
     }
 
-    func sayExpenseTapped() {
+    func onUserDidTapSayExpense() {
         addExpenseSheet = .voice
     }
 
-    // The view's only entry point, called from `.task(id: viewModel.range)`.
+    // The view's only loading entry point, called from `.task(id: viewModel.range)`.
     // Loads once, then keeps Home current until the task is cancelled: a task
     // group runs two loops side by side, one reloading on every store change
     // and one moving to the new day when the system posts that the calendar

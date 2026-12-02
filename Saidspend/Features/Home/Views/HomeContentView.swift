@@ -62,15 +62,15 @@ struct HomeContentView: View {
                     systemName: "plus",
                     accessibilityLabel: String(localized: .homeAddManually)
                 ) {
-                    viewModel.addManuallyTapped()
+                    viewModel.onUserDidTapAddManually()
                 }
                 VoiceEntryBarView {
-                    viewModel.sayExpenseTapped()
+                    viewModel.onUserDidTapSayExpense()
                 }
             }
         } else {
             PrimaryButton(String(localized: .homeAddExpense), systemName: "plus") {
-                viewModel.addManuallyTapped()
+                viewModel.onUserDidTapAddManually()
             }
         }
     }

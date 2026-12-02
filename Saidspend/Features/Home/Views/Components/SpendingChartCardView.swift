@@ -5,7 +5,7 @@ import SwiftUI
 // The dark chart card. Only the daily bars chart exists so far; the donut and
 // trend charts, and the switcher between them, come next.
 struct SpendingChartCardView: View {
-    @Bindable var viewModel: HomeViewModel
+    let viewModel: HomeViewModel
 
     private var range: ChartRange {
         viewModel.range
@@ -23,7 +23,7 @@ struct SpendingChartCardView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Spacer()
-                Picker(String(localized: .homeChartRange), selection: $viewModel.range) {
+                Picker(String(localized: .homeChartRange), selection: rangeSelection) {
                     ForEach(ChartRange.allCases) { range in
                         Text(range.shortName)
                             .accessibilityLabel(range.name)
@@ -111,6 +111,13 @@ struct SpendingChartCardView: View {
         range == .year
             ? .dateTime.month(.abbreviated)
             : .dateTime.month(.abbreviated).day()
+    }
+
+    private var rangeSelection: Binding<ChartRange> {
+        Binding(
+            get: { viewModel.range },
+            set: { viewModel.onUserDidSelectRange($0) }
+        )
     }
 
     private func style(for bar: SpendingBar) -> AnyShapeStyle {

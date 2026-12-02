@@ -66,7 +66,7 @@ final class ManualEntryViewModel {
     }
 
     // Returns true once the expense is stored, so the view can dismiss.
-    func save() async -> Bool {
+    func onUserDidTapSave() async -> Bool {
         guard canSave else {
             return false
         }

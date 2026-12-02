@@ -63,6 +63,9 @@ final class HomeViewModel {
     // MARK: - Entry point
     func onViewAppear() async { … }
 
+    // MARK: - User actions
+    func onUserDidSelectRange(_ range: ChartRange) { … }
+
     // MARK: - Loading
     private func reload() async { … }
 }
@@ -73,6 +76,7 @@ final class HomeViewModel {
 - **Constants:** `private static let` values.
 - **Init**.
 - **Entry point:** `onViewAppear()` for a view model, or the type's non-private methods.
+- **User actions:** the view model's `onUserDid…` methods.
 - **Private methods**, in groups named after what they do (`Loading`, `Day changes`).
 
 Views follow the same idea: properties, `init`, `body`, then the private pieces of the body under `// MARK: - Pieces`.

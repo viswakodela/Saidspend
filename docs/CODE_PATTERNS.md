@@ -35,9 +35,16 @@ init(
 ```
 - **`init` only stores things.** No loading, no `Task`, no subscribing. See "Why `init` must stay cheap" below.
 
+### User actions: `onUserDid…`
+
+Every user action goes through a view model method named `onUserDid<Action>`: `onUserDidTapAddManually()`, `onUserDidSelectRange(_:)`, `onUserDidTapSave()`. Views call these from buttons and pickers; they never set view model state directly.
+
+- A picker binds through the method: `Binding(get: { viewModel.range }, set: { viewModel.onUserDidSelectRange($0) })`.
+- Plain text a user types into a field (`amountText`) stays a bindable property.
+
 ### State the user picks
 
-User choices that the view model's loading depends on (like the chart range) are properties on the view model, not `@AppStorage` in the view. If a choice must be remembered, the view model writes it to the injected `UserDefaults` in `didSet` and reads it back in `init`.
+User choices that the view model's loading depends on (like the chart range) are `private(set)` properties on the view model, changed only through their `onUserDid…` method, not `@AppStorage` in the view. If a choice must be remembered, the view model writes it to the injected `UserDefaults` in `didSet` and reads it back in `init`.
 
 ### `onViewAppear()`: the one entry point
 
@@ -61,7 +68,7 @@ Every view model has exactly one method that starts its work: `func onViewAppear
       }
   }
   ```
-- **`onViewAppear()` is the only non-private method.** Everything else a view model does is `private`.
+- **`onViewAppear()` and the `onUserDid…` methods are the only non-private methods.** Everything else a view model does is `private`.
 
 ```swift
 // View
@@ -147,7 +154,7 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 ### Child views
 
-- Child views take the view model as `let viewModel: HomeViewModel`, or `@Bindable var viewModel` when they need bindings like `$viewModel.range`. (These replace `@ObservedObject`.)
+- Child views take the view model as `let viewModel: HomeViewModel`. Use `@Bindable var viewModel` only for plain bindable properties, such as a sheet item or typed text, never for state that has an `onUserDid…` method. (These replace `@ObservedObject`.)
 - Only `<Screen>View` reads `@Environment(Repositories.self)`. View models and content views get it through `init`.
 
 ## Sheets and forms

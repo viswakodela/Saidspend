@@ -24,24 +24,24 @@ struct AddExpenseSheetTests {
     }
 
     @Test
-    func addManuallyTapped_opensManualEntry() async throws {
+    func onUserDidTapAddManually_opensManualEntry() async throws {
         // Given
         let sut: HomeViewModel = try await makeSUT(availability: .available)
 
         // When
-        sut.addManuallyTapped()
+        sut.onUserDidTapAddManually()
 
         // Then
         #expect(sut.addExpenseSheet == .manualEntry)
     }
 
     @Test
-    func sayExpenseTapped_opensVoice() async throws {
+    func onUserDidTapSayExpense_opensVoice() async throws {
         // Given
         let sut: HomeViewModel = try await makeSUT(availability: .available)
 
         // When
-        sut.sayExpenseTapped()
+        sut.onUserDidTapSayExpense()
 
         // Then
         #expect(sut.addExpenseSheet == .voice)
