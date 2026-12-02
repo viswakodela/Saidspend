@@ -28,6 +28,9 @@ final class HomeViewModel {
     private let notificationCenter: NotificationCenter
     private let modelAvailability: any LanguageModelAvailability
 
+    @ObservationIgnored private var storeChanges: AsyncStream<Set<StoreChange>>?
+    @ObservationIgnored private var dayChanges: NotificationCenter.Notifications?
+
     private static let rangeKey: String = "home.chartRange"
 
     init(
@@ -69,19 +72,28 @@ final class HomeViewModel {
         addExpenseSheet = .voice
     }
 
-    // The view's only loading entry point, called from `.task(id: viewModel.range)`.
-    // Loads once, then keeps Home current until the task is cancelled: a task
-    // group runs two loops side by side, one reloading on every store change
-    // and one moving to the new day when the system posts that the calendar
-    // day changed (at midnight, or on waking if midnight passed while asleep).
-    // Changing the range cancels the task and SwiftUI starts it again.
+    /// Loads Home once, then returns. Called first from `.task(id: viewModel.range)`.
+    ///
+    /// It starts listening for store and day changes before loading, so a change
+    /// made while (or right after) it loads isn't missed: it waits in line until
+    /// `reloadOnChanges()` picks it up.
     func onViewAppear() async {
-        let changes: AsyncStream<Set<StoreChange>> = await repositories.changes.changes()
-        let dayChanges: NotificationCenter.Notifications = notificationCenter.notifications(named: .NSCalendarDayChanged)
+        storeChanges = await repositories.changes.changes()
+        dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()
+    }
+
+    /// Reloads Home whenever an expense is saved, changed or deleted, and moves it
+    /// to the new day at midnight (or on waking, if midnight passed while asleep).
+    /// Runs until the screen goes away and SwiftUI cancels its task. Call it after
+    /// `onViewAppear()`, which starts the listening it relies on.
+    func reloadOnChanges() async {
+        guard let storeChanges, let dayChanges else {
+            return
+        }
         await withDiscardingTaskGroup { group in
             group.addTask {
-                for await _ in changes {
+                for await _ in storeChanges {
                     await self.reload()
                 }
             }
