@@ -55,7 +55,22 @@ struct HomeViewModelTests {
 
 - Pure logic (`HomePeriods`, `SpendingBars`) is tested directly.
 - **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
-- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. Each test starts `onViewAppear()` in a `Task`, waits for the published state, then cancels the task. To test reactions, change the store or post on the test's notification center.
+- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. To test reactions, change the store or post on the test's notification center.
+### Testing a view model's `onViewAppear()`
+
+`onViewAppear()` never returns on its own. After the first load it keeps listening for store changes and for the day changing, until SwiftUI cancels its `.task` when the screen goes away. So a test can't just `await sut.onViewAppear()`: it would wait forever. Instead each test:
+
+1. starts it in a `Task`: `let task: Task<Void, Never> = Task { await sut.onViewAppear() }`,
+2. cancels that task when the test ends, with `defer { task.cancel() }`, so the listening loop doesn't outlive the test,
+3. waits for the first load to finish (`hasLoaded`) before checking anything.
+
+The waiting in step 3 currently polls every 10 ms with a 2-second limit (`waitUntil`). Polling can turn flaky on a slow machine, so it's a known weak spot to replace, not a pattern to copy.
+
+### No flaky tests, no hidden mechanics
+
+- **Never wait on time.** No `Task.sleep`, fixed delays or "try again in a moment" in tests. Wait for a real signal: the call returning, an `await` on the value itself, or the observed state changing.
+- **If a test needs a non-obvious mechanism** (a `Task` it cancels, a private `NotificationCenter`, a helper that waits), explain why in a short comment above the suite and in this file. Nobody should have to work out a test's plumbing from the code alone.
+
 - Store write methods are tested against an in-memory store, including the change they send (see [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md)).
 
 ## Code style in tests
