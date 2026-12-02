@@ -1,16 +1,16 @@
 import MobileDesignSystem
 import SwiftUI
 
-// The dark chart card. Only the daily bars chart exists so far; the donut and
-// trend charts, and the switcher between them, come next.
+// The dark chart card: a chart type switcher (bars or donut), the
+// Week / Month / Year picker, and the chosen chart. The trend line comes next.
 struct SpendingChartCardView: View {
     let viewModel: HomeViewModel
 
     var body: some View {
         CardBase(style: .inverse, cornerRadius: 22) {
             VStack(alignment: .leading, spacing: 10) {
-                rangePicker
-                SpendingBarsChartView(viewModel: viewModel)
+                pickers
+                chosenChart
             }
             .padding(.vertical, 12)
             .padding(.horizontal, 14)
@@ -19,8 +19,17 @@ struct SpendingChartCardView: View {
 
     // MARK: - Pieces
 
-    private var rangePicker: some View {
+    private var pickers: some View {
         HStack {
+            Picker(String(localized: .homeChartType), selection: chartTypeSelection) {
+                ForEach(ChartType.allCases) { chartType in
+                    Image(systemName: chartType.systemImage)
+                        .accessibilityLabel(chartType.name)
+                        .tag(chartType)
+                }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
             Spacer()
             Picker(String(localized: .homeChartRange), selection: rangeSelection) {
                 ForEach(ChartRange.allCases) { range in
@@ -32,6 +41,23 @@ struct SpendingChartCardView: View {
             .pickerStyle(.segmented)
             .fixedSize()
         }
+    }
+
+    @ViewBuilder
+    private var chosenChart: some View {
+        switch viewModel.chartType {
+        case .bars:
+            SpendingBarsChartView(viewModel: viewModel)
+        case .donut:
+            CategoryDonutChartView(viewModel: viewModel)
+        }
+    }
+
+    private var chartTypeSelection: Binding<ChartType> {
+        Binding(
+            get: { viewModel.chartType },
+            set: { viewModel.onUserDidSelectChartType($0) }
+        )
     }
 
     private var rangeSelection: Binding<ChartRange> {
@@ -54,6 +80,24 @@ struct SpendingChartCardView: View {
 #Preview("Year") {
     PreviewStoreView {
         HomeViewModelPreviewView(range: .year) { viewModel in
+            SpendingChartCardView(viewModel: viewModel)
+                .padding()
+        }
+    }
+}
+
+#Preview("Donut") {
+    PreviewStoreView {
+        HomeViewModelPreviewView(chartType: .donut) { viewModel in
+            SpendingChartCardView(viewModel: viewModel)
+                .padding()
+        }
+    }
+}
+
+#Preview("Empty donut") {
+    PreviewStoreView(sampleData: false) {
+        HomeViewModelPreviewView(chartType: .donut) { viewModel in
             SpendingChartCardView(viewModel: viewModel)
                 .padding()
         }

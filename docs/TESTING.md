@@ -20,6 +20,7 @@ How tests are written in this project. Building and running them is in [AGENTS.m
 - **Every suite has a `makeSUT(...)`**, even when the thing under test is a static function or a plain value: it then returns that function's output (`BarChartData.make(…)`) or the value (`ExpenseDraft(…)`). A suite that tests more than one kind of thing has one overload per kind, told apart by labels (`makeSUT(colorFor:)`, `makeSUT(valuesFor:)`).
 - **Lay out the body as Given / When / Then**, each part under its comment. Leave out Given when there's nothing to set up. When the action can't be pulled out of the check, as with `#expect(throws:)`, label it `// When / Then`.
 - **One When per test.** A test that would act, check, then act again is split into separate tests, one per action.
+- **Group a suite's tests by what they cover**, each group under a `// MARK: -` line, such as `// MARK: - Range` or `// MARK: - Donut chart` in the Home view model suite.
 - **Helpers go at the bottom of the suite**, `private`, under `// MARK: - Helpers`. Helpers several suites share (dates, tags) go in a shared support file.
 
 ```swift

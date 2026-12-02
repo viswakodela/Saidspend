@@ -5,6 +5,7 @@ import SwiftUI
 // previews of Home's parts. Use inside PreviewStoreView.
 struct HomeViewModelPreviewView<Content: View>: View {
     var range: ChartRange = .month
+    var chartType: ChartType = .bars
     @ViewBuilder var content: (HomeViewModel) -> Content
 
     @Environment(Repositories.self) private var repositories
@@ -24,6 +25,7 @@ struct HomeViewModelPreviewView<Content: View>: View {
                 defaults: UserDefaults(suiteName: "preview") ?? .standard
             )
             viewModel.onUserDidSelectRange(range)
+            viewModel.onUserDidSelectChartType(chartType)
             self.viewModel = viewModel
         }
         .task(id: viewModel?.range) {

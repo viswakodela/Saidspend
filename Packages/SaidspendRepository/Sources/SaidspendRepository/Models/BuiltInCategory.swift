@@ -1,5 +1,7 @@
 import Foundation
 
+/// The nine categories every user starts with. The raw value is the fixed key the
+/// store saves to recognise each one; `other` is the catch-all.
 public enum BuiltInCategory: String, CaseIterable, Codable, Sendable {
     case foodAndDining
     case groceries

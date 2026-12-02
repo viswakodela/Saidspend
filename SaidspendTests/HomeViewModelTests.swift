@@ -8,6 +8,8 @@ import Testing
 @MainActor
 @Suite("Home view model", .tags(.home))
 struct HomeViewModelTests {
+    // MARK: - Loading
+
     @Test
     func onViewAppear_addsUpTodayWeekAndMonth() async throws {
         // Given
@@ -37,6 +39,31 @@ struct HomeViewModelTests {
         #expect(sut.bars.count == 30)
         #expect(sut.currentBarTotal == 10)
     }
+
+    @Test
+    func onViewAppear_countsOlderExpensesAsHistory() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(30, on: try day(2026, 9, 3), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: DateRanges(
+                now: try day(2026, 11, 28, hour: 15),
+                calendar: testCalendar
+            ),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.hasAnyExpenses)
+        #expect(sut.recent.isEmpty)
+        #expect(sut.monthTotal == 0)
+    }
+
+    // MARK: - Reloading on changes
 
     @Test(.timeLimit(.minutes(1)))
     func reloadOnChanges_updatesHome_whenAnExpenseIsSaved() async throws {
@@ -95,6 +122,8 @@ struct HomeViewModelTests {
         #expect(Calendar.current.isDateInToday(sut.dateRanges.now))
     }
 
+    // MARK: - Range
+
     @Test
     func range_isMonth_byDefault() async throws {
         // When
@@ -131,6 +160,57 @@ struct HomeViewModelTests {
         #expect(sut.range == .year)
     }
 
+    // MARK: - Chart type
+
+    @Test
+    func chartType_isBars_byDefault() async throws {
+        // When
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await Repositories.inMemory(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // Then
+        #expect(sut.chartType == .bars)
+    }
+
+    @Test
+    func onUserDidSelectChartType_showsTheChosenChartType() async throws {
+        // Given
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await Repositories.inMemory(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        sut.onUserDidSelectChartType(.donut)
+
+        // Then
+        #expect(sut.chartType == .donut)
+    }
+
+    @Test
+    func chartType_isRestoredFromDefaults() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let defaults: UserDefaults = try freshDefaults()
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: defaults
+        )
+
+       // When
+        sut.onUserDidSelectChartType(.donut)
+
+        // Then
+        #expect(sut.chartType == .donut)
+    }
+
+    // MARK: - Bar chart
+
     @Test
     func onViewAppear_showsTwelveBars_whenRangeIsYear() async throws {
         // Given
@@ -148,17 +228,17 @@ struct HomeViewModelTests {
         #expect(sut.bars.count == 12)
     }
 
+    // MARK: - Donut chart
+
     @Test
-    func onViewAppear_countsOlderExpensesAsHistory() async throws {
+    func onViewAppear_loadsCategorySlicesForTheChosenRange() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
-        try await save(30, on: try day(2026, 9, 3), in: repositories)
+        try await save(30, on: try day(2026, 11, 3), in: repositories)
+        try await save(12, on: try day(2026, 10, 20), in: repositories)
         let sut: HomeViewModel = makeSUT(
             repositories: repositories,
-            dateRanges: DateRanges(
-                now: try day(2026, 11, 28, hour: 15),
-                calendar: testCalendar
-            ),
+            dateRanges: try saturday(),
             defaults: try freshDefaults()
         )
 
@@ -166,9 +246,8 @@ struct HomeViewModelTests {
         await sut.onViewAppear()
 
         // Then
-        #expect(sut.hasAnyExpenses)
-        #expect(sut.recent.isEmpty)
-        #expect(sut.monthTotal == 0)
+        #expect(sut.categorySlices.slices.count == 1)
+        #expect(sut.categorySlices.totalSpent == 30)
     }
 
     // MARK: - Helpers

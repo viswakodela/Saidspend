@@ -11,11 +11,18 @@ final class HomeViewModel {
         }
     }
 
+    private(set) var chartType: ChartType {
+        didSet {
+            defaults.set(chartType.rawValue, forKey: Self.chartTypeKey)
+        }
+    }
+
     private(set) var dateRanges: DateRanges
     private(set) var todayTotal: Decimal = 0
     private(set) var weekTotal: Decimal = 0
     private(set) var monthTotal: Decimal = 0
     private(set) var bars: [BarChartData.Bar] = []
+    private(set) var categorySlices: CategorySlices = CategorySlices(categoryTotals: [])
     private(set) var recent: RecentExpenses = RecentExpenses.empty
     private(set) var hasLoaded: Bool = false
     private(set) var hasAnyExpenses: Bool = false
@@ -32,6 +39,7 @@ final class HomeViewModel {
     @ObservationIgnored private var dayChanges: NotificationCenter.Notifications?
 
     private static let rangeKey: String = "home.chartRange"
+    private static let chartTypeKey: String = "home.chartType"
 
     init(
         repositories: Repositories,
@@ -48,6 +56,7 @@ final class HomeViewModel {
         self.defaults = defaults
         self.notificationCenter = notificationCenter
         range = defaults.string(forKey: Self.rangeKey).flatMap(ChartRange.init(rawValue:)) ?? .month
+        chartType = defaults.string(forKey: Self.chartTypeKey).flatMap(ChartType.init(rawValue:)) ?? .bars
     }
 
     var currentBarTotal: Decimal {
@@ -58,6 +67,10 @@ final class HomeViewModel {
     // model is ready, and only the full-width "Add expense" button otherwise.
     var isVoiceAvailable: Bool {
         modelAvailability.current == .available
+    }
+
+    func onUserDidSelectChartType(_ chartType: ChartType) {
+        self.chartType = chartType
     }
 
     func onUserDidSelectRange(_ range: ChartRange) {
@@ -126,12 +139,14 @@ final class HomeViewModel {
             async let thisWeekDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.thisWeek, currencyCode: currencyCode)
             async let thisMonthDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.thisMonth, currencyCode: currencyCode)
             async let chosenRangeDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: chosenRange, currencyCode: currencyCode)
+            async let chosenRangeCategoryTotalsFetch: [CategoryTotal] = expenses.categoryTotals(in: chosenRange, currencyCode: currencyCode)
 
             let hasAnyExpenses: Bool = try await hasAnyExpensesFetch
             let recentExpenses: [Expense] = try await recentExpensesFetch
             let thisWeekDailyTotals: [DailyTotal] = try await thisWeekDailyTotalsFetch
             let thisMonthDailyTotals: [DailyTotal] = try await thisMonthDailyTotalsFetch
             let chosenRangeDailyTotals: [DailyTotal] = try await chosenRangeDailyTotalsFetch
+            let chosenRangeCategoryTotals: [CategoryTotal] = try await chosenRangeCategoryTotalsFetch
 
             self.hasAnyExpenses = hasAnyExpenses
             recent = RecentExpenses.make(
@@ -149,6 +164,7 @@ final class HomeViewModel {
                 dateRanges: dateRanges,
                 dailyTotals: chosenRangeDailyTotals
             )
+            categorySlices = CategorySlices(categoryTotals: chosenRangeCategoryTotals)
             hasLoaded = true
         } catch {
             assertionFailure("Home couldn't load: \(error)")
