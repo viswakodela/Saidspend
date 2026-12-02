@@ -14,6 +14,8 @@ struct HomeViewModelPreviewView<Content: View>: View {
         Group {
             if let viewModel {
                 content(viewModel)
+            } else {
+                ProgressView()
             }
         }
         .task {
