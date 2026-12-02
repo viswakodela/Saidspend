@@ -54,7 +54,7 @@ struct RecentExpensesSectionView: View {
     private var emptyCard: some View {
         CardBase(style: .dashed, cornerRadius: 18) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(.homeRecentEmptyTitle(viewModel.periods.now.formatted(.dateTime.month(.wide))))
+                Text(.homeRecentEmptyTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide))))
                     .textCase(.uppercase)
                     .textStyle(.subheadline())
                     .textDesign(.brand)
@@ -68,12 +68,12 @@ struct RecentExpensesSectionView: View {
     }
 
     private func label(for date: Date) -> String {
-        let periods: HomePeriods = viewModel.periods
-        let calendar: Calendar = periods.calendar
-        if calendar.isDate(date, inSameDayAs: periods.now) {
+        let dateRanges: DateRanges = viewModel.dateRanges
+        let calendar: Calendar = dateRanges.calendar
+        if calendar.isDate(date, inSameDayAs: dateRanges.now) {
             return String(localized: .homeRecentDayToday)
         }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: periods.now),
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: dateRanges.now),
            calendar.isDate(date, inSameDayAs: yesterday) {
             return String(localized: .homeRecentDayYesterday)
         }

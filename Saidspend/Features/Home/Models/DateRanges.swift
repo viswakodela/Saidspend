@@ -1,0 +1,64 @@
+import Foundation
+
+// The date ranges Home asks the store about: today, this week, this month,
+// this year. Everything takes `now` and a calendar so tests can pin both.
+struct DateRanges: Hashable {
+    let now: Date
+    let calendar: Calendar
+
+    // MARK: - Constants
+
+    private static let secondsInAMinute: TimeInterval = 60
+    private static let minutesInAnHour: TimeInterval = 60
+    private static let hoursInADay: TimeInterval = 24
+    private static let secondsInADay: TimeInterval = hoursInADay * minutesInAnHour * secondsInAMinute
+
+    init(
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) {
+        self.now = now
+        self.calendar = calendar
+    }
+
+    var today: DateInterval {
+        interval(of: .day)
+    }
+
+    var thisWeek: DateInterval {
+        interval(of: .weekOfYear)
+    }
+
+    var thisMonth: DateInterval {
+        interval(of: .month)
+    }
+
+    /// This week, this month or this year, matching the W / M / Y picked on the Home chart.
+    /// Use it to ask the store for the expenses the chart should show.
+    ///
+    /// On Saturday, November 28:
+    /// - `.week` gives Monday, November 23 to Sunday, November 29 (when weeks start on Monday)
+    /// - `.month` gives November 1 to November 30
+    /// - `.year` gives January 1 to December 31
+    func thisWeekMonthOrYear(for chartRange: ChartRange) -> DateInterval {
+        interval(of: chartRange.period)
+    }
+
+    var dayOfMonth: Int {
+        calendar.component(.day, from: now)
+    }
+
+    var daysInMonth: Int {
+        calendar.range(of: .day, in: .month, for: now)?.count ?? 30
+    }
+
+    /// The whole day, week, month or year that `now` falls in.
+    /// If the calendar can't work it out, it falls back to just today.
+    private func interval(of component: Calendar.Component) -> DateInterval {
+        if let interval = calendar.dateInterval(of: component, for: now) {
+            return interval
+        }
+        let startOfToday: Date = calendar.startOfDay(for: now)
+        return DateInterval(start: startOfToday, duration: Self.secondsInADay)
+    }
+}

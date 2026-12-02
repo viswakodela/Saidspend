@@ -6,7 +6,7 @@ How screens, view models and their pieces are put together. Follow these for eve
 
 - Every SwiftUI view type ends in `View`: `HomeView`, `SummaryTilesView`, `ExpenseRowView`. Debug-only helper views too: `PreviewStoreView`.
 - A screen's state lives in `<Screen>ViewModel` (`HomeViewModel`), never `Model` or `Store`. The property that holds it is always `viewModel`.
-- One view per file, and the file is named after the type. Small pure helpers (`HomePeriods`, `SpendingBars`, `ChartRange`) get their own files too.
+- One view per file, and the file is named after the type. Small pure helpers (`DateRanges`, `BarChartData`, `ChartRange`) get their own files too.
 - A feature's files live in `Features/<Feature>/`, sorted into `Views/` (the screen's views, with child views in `Views/Components/`), `Models/` (plain types and logic), `Navigation/` (its route enum) and `Previews/` (debug preview helpers).
 - **A view model sits next to its view**, in the same folder: `Views/HomeView.swift`, `Views/HomeContentView.swift`, `Views/HomeViewModel.swift`. Never a separate `ViewModels/` folder.
 
@@ -16,19 +16,19 @@ A view model is an `@Observable final class`. It holds the screen's state and ta
 
 ### Dependency injection through `init`
 
-Everything a view model depends on comes in through its initializer: the store (`Repositories`) plus values tests need to swap, such as `HomePeriods`, the currency code or `UserDefaults`.
+Everything a view model depends on comes in through its initializer: the store (`Repositories`) plus values tests need to swap, such as `DateRanges`, the currency code or `UserDefaults`.
 
 Rules:
 
 - **Give every dependency except the store a default value** with the real app's value, so the screen creates it with just `HomeViewModel(repositories: repositories)`. Tests override only what they pin.
 - **Callers never repeat a default.** Don't pass `currencyCode: Locale.current…` or `defaults: .standard` when that's already the default.
 - **No dependencies passed into methods.** Write `onViewAppear()`, not `onViewAppear(repositories:)`. Everything the method needs is already stored.
-- **Keep it simple.** Inject plain values (`periods: HomePeriods = HomePeriods()`), not closures or factories that wrap them.
+- **Keep it simple.** Inject plain values (`dateRanges: DateRanges = DateRanges()`), not closures or factories that wrap them.
 
 ```swift
 init(
     repositories: Repositories,
-    periods: HomePeriods = HomePeriods(),
+    dateRanges: DateRanges = DateRanges(),
     currencyCode: String = Locale.current.currency?.identifier ?? "USD",
     defaults: UserDefaults = .standard
 )
@@ -88,7 +88,7 @@ func onViewAppear() async {
 
 A screen that needs nothing as its `id` uses a plain `.task { await viewModel.onViewAppear() }`.
 
-**Screens that show "today".** An injected `HomePeriods` is fixed to the moment it was made. A view model that depends on the date also listens for `.NSCalendarDayChanged` inside `onViewAppear()`, running both loops side by side in a `withDiscardingTaskGroup`, and on each one calls a private `dayChanged()`, which rebuilds the periods for `.now` with the injected calendar and reloads. The `NotificationCenter` is injected (default `.default`) so tests can post the notification on their own center.
+**Screens that show "today".** An injected `DateRanges` is fixed to the moment it was made. A view model that depends on the date also listens for `.NSCalendarDayChanged` inside `onViewAppear()`, running both loops side by side in a `withDiscardingTaskGroup`, and on each one calls a private `dayChanged()`, which rebuilds the date ranges for `.now` with the injected calendar and reloads. The `NotificationCenter` is injected (default `.default`) so tests can post the notification on their own center.
 
 ## Views
 

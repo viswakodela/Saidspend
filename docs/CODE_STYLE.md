@@ -27,7 +27,7 @@ How Swift is written in this project, line by line. How screens and view models 
 
 ## Types, optionals and `self`
 
-- Always write the type on a variable or constant, even when Swift could infer it: `let slotStart: Date = start`, `var bars: [SpendingBar] = []`, `private(set) var hasLoaded: Bool = false`. This covers stored properties, locals, `async let` and tuple bindings. `if let` / `guard let` unwrapping is the exception.
+- Always write the type on a variable or constant, even when Swift could infer it: `let barDayOrMonth: Date = dayOrMonth`, `var bars: [BarChartData.Bar] = []`, `private(set) var hasLoaded: Bool = false`. This covers stored properties, locals, `async let` and tuple bindings. `if let` / `guard let` unwrapping is the exception.
 - Never force unwrap: no `!` on optionals, no `try!`, no `as!`. Unwrap with `guard let` or `if let`, or give a default with `??`. In tests, use `try #require(...)`.
 - Use `guard let … else { return }` when the rest of the function needs the value. Use `if let` only when both branches do real work.
   ```swift
@@ -48,7 +48,7 @@ View models and other classes:
 final class HomeViewModel {
     // MARK: - State
     var range: ChartRange
-    private(set) var bars: [SpendingBar] = []
+    private(set) var bars: [BarChartData.Bar] = []
 
     // MARK: - Dependencies
     private let repositories: Repositories
@@ -89,5 +89,6 @@ Views follow the same idea: properties, `init`, `body`, then the private pieces 
 
 ## Comments
 
+- **Names explain the code first.** A function's name says what it does (`thisWeekMonthOrYear(for:)`, `datesTheListCanShow(for:)`), and a variable's name says what it holds (`thisWeekDailyTotals`, not `week`). Split a long line into named steps. When the logic is still tricky after that (a rule, an edge case, why something is done a certain way), add a short `///` doc comment above it, with an example where it helps.
 - No comment on every property, method or enum case. Put one short block above a type when it uses something unfamiliar (a lock, `AsyncStream`, an actor) or its purpose isn't obvious, saying what it does and why.
 - Public API in our packages gets a `///` doc comment only when the name doesn't explain it, for example units, side effects or a rule the caller must follow.

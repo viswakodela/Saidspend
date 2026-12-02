@@ -41,17 +41,17 @@ struct SpendingChartCardView: View {
     }
 
     private var bars: some View {
-        let maxTotal: Double = max(viewModel.bars.map(\.total.doubleValue).max() ?? 0, 1)
+        let maxTotal: Double = max(viewModel.bars.map(\.amountSpent.doubleValue).max() ?? 0, 1)
         let sliver: Double = maxTotal * 0.035
         return Chart(viewModel.bars) { bar in
             BarMark(
-                x: .value(String(localized: .homeChartAxisDate), bar.start, unit: range.barUnit),
-                y: .value(String(localized: .homeChartAxisSpent), max(bar.total.doubleValue, sliver))
+                x: .value(String(localized: .homeChartAxisDate), bar.dayOrMonth, unit: range.barUnit),
+                y: .value(String(localized: .homeChartAxisSpent), max(bar.amountSpent.doubleValue, sliver))
             )
             .foregroundStyle(style(for: bar))
             .clipShape(.rect(cornerRadius: 3))
-            .accessibilityLabel(bar.start.formatted(barDateFormat))
-            .accessibilityValue(bar.total.currency(viewModel.currencyCode))
+            .accessibilityLabel(bar.dayOrMonth.formatted(barDateFormat))
+            .accessibilityValue(bar.amountSpent.currency(viewModel.currencyCode))
         }
         .chartXAxis(.hidden)
         .chartYAxis(.hidden)
@@ -71,12 +71,12 @@ struct SpendingChartCardView: View {
     }
 
     private var hasSpending: Bool {
-        viewModel.bars.contains { $0.total > 0 }
+        viewModel.bars.contains { $0.amountSpent > 0 }
     }
 
     private var currentTag: some View {
         let label: String = range == .year
-            ? viewModel.periods.now.formatted(.dateTime.month(.abbreviated))
+            ? viewModel.dateRanges.now.formatted(.dateTime.month(.abbreviated))
             : String(localized: .homeChartTagToday)
         return AccentTag(String(localized: .homeChartTag(label, viewModel.currentBarTotal.currency(viewModel.currencyCode))))
             .offset(y: -2)
@@ -95,13 +95,13 @@ struct SpendingChartCardView: View {
     private var axisLabels: some View {
         HStack {
             if let first = viewModel.bars.first {
-                Text(first.start.formatted(barDateFormat))
+                Text(first.dayOrMonth.formatted(barDateFormat))
             }
             Spacer()
             Text(range == .year ? .homeChartMonthlySpend : .homeChartDailySpend)
             Spacer()
             if let last = viewModel.bars.last {
-                Text(last.start.formatted(barDateFormat))
+                Text(last.dayOrMonth.formatted(barDateFormat))
             }
         }
         .textStyle(.caption2(color: .chartSecondaryLabel, lineLimit: 1))
@@ -120,11 +120,11 @@ struct SpendingChartCardView: View {
         )
     }
 
-    private func style(for bar: SpendingBar) -> AnyShapeStyle {
-        if bar.isCurrent {
+    private func style(for bar: BarChartData.Bar) -> AnyShapeStyle {
+        if bar.isTodayOrThisMonth {
             return AnyShapeStyle(.accentGradient)
         }
-        if bar.isFuture || bar.total == 0 {
+        if bar.isStillToCome || bar.amountSpent == 0 {
             return AnyShapeStyle(.chartChip)
         }
         return AnyShapeStyle(.chartBar)

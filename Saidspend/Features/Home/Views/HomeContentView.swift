@@ -76,18 +76,18 @@ struct HomeContentView: View {
     }
 
     private var header: some View {
-        let periods: HomePeriods = viewModel.periods
-        let date: String = periods.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        let dateRanges: DateRanges = viewModel.dateRanges
+        let date: String = dateRanges.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
         return VStack(alignment: .leading, spacing: 6) {
-            Text(periods.now.formatted(.dateTime.month(.wide)))
+            Text(dateRanges.now.formatted(.dateTime.month(.wide)))
                 .textStyle(.largeTitle(lineLimit: 1))
                 .minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
             Text(
                 .homeHeaderDate(
                     date,
-                    periods.dayOfMonth,
-                    periods.daysInMonth
+                    dateRanges.dayOfMonth,
+                    dateRanges.daysInMonth
                 )
             )
                 .textStyle(.caption2(color: .secondaryLabel))

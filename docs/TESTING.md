@@ -17,7 +17,7 @@ How tests are written in this project. Building and running them is in [AGENTS.m
 
 - **Name the test with its function name only.** No display string in `@Test`. The name says what's done and what should happen, as `<action>_<result>`, with `_when<Condition>` at the end when it matters: `renameCategory_sendsOneChange`, `reload_showsEmptyState_whenNoExpenses`. Suites keep their display name and tag: `@Suite("Home view model", .tags(.home))`.
 - **Name the object under test `sut`** (system under test), created by a helper named `makeSUT(...)`, with SUT in capitals. Only the tested object is `sut`; fakes, sample data and other helpers keep descriptive names.
-- **Every suite has a `makeSUT(...)`**, even when the thing under test is a static function or a plain value: it then returns that function's output (`SpendingBars.make(…)`) or the value (`ExpenseDraft(…)`). A suite that tests more than one kind of thing has one overload per kind, told apart by labels (`makeSUT(colorFor:)`, `makeSUT(valuesFor:)`).
+- **Every suite has a `makeSUT(...)`**, even when the thing under test is a static function or a plain value: it then returns that function's output (`BarChartData.make(…)`) or the value (`ExpenseDraft(…)`). A suite that tests more than one kind of thing has one overload per kind, told apart by labels (`makeSUT(colorFor:)`, `makeSUT(valuesFor:)`).
 - **Lay out the body as Given / When / Then**, each part under its comment. Leave out Given when there's nothing to set up. When the action can't be pulled out of the check, as with `#expect(throws:)`, label it `// When / Then`.
 - **One When per test.** A test that would act, check, then act again is split into separate tests, one per action.
 - **Helpers go at the bottom of the suite**, `private`, under `// MARK: - Helpers`. Helpers several suites share (dates, tags) go in a shared support file.
@@ -41,11 +41,11 @@ struct HomeViewModelTests {
     // MARK: - Helpers
 
     private func makeSUT(
-        periods: HomePeriods = HomePeriods(now: fixedDate, calendar: testCalendar)
+        dateRanges: DateRanges = DateRanges(now: fixedDate, calendar: testCalendar)
     ) async throws -> HomeViewModel {
         HomeViewModel(
             repositories: try await Repositories.inMemory(),
-            periods: periods
+            dateRanges: dateRanges
         )
     }
 }
@@ -53,9 +53,24 @@ struct HomeViewModelTests {
 
 ## How to test
 
-- Pure logic (`HomePeriods`, `SpendingBars`) is tested directly.
+- Pure logic (`DateRanges`, `BarChartData`) is tested directly.
 - **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
-- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `HomePeriods(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. Each test starts `onViewAppear()` in a `Task`, waits for the published state, then cancels the task. To test reactions, change the store or post on the test's notification center.
+- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `DateRanges(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. To test reactions, change the store or post on the test's notification center.
+### Testing a view model's `onViewAppear()`
+
+`onViewAppear()` never returns on its own. After the first load it keeps listening for store changes and for the day changing, until SwiftUI cancels its `.task` when the screen goes away. So a test can't just `await sut.onViewAppear()`: it would wait forever. Instead each test:
+
+1. starts it in a `Task`: `let task: Task<Void, Never> = Task { await sut.onViewAppear() }`,
+2. cancels that task when the test ends, with `defer { task.cancel() }`, so the listening loop doesn't outlive the test,
+3. waits for the first load to finish (`hasLoaded`) before checking anything.
+
+The waiting in step 3 currently polls every 10 ms with a 2-second limit (`waitUntil`). Polling can turn flaky on a slow machine, so it's a known weak spot to replace, not a pattern to copy.
+
+### No flaky tests, no hidden mechanics
+
+- **Never wait on time.** No `Task.sleep`, fixed delays or "try again in a moment" in tests. Wait for a real signal: the call returning, an `await` on the value itself, or the observed state changing.
+- **If a test needs a non-obvious mechanism** (a `Task` it cancels, a private `NotificationCenter`, a helper that waits), explain why in a short comment above the suite and in this file. Nobody should have to work out a test's plumbing from the code alone.
+
 - Store write methods are tested against an in-memory store, including the change they send (see [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md)).
 
 ## Code style in tests
