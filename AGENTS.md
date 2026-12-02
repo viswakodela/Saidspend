@@ -24,7 +24,7 @@ If code and docs disagree, ask. Do not silently pick one.
 
 ## Stack
 
-- **Platform:** iPhone only for v1. Minimum iOS 17.6. Voice features need iOS 26+ with Apple Intelligence.
+- **Platform:** iPhone and iPad for v1 (iPad runs the iPhone layouts at a readable width). Minimum iOS 17.6. Voice features need iOS 26+ with Apple Intelligence.
 - **Language:** Swift 6 language mode, strict concurrency. The target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and approachable concurrency, so types are `@MainActor` unless marked `nonisolated`.
 - **UI:** SwiftUI only. No UIKit unless SwiftUI has no way to do it.
 - **Storage:** SwiftData behind repository protocols (see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)). Local only for now; CloudKit sync through the user's private iCloud database comes later.
