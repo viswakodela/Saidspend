@@ -3,10 +3,8 @@ import SaidspendRepository
 import Testing
 @testable import Saidspend
 
-// Drives HomeViewModel only through onViewAppear(), the way HomeContentView
-// does: each test starts it in a Task, waits for the published state to
-// settle, then cancels the Task. A private NotificationCenter stands in for
-// the system's, so tests can post the day-change notification themselves.
+// A private NotificationCenter stands in for the system's, so tests can post
+// the day-change notification themselves.
 @MainActor
 @Suite("Home view model", .tags(.home))
 struct HomeViewModelTests {
@@ -21,7 +19,7 @@ struct HomeViewModelTests {
         try await save(99, on: try day(2026, 10, 31), in: repositories)
         let sut: HomeViewModel = makeSUT(
             repositories: repositories,
-            periods: HomePeriods(
+            dateRanges: DateRanges(
                 now: try day(2026, 11, 28, hour: 15),
                 calendar: testCalendar
             ),
@@ -29,6 +27,7 @@ struct HomeViewModelTests {
         )
 
         // When
+        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
         let task: Task<Void, Never> = Task {
             await sut.onViewAppear()
         }
@@ -52,9 +51,10 @@ struct HomeViewModelTests {
         let repositories: Repositories = try await Repositories.inMemory()
         let sut: HomeViewModel = makeSUT(
             repositories: repositories,
-            periods: HomePeriods(),
+            dateRanges: DateRanges(),
             defaults: try freshDefaults()
         )
+        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
         let task: Task<Void, Never> = Task {
             await sut.onViewAppear()
         }
@@ -81,9 +81,10 @@ struct HomeViewModelTests {
         try await save(4, on: .now, in: repositories)
         let sut: HomeViewModel = makeSUT(
             repositories: repositories,
-            periods: HomePeriods(now: yesterday),
+            dateRanges: DateRanges(now: yesterday),
             defaults: try freshDefaults()
         )
+        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
         let task: Task<Void, Never> = Task {
             await sut.onViewAppear()
         }
@@ -98,7 +99,7 @@ struct HomeViewModelTests {
 
         // Then
         try await waitUntil { sut.todayTotal == 4 }
-        #expect(Calendar.current.isDateInToday(sut.periods.now))
+        #expect(Calendar.current.isDateInToday(sut.dateRanges.now))
     }
 
     @Test
@@ -106,7 +107,7 @@ struct HomeViewModelTests {
         // When
         let sut: HomeViewModel = makeSUT(
             repositories: try await Repositories.inMemory(),
-            periods: try saturday(),
+            dateRanges: try saturday(),
             defaults: try freshDefaults()
         )
 
@@ -121,7 +122,7 @@ struct HomeViewModelTests {
         let defaults: UserDefaults = try freshDefaults()
         let previous: HomeViewModel = makeSUT(
             repositories: repositories,
-            periods: try saturday(),
+            dateRanges: try saturday(),
             defaults: defaults
         )
         previous.onUserDidSelectRange(.year)
@@ -129,7 +130,7 @@ struct HomeViewModelTests {
         // When
         let sut: HomeViewModel = makeSUT(
             repositories: repositories,
-            periods: try saturday(),
+            dateRanges: try saturday(),
             defaults: defaults
         )
 
@@ -142,12 +143,13 @@ struct HomeViewModelTests {
         // Given
         let sut: HomeViewModel = makeSUT(
             repositories: try await Repositories.inMemory(),
-            periods: try saturday(),
+            dateRanges: try saturday(),
             defaults: try freshDefaults()
         )
         sut.onUserDidSelectRange(.year)
 
         // When
+        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
         let task: Task<Void, Never> = Task {
             await sut.onViewAppear()
         }
@@ -166,12 +168,13 @@ struct HomeViewModelTests {
         let repositories: Repositories = try await Repositories.inMemory()
         let sut: HomeViewModel = makeSUT(
             repositories: repositories,
-            periods: HomePeriods(
+            dateRanges: DateRanges(
                 now: try day(2026, 11, 28, hour: 15),
                 calendar: testCalendar
             ),
             defaults: try freshDefaults()
         )
+        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
         let task: Task<Void, Never> = Task {
             await sut.onViewAppear()
         }
@@ -196,20 +199,20 @@ struct HomeViewModelTests {
 
     private func makeSUT(
         repositories: Repositories,
-        periods: HomePeriods,
+        dateRanges: DateRanges,
         defaults: UserDefaults
     ) -> HomeViewModel {
         HomeViewModel(
             repositories: repositories,
-            periods: periods,
+            dateRanges: dateRanges,
             currencyCode: "USD",
             defaults: defaults,
             notificationCenter: notificationCenter
         )
     }
 
-    private func saturday() throws -> HomePeriods {
-        HomePeriods(
+    private func saturday() throws -> DateRanges {
+        DateRanges(
             now: try day(2026, 11, 28),
             calendar: testCalendar
         )
