@@ -124,7 +124,7 @@ struct HomeViewModelTests {
             periods: try saturday(),
             defaults: defaults
         )
-        previous.range = .year
+        previous.onUserDidSelectRange(.year)
 
         // When
         let sut: HomeViewModel = makeSUT(
@@ -145,7 +145,7 @@ struct HomeViewModelTests {
             periods: try saturday(),
             defaults: try freshDefaults()
         )
-        sut.range = .year
+        sut.onUserDidSelectRange(.year)
 
         // When
         let task: Task<Void, Never> = Task {

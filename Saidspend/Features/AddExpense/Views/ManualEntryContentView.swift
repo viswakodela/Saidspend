@@ -150,7 +150,7 @@ struct ManualEntryContentView: View {
 
     private func save() {
         Task {
-            if await viewModel.save() {
+            if await viewModel.onUserDidTapSave() {
                 dismiss()
             }
         }

@@ -21,7 +21,7 @@ struct HomeViewModelPreviewView<Content: View>: View {
                 repositories: repositories,
                 defaults: UserDefaults(suiteName: "preview") ?? .standard
             )
-            viewModel.range = range
+            viewModel.onUserDidSelectRange(range)
             self.viewModel = viewModel
         }
         .task(id: viewModel?.range) {
