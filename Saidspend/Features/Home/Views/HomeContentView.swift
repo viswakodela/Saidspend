@@ -51,6 +51,7 @@ struct HomeContentView: View {
         }
         .task(id: viewModel.range) {
             await viewModel.onViewAppear()
+            await viewModel.reloadOnChanges()
         }
     }
 

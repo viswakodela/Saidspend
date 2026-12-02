@@ -27,14 +27,7 @@ struct HomeViewModelTests {
         )
 
         // When
-        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
-        let task: Task<Void, Never> = Task {
-            await sut.onViewAppear()
-        }
-        defer {
-            task.cancel()
-        }
-        try await waitUntil { sut.hasLoaded }
+        await sut.onViewAppear()
 
         // Then
         #expect(sut.todayTotal == 10)
@@ -45,8 +38,8 @@ struct HomeViewModelTests {
         #expect(sut.currentBarTotal == 10)
     }
 
-    @Test
-    func onViewAppear_updatesHome_whenAnExpenseIsSaved() async throws {
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_updatesHome_whenAnExpenseIsSaved() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let sut: HomeViewModel = makeSUT(
@@ -54,26 +47,26 @@ struct HomeViewModelTests {
             dateRanges: DateRanges(),
             defaults: try freshDefaults()
         )
-        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
-        let task: Task<Void, Never> = Task {
-            await sut.onViewAppear()
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
         }
         defer {
-            task.cancel()
+            listening.cancel()
         }
-        try await waitUntil { sut.hasLoaded }
         try #require(sut.todayTotal == 0)
 
         // When
         try await save(12, on: .now, in: repositories)
 
         // Then
-        try await waitUntil { sut.todayTotal == 12 }
+        await waitForChange { sut.todayTotal == 12 }
         #expect(sut.recent.days.first?.expenses.count == 1)
     }
 
-    @Test
-    func onViewAppear_movesHomeToToday_whenTheDayChanges() async throws {
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_movesHomeToToday_whenTheDayChanges() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let yesterday: Date = try #require(Calendar.current.date(byAdding: .day, value: -1, to: .now))
@@ -84,21 +77,21 @@ struct HomeViewModelTests {
             dateRanges: DateRanges(now: yesterday),
             defaults: try freshDefaults()
         )
-        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
-        let task: Task<Void, Never> = Task {
-            await sut.onViewAppear()
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
         }
         defer {
-            task.cancel()
+            listening.cancel()
         }
-        try await waitUntil { sut.hasLoaded }
         try #require(sut.todayTotal == 10)
 
         // When
         notificationCenter.post(name: .NSCalendarDayChanged, object: nil)
 
         // Then
-        try await waitUntil { sut.todayTotal == 4 }
+        await waitForChange { sut.todayTotal == 4 }
         #expect(Calendar.current.isDateInToday(sut.dateRanges.now))
     }
 
@@ -149,14 +142,7 @@ struct HomeViewModelTests {
         sut.onUserDidSelectRange(.year)
 
         // When
-        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
-        let task: Task<Void, Never> = Task {
-            await sut.onViewAppear()
-        }
-        defer {
-            task.cancel()
-        }
-        try await waitUntil { sut.hasLoaded }
+        await sut.onViewAppear()
 
         // Then
         #expect(sut.bars.count == 12)
@@ -166,6 +152,7 @@ struct HomeViewModelTests {
     func onViewAppear_countsOlderExpensesAsHistory() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
+        try await save(30, on: try day(2026, 9, 3), in: repositories)
         let sut: HomeViewModel = makeSUT(
             repositories: repositories,
             dateRanges: DateRanges(
@@ -174,21 +161,12 @@ struct HomeViewModelTests {
             ),
             defaults: try freshDefaults()
         )
-        // onViewAppear() keeps listening until cancelled, so it runs in a Task that the test cancels.
-        let task: Task<Void, Never> = Task {
-            await sut.onViewAppear()
-        }
-        defer {
-            task.cancel()
-        }
-        try await waitUntil { sut.hasLoaded }
-        try #require(!sut.hasAnyExpenses)
 
         // When
-        try await save(30, on: try day(2026, 9, 3), in: repositories)
+        await sut.onViewAppear()
 
         // Then
-        try await waitUntil { sut.hasAnyExpenses }
+        #expect(sut.hasAnyExpenses)
         #expect(sut.recent.isEmpty)
         #expect(sut.monthTotal == 0)
     }
@@ -236,13 +214,17 @@ struct HomeViewModelTests {
         try await repositories.expenses.save(draft)
     }
 
-    private func waitUntil(_ condition: () -> Bool) async throws {
-        for _ in 0..<200 {
-            if condition() {
-                return
+    // Waits until `condition` is true, waking each time the view model's observed
+    // state changes, so the test never sleeps or polls.
+    private func waitForChange(until condition: @escaping @MainActor () -> Bool) async {
+        while !condition() {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                withObservationTracking {
+                    _ = condition()
+                } onChange: {
+                    continuation.resume()
+                }
             }
-            try await Task.sleep(for: .milliseconds(10))
         }
-        Issue.record("Timed out waiting for the view model")
     }
 }

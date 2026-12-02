@@ -56,15 +56,11 @@ struct HomeViewModelTests {
 - Pure logic (`DateRanges`, `BarChartData`) is tested directly.
 - **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
 - **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `DateRanges(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. To test reactions, change the store or post on the test's notification center.
-### Testing a view model's `onViewAppear()`
+### Testing a view model's loading and listening
 
-`onViewAppear()` never returns on its own. After the first load it keeps listening for store changes and for the day changing, until SwiftUI cancels its `.task` when the screen goes away. So a test can't just `await sut.onViewAppear()`: it would wait forever. Instead each test:
-
-1. starts it in a `Task`: `let task: Task<Void, Never> = Task { await sut.onViewAppear() }`,
-2. cancels that task when the test ends, with `defer { task.cancel() }`, so the listening loop doesn't outlive the test,
-3. waits for the first load to finish (`hasLoaded`) before checking anything.
-
-The waiting in step 3 currently polls every 10 ms with a 2-second limit (`waitUntil`). Polling can turn flaky on a slow machine, so it's a known weak spot to replace, not a pattern to copy.
+- **The first load:** `await sut.onViewAppear()`, then `#expect`. It loads once and returns, so nothing else is needed.
+- **Reacting to changes:** call `await sut.onViewAppear()` first (it starts listening), then run `reloadOnChanges()` in a `Task`, because it runs until cancelled. Cancel it with `defer { listening.cancel() }` so it doesn't outlive the test. Make the change (save to the store, or post on the test's notification center), then `await waitForChange { … }`.
+- `waitForChange` uses `withObservationTracking` to wake exactly when the view model's observed state changes, so there's no sleeping or polling. These tests carry `.timeLimit(.minutes(1))`, so a change that never comes fails the test instead of hanging it.
 
 ### No flaky tests, no hidden mechanics
 

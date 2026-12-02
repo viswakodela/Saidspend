@@ -46,13 +46,17 @@ Every user action goes through a view model method named `onUserDid<Action>`: `o
 
 User choices that the view model's loading depends on (like the chart range) are `private(set)` properties on the view model, changed only through their `onUserDid…` method, not `@AppStorage` in the view. If a choice must be remembered, the view model writes it to the injected `UserDefaults` in `didSet` and reads it back in `init`.
 
-### `onViewAppear()`: the one entry point
+### `onViewAppear()` loads, `reloadOnChanges()` listens
 
-Every view model has exactly one method that starts its work: `func onViewAppear() async`. It's the only thing that fetches when a screen appears.
+A view model starts its work with two methods, called one after the other from the view's `.task`:
 
-- **Views call it from a `.task` modifier, and only from there.** Never from `.onAppear`, an `init`, a button or a `Task { }` in the view.
-- It does the first fetch, then keeps the screen current: it subscribes with `await repositories.changes.changes()` (before fetching, so no change is missed) and fetches again on each change. See [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md). It runs until SwiftUI cancels the task when the view goes away.
-- When a view model property should trigger a fresh load (like the chart range), use it as the task's `id`. Changing it cancels the running `onViewAppear()` and SwiftUI starts a new one.
+- **`func onViewAppear() async`** loads the screen once, then returns. Before loading, it subscribes with `await repositories.changes.changes()` and keeps the stream, so a change made while it loads waits in line instead of being missed. See [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md).
+- **`func reloadOnChanges() async`** reads that stream and reloads on each change. It runs until SwiftUI cancels the task when the view goes away. A screen whose data never changes while it's open (like Manual entry's categories) only has `onViewAppear()`.
+
+Keeping them apart means tests of the first load are a plain `await sut.onViewAppear()`; only tests about reacting to changes run `reloadOnChanges()`.
+
+- **Views call them from a `.task` modifier, and only from there.** Never from `.onAppear`, an `init`, a button or a `Task { }` in the view.
+- When a view model property should trigger a fresh load (like the chart range), use it as the task's `id`. Changing it cancels the running task and SwiftUI starts a new one, which calls both again.
 - The actual fetching lives in a `private func reload() async` that catches its own errors and logs them with `os.Logger`. Nothing is shown on screen yet; error UI comes once the design has it.
   ```swift
   private static let logger: Logger = Logger(
@@ -68,27 +72,36 @@ Every view model has exactly one method that starts its work: `func onViewAppear
       }
   }
   ```
-- **`onViewAppear()` and the `onUserDid…` methods are the only non-private methods.** Everything else a view model does is `private`.
+- **`onViewAppear()`, `reloadOnChanges()` and the `onUserDid…` methods are the only non-private methods.** Everything else a view model does is `private`.
 
 ```swift
 // View
 .task(id: viewModel.range) {
     await viewModel.onViewAppear()
+    await viewModel.reloadOnChanges()
 }
 
 // View model
+@ObservationIgnored private var storeChanges: AsyncStream<Set<StoreChange>>?
+
 func onViewAppear() async {
-    let changes: AsyncStream<Set<StoreChange>> = await repositories.changes.changes()
+    storeChanges = await repositories.changes.changes()
     await reload()
-    for await _ in changes {
+}
+
+func reloadOnChanges() async {
+    guard let storeChanges else {
+        return
+    }
+    for await _ in storeChanges {
         await reload()
     }
 }
 ```
 
-A screen that needs nothing as its `id` uses a plain `.task { await viewModel.onViewAppear() }`.
+A screen that needs nothing as its `id` uses a plain `.task { … }`.
 
-**Screens that show "today".** An injected `DateRanges` is fixed to the moment it was made. A view model that depends on the date also listens for `.NSCalendarDayChanged` inside `onViewAppear()`, running both loops side by side in a `withDiscardingTaskGroup`, and on each one calls a private `dayChanged()`, which rebuilds the date ranges for `.now` with the injected calendar and reloads. The `NotificationCenter` is injected (default `.default`) so tests can post the notification on their own center.
+**Screens that show "today".** An injected `DateRanges` is fixed to the moment it was made. A view model that depends on the date also subscribes to `.NSCalendarDayChanged` in `onViewAppear()` and listens in `reloadOnChanges()`, running both loops side by side in a `withDiscardingTaskGroup`, and on each one calls a private `dayChanged()`, which rebuilds the date ranges for `.now` with the injected calendar and reloads. The `NotificationCenter` is injected (default `.default`) so tests can post the notification on their own center.
 
 ## Views
 
