@@ -155,6 +155,8 @@ The chart card is dark in both modes, so most of these are the same in light and
 | `chart6` | #3D3A36 | #3D3A36 | Sixth category and Other |
 | `waveformInactive` | #D3CDC1 | #3A3733 | Unspoken part of the listening waveform |
 
+In code, `Color.chartPalette` lists `chart1`…`chart6` in rank order, for colouring slices by position.
+
 ## Components
 
 Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Components/`. They take plain strings and SF Symbol names, never app types, and are named for how they look, not where they're used (`AccentIconButton`, not `AddExpenseButton`). A component made of one file sits directly in `Components/`; one with several files (`InputField/`, `BottomSheet/`) gets its own folder. App-specific wrappers (like `ExpenseRowView`, which maps an `Expense` onto `RowItem`, or `VoiceEntryBarView`) live in `Saidspend/DesignSystem/`.
@@ -167,6 +169,8 @@ Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Compon
 | `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:)`: icon tile, uppercase title, mono subtitle, brand trailing value. More styles get added as cases | `subheadline`, `caption2`, `opaqueSeparator` |
 | `SectionHeader(title:detail:)` | Brand uppercase heading, optional mono detail on the right | `footnote` brand, `caption2`, `secondaryLabel` |
 | `AccentTag(_:)` | Mono text on the gradient, radius 6 | `caption2`, `onAccent`, `accentGradient` |
+| `LegendItem(color:title:value:)` | One chart legend row on the dark card: 9 pt swatch, name, mono value on the right | `caption1`, `caption2`, `chartLabel`, `chartSecondaryLabel` |
+| `ChartAxisLabels(leading:center:trailing:)` | The mono labels under a chart on the dark card, such as NOV 1 · DAILY SPEND · NOV 30 | `caption2`, `chartSecondaryLabel` |
 | `PrimaryButton(_:systemName:action:)` | Full-width 52 pt capsule, optional symbol before the title, 40% when disabled. "Add expense" on Home, "Save expense" | `headline`, `primaryButton`, `onPrimaryButton` |
 | `GlassIconButton(systemName:accessibilityLabel:size:action:)` | Round Liquid Glass button (`glassEffect`) on iOS 26, glass tokens before. The "+" beside the voice bar | `title3`, `glassFill`, `glassBorder` |
 | `AccentIconButton(systemName:accessibilityLabel:size:action:)` | Round button with a symbol on the gradient, default 60 pt. Not used yet | `title2`, `onAccent`, `accentGradient`, `accentHalo` |
