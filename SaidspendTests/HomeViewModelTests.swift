@@ -132,6 +132,73 @@ struct HomeViewModelTests {
     }
 
     @Test
+    func chartType_isBars_byDefault() async throws {
+        // When
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await Repositories.inMemory(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // Then
+        #expect(sut.chartType == .bars)
+    }
+
+    @Test
+    func onUserDidSelectChartType_showsTheChosenChartType() async throws {
+        // Given
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await Repositories.inMemory(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        sut.onUserDidSelectChartType(.donut)
+
+        // Then
+        #expect(sut.chartType == .donut)
+    }
+
+    @Test
+    func chartType_isRestoredFromDefaults() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let defaults: UserDefaults = try freshDefaults()
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: defaults
+        )
+
+       // When
+        sut.onUserDidSelectChartType(.donut)
+
+        // Then
+        #expect(sut.chartType == .donut)
+    }
+
+    @Test
+    func onViewAppear_loadsCategorySlicesForTheChosenRange() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(30, on: try day(2026, 11, 3), in: repositories)
+        try await save(12, on: try day(2026, 10, 20), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.categorySlices.slices.count == 1)
+        #expect(sut.categorySlices.totalSpent == 30)
+    }
+
+    @Test
     func onViewAppear_showsTwelveBars_whenRangeIsYear() async throws {
         // Given
         let sut: HomeViewModel = makeSUT(

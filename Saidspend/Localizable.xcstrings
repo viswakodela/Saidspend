@@ -73,6 +73,18 @@
       },
       "comment": "Caption under the chart for week and month"
     },
+    "home.chart.donut.empty": {
+      "comment": "Beside an empty donut when the chosen week, month or year has no spending",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing spent in this period"
+          }
+        }
+      }
+    },
     "home.chart.empty.message": {
       "extractionState": "manual",
       "localizations": {
@@ -214,6 +226,42 @@
         }
       },
       "comment": "First half of the tag above today's bar"
+    },
+    "home.chart.type": {
+      "comment": "Accessibility label of the chart type switcher on the Home chart card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chart type"
+          }
+        }
+      }
+    },
+    "home.chart.type.bars": {
+      "comment": "Chart type option: spending per day, or per month in the Year view",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bar chart"
+          }
+        }
+      }
+    },
+    "home.chart.type.donut": {
+      "comment": "Chart type option: spending by category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Donut chart"
+          }
+        }
+      }
     },
     "home.header.date": {
       "extractionState": "manual",
