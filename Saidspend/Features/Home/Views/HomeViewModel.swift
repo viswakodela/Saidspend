@@ -11,11 +11,11 @@ final class HomeViewModel {
         }
     }
 
-    private(set) var periods: HomePeriods
+    private(set) var dateRanges: DateRanges
     private(set) var todayTotal: Decimal = 0
     private(set) var weekTotal: Decimal = 0
     private(set) var monthTotal: Decimal = 0
-    private(set) var bars: [SpendingBar] = []
+    private(set) var bars: [BarChartData.Bar] = []
     private(set) var recent: RecentExpenses = RecentExpenses.empty
     private(set) var hasLoaded: Bool = false
     private(set) var hasAnyExpenses: Bool = false
@@ -32,7 +32,7 @@ final class HomeViewModel {
 
     init(
         repositories: Repositories,
-        periods: HomePeriods = HomePeriods(),
+        dateRanges: DateRanges = DateRanges(),
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         defaults: UserDefaults = .standard,
         notificationCenter: NotificationCenter = .default,
@@ -40,7 +40,7 @@ final class HomeViewModel {
     ) {
         self.repositories = repositories
         self.modelAvailability = modelAvailability
-        self.periods = periods
+        self.dateRanges = dateRanges
         self.currencyCode = currencyCode
         self.defaults = defaults
         self.notificationCenter = notificationCenter
@@ -48,7 +48,7 @@ final class HomeViewModel {
     }
 
     var currentBarTotal: Decimal {
-        bars.first(where: \.isCurrent)?.total ?? 0
+        bars.first(where: \.isTodayOrThisMonth)?.amountSpent ?? 0
     }
 
     // Home shows the voice bar beside the manual "+" when the on-device
@@ -95,46 +95,47 @@ final class HomeViewModel {
 
     // Moves Home to today, keeping the injected calendar.
     private func dayChanged() async {
-        periods = HomePeriods(
+        dateRanges = DateRanges(
             now: .now,
-            calendar: periods.calendar
+            calendar: dateRanges.calendar
         )
         await reload()
     }
 
     private func reload() async {
-        let periods: HomePeriods = periods
+        let dateRanges: DateRanges = dateRanges
         let range: ChartRange = range
         let expenses: any ExpenseRepository = repositories.expenses
-        let code: String = currencyCode
+        let currencyCode: String = currencyCode
+        let chosenRange: DateInterval = dateRanges.thisWeekMonthOrYear(for: range)
         do {
-            async let anyExpenses: Bool = expenses.hasExpenses()
-            async let recentFetch: [Expense] = expenses.expenses(in: RecentExpenses.interval(for: periods))
-            async let week: [DailyTotal] = expenses.dailyTotals(in: periods.week, currencyCode: code)
-            async let month: [DailyTotal] = expenses.dailyTotals(in: periods.month, currencyCode: code)
-            async let chart: [DailyTotal] = expenses.dailyTotals(in: periods.interval(for: range), currencyCode: code)
+            async let hasAnyExpensesFetch: Bool = expenses.hasExpenses()
+            async let recentExpensesFetch: [Expense] = expenses.expenses(in: RecentExpenses.datesTheListCanShow(for: dateRanges))
+            async let thisWeekDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.thisWeek, currencyCode: currencyCode)
+            async let thisMonthDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.thisMonth, currencyCode: currencyCode)
+            async let chosenRangeDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: chosenRange, currencyCode: currencyCode)
 
-            let recentExpenses: [Expense] = try await recentFetch
-            let hasAnyExpenses: Bool = try await anyExpenses
-            let weekTotals: [DailyTotal] = try await week
-            let monthTotals: [DailyTotal] = try await month
-            let chartTotals: [DailyTotal] = try await chart
+            let hasAnyExpenses: Bool = try await hasAnyExpensesFetch
+            let recentExpenses: [Expense] = try await recentExpensesFetch
+            let thisWeekDailyTotals: [DailyTotal] = try await thisWeekDailyTotalsFetch
+            let thisMonthDailyTotals: [DailyTotal] = try await thisMonthDailyTotalsFetch
+            let chosenRangeDailyTotals: [DailyTotal] = try await chosenRangeDailyTotalsFetch
 
             self.hasAnyExpenses = hasAnyExpenses
             recent = RecentExpenses.make(
                 from: recentExpenses,
-                periods: periods,
-                currencyCode: code
+                dateRanges: dateRanges,
+                currencyCode: currencyCode
             )
             todayTotal = recentExpenses
-                .filter { $0.currencyCode == code && periods.today.contains($0.date) }
+                .filter { $0.currencyCode == currencyCode && dateRanges.today.contains($0.date) }
                 .reduce(Decimal.zero) { $0 + $1.amount }
-            weekTotal = weekTotals.reduce(Decimal.zero) { $0 + $1.total }
-            monthTotal = monthTotals.reduce(Decimal.zero) { $0 + $1.total }
-            bars = SpendingBars.make(
-                range: range,
-                periods: periods,
-                dailyTotals: chartTotals
+            weekTotal = thisWeekDailyTotals.reduce(Decimal.zero) { $0 + $1.total }
+            monthTotal = thisMonthDailyTotals.reduce(Decimal.zero) { $0 + $1.total }
+            bars = BarChartData.bars(
+                for: range,
+                dateRanges: dateRanges,
+                dailyTotals: chosenRangeDailyTotals
             )
             hasLoaded = true
         } catch {

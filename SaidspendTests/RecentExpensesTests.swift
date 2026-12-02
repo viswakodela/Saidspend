@@ -17,7 +17,7 @@ struct RecentExpensesTests {
         ]
 
         // When
-        let sut: RecentExpenses = makeSUT(expenses, periods: try saturday())
+        let sut: RecentExpenses = makeSUT(expenses, dateRanges: try saturday())
 
         // Then
         #expect(sut.days.map(\.date) == [
@@ -39,7 +39,7 @@ struct RecentExpensesTests {
         let expenses: [Expense] = [expense(9, on: try day(2026, 11, 28))]
 
         // When
-        let sut: RecentExpenses = makeSUT(expenses, periods: try saturday())
+        let sut: RecentExpenses = makeSUT(expenses, dateRanges: try saturday())
 
         // Then
         #expect(sut.scope == .today)
@@ -55,7 +55,7 @@ struct RecentExpensesTests {
         ]
 
         // When
-        let sut: RecentExpenses = makeSUT(expenses, periods: try saturday())
+        let sut: RecentExpenses = makeSUT(expenses, dateRanges: try saturday())
 
         // Then
         #expect(sut.scope == .month)
@@ -71,7 +71,7 @@ struct RecentExpensesTests {
         ]
 
         // When
-        let sut: RecentExpenses = makeSUT(expenses, periods: try saturday())
+        let sut: RecentExpenses = makeSUT(expenses, dateRanges: try saturday())
 
         // Then
         #expect(sut.days.map(\.date) == [try day(2026, 11, 26, hour: 0)])
@@ -84,7 +84,7 @@ struct RecentExpensesTests {
         let expenses: [Expense] = [expense(1200, on: try day(2026, 11, 30))]
 
         // When
-        let sut: RecentExpenses = makeSUT(expenses, periods: try saturday())
+        let sut: RecentExpenses = makeSUT(expenses, dateRanges: try saturday())
 
         // Then
         #expect(sut.isEmpty)
@@ -95,7 +95,7 @@ struct RecentExpensesTests {
     func make_includesThisWeeksDaysFromLastMonth() throws {
         // Given
         // Tuesday 1 December 2026; the week started Monday 30 November.
-        let periods: HomePeriods = HomePeriods(
+        let dateRanges: DateRanges = DateRanges(
             now: try day(2026, 12, 1, hour: 9),
             calendar: testCalendar
         )
@@ -105,7 +105,7 @@ struct RecentExpensesTests {
         ]
 
         // When
-        let sut: RecentExpenses = makeSUT(expenses, periods: periods)
+        let sut: RecentExpenses = makeSUT(expenses, dateRanges: dateRanges)
 
         // Then
         #expect(sut.days.map(\.date) == [try day(2026, 11, 30, hour: 0)])
@@ -121,7 +121,7 @@ struct RecentExpensesTests {
         ]
 
         // When
-        let sut: RecentExpenses = makeSUT(expenses, periods: try saturday())
+        let sut: RecentExpenses = makeSUT(expenses, dateRanges: try saturday())
 
         // Then
         #expect(sut.total == 64)
@@ -140,11 +140,11 @@ struct RecentExpensesTests {
 
     private func makeSUT(
         _ expenses: [Expense],
-        periods: HomePeriods
+        dateRanges: DateRanges
     ) -> RecentExpenses {
         RecentExpenses.make(
             from: expenses,
-            periods: periods,
+            dateRanges: dateRanges,
             currencyCode: "USD"
         )
     }
@@ -164,8 +164,8 @@ struct RecentExpensesTests {
     }
 
     // Saturday 28 November 2026; the test calendar's week starts Monday the 23rd.
-    private func saturday() throws -> HomePeriods {
-        HomePeriods(
+    private func saturday() throws -> DateRanges {
+        DateRanges(
             now: try day(2026, 11, 28, hour: 15),
             calendar: testCalendar
         )
