@@ -250,6 +250,28 @@ struct HomeViewModelTests {
         #expect(sut.categorySlices.totalSpent == 30)
     }
 
+    // MARK: - Trend chart
+
+    @Test
+    func onViewAppear_loadsTheTrendForTheChosenRangeAndTheOneBefore() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(30, on: try day(2026, 11, 3), in: repositories)
+        try await save(12, on: try day(2026, 10, 20), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.trend.thisWeekMonthOrYearSoFar.last?.runningTotal == 30)
+        #expect(sut.trend.lastWeekMonthOrYear.last?.runningTotal == 12)
+    }
+
     // MARK: - Helpers
 
     private let notificationCenter: NotificationCenter = NotificationCenter()

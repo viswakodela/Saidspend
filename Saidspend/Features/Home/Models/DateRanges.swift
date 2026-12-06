@@ -44,6 +44,19 @@ struct DateRanges: Hashable {
         interval(of: chartRange.period)
     }
 
+    /// The whole week, month or year before `thisWeekMonthOrYear(for:)`.
+    /// The trend chart compares this period with it.
+    ///
+    /// On Saturday, November 28:
+    /// - `.week` gives Monday, November 16 to Sunday, November 22
+    /// - `.month` gives October 1 to October 31
+    /// - `.year` gives January 1 to December 31, 2025
+    func lastWeekMonthOrYear(for chartRange: ChartRange) -> DateInterval {
+        let sameDayLastTime: Date = calendar.date(byAdding: chartRange.period, value: -1, to: now) ?? now
+        let lastTime: DateRanges = DateRanges(now: sameDayLastTime, calendar: calendar)
+        return lastTime.thisWeekMonthOrYear(for: chartRange)
+    }
+
     var dayOfMonth: Int {
         calendar.component(.day, from: now)
     }
