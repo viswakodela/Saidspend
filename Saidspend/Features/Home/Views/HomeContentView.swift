@@ -43,10 +43,7 @@ struct HomeContentView: View {
             case .manualEntry:
                 ManualEntryView()
             case .voice:
-                ContentUnavailableView(
-                    String(localized: .homeVoiceComingSoon),
-                    systemImage: "mic"
-                )
+                VoiceView()
             }
         }
         .task(id: viewModel.range) {
