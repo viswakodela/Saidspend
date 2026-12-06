@@ -227,6 +227,66 @@
       },
       "comment": "First half of the tag above today's bar"
     },
+    "home.chart.trend.compare": {
+      "comment": "Under the trend chart. 1: this month or year, like Nov or 2026. 2: the last one, like Oct or 2025",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vs %2$@ (dashed)"
+          }
+        }
+      }
+    },
+    "home.chart.trend.lastPeriod": {
+      "comment": "Trend chart line for VoiceOver: the whole of last week, month or year (dashed)",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last period"
+          }
+        }
+      }
+    },
+    "home.chart.trend.series": {
+      "comment": "Trend chart series name for VoiceOver: this period or the last one",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Period"
+          }
+        }
+      }
+    },
+    "home.chart.trend.thisPeriod": {
+      "comment": "Trend chart line for VoiceOver: this week, month or year so far",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This period"
+          }
+        }
+      }
+    },
+    "home.chart.trend.week": {
+      "comment": "Under the trend chart in the week range",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This week vs last (dashed)"
+          }
+        }
+      }
+    },
     "home.chart.type": {
       "comment": "Accessibility label of the chart type switcher on the Home chart card",
       "extractionState": "manual",
@@ -259,6 +319,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Donut chart"
+          }
+        }
+      }
+    },
+    "home.chart.type.trend": {
+      "comment": "Chart type option: spending adding up over the period, next to the last one",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trend chart"
           }
         }
       }

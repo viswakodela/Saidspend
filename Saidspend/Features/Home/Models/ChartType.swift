@@ -6,6 +6,8 @@ enum ChartType: String, CaseIterable, Identifiable {
     case bars
     /// Spending by category.
     case donut
+    /// How spending adds up over the period, next to the last one.
+    case trend
 
     var id: Self {
         self
@@ -17,6 +19,8 @@ enum ChartType: String, CaseIterable, Identifiable {
             String(localized: .homeChartTypeBars)
         case .donut:
             String(localized: .homeChartTypeDonut)
+        case .trend:
+            String(localized: .homeChartTypeTrend)
         }
     }
 
@@ -26,6 +30,8 @@ enum ChartType: String, CaseIterable, Identifiable {
             "chart.bar.fill"
         case .donut:
             "chart.pie.fill"
+        case .trend:
+            "chart.line.uptrend.xyaxis"
         }
     }
 }

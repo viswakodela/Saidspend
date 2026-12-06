@@ -1,8 +1,8 @@
 import MobileDesignSystem
 import SwiftUI
 
-// The dark chart card: a chart type switcher (bars or donut), the
-// Week / Month / Year picker, and the chosen chart. The trend line comes next.
+// The dark chart card: a chart type switcher (bars, donut or trend), the
+// Week / Month / Year picker, and the chosen chart.
 struct SpendingChartCardView: View {
     let viewModel: HomeViewModel
 
@@ -50,6 +50,8 @@ struct SpendingChartCardView: View {
             SpendingBarsChartView(viewModel: viewModel)
         case .donut:
             CategoryDonutChartView(viewModel: viewModel)
+        case .trend:
+            SpendingTrendChartView(viewModel: viewModel)
         }
     }
 
@@ -89,6 +91,15 @@ struct SpendingChartCardView: View {
 #Preview("Donut") {
     PreviewStoreView {
         HomeViewModelPreviewView(chartType: .donut) { viewModel in
+            SpendingChartCardView(viewModel: viewModel)
+                .padding()
+        }
+    }
+}
+
+#Preview("Trend") {
+    PreviewStoreView {
+        HomeViewModelPreviewView(chartType: .trend) { viewModel in
             SpendingChartCardView(viewModel: viewModel)
                 .padding()
         }
