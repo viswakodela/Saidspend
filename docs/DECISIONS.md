@@ -1,6 +1,6 @@
 # Saidspend — decisions
 
-A short log of what was decided and why. Newest at the top of each section. Add an entry whenever direction changes. Don't rewrite old ones; mark them superseded.
+A short log of what was decided and why. Newest at the top of each section. Add an entry whenever direction changes. Don't rewrite old ones; mark them superseded. Voice flow decisions live in [VOICE.md](VOICE.md).
 
 ## Platform and tooling
 
@@ -61,38 +61,6 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 | 2026-11-28 | **Three onboarding screens. Local notifications only.** | No server needed. |
 | 2026-11-28 | **Accepted the suggested edge-case defaults:** iCloud sync, CSV export, undo toast on delete, English only, expenses only (no income) for v1, and the rest listed in [PRODUCT.md](PRODUCT.md). | Sensible defaults; revisit after v1. |
 | 2026-11-28 | **Deferred:** budgets, recurring expenses, paywall (app is free). | Keep v1 small. |
-
-## Voice
-
-Edge cases settled before building the voice flow. Each takes the suggested answer by default; change any of them by adding a new entry.
-
-| Date | Decision | Why |
-| --- | --- | --- |
-| 2026-12-06 | **The model picks out the raw words; Swift code works out the values.** For each expense the model returns the phrases as spoken (amount `"forty-two fifty"` or `"$42.50"`, date `"on Tuesday"`, category `"dinner"`). Our code turns them into a `Decimal`, a `Date` and one of the user's categories. | The small on-device model is good at finding words but unreliable with dates and arithmetic, and the user's categories change. Our code can be tested and fixed. The date phrase also gives the confirm card's "Date from 'on Tuesday'" line. |
-| 2026-12-06 | **Voice is one sheet that changes step**: Listening, Understanding, then Confirm or "Didn't catch that". It grows taller for Confirm instead of closing and opening a second sheet. | No gap or re-slide between steps. Chaining sheets in SwiftUI is fiddly and prone to timing bugs. |
-| 2026-12-06 | **Voice always works with a list of expenses.** The parser returns a list, and the confirm step holds a list of drafts; one expense is a list of one. How several confirm cards look is still open (open question 25). | Saying several expenses at once is wanted. Going from one to many later would mean reworking the parser, view model, confirm step and tests. |
-| 2026-12-06 | **Speech-to-text and the expense parser sit behind small protocols, each with a fake.** Only the real implementations use `SpeechAnalyzer` and Foundation Models, inside `@available(iOS 26, *)`. The rule-based mock parser from Developer mode is one of the fakes. | The voice flow builds, previews and tests on any simulator and on iOS 17.6, and the availability checks stay in two places. |
-| 2026-12-06 | **The speech language pack not being on the phone yet** (first use, or offline) shows the "Voice is getting ready" screen. | On-device speech needs its own download, separate from Apple Intelligence. One "not ready" screen covers both. |
-| 2026-12-06 | **Silence:** about 5 seconds with no words at all shows "Didn't catch that". About 5 seconds of silence after some words stops listening and goes to the confirm card. | People pause after they finish speaking. That pause means "done", not "failed". |
-| 2026-12-06 | **Tapping Stop before any words** shows "Didn't catch that". | There's nothing to put on a confirm card. |
-| 2026-12-06 | **Listening stops by itself after about 60 seconds** and goes to the confirm card. | A long ramble would overflow the on-device model's context window, and real expenses take a few seconds to say. |
-| 2026-12-06 | **"Type instead" while listening drops the transcript** and opens a blank Manual entry. | Manual entry has no "you said" area, and a half-spoken sentence rarely maps cleanly onto the form. |
-| 2026-12-06 | **Swiping the Listening sheet down always cancels without asking**, even after words were heard. | The spec makes swipe-down the cancel gesture, and nothing has been saved yet. |
-| 2026-12-06 | **Audio interruptions other than calls** (Siri, an alarm, another app taking the mic, headphones connecting or disconnecting) are treated like a call: keep the transcript and go to the confirm card. | One rule for every interruption, and the user never loses what they said. |
-| 2026-12-06 | **Microphone blocked by parental controls or device management** shows the "Microphone is off" screen without Open Settings. First-time permission prompts appear over the Listening sheet. | Open Settings can't fix a restriction, so the button would be a dead end. |
-| 2026-12-06 | **A phone or Apple Intelligence language the model doesn't support** hides the mic, the same as the model being unavailable. | English only in v1. Manual entry still works. |
-| 2026-12-06 | **Spoken amounts are checked against a fixed set of test sentences** ("forty-two fifty", "twenty bucks", "1.5k", no amount) before voice turns on. | "Forty-two fifty" could be $42.50 or $4,250. The set makes the model's behaviour visible and repeatable. |
-| 2026-12-06 | **Refunds or income said aloud** open the confirm card with the amount empty. | Expenses only in v1. An empty amount makes the user decide, and the app never speaks back. |
-| 2026-12-06 | **A spoken category that doesn't exist** (or one the model makes up) becomes Other, and the spoken word goes into Notes. | Never creates categories by accident, and the word isn't lost. |
-| 2026-12-06 | **Dates without a year, or a weekday that is today** ("December 30" said in January, "last Tuesday" on a Tuesday) resolve to the most recent past date. | Expenses are almost always logged after they happen. Matches "last Friday means the most recent Friday". |
-| 2026-12-06 | **Details the model fills in that nobody said** (such as a place) are accepted. The confirm card is where the user catches them. | The confirm card always shows before saving, which already covers model mistakes. |
-| 2026-12-06 | **"Understanding…" can be cancelled by swiping down.** After about 10 seconds the app stops waiting and opens the confirm card with the transcript in What. Settles open question 21: the Listening sheet shows "Understanding…" while the model works. | Never a dead end, matching the model-failure rule. |
-| 2026-12-06 | **The confirm card has a small mic button to say it again.** | Re-recording is faster than fixing every field by hand. |
-| 2026-12-06 | **Swiping the confirm card down after an edit asks "Discard this expense?"**, the same as Manual entry. | One rule for every expense sheet. |
-| 2026-12-06 | **A confirm card lost because the app was closed in the background isn't restored** in v1. | Rare, and restoring it means storing unsaved drafts. |
-| 2026-12-06 | **"Today" is when the user started speaking**, so a sentence begun at 11:59 PM keeps that day even if the card shows after midnight. | The user means the day they were speaking in. |
-| 2026-12-06 | **A second tap on the mic while a session is starting is ignored** by the view model. | Prevents two listening sessions at once. |
-| 2026-12-06 | **Settles open question 20:** with Apple Intelligence off or downloading, Home shows the mic at reduced opacity, and tapping it opens "Voice is getting ready". | Tells people voice exists and why it isn't ready, instead of hiding it. |
 
 ## Design
 
