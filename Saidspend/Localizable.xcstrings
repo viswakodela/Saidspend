@@ -526,17 +526,6 @@
         }
       }
     },
-    "home.voiceComingSoon": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voice entry is coming soon"
-          }
-        }
-      }
-    },
     "manualEntry.title": {
       "extractionState": "manual",
       "localizations": {
