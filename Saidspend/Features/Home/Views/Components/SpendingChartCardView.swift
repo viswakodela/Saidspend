@@ -97,6 +97,15 @@ struct SpendingChartCardView: View {
     }
 }
 
+#Preview("Trend") {
+    PreviewStoreView {
+        HomeViewModelPreviewView(chartType: .trend) { viewModel in
+            SpendingChartCardView(viewModel: viewModel)
+                .padding()
+        }
+    }
+}
+
 #Preview("Empty donut") {
     PreviewStoreView(sampleData: false) {
         HomeViewModelPreviewView(chartType: .donut) { viewModel in
