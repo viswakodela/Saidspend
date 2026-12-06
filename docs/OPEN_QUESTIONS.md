@@ -49,7 +49,7 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | 36 | The sheet background (`elevatedBackground`) is turned off, so in dark mode the fields card (`#1C1C1E`) blends into the system sheet. | Turn `presentationBackground(.elevatedBackground)` back on. |
 | 23 | Feedback after Save expense? | Close the sheet with a light haptic. The new row in "Today" is the confirmation. |
 | 24 | Duplicate, future-date and foreign-currency warnings aren't designed. | One small warning line on the card, styled like "Date from 'on Tuesday'". |
-| 25 | Two expenses in one sentence ▸ two confirm cards isn't designed. | Leave it out of v1 and keep the flag off. |
+| 25 | How several confirm cards look (two expenses in one sentence) isn't designed. Voice already works with a list (see [VOICE.md](VOICE.md)). | Design it on the canvas before building the confirm step. |
 | 26 | "Save failed" (in Dev mode's error list) has no screen. | An alert that keeps the data on the card. |
 | 29 | Expense detail for a typed expense: the voice quote has nothing to replace it. | "ADDED · NOV 28" with no quote. |
 
@@ -57,8 +57,7 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 20 | Home with the mic greyed out (Apple Intelligence off or downloading) isn't designed. | The same mic button at reduced opacity. Tapping it opens "Voice is getting ready". |
-| 21 | Nothing shows while the model works between Done and the Confirm card. | A short "Understanding…" state on the Listening sheet. |
+| 39 | VoiceOver on the Listening sheet: VoiceOver talking over the mic, how the live transcript is announced, and reaching the stop button. | Settle while building the Listening sheet. |
 
 ## Home
 

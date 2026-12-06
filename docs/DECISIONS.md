@@ -1,6 +1,6 @@
 # Saidspend — decisions
 
-A short log of what was decided and why. Newest at the top of each section. Add an entry whenever direction changes. Don't rewrite old ones; mark them superseded.
+A short log of what was decided and why. Newest at the top of each section. Add an entry whenever direction changes. Don't rewrite old ones; mark them superseded. Voice flow decisions live in [VOICE.md](VOICE.md).
 
 ## Platform and tooling
 

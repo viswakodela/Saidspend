@@ -16,6 +16,7 @@ This file is the single source of truth for AI coding tools. `CLAUDE.md` only po
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, dependency rules, and how storage works (repositories, store, change stream, iCloud) |
 | [docs/LOCAL_STORE_UPDATES.md](docs/LOCAL_STORE_UPDATES.md) | How screens learn that stored data changed and refresh without `@Query`, and the rules for new screens, store writes and entities |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | What was decided and why. Check here before changing direction |
+| [docs/VOICE.md](docs/VOICE.md) | Voice flow decisions: how it's built, and every edge case settled before building it |
 | [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) | Design gaps still to settle, grouped by screen. Check the screen's section before building it |
 
 The [design canvas](https://claude.ai/artifact/Eui8kysapj6oq6eT3TfQk7) holds every screen. Read a screen's artboard (`project/<Screen>.dc.html`) before building or changing it, and match it.
