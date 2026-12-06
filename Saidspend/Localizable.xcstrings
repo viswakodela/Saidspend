@@ -734,6 +734,66 @@
           }
         }
       }
+    },
+    "voice.confirm.title": {
+      "comment": "Title of the voice sheet's step where the user checks the expenses heard before saving",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check before saving"
+          }
+        }
+      }
+    },
+    "voice.error.title": {
+      "comment": "Title of the voice sheet when the mic or the on-device model can't be used",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice unavailable"
+          }
+        }
+      }
+    },
+    "voice.listening.title": {
+      "comment": "Label at the top of the voice sheet while the mic is on",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listening"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.title": {
+      "comment": "Label at the top of the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Didn’t catch that"
+          }
+        }
+      }
+    },
+    "voice.understanding.title": {
+      "comment": "Label at the top of the voice sheet while the words are turned into expenses",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Understanding…"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
