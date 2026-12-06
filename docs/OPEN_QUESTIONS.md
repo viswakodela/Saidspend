@@ -57,8 +57,7 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 20 | Home with the mic greyed out (Apple Intelligence off or downloading) isn't designed. | The same mic button at reduced opacity. Tapping it opens "Voice is getting ready". |
-| 21 | Nothing shows while the model works between Done and the Confirm card. | A short "Understanding…" state on the Listening sheet. |
+| 39 | VoiceOver on the Listening sheet: VoiceOver talking over the mic, how the live transcript is announced, and reaching the stop button. | Settle while building the Listening sheet. |
 
 ## Home
 
