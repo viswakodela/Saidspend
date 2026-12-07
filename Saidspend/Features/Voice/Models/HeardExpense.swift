@@ -30,8 +30,9 @@ struct HeardExpense: Identifiable, Equatable {
         self.id = id
         self.draft = draft
         self.datePhrase = datePhrase
+        let fractionDigits: Int = draft.currencyFractionDigits
         amountText = draft.amount.map { amount in
-            amount.formatted(.number.grouping(.never))
+            amount.formatted(.number.grouping(.never).precision(.fractionLength(fractionDigits)))
         } ?? ""
         wasAmountHeard = draft.amount != nil
     }

@@ -8,12 +8,15 @@ struct HeardExpenseTests {
     // MARK: - Amount
 
     @Test
-    func init_showsTheHeardAmount() {
+    func init_showsTheHeardAmountWithTheCurrencysDecimals() {
+        // Given
+        let separator: String = Locale.current.decimalSeparator ?? "."
+
         // When
-        let sut: HeardExpense = makeSUT(amount: 42)
+        let sut: HeardExpense = makeSUT(amount: 42.5)
 
         // Then
-        #expect(sut.amountText == "42")
+        #expect(sut.amountText == "42" + separator + "50")
         #expect(sut.wasAmountHeard)
     }
 
