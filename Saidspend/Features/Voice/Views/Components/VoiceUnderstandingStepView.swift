@@ -22,7 +22,7 @@ struct VoiceUnderstandingStepView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity, minHeight: VoiceSheetMetrics.stepMinHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: VoiceListeningStepView.minHeight, alignment: .topLeading)
     }
 }
 

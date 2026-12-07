@@ -5,6 +5,11 @@ struct VoiceListeningStepView: View {
     let viewModel: VoiceViewModel
     let onTypeInstead: () -> Void
 
+    // With the sheet's own top inset and the home indicator, this makes the
+    // sheet as tall as the ListeningSheet artboard (452 pt on an 844 pt screen).
+    // The other steps use it too, so the sheet doesn't jump between them.
+    static let minHeight: CGFloat = 390
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VoiceStepHeaderView(title: .voiceListeningTitle)
@@ -16,7 +21,7 @@ struct VoiceListeningStepView: View {
             controls
         }
         .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity, minHeight: VoiceSheetMetrics.stepMinHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .topLeading)
     }
 
     // MARK: - Pieces
