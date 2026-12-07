@@ -16,6 +16,7 @@ struct VoiceViewModelPreviewView<Content: View>: View {
         inProgressText: "on Tuesday"
     )
     var audioLevels: [Double] = VoiceWaveformView.previewLevels
+    var heardExpenses: [HeardExpense] = []
     @ViewBuilder var content: (VoiceViewModel) -> Content
 
     @Environment(Repositories.self) private var repositories
@@ -28,7 +29,8 @@ struct VoiceViewModelPreviewView<Content: View>: View {
                         repositories: repositories,
                         step: step,
                         transcript: transcript,
-                        audioLevels: audioLevels
+                        audioLevels: audioLevels,
+                        heardExpenses: heardExpenses
                     ),
                     content: content
                 )

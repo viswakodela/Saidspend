@@ -831,6 +831,114 @@
           }
         }
       }
+    },
+    "voice.confirm.amountMissingHint": {
+      "comment": "Under the empty amount field on the voice confirm card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We didn’t hear an amount. Type it in to save."
+          }
+        }
+      }
+    },
+    "voice.confirm.amountNeeded": {
+      "comment": "Label above the amount field on the voice confirm card when no amount was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount (needed)"
+          }
+        }
+      }
+    },
+    "voice.confirm.dateFrom": {
+      "comment": "Under the fields on the voice confirm card. The date as it was said, such as on Tuesday",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date from “%@”."
+          }
+        }
+      }
+    },
+    "voice.confirm.discard": {
+      "comment": "Button on the voice confirm card that closes it without saving",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "voice.confirm.filledOnDevice": {
+      "comment": "Next to the voice confirm card's title: the fields were filled in on the phone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filled on-device"
+          }
+        }
+      }
+    },
+    "voice.confirm.quote": {
+      "comment": "What the user said, in quotes, on the voice confirm card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”"
+          }
+        }
+      }
+    },
+    "voice.confirm.save": {
+      "comment": "Button on the voice confirm card that saves the expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save expense"
+          }
+        }
+      }
+    },
+    "voice.confirm.sayAgain": {
+      "comment": "Accessibility label of the mic button on the voice confirm card, which goes back to listening",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say it again"
+          }
+        }
+      }
+    },
+    "voice.confirm.youSaid": {
+      "comment": "Small label above the quote of what the user said, on the voice confirm card",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You said"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
