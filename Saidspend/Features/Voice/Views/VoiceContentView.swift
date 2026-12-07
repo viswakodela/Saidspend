@@ -29,7 +29,7 @@ struct VoiceContentView: View {
                     onTypeInstead: onTypeInstead
                 )
             case .understanding:
-                stepPlaceholder(.voiceUnderstandingTitle)
+                VoiceUnderstandingStepView(viewModel: viewModel)
             case .confirm:
                 VoiceConfirmStepView(viewModel: viewModel)
             case .notUnderstood:
@@ -69,12 +69,6 @@ private struct VoiceStepPreviewView: View {
     }
 }
 #endif
-
-#Preview("Understanding") {
-    PreviewStoreView {
-        VoiceStepPreviewView(step: .understanding)
-    }
-}
 
 #Preview("Didn't catch that") {
     PreviewStoreView {
