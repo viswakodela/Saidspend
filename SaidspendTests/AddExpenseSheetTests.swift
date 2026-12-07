@@ -48,9 +48,9 @@ struct AddExpenseSheetTests {
     }
 
     @Test
-    func systemAvailability_isUnavailable_byDefault() {
+    func systemAvailability_isUnavailable_whenForcedOff() {
         // When
-        let sut: SystemLanguageModelAvailability = makeSUT()
+        let sut: SystemLanguageModelAvailability = makeSUT(forceUnavailable: true)
 
         // Then
         #expect(sut.current == .unavailable)
@@ -71,7 +71,7 @@ struct AddExpenseSheetTests {
         )
     }
 
-    private func makeSUT() -> SystemLanguageModelAvailability {
-        SystemLanguageModelAvailability()
+    private func makeSUT(forceUnavailable: Bool) -> SystemLanguageModelAvailability {
+        SystemLanguageModelAvailability(forceUnavailable: forceUnavailable)
     }
 }

@@ -13,10 +13,14 @@ protocol LanguageModelAvailability {
 }
 
 // Asks Foundation Models whether Apple's on-device model is ready.
-// `forceUnavailable` defaults to true for now, so the app always behaves as a
-// manual-only device until the voice flow is built.
+// Release builds force it off until the voice flow is built; debug builds run
+// the real check, so the voice flow can be tried on a device with Apple Intelligence.
 struct SystemLanguageModelAvailability: LanguageModelAvailability {
+    #if DEBUG
+    var forceUnavailable: Bool = false
+    #else
     var forceUnavailable: Bool = true
+    #endif
 
     var current: VoiceAvailability {
         guard !forceUnavailable else {
