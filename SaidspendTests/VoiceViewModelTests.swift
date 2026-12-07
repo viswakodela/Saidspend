@@ -1,4 +1,5 @@
 import Foundation
+import SaidspendRepository
 import Testing
 @testable import Saidspend
 
@@ -47,13 +48,109 @@ struct VoiceViewModelTests {
         #expect(sut.step == .notUnderstood)
     }
 
+    // MARK: - Confirm
+
+    @Test
+    func onViewAppear_putsAnExpenseWithoutCategoryOnOther() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        let other: ExpenseCategory? = sut.categories.first(where: \.isOther)
+        #expect(sut.heardExpenses.first?.draft.categoryID == other?.id)
+    }
+
+    @Test
+    func canSave_isFalse_whenAnAmountIsMissing() async throws {
+        // When
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: nil)])
+
+        // Then
+        #expect(!sut.canSave)
+    }
+
+    @Test
+    func canSave_isTrue_onceTheMissingAmountIsTyped() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: nil)])
+
+        // When
+        sut.heardExpenses[0].amountText = "18"
+
+        // Then
+        #expect(sut.canSave)
+    }
+
+    @Test
+    func onUserDidTapSave_storesTheExpense() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: VoiceViewModel = try await makeSUT(
+            repositories: repositories,
+            heardExpenses: [dinner(amount: 42.5)]
+        )
+        await sut.onViewAppear()
+
+        // When
+        let didSave: Bool = await sut.onUserDidTapSave()
+
+        // Then
+        let saved: [Expense] = try await repositories.expenses.allExpenses()
+        #expect(didSave)
+        #expect(saved.map(\.title) == ["Dinner"])
+        #expect(saved.first?.amount == 42.5)
+    }
+
+    @Test
+    func onUserDidTapSayAgain_dropsWhatWasHeardAndListensAgain() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(
+            step: .confirm,
+            transcript: VoiceTranscript(settledText: "Dinner", inProgressText: ""),
+            heardExpenses: [dinner(amount: 42.5)]
+        )
+
+        // When
+        sut.onUserDidTapSayAgain()
+
+        // Then
+        #expect(sut.step == .listening)
+        #expect(sut.transcript.isEmpty)
+        #expect(sut.heardExpenses.isEmpty)
+    }
+
     // MARK: - Helpers
 
-    private func makeSUT(transcript: VoiceTranscript = .empty) async throws -> VoiceViewModel {
-        let repositories: Repositories = try await Repositories.inMemory()
+    private func makeSUT(
+        repositories: Repositories? = nil,
+        step: VoiceStep = .listening,
+        transcript: VoiceTranscript = .empty,
+        heardExpenses: [HeardExpense] = []
+    ) async throws -> VoiceViewModel {
+        let store: Repositories
+        if let repositories {
+            store = repositories
+        } else {
+            store = try await Repositories.inMemory()
+        }
         return VoiceViewModel(
-            repositories: repositories,
-            transcript: transcript
+            repositories: store,
+            step: step,
+            transcript: transcript,
+            heardExpenses: heardExpenses
+        )
+    }
+
+    private func dinner(amount: Decimal?) -> HeardExpense {
+        HeardExpense(
+            draft: ExpenseDraft(
+                title: "Dinner",
+                amount: amount,
+                currencyCode: "USD"
+            )
         )
     }
 }

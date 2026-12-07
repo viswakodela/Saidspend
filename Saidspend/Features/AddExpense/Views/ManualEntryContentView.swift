@@ -67,77 +67,10 @@ struct ManualEntryContentView: View {
 
     private var fieldsCard: some View {
         @Bindable var viewModel: ManualEntryViewModel = viewModel
-        return VStack(spacing: 0) {
-            row(divider: true) {
-                InputField(
-                    style: .row(
-                        label: String(localized: .manualEntryWhat),
-                        placeholder: String(localized: .manualEntryRequired)
-                    ),
-                    text: $viewModel.draft.title
-                )
-            }
-            row(divider: true) {
-                InputField(
-                    style: .row(
-                        label: String(localized: .manualEntryWhere),
-                        placeholder: String(localized: .manualEntryOptional)
-                    ),
-                    text: $viewModel.draft.place
-                )
-            }
-            row(divider: true) {
-                Text(.manualEntryCategory)
-                Spacer()
-                Picker(String(localized: .manualEntryCategory), selection: $viewModel.draft.categoryID) {
-                    ForEach(viewModel.categories) { category in
-                        Text(verbatim: category.name)
-                            .tag(Optional(category.id))
-                    }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .tint(.secondaryLabel)
-            }
-            row(divider: true) {
-                DatePicker(
-                    String(localized: .manualEntryDate),
-                    selection: $viewModel.draft.date,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.compact)
-            }
-            row(divider: false) {
-                InputField(
-                    style: .row(
-                        label: String(localized: .manualEntryNotes),
-                        placeholder: String(localized: .manualEntryOptional)
-                    ),
-                    text: $viewModel.draft.notes
-                )
-            }
-        }
-        .textStyle(.body())
-        .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
-    }
-
-    private func row<Content: View>(
-        divider: Bool,
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        HStack(spacing: 12) {
-            content()
-        }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, minHeight: 52)
-        .overlay(alignment: .bottom) {
-            if divider {
-                Rectangle()
-                    .fill(.separator)
-                    .frame(height: 1)
-                    .padding(.leading, 16)
-            }
-        }
+        return ExpenseFieldsCardView(
+            draft: $viewModel.draft,
+            categories: viewModel.categories
+        )
     }
 
     private var saveButton: some View {

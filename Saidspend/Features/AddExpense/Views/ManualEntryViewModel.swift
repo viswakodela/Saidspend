@@ -37,18 +37,11 @@ final class ManualEntryViewModel {
     }
 
     var currencySymbol: String {
-        currencyFormatter.currencySymbol
+        draft.currencySymbol
     }
 
     var currencyFractionDigits: Int {
-        currencyFormatter.maximumFractionDigits
-    }
-
-    private var currencyFormatter: NumberFormatter {
-        let formatter: NumberFormatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.currencyCode = draft.currencyCode
-        return formatter
+        draft.currencyFractionDigits
     }
 
     // Loads the category list and starts the draft on Other.

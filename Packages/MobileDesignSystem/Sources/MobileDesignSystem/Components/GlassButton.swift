@@ -1,16 +1,26 @@
 import SwiftUI
 
-/// A 44 pt Liquid Glass capsule with a short title, such as "Type instead" on the voice sheet.
+/// A Liquid Glass capsule with a short title, such as "Type instead" or "Discard" on the voice sheet.
 /// Before iOS 26 it falls back to the `glassFill` and `glassBorder` tokens.
 public struct GlassButton: View {
+    public enum Size: Sendable {
+        /// 44 pt tall with a `subheadline` title, such as "Type instead".
+        case regular
+        /// 52 pt tall with a `headline` title, to sit beside a `PrimaryButton`, such as "Discard".
+        case large
+    }
+
     private let title: String
+    private let size: Size
     private let action: () -> Void
 
     public init(
         _ title: String,
+        size: Size = .regular,
         action: @escaping () -> Void
     ) {
         self.title = title
+        self.size = size
         self.action = action
     }
 
@@ -18,9 +28,9 @@ public struct GlassButton: View {
         Button(action: action) {
             glass {
                 Text(verbatim: title)
-                    .textStyle(.subheadline(lineLimit: 1))
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
+                    .textStyle(size == .large ? .headline(lineLimit: 1) : .subheadline(lineLimit: 1))
+                    .padding(.horizontal, size == .large ? 22 : 16)
+                    .frame(minHeight: size == .large ? 52 : 44)
             }
         }
         .buttonStyle(.plain)
@@ -43,8 +53,11 @@ public struct GlassButton: View {
 }
 
 #Preview("Light") {
-    GlassButton("Type instead") {}
-        .padding()
+    VStack(spacing: 16) {
+        GlassButton("Type instead") {}
+        GlassButton("Discard", size: .large) {}
+    }
+    .padding()
         .background(Color.systemBackground)
 }
 

@@ -14,4 +14,13 @@ struct VoiceTranscript: Equatable {
     var isEmpty: Bool {
         settledText.isEmpty && inProgressText.isEmpty
     }
+
+    /// Everything heard, settled and in-progress words together.
+    var fullText: String {
+        [settledText, inProgressText]
+            .filter { text in
+                !text.isEmpty
+            }
+            .joined(separator: " ")
+    }
 }

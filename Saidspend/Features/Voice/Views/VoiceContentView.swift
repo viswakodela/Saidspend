@@ -31,7 +31,7 @@ struct VoiceContentView: View {
             case .understanding:
                 stepPlaceholder(.voiceUnderstandingTitle)
             case .confirm:
-                stepPlaceholder(.voiceConfirmTitle)
+                VoiceConfirmStepView(viewModel: viewModel)
             case .notUnderstood:
                 stepPlaceholder(.voiceNotUnderstoodTitle)
             case .error:
@@ -73,12 +73,6 @@ private struct VoiceStepPreviewView: View {
 #Preview("Understanding") {
     PreviewStoreView {
         VoiceStepPreviewView(step: .understanding)
-    }
-}
-
-#Preview("Confirm") {
-    PreviewStoreView {
-        VoiceStepPreviewView(step: .confirm)
     }
 }
 
