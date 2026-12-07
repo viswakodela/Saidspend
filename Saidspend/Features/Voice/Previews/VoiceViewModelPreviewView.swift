@@ -15,7 +15,7 @@ struct VoiceViewModelPreviewView<Content: View>: View {
         settledText: "Spent forty-two fifty on dinner at Sakura Sushi",
         inProgressText: "on Tuesday"
     )
-    var audioLevels: [Double] = VoiceWaveformView.previewLevels
+    var audioLevels: [Double] = WaveformView.previewLevels
     var heardExpenses: [HeardExpense] = []
     @ViewBuilder var content: (VoiceViewModel) -> Content
 

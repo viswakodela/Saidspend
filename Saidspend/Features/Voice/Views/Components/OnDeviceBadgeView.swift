@@ -1,9 +1,9 @@
 import MobileDesignSystem
 import SwiftUI
 
-/// The small "On-device" lock label at the bottom of the voice sheet, a reminder
+/// The small "On-device" badge with a lock at the bottom of the voice sheet, a reminder
 /// that speech never leaves the phone.
-struct VoiceOnDeviceLabelView: View {
+struct OnDeviceBadgeView: View {
     var body: some View {
         HStack(spacing: 5) {
             Image(systemName: "lock")
@@ -15,12 +15,12 @@ struct VoiceOnDeviceLabelView: View {
 }
 
 #Preview("Light") {
-    VoiceOnDeviceLabelView()
+    OnDeviceBadgeView()
         .padding()
 }
 
 #Preview("Dark") {
-    VoiceOnDeviceLabelView()
+    OnDeviceBadgeView()
         .padding()
         .preferredColorScheme(.dark)
 }

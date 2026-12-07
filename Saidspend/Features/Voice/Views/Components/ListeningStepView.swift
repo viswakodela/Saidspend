@@ -12,10 +12,10 @@ struct ListeningStepView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VoiceStepHeaderView(title: .voiceListeningTitle)
+            ListeningHeaderView(title: .voiceListeningTitle)
             transcript
                 .padding(.top, 22)
-            VoiceWaveformView(levels: viewModel.audioLevels)
+            WaveformView(levels: viewModel.audioLevels)
                 .padding(.top, 22)
             Spacer(minLength: 24)
             controls
@@ -31,7 +31,7 @@ struct ListeningStepView: View {
         var inProgress: AttributedString = AttributedString(viewModel.transcript.inProgressText)
         inProgress.foregroundColor = .tertiaryLabel
         let separator: AttributedString = settled.characters.isEmpty || inProgress.characters.isEmpty ? "" : " "
-        return VoiceTranscriptTextView(text: settled + separator + inProgress)
+        return TranscriptView(text: settled + separator + inProgress)
     }
 
     private var controls: some View {
@@ -40,13 +40,13 @@ struct ListeningStepView: View {
                 typeInsteadButton
                     .frame(maxWidth: .infinity, alignment: .leading)
                 stopButton
-                VoiceOnDeviceLabelView()
+                OnDeviceBadgeView()
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             VStack(spacing: 20) {
                 stopButton
                 typeInsteadButton
-                VoiceOnDeviceLabelView()
+                OnDeviceBadgeView()
             }
             .frame(maxWidth: .infinity)
         }

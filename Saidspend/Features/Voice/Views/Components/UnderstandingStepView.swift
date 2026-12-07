@@ -10,15 +10,15 @@ struct UnderstandingStepView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VoiceStepHeaderView(title: .voiceUnderstandingTitle, isDotPulsing: true)
-            VoiceTranscriptTextView(text: AttributedString(viewModel.transcript.fullText))
+            ListeningHeaderView(title: .voiceUnderstandingTitle, isDotPulsing: true)
+            TranscriptView(text: AttributedString(viewModel.transcript.fullText))
                 .padding(.top, 22)
             // Takes the waveform's place and height, so nothing below it moves.
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .padding(.top, 22)
             Spacer(minLength: 24)
-            VoiceOnDeviceLabelView()
+            OnDeviceBadgeView()
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 6)

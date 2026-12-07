@@ -4,7 +4,7 @@ import SwiftUI
 /// The top row of the voice sheet: the step's name with a dot, and the
 /// "Swipe down to cancel" hint. For example: "● LISTENING" on Listening, and
 /// "● UNDERSTANDING…" with a pulsing dot on Understanding.
-struct VoiceStepHeaderView: View {
+struct ListeningHeaderView: View {
     let title: LocalizedStringResource
     var isDotPulsing: Bool = false
 
@@ -64,12 +64,12 @@ struct VoiceStepHeaderView: View {
 }
 
 #Preview("Light") {
-    VoiceStepHeaderView(title: .voiceListeningTitle)
+    ListeningHeaderView(title: .voiceListeningTitle)
         .padding()
 }
 
 #Preview("Dark") {
-    VoiceStepHeaderView(title: .voiceUnderstandingTitle, isDotPulsing: true)
+    ListeningHeaderView(title: .voiceUnderstandingTitle, isDotPulsing: true)
         .padding()
         .preferredColorScheme(.dark)
 }
