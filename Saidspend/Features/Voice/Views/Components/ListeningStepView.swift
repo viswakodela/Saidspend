@@ -1,7 +1,7 @@
 import MobileDesignSystem
 import SwiftUI
 
-struct VoiceListeningStepView: View {
+struct ListeningStepView: View {
     let viewModel: VoiceViewModel
     let onTypeInstead: () -> Void
 
@@ -77,7 +77,7 @@ struct VoiceListeningStepView: View {
 #Preview("Light") {
     PreviewStoreView {
         VoiceViewModelPreviewView { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
 }
@@ -85,7 +85,7 @@ struct VoiceListeningStepView: View {
 #Preview("Dark") {
     PreviewStoreView {
         VoiceViewModelPreviewView { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
     .preferredColorScheme(.dark)
@@ -97,7 +97,7 @@ struct VoiceListeningStepView: View {
             transcript: .empty,
             audioLevels: []
         ) { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
 }
@@ -105,7 +105,7 @@ struct VoiceListeningStepView: View {
 #Preview("Largest text") {
     PreviewStoreView {
         VoiceViewModelPreviewView { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
     .dynamicTypeSize(.accessibility3)

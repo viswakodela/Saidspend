@@ -2,7 +2,7 @@ import MobileDesignSystem
 import SaidspendRepository
 import SwiftUI
 
-struct VoiceConfirmStepView: View {
+struct HeardExpenseConfirmView: View {
     @Bindable var viewModel: VoiceViewModel
 
     @Environment(\.dismiss) private var dismiss
@@ -181,7 +181,7 @@ extension HeardExpense {
             step: .confirm,
             heardExpenses: [.previewDinner]
         ) { viewModel in
-            VoiceConfirmStepView(viewModel: viewModel)
+            HeardExpenseConfirmView(viewModel: viewModel)
         }
     }
 }
@@ -192,7 +192,7 @@ extension HeardExpense {
             step: .confirm,
             heardExpenses: [.previewDinner]
         ) { viewModel in
-            VoiceConfirmStepView(viewModel: viewModel)
+            HeardExpenseConfirmView(viewModel: viewModel)
         }
     }
     .preferredColorScheme(.dark)
@@ -208,7 +208,7 @@ extension HeardExpense {
             ),
             heardExpenses: [.previewDinnerWithoutAmount]
         ) { viewModel in
-            VoiceConfirmStepView(viewModel: viewModel)
+            HeardExpenseConfirmView(viewModel: viewModel)
         }
     }
 }

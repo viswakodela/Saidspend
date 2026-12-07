@@ -24,14 +24,14 @@ struct VoiceContentView: View {
         Group {
             switch viewModel.step {
             case .listening:
-                VoiceListeningStepView(
+                ListeningStepView(
                     viewModel: viewModel,
                     onTypeInstead: onTypeInstead
                 )
             case .understanding:
-                VoiceUnderstandingStepView(viewModel: viewModel)
+                UnderstandingStepView(viewModel: viewModel)
             case .confirm:
-                VoiceConfirmStepView(viewModel: viewModel)
+                HeardExpenseConfirmView(viewModel: viewModel)
             case .notUnderstood:
                 stepPlaceholder(.voiceNotUnderstoodTitle)
             case .error:
@@ -47,7 +47,7 @@ struct VoiceContentView: View {
     private func stepPlaceholder(_ title: LocalizedStringResource) -> some View {
         Text(title)
             .textStyle(.caption2())
-            .frame(maxWidth: .infinity, minHeight: VoiceListeningStepView.minHeight, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: ListeningStepView.minHeight, alignment: .topLeading)
     }
 }
 

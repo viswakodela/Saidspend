@@ -5,7 +5,7 @@ import SwiftUI
 /// what was said. Shows the whole transcript with a spinner; swiping down cancels.
 /// For example: "Spent forty-two fifty on dinner at Sakura Sushi" stays on screen
 /// until the Confirm card is ready.
-struct VoiceUnderstandingStepView: View {
+struct UnderstandingStepView: View {
     let viewModel: VoiceViewModel
 
     var body: some View {
@@ -22,14 +22,14 @@ struct VoiceUnderstandingStepView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity, minHeight: VoiceListeningStepView.minHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: ListeningStepView.minHeight, alignment: .topLeading)
     }
 }
 
 #Preview("Light") {
     PreviewStoreView {
         VoiceViewModelPreviewView(step: .understanding) { viewModel in
-            VoiceUnderstandingStepView(viewModel: viewModel)
+            UnderstandingStepView(viewModel: viewModel)
         }
     }
 }
@@ -37,7 +37,7 @@ struct VoiceUnderstandingStepView: View {
 #Preview("Dark") {
     PreviewStoreView {
         VoiceViewModelPreviewView(step: .understanding) { viewModel in
-            VoiceUnderstandingStepView(viewModel: viewModel)
+            UnderstandingStepView(viewModel: viewModel)
         }
     }
     .preferredColorScheme(.dark)
@@ -46,7 +46,7 @@ struct VoiceUnderstandingStepView: View {
 #Preview("Largest text") {
     PreviewStoreView {
         VoiceViewModelPreviewView(step: .understanding) { viewModel in
-            VoiceUnderstandingStepView(viewModel: viewModel)
+            UnderstandingStepView(viewModel: viewModel)
         }
     }
     .dynamicTypeSize(.accessibility3)
