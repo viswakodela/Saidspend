@@ -796,8 +796,8 @@
         }
       }
     },
-    "voice.listening.swipeToCancel": {
-      "comment": "Hint at the top right of the voice sheet while listening",
+    "voice.swipeToCancel": {
+      "comment": "Hint at the top right of the voice sheet while listening or understanding",
       "extractionState": "manual",
       "localizations": {
         "en": {

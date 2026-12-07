@@ -29,7 +29,7 @@ struct VoiceContentView: View {
                     onTypeInstead: onTypeInstead
                 )
             case .understanding:
-                stepPlaceholder(.voiceUnderstandingTitle)
+                VoiceUnderstandingStepView(viewModel: viewModel)
             case .confirm:
                 VoiceConfirmStepView(viewModel: viewModel)
             case .notUnderstood:
@@ -47,7 +47,7 @@ struct VoiceContentView: View {
     private func stepPlaceholder(_ title: LocalizedStringResource) -> some View {
         Text(title)
             .textStyle(.caption2())
-            .frame(maxWidth: .infinity, minHeight: 390, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: VoiceSheetMetrics.stepMinHeight, alignment: .topLeading)
     }
 }
 
@@ -69,12 +69,6 @@ private struct VoiceStepPreviewView: View {
     }
 }
 #endif
-
-#Preview("Understanding") {
-    PreviewStoreView {
-        VoiceStepPreviewView(step: .understanding)
-    }
-}
 
 #Preview("Didn't catch that") {
     PreviewStoreView {
