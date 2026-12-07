@@ -38,7 +38,10 @@ struct HomeContentView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
         }
-        .bottomSheet(item: $viewModel.addExpenseSheet) { sheet in
+        .bottomSheet(
+            item: $viewModel.addExpenseSheet,
+            height: sheetHeight
+        ) { sheet in
             switch sheet {
             case .manualEntry:
                 ManualEntryView()
@@ -49,6 +52,16 @@ struct HomeContentView: View {
         .task(id: viewModel.range) {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
+        }
+    }
+
+    // Voice starts small while listening and grows to fit each step.
+    private func sheetHeight(for sheet: AddExpenseSheet) -> BottomSheetHeight {
+        switch sheet {
+        case .manualEntry:
+            .full
+        case .voice:
+            .content
         }
     }
 

@@ -175,7 +175,7 @@ Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Compon
 | `GlassIconButton(systemName:accessibilityLabel:size:action:)` | Round Liquid Glass button (`glassEffect`) on iOS 26, glass tokens before. The "+" beside the voice bar | `title3`, `glassFill`, `glassBorder` |
 | `AccentIconButton(systemName:accessibilityLabel:size:action:)` | Round button with a symbol on the gradient, default 60 pt. Not used yet | `title2`, `onAccent`, `accentGradient`, `accentHalo` |
 | `InputField(style:formatter:text:)` | Text field. `.amount(currencySymbol:placeholder:)`: big amount after the symbol over a 2 pt underline, decimal keypad. `.row(label:placeholder:)`: label left, value right, for a form card. An optional `TextInputFormatter` cleans every change; `AmountInputFormatter(locale:fractionDigits:)` keeps digits and one decimal separator, taken from the locale (default `.current`) | `extraLargeTitle`, `largeTitle`, `body`, `label`, `secondaryLabel` |
-| `.bottomSheet(isPresented:height:onDismiss:content:)` / `.bottomSheet(item:…)` | A sheet with the drag indicator and standard inset. `height: .full` (default) or `.content` (only as tall as the content) | — |
+| `.bottomSheet(isPresented:height:onDismiss:content:)` / `.bottomSheet(item:…)` | A sheet with the drag indicator and standard inset. `height: .full` (default) or `.content` (only as tall as the content). With `item:`, `height` can also be a closure that picks the height for each item | — |
 | `.blocksDismiss(_:onAttempt:)` | Inside a sheet: while true, swiping down doesn't close it and calls `onAttempt` (to ask "Discard?") | — |
 
 ## Chart behaviour
