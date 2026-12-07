@@ -13,6 +13,6 @@ enum ListeningStep: Equatable {
     /// Nothing usable was heard. The user can try again or type instead.
     case notUnderstood
 
-    /// The mic or the on-device model can't be used.
-    case error
+    /// The mic or the on-device model can't be used, and why.
+    case error(ListeningError)
 }
