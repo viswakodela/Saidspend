@@ -34,8 +34,30 @@ public extension View {
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping (Item) -> Content
     ) -> some View {
+        bottomSheet(
+            item: item,
+            height: { _ in height },
+            onDismiss: onDismiss,
+            content: content
+        )
+    }
+
+    /// Presents a bottom sheet for `item` while it isn't nil, with a height picked for each item,
+    /// for one presenter that opens different sheets.
+    ///
+    /// ```swift
+    /// .bottomSheet(item: $sheet, height: { sheet in sheet == .voice ? .content : .full }) { sheet in
+    ///     …
+    /// }
+    /// ```
+    func bottomSheet<Item: Identifiable, Content: View>(
+        item: Binding<Item?>,
+        height: @escaping (Item) -> BottomSheetHeight,
+        onDismiss: (() -> Void)? = nil,
+        @ViewBuilder content: @escaping (Item) -> Content
+    ) -> some View {
         sheet(item: item, onDismiss: onDismiss) { item in
-            BottomSheetContainer(height: height) {
+            BottomSheetContainer(height: height(item)) {
                 content(item)
             }
         }
