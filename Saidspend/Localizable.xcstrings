@@ -939,6 +939,66 @@
           }
         }
       }
+    },
+    "voice.notUnderstood.prompt": {
+      "comment": "Heading on the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try saying what, how much and where."
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.exampleLunch": {
+      "comment": "Example of what to say, on the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“$12 lunch at Joe’s Deli”"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.exampleGas": {
+      "comment": "Example of what to say, on the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Gas, 60 dollars, yesterday”"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.tryAgain": {
+      "comment": "Label under the mic button that starts listening again after nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.silenceHint": {
+      "comment": "Small hint at the bottom of the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stops automatically after 5 seconds of silence"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

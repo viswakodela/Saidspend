@@ -33,7 +33,10 @@ struct VoiceContentView: View {
             case .confirm:
                 HeardExpenseConfirmView(viewModel: viewModel)
             case .notUnderstood:
-                stepPlaceholder(.voiceNotUnderstoodTitle)
+                NotUnderstoodStepView(
+                    viewModel: viewModel,
+                    onTypeInstead: onTypeInstead
+                )
             case .error:
                 stepPlaceholder(.voiceErrorTitle)
             }
