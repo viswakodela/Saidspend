@@ -12,15 +12,20 @@ public struct GlassButton: View {
 
     private let title: String
     private let size: Size
+    private let fillsWidth: Bool
     private let action: () -> Void
 
+    /// Pass `fillsWidth: true` to stretch it across its container, such as a full-width
+    /// "Type it instead" under a `PrimaryButton`.
     public init(
         _ title: String,
         size: Size = .regular,
+        fillsWidth: Bool = false,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.size = size
+        self.fillsWidth = fillsWidth
         self.action = action
     }
 
@@ -30,7 +35,7 @@ public struct GlassButton: View {
                 Text(verbatim: title)
                     .textStyle(size == .large ? .headline(lineLimit: 1) : .subheadline(lineLimit: 1))
                     .padding(.horizontal, size == .large ? 22 : 16)
-                    .frame(minHeight: size == .large ? 52 : 44)
+                    .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: size == .large ? 52 : 44)
             }
         }
         .buttonStyle(.plain)
@@ -56,6 +61,7 @@ public struct GlassButton: View {
     VStack(spacing: 16) {
         GlassButton("Type instead") {}
         GlassButton("Discard", size: .large) {}
+        GlassButton("Type it instead", size: .large, fillsWidth: true) {}
     }
     .padding()
         .background(Color.systemBackground)
