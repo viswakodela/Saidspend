@@ -122,6 +122,22 @@ struct VoiceViewModelTests {
         #expect(sut.heardExpenses.isEmpty)
     }
 
+    @Test
+    func onUserDidTapTryAgain_dropsWhatWasHeardAndListensAgain() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(
+            step: .notUnderstood,
+            transcript: Transcript(settledText: "umm, the thing at the", inProgressText: "")
+        )
+
+        // When
+        sut.onUserDidTapTryAgain()
+
+        // Then
+        #expect(sut.step == .listening)
+        #expect(sut.transcript.isEmpty)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(

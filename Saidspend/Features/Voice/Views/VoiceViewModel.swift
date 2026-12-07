@@ -53,12 +53,12 @@ final class VoiceViewModel {
         step = transcript.isEmpty ? .notUnderstood : .understanding
     }
 
-    // Drops what was heard and listens again.
     func onUserDidTapSayAgain() {
-        heardExpenses = []
-        transcript = .empty
-        audioLevels = []
-        step = .listening
+        listenAgain()
+    }
+
+    func onUserDidTapTryAgain() {
+        listenAgain()
     }
 
     // Returns true once every expense is stored, so the view can close the sheet.
@@ -79,5 +79,15 @@ final class VoiceViewModel {
             assertionFailure("Couldn't save expense: \(error)")
             return false
         }
+    }
+
+    // MARK: - Helpers
+
+    // Drops what was heard and listens again.
+    private func listenAgain() {
+        heardExpenses = []
+        transcript = .empty
+        audioLevels = []
+        step = .listening
     }
 }

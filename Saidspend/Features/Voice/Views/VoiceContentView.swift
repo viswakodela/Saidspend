@@ -33,21 +33,18 @@ struct VoiceContentView: View {
             case .confirm:
                 HeardExpenseConfirmView(viewModel: viewModel)
             case .notUnderstood:
-                stepPlaceholder(.voiceNotUnderstoodTitle)
-            case .error:
-                stepPlaceholder(.voiceErrorTitle)
+                NotUnderstoodStepView(
+                    viewModel: viewModel,
+                    onTypeInstead: onTypeInstead
+                )
+            case .error(let error):
+                ErrorStepView(
+                    error: error,
+                    onTypeInstead: onTypeInstead
+                )
             }
         }
         .animation(.default, value: viewModel.step)
-    }
-
-    // MARK: - Pieces
-
-    // Same height as the Listening step, so the sheet doesn't jump until a step is built.
-    private func stepPlaceholder(_ title: LocalizedStringResource) -> some View {
-        Text(title)
-            .textStyle(.caption2())
-            .frame(maxWidth: .infinity, minHeight: ListeningStepView.minHeight, alignment: .topLeading)
     }
 }
 
@@ -78,6 +75,6 @@ private struct VoiceStepPreviewView: View {
 
 #Preview("Error") {
     PreviewStoreView {
-        VoiceStepPreviewView(step: .error)
+        VoiceStepPreviewView(step: .error(.microphoneOff))
     }
 }

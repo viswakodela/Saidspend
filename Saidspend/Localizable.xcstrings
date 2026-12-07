@@ -736,18 +736,6 @@
         }
       }
     },
-    "voice.error.title": {
-      "comment": "Title of the voice sheet when the mic or the on-device model can't be used",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voice unavailable"
-          }
-        }
-      }
-    },
     "voice.listening.title": {
       "comment": "Label at the top of the voice sheet while the mic is on",
       "extractionState": "manual",
@@ -936,6 +924,210 @@
           "stringUnit": {
             "state": "translated",
             "value": "You said"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.prompt": {
+      "comment": "Heading on the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try saying what, how much and where."
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.exampleLunch": {
+      "comment": "Example of what to say, on the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“$12 lunch at Joe’s Deli”"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.exampleGas": {
+      "comment": "Example of what to say, on the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Gas, 60 dollars, yesterday”"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.tryAgain": {
+      "comment": "Label under the mic button that starts listening again after nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "voice.notUnderstood.silenceHint": {
+      "comment": "Small hint at the bottom of the voice sheet when nothing usable was heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stops automatically after 5 seconds of silence"
+          }
+        }
+      }
+    },
+    "voice.error.microphoneOff.title": {
+      "comment": "Heading on the voice sheet when the microphone or speech recognition isn't allowed",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone is off"
+          }
+        }
+      }
+    },
+    "voice.error.microphoneOff.message": {
+      "comment": "Explains on the voice sheet why the microphone is needed and that nothing leaves the phone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To add expenses by voice, allow the microphone and speech recognition. Your voice is turned into text on this iPhone. Nothing is recorded or sent anywhere."
+          }
+        }
+      }
+    },
+    "voice.error.microphoneBlocked.message": {
+      "comment": "Explains on the voice sheet that the microphone is blocked by a restriction the user can't change in Settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone is turned off by Screen Time or by whoever manages this iPhone. You can keep adding expenses by typing."
+          }
+        }
+      }
+    },
+    "voice.error.microphone": {
+      "comment": "Row in the permissions card on the voice sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Microphone"
+          }
+        }
+      }
+    },
+    "voice.error.speechRecognition": {
+      "comment": "Row in the permissions card on the voice sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition"
+          }
+        }
+      }
+    },
+    "voice.error.off": {
+      "comment": "Status of a permission that isn't allowed, in the permissions card on the voice sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        }
+      }
+    },
+    "voice.error.notReady.title": {
+      "comment": "Heading on the voice sheet when Apple Intelligence or the speech language isn't ready",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice is getting ready"
+          }
+        }
+      }
+    },
+    "voice.error.notReady.message": {
+      "comment": "Explains on the voice sheet why voice isn't ready yet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence is still downloading or is turned off. You can keep adding expenses by typing. The mic appears once it’s ready."
+          }
+        }
+      }
+    },
+    "voice.error.appleIntelligence": {
+      "comment": "Title of the card on the voice sheet when voice isn't ready",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence"
+          }
+        }
+      }
+    },
+    "voice.error.turnOnHint": {
+      "comment": "Hint in the Apple Intelligence card on the voice sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turned off? Turn it on in Settings › Apple Intelligence & Siri."
+          }
+        }
+      }
+    },
+    "voice.error.openSettings": {
+      "comment": "Button on the voice sheet that opens the app's page in Settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "voice.error.typeInstead": {
+      "comment": "Button on the voice sheet error step that switches to typing the expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type it instead"
           }
         }
       }
