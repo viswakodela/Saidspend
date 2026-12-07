@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What was said, in large text, kept to about four lines. A longer transcript
 /// loses its first lines, so the latest words stay in view.
-struct VoiceTranscriptTextView: View {
+struct TranscriptView: View {
     let text: AttributedString
 
     // Four lines of the transcript. A longer one is clipped from the top, so the
@@ -21,12 +21,12 @@ struct VoiceTranscriptTextView: View {
 }
 
 #Preview("Light") {
-    VoiceTranscriptTextView(text: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday")
+    TranscriptView(text: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday")
         .padding()
 }
 
 #Preview("Dark") {
-    VoiceTranscriptTextView(text: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday")
+    TranscriptView(text: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday")
         .padding()
         .preferredColorScheme(.dark)
 }

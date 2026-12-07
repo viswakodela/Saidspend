@@ -10,12 +10,12 @@ import SwiftUI
 // a sheet that opens before its content is ready measures a placeholder,
 // sizes itself to that and doesn't pick up the content that comes later.
 struct VoiceViewModelPreviewView<Content: View>: View {
-    var step: VoiceStep = .listening
-    var transcript: VoiceTranscript = VoiceTranscript(
+    var step: ListeningStep = .listening
+    var transcript: Transcript = Transcript(
         settledText: "Spent forty-two fifty on dinner at Sakura Sushi",
         inProgressText: "on Tuesday"
     )
-    var audioLevels: [Double] = VoiceWaveformView.previewLevels
+    var audioLevels: [Double] = WaveformView.previewLevels
     var heardExpenses: [HeardExpense] = []
     @ViewBuilder var content: (VoiceViewModel) -> Content
 

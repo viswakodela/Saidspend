@@ -23,7 +23,7 @@ struct VoiceViewModelTests {
     func onUserDidTapStop_movesToUnderstanding_whenSomethingWasHeard() async throws {
         // Given
         let sut: VoiceViewModel = try await makeSUT(
-            transcript: VoiceTranscript(
+            transcript: Transcript(
                 settledText: "Lunch twelve dollars",
                 inProgressText: ""
             )
@@ -109,7 +109,7 @@ struct VoiceViewModelTests {
         // Given
         let sut: VoiceViewModel = try await makeSUT(
             step: .confirm,
-            transcript: VoiceTranscript(settledText: "Dinner", inProgressText: ""),
+            transcript: Transcript(settledText: "Dinner", inProgressText: ""),
             heardExpenses: [dinner(amount: 42.5)]
         )
 
@@ -126,8 +126,8 @@ struct VoiceViewModelTests {
 
     private func makeSUT(
         repositories: Repositories? = nil,
-        step: VoiceStep = .listening,
-        transcript: VoiceTranscript = .empty,
+        step: ListeningStep = .listening,
+        transcript: Transcript = .empty,
         heardExpenses: [HeardExpense] = []
     ) async throws -> VoiceViewModel {
         let store: Repositories

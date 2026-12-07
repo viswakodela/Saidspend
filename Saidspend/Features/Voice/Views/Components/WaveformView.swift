@@ -1,7 +1,7 @@
 import MobileDesignSystem
 import SwiftUI
 
-struct VoiceWaveformView: View {
+struct WaveformView: View {
     let levels: [Double]
 
     private static let barCount: Int = 40
@@ -44,7 +44,7 @@ struct VoiceWaveformView: View {
 }
 
 #if DEBUG
-extension VoiceWaveformView {
+extension WaveformView {
     // The bar heights from the ListeningSheet artboard, as 0–1 levels.
     static let previewLevels: [Double] = [
         8, 14, 22, 32, 18, 40, 46, 28, 18, 36, 48, 42, 24, 12, 26, 44, 48, 36, 20, 32, 42, 24, 16, 10, 20, 30, 22, 14, 10,
@@ -53,20 +53,20 @@ extension VoiceWaveformView {
 #endif
 
 #Preview("Light") {
-    VoiceWaveformView(levels: VoiceWaveformView.previewLevels)
+    WaveformView(levels: WaveformView.previewLevels)
         .padding()
         .background(Color.systemBackground)
 }
 
 #Preview("Dark") {
-    VoiceWaveformView(levels: VoiceWaveformView.previewLevels)
+    WaveformView(levels: WaveformView.previewLevels)
         .padding()
         .background(Color.systemBackground)
         .preferredColorScheme(.dark)
 }
 
 #Preview("Silence") {
-    VoiceWaveformView(levels: [])
+    WaveformView(levels: [])
         .padding()
         .background(Color.systemBackground)
 }

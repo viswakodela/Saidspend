@@ -1,22 +1,27 @@
 import MobileDesignSystem
 import SwiftUI
 
-struct VoiceListeningStepView: View {
+struct ListeningStepView: View {
     let viewModel: VoiceViewModel
     let onTypeInstead: () -> Void
 
+    // With the sheet's own top inset and the home indicator, this makes the
+    // sheet as tall as the ListeningSheet artboard (452 pt on an 844 pt screen).
+    // The other steps use it too, so the sheet doesn't jump between them.
+    static let minHeight: CGFloat = 390
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VoiceStepHeaderView(title: .voiceListeningTitle)
+            ListeningHeaderView(title: .voiceListeningTitle)
             transcript
                 .padding(.top, 22)
-            VoiceWaveformView(levels: viewModel.audioLevels)
+            WaveformView(levels: viewModel.audioLevels)
                 .padding(.top, 22)
             Spacer(minLength: 24)
             controls
         }
         .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity, minHeight: VoiceSheetMetrics.stepMinHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .topLeading)
     }
 
     // MARK: - Pieces
@@ -26,7 +31,7 @@ struct VoiceListeningStepView: View {
         var inProgress: AttributedString = AttributedString(viewModel.transcript.inProgressText)
         inProgress.foregroundColor = .tertiaryLabel
         let separator: AttributedString = settled.characters.isEmpty || inProgress.characters.isEmpty ? "" : " "
-        return VoiceTranscriptTextView(text: settled + separator + inProgress)
+        return TranscriptView(text: settled + separator + inProgress)
     }
 
     private var controls: some View {
@@ -35,13 +40,13 @@ struct VoiceListeningStepView: View {
                 typeInsteadButton
                     .frame(maxWidth: .infinity, alignment: .leading)
                 stopButton
-                VoiceOnDeviceLabelView()
+                OnDeviceBadgeView()
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             VStack(spacing: 20) {
                 stopButton
                 typeInsteadButton
-                VoiceOnDeviceLabelView()
+                OnDeviceBadgeView()
             }
             .frame(maxWidth: .infinity)
         }
@@ -72,7 +77,7 @@ struct VoiceListeningStepView: View {
 #Preview("Light") {
     PreviewStoreView {
         VoiceViewModelPreviewView { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
 }
@@ -80,7 +85,7 @@ struct VoiceListeningStepView: View {
 #Preview("Dark") {
     PreviewStoreView {
         VoiceViewModelPreviewView { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
     .preferredColorScheme(.dark)
@@ -92,7 +97,7 @@ struct VoiceListeningStepView: View {
             transcript: .empty,
             audioLevels: []
         ) { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
 }
@@ -100,7 +105,7 @@ struct VoiceListeningStepView: View {
 #Preview("Largest text") {
     PreviewStoreView {
         VoiceViewModelPreviewView { viewModel in
-            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+            ListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
     .dynamicTypeSize(.accessibility3)
