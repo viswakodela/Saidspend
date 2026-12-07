@@ -21,4 +21,9 @@ final class VoiceViewModel {
         self.transcript = transcript
         self.audioLevels = audioLevels
     }
+
+    // Stop with no words goes to "Didn't catch that" (docs/VOICE.md).
+    func onUserDidTapStop() {
+        step = transcript.isEmpty ? .notUnderstood : .understanding
+    }
 }
