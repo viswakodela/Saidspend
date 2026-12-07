@@ -2,10 +2,15 @@ import MobileDesignSystem
 import SwiftUI
 
 struct VoiceView: View {
+    let onTypeInstead: () -> Void
+
     @Environment(Repositories.self) private var repositories
 
     var body: some View {
-        VoiceContentView(repositories: repositories)
+        VoiceContentView(
+            repositories: repositories,
+            onTypeInstead: onTypeInstead
+        )
     }
 }
 
@@ -13,7 +18,7 @@ struct VoiceView: View {
     PreviewStoreView {
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
-                VoiceView()
+                VoiceView(onTypeInstead: {})
             }
     }
 }
@@ -22,7 +27,7 @@ struct VoiceView: View {
     PreviewStoreView {
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
-                VoiceView()
+                VoiceView(onTypeInstead: {})
             }
     }
     .preferredColorScheme(.dark)

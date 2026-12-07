@@ -783,6 +783,54 @@
           }
         }
       }
+    },
+    "voice.listening.stop": {
+      "comment": "Accessibility label of the big stop button on the voice sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done speaking"
+          }
+        }
+      }
+    },
+    "voice.listening.swipeToCancel": {
+      "comment": "Hint at the top right of the voice sheet while listening",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe down to cancel"
+          }
+        }
+      }
+    },
+    "voice.listening.typeInstead": {
+      "comment": "Button on the voice sheet that switches to typing the expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type instead"
+          }
+        }
+      }
+    },
+    "voice.onDevice": {
+      "comment": "Small label on the voice sheet: speech stays on the phone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-device"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
