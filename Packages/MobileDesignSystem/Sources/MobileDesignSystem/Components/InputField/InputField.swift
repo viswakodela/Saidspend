@@ -14,8 +14,9 @@ import SwiftUI
 public struct InputField: View {
     public enum Style: Sendable {
         /// A big `extraLargeTitle` amount after the currency symbol, over a 2 pt underline,
-        /// with the decimal keypad. Pair it with `AmountInputFormatter`.
-        case amount(currencySymbol: String, placeholder: String = "0")
+        /// with the decimal keypad. Pair it with `AmountInputFormatter`. `isHighlighted`
+        /// draws the underline in the tint colour, for an amount that still has to be typed in.
+        case amount(currencySymbol: String, placeholder: String = "0", isHighlighted: Bool = false)
         /// A `body` label on the left and the value on the right, as in a form card row.
         case row(label: String, placeholder: String)
     }
@@ -50,7 +51,7 @@ public struct InputField: View {
     @ViewBuilder
     private var field: some View {
         switch style {
-        case let .amount(currencySymbol, placeholder):
+        case let .amount(currencySymbol, placeholder, isHighlighted):
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: currencySymbol)
                     .textStyle(.largeTitle(color: .secondaryLabel))
@@ -62,7 +63,7 @@ public struct InputField: View {
             .padding(.bottom, 6)
             .overlay(alignment: .bottom) {
                 Rectangle()
-                    .fill(.label)
+                    .fill(isHighlighted ? Color.tintColor : Color.label)
                     .frame(height: 2)
             }
         case let .row(label, placeholder):
