@@ -29,24 +29,39 @@ struct VoiceListeningStepView: View {
 
     // MARK: - Pieces
 
+    // At large text sizes the rows don't fit side by side, so they stack.
     private var header: some View {
-        HStack {
-            HStack(spacing: 8) {
-                Circle()
-                    .fill(.accentGradient)
-                    .frame(width: 8, height: 8)
-                    .accessibilityHidden(true)
-                Text(.voiceListeningTitle)
-                    .textStyle(.caption2())
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                listeningLabel
+                Spacer(minLength: 8)
+                swipeToCancelHint(lineLimit: 1)
             }
-            Spacer(minLength: 8)
-            HStack(spacing: 6) {
-                Image(systemName: "arrow.down")
-                    .accessibilityHidden(true)
-                Text(.voiceListeningSwipeToCancel)
+            VStack(alignment: .leading, spacing: 6) {
+                listeningLabel
+                swipeToCancelHint(lineLimit: nil)
             }
-            .textStyle(.caption2(color: .secondaryLabel, lineLimit: 1))
         }
+    }
+
+    private var listeningLabel: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(.accentGradient)
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+            Text(.voiceListeningTitle)
+                .textStyle(.caption2(lineLimit: 1))
+        }
+    }
+
+    private func swipeToCancelHint(lineLimit: Int?) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Image(systemName: "arrow.down")
+                .accessibilityHidden(true)
+            Text(.voiceListeningSwipeToCancel)
+        }
+        .textStyle(.caption2(color: .secondaryLabel, lineLimit: lineLimit))
     }
 
     private var transcript: some View {
@@ -63,31 +78,51 @@ struct VoiceListeningStepView: View {
     }
 
     private var controls: some View {
-        HStack {
-            GlassButton(String(localized: .voiceListeningTypeInstead)) {
-                onTypeInstead()
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                typeInsteadButton
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                stopButton
+                onDeviceLabel
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            AccentIconButton(
-                systemName: "stop.fill",
-                accessibilityLabel: String(localized: .voiceListeningStop),
-                size: 76
-            ) {
-                viewModel.onUserDidTapStop()
+            VStack(spacing: 20) {
+                stopButton
+                typeInsteadButton
+                onDeviceLabel
             }
-            .background {
-                Circle()
-                    .fill(.accentHalo)
-                    .padding(-9)
-            }
-            HStack(spacing: 5) {
-                Image(systemName: "lock")
-                    .accessibilityHidden(true)
-                Text(.voiceOnDevice)
-            }
-            .textStyle(.caption2(color: .secondaryLabel, lineLimit: 1))
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(maxWidth: .infinity)
         }
+    }
+
+    private var typeInsteadButton: some View {
+        GlassButton(String(localized: .voiceListeningTypeInstead)) {
+            onTypeInstead()
+        }
+    }
+
+    private var stopButton: some View {
+        AccentIconButton(
+            systemName: "stop.fill",
+            accessibilityLabel: String(localized: .voiceListeningStop),
+            size: 76
+        ) {
+            viewModel.onUserDidTapStop()
+        }
+        .background {
+            Circle()
+                .fill(.accentHalo)
+                .padding(-9)
+        }
+    }
+
+    private var onDeviceLabel: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "lock")
+                .accessibilityHidden(true)
+            Text(.voiceOnDevice)
+        }
+        .textStyle(.caption2(color: .secondaryLabel, lineLimit: 1))
     }
 }
 
@@ -117,4 +152,13 @@ struct VoiceListeningStepView: View {
             VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
         }
     }
+}
+
+#Preview("Largest text") {
+    PreviewStoreView {
+        VoiceViewModelPreviewView { viewModel in
+            VoiceListeningStepView(viewModel: viewModel, onTypeInstead: {})
+        }
+    }
+    .dynamicTypeSize(.accessibility3)
 }
