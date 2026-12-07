@@ -48,6 +48,19 @@ struct AddExpenseSheetTests {
     }
 
     @Test
+    func onUserDidTapTypeInstead_swapsVoiceForManualEntry() async throws {
+        // Given
+        let sut: HomeViewModel = try await makeSUT(availability: .available)
+        sut.onUserDidTapSayExpense()
+
+        // When
+        sut.onUserDidTapTypeInstead()
+
+        // Then
+        #expect(sut.addExpenseSheet == .manualEntry)
+    }
+
+    @Test
     func systemAvailability_isUnavailable_whenForcedOff() {
         // When
         let sut: SystemLanguageModelAvailability = makeSUT(forceUnavailable: true)

@@ -46,7 +46,9 @@ struct HomeContentView: View {
             case .manualEntry:
                 ManualEntryView()
             case .voice:
-                VoiceView()
+                VoiceView {
+                    viewModel.onUserDidTapTypeInstead()
+                }
             }
         }
         .task(id: viewModel.range) {

@@ -86,6 +86,11 @@ final class HomeViewModel {
         addExpenseSheet = .voice
     }
 
+    // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).
+    func onUserDidTapTypeInstead() {
+        addExpenseSheet = .manualEntry
+    }
+
     /// Loads Home once, then returns. Called first from `.task(id: viewModel.range)`.
     ///
     /// It starts listening for store and day changes before loading, so a change

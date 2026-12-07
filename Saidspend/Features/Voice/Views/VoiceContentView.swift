@@ -4,10 +4,14 @@ import SwiftUI
 struct VoiceContentView: View {
     @State private var viewModel: VoiceViewModel
 
+    private let onTypeInstead: () -> Void
+
     init(
         repositories: Repositories,
-        step: VoiceStep = .listening
+        step: VoiceStep = .listening,
+        onTypeInstead: @escaping () -> Void
     ) {
+        self.onTypeInstead = onTypeInstead
         _viewModel = State(
             initialValue: VoiceViewModel(
                 repositories: repositories,
@@ -20,7 +24,10 @@ struct VoiceContentView: View {
         Group {
             switch viewModel.step {
             case .listening:
-                stepPlaceholder(.voiceListeningTitle)
+                VoiceListeningStepView(
+                    viewModel: viewModel,
+                    onTypeInstead: onTypeInstead
+                )
             case .understanding:
                 stepPlaceholder(.voiceUnderstandingTitle)
             case .confirm:
@@ -36,11 +43,11 @@ struct VoiceContentView: View {
 
     // MARK: - Pieces
 
-    // 404 matches the Listening artboard's height.
+    // Same height as the Listening step, so the sheet doesn't jump until a step is built.
     private func stepPlaceholder(_ title: LocalizedStringResource) -> some View {
         Text(title)
             .textStyle(.caption2())
-            .frame(maxWidth: .infinity, minHeight: 404, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 390, alignment: .topLeading)
     }
 }
 
@@ -55,7 +62,8 @@ private struct VoiceStepPreviewView: View {
             .bottomSheet(isPresented: .constant(true), height: .content) {
                 VoiceContentView(
                     repositories: repositories,
-                    step: step
+                    step: step,
+                    onTypeInstead: {}
                 )
             }
     }
