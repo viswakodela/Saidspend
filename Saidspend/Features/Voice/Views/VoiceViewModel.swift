@@ -3,8 +3,8 @@ import SaidspendRepository
 
 @Observable
 final class VoiceViewModel {
-    private(set) var step: VoiceStep
-    private(set) var transcript: VoiceTranscript
+    private(set) var step: ListeningStep
+    private(set) var transcript: Transcript
 
     /// How loud the mic has been lately, oldest first, each from 0 (silence) to 1.
     private(set) var audioLevels: [Double]
@@ -19,8 +19,8 @@ final class VoiceViewModel {
 
     init(
         repositories: Repositories,
-        step: VoiceStep = .listening,
-        transcript: VoiceTranscript = .empty,
+        step: ListeningStep = .listening,
+        transcript: Transcript = .empty,
         audioLevels: [Double] = [],
         heardExpenses: [HeardExpense] = []
     ) {

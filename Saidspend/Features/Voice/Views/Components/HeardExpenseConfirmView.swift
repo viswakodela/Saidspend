@@ -202,7 +202,7 @@ extension HeardExpense {
     PreviewStoreView {
         VoiceViewModelPreviewView(
             step: .confirm,
-            transcript: VoiceTranscript(
+            transcript: Transcript(
                 settledText: "Dinner at Sakura Sushi on Tuesday",
                 inProgressText: ""
             ),

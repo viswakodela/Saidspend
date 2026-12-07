@@ -8,7 +8,7 @@ struct VoiceContentView: View {
 
     init(
         repositories: Repositories,
-        step: VoiceStep = .listening,
+        step: ListeningStep = .listening,
         onTypeInstead: @escaping () -> Void
     ) {
         self.onTypeInstead = onTypeInstead
@@ -53,7 +53,7 @@ struct VoiceContentView: View {
 
 #if DEBUG
 private struct VoiceStepPreviewView: View {
-    let step: VoiceStep
+    let step: ListeningStep
 
     @Environment(Repositories.self) private var repositories
 
