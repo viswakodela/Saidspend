@@ -64,7 +64,7 @@ public extension View {
     }
 }
 
-// Adds the sheet's inset and drag indicator, and picks its detent. For
+// Adds the sheet's inset, drag indicator and background, and picks its detent. For
 // `.content` it measures the content's natural height and uses that as the
 // only detent, falling back to `.medium` until the first measurement arrives.
 private struct BottomSheetContainer<Content: View>: View {
@@ -74,12 +74,18 @@ private struct BottomSheetContainer<Content: View>: View {
     @State private var contentHeight: CGFloat = 0
 
     var body: some View {
+        sized
+            .presentationDragIndicator(.visible)
+            .presentationBackground(Color.elevatedBackground)
+    }
+
+    @ViewBuilder
+    private var sized: some View {
         switch height {
         case .full:
             padded
                 .frame(maxHeight: .infinity, alignment: .top)
                 .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
         case .content:
             padded
                 .fixedSize(horizontal: false, vertical: true)
@@ -90,9 +96,7 @@ private struct BottomSheetContainer<Content: View>: View {
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
                 .presentationDetents(contentHeight > 0 ? [.height(contentHeight)] : [.medium])
-                .presentationDragIndicator(.visible)
         }
-//            .presentationBackground(Color.elevatedBackground)
     }
 
     private var padded: some View {
