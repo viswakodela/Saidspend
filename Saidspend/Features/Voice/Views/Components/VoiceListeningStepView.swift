@@ -9,6 +9,10 @@ struct VoiceListeningStepView: View {
     // sheet as tall as the ListeningSheet artboard (452 pt on an 844 pt screen).
     private static let minHeight: CGFloat = 390
 
+    // Four lines of the transcript. A longer one is clipped from the top, so the
+    // latest words stay in view while the sheet keeps its size.
+    @ScaledMetric(relativeTo: .title) private var transcriptMaxHeight: CGFloat = 136
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
@@ -52,7 +56,10 @@ struct VoiceListeningStepView: View {
         let separator: AttributedString = settled.characters.isEmpty || inProgress.characters.isEmpty ? "" : " "
         return Text(settled + separator + inProgress)
             .textStyle(.title1())
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, maxHeight: transcriptMaxHeight, alignment: .bottomLeading)
+            .fixedSize(horizontal: false, vertical: true)
+            .clipped()
     }
 
     private var controls: some View {
