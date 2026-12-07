@@ -47,7 +47,7 @@ struct VoiceContentView: View {
     private func stepPlaceholder(_ title: LocalizedStringResource) -> some View {
         Text(title)
             .textStyle(.caption2())
-            .frame(maxWidth: .infinity, minHeight: 390, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: VoiceSheetMetrics.stepMinHeight, alignment: .topLeading)
     }
 }
 
