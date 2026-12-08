@@ -8,8 +8,6 @@ struct VoiceContentView: View {
 
     init(
         repositories: Repositories,
-        transcriber: any SpeechTranscriber = NotReadySpeechTranscriber(),
-        parser: any ExpenseParser = NotReadyExpenseParser(),
         step: ListeningStep = .listening,
         onTypeInstead: @escaping () -> Void
     ) {
@@ -17,8 +15,6 @@ struct VoiceContentView: View {
         _viewModel = State(
             initialValue: VoiceViewModel(
                 repositories: repositories,
-                transcriber: transcriber,
-                parser: parser,
                 step: step
             )
         )
@@ -49,9 +45,6 @@ struct VoiceContentView: View {
             }
         }
         .animation(.default, value: viewModel.step)
-        .task(id: viewModel.step) {
-            await viewModel.onStepAppear()
-        }
     }
 }
 

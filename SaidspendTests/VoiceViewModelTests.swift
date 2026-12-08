@@ -5,8 +5,6 @@ import Testing
 
 @MainActor
 @Suite("Voice view model", .tags(.voice))
-// Listening runs until it's cancelled. Tests that act while it runs start it in a Task
-// and wait for `FakeSpeechTranscriber.waitUntilStarted()`, never on time.
 struct VoiceViewModelTests {
     // MARK: - Steps
 
@@ -17,122 +15,6 @@ struct VoiceViewModelTests {
 
         // Then
         #expect(sut.step == .listening)
-    }
-
-    // MARK: - Listening
-
-    @Test
-    func onStepAppear_showsWhatIsHeardAndTheMicLevels() async throws {
-        // Given
-        let heard: Transcript = Transcript(settledText: "Lunch", inProgressText: "twelve")
-        let transcriber: FakeSpeechTranscriber = FakeSpeechTranscriber(
-            updates: [.audioLevel(0.2), .audioLevel(0.8), .transcript(heard)],
-            endsAfterUpdates: true
-        )
-        let sut: VoiceViewModel = try await makeSUT(transcriber: transcriber)
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(sut.transcript == heard)
-        #expect(sut.audioLevels == [0.2, 0.8])
-    }
-
-    @Test
-    func onStepAppear_keepsOnlyTheLatestFortyMicLevels() async throws {
-        // Given
-        let levels: [Double] = (1...50).map { Double($0) / 50 }
-        let transcriber: FakeSpeechTranscriber = FakeSpeechTranscriber(
-            updates: levels.map(TranscriberUpdate.audioLevel),
-            endsAfterUpdates: true
-        )
-        let sut: VoiceViewModel = try await makeSUT(transcriber: transcriber)
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(sut.audioLevels == Array(levels.suffix(40)))
-    }
-
-    @Test
-    func onStepAppear_movesToUnderstanding_whenTheSessionEndsByItselfAfterWords() async throws {
-        // Given
-        let transcriber: FakeSpeechTranscriber = FakeSpeechTranscriber(
-            updates: [.transcript(Transcript(settledText: "Lunch twelve dollars", inProgressText: ""))],
-            endsAfterUpdates: true
-        )
-        let sut: VoiceViewModel = try await makeSUT(transcriber: transcriber)
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(sut.step == .understanding)
-    }
-
-    @Test
-    func onStepAppear_movesToNotUnderstood_whenTheSessionEndsWithNoWords() async throws {
-        // Given
-        let transcriber: FakeSpeechTranscriber = FakeSpeechTranscriber(endsAfterUpdates: true)
-        let sut: VoiceViewModel = try await makeSUT(transcriber: transcriber)
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(sut.step == .notUnderstood)
-    }
-
-    @Test
-    func onStepAppear_showsTheError_whenTheMicCantStart() async throws {
-        // Given
-        let transcriber: FakeSpeechTranscriber = FakeSpeechTranscriber(startError: .microphoneOff)
-        let sut: VoiceViewModel = try await makeSUT(transcriber: transcriber)
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(sut.step == .error(.microphoneOff))
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func onStepAppear_turnsTheMicOff_whenCancelled() async throws {
-        // Given
-        let transcriber: FakeSpeechTranscriber = FakeSpeechTranscriber()
-        let sut: VoiceViewModel = try await makeSUT(transcriber: transcriber)
-        let listening: Task<Void, Never> = Task {
-            await sut.onStepAppear()
-        }
-        await transcriber.waitUntilStarted()
-
-        // When
-        listening.cancel()
-        await listening.value
-
-        // Then
-        #expect(transcriber.stopCallCount == 1)
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func onStepAppear_ignoresASecondStart_whileListening() async throws {
-        // Given
-        let transcriber: FakeSpeechTranscriber = FakeSpeechTranscriber()
-        let sut: VoiceViewModel = try await makeSUT(transcriber: transcriber)
-        let listening: Task<Void, Never> = Task {
-            await sut.onStepAppear()
-        }
-        await transcriber.waitUntilStarted()
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(transcriber.startCallCount == 1)
-        listening.cancel()
-        await listening.value
     }
 
     // MARK: - Stop
@@ -164,68 +46,6 @@ struct VoiceViewModelTests {
 
         // Then
         #expect(sut.step == .notUnderstood)
-    }
-
-    // MARK: - Understanding
-
-    @Test
-    func onStepAppear_movesToConfirmWithWhatWasHeard_whenUnderstanding() async throws {
-        // Given
-        let said: String = "Spent forty-two fifty on dinner at Sakura Sushi"
-        let parser: FakeExpenseParser = FakeExpenseParser(spokenExpenses: [
-            SpokenExpense(what: "Dinner", amount: "forty-two fifty", place: "Sakura Sushi"),
-        ])
-        let sut: VoiceViewModel = try await makeSUT(
-            parser: parser,
-            step: .understanding,
-            transcript: Transcript(settledText: said, inProgressText: "")
-        )
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(parser.parsedTexts == [said])
-        #expect(sut.step == .confirm)
-        let draft: ExpenseDraft? = sut.heardExpenses.first?.draft
-        #expect(draft?.title == "Dinner")
-        #expect(draft?.place == "Sakura Sushi")
-        #expect(draft?.amount == nil)
-        #expect(draft?.source == .voice)
-    }
-
-    @Test
-    func onStepAppear_movesToNotUnderstood_whenTheParserFindsNothing() async throws {
-        // Given
-        let sut: VoiceViewModel = try await makeSUT(
-            parser: FakeExpenseParser(),
-            step: .understanding,
-            transcript: Transcript(settledText: "umm, the thing at the", inProgressText: "")
-        )
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(sut.step == .notUnderstood)
-    }
-
-    @Test
-    func onStepAppear_movesToConfirmWithTheWordsInWhat_whenTheParserFails() async throws {
-        // Given
-        let said: String = "Lunch twelve dollars"
-        let sut: VoiceViewModel = try await makeSUT(
-            parser: FakeExpenseParser(error: CancellationError()),
-            step: .understanding,
-            transcript: Transcript(settledText: said, inProgressText: "")
-        )
-
-        // When
-        await sut.onStepAppear()
-
-        // Then
-        #expect(sut.step == .confirm)
-        #expect(sut.heardExpenses.first?.draft.title == said)
     }
 
     // MARK: - Confirm
@@ -322,8 +142,6 @@ struct VoiceViewModelTests {
 
     private func makeSUT(
         repositories: Repositories? = nil,
-        transcriber: any SpeechTranscriber = FakeSpeechTranscriber(),
-        parser: any ExpenseParser = FakeExpenseParser(),
         step: ListeningStep = .listening,
         transcript: Transcript = .empty,
         heardExpenses: [HeardExpense] = []
@@ -336,8 +154,6 @@ struct VoiceViewModelTests {
         }
         return VoiceViewModel(
             repositories: store,
-            transcriber: transcriber,
-            parser: parser,
             step: step,
             transcript: transcript,
             heardExpenses: heardExpenses
