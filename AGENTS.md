@@ -88,7 +88,7 @@ xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
   -destination 'platform=iOS Simulator,name=iPhone 17' test
 ```
 
-In Xcode, ⌘U on the Saidspend scheme does the same. The Test navigator also lets you run a single package, suite or test.
+In Xcode, ⌘U on the Saidspend scheme does the same. GitHub Actions runs the same test command on every pull request into `main` and every push to `main` ([.github/workflows/ci.yml](.github/workflows/ci.yml)), on the `xcode-27` runner with Xcode 27.2. The Test navigator also lets you run a single package, suite or test.
 
 **Before calling code work done, committing, pushing or opening a PR**, run the full Test command above and report the result, following [.agents/skills/sps-build-verify/SKILL.md](.agents/skills/sps-build-verify/SKILL.md). Agent skills live in `.agents/skills/`; `.claude/skills/` links to them so Claude Code loads them too. Add a new skill the same way: the folder in `.agents/skills/`, a link in `.claude/skills/`.
 
