@@ -90,6 +90,8 @@ xcodebuild -workspace Saidspend.xcworkspace -scheme Saidspend \
 
 In Xcode, ⌘U on the Saidspend scheme does the same. The Test navigator also lets you run a single package, suite or test.
 
+**Before calling code work done, committing, pushing or opening a PR**, run the full Test command above and report the result, following [.agents/skills/sps-build-verify/SKILL.md](.agents/skills/sps-build-verify/SKILL.md). Agent skills live in `.agents/skills/`; `.claude/skills/` links to them so Claude Code loads them too. Add a new skill the same way: the folder in `.agents/skills/`, a link in `.claude/skills/`.
+
 **Adding a new local package's tests to ⌘U:**
 1. Create it in `Packages/NewPackage` and add `<FileRef location = "group:Packages/NewPackage"></FileRef>` to `Saidspend.xcworkspace/contents.xcworkspacedata`. If the app uses it, link its product to the Saidspend target, but **don't** also add it as a package dependency in `project.xcproj` (no `"packages"` entry). A package listed both in the workspace and as a project dependency shows up empty in Xcode's navigator.
 2. Add the test target to `testTargets` in `Saidspend.xctestplan`, with `"containerPath" : "container:Packages/NewPackage"`. In Xcode you can do this from the test plan editor's + button instead.
