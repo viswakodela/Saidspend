@@ -153,32 +153,22 @@ final class SpeechListener {
         return transcriber
     }
 
-    // Each result is either a guess that can still change (not final) or words the model is
-    // sure of (final). Final words add up; the latest guess replaces the one before it.
-    // For example: "Lunch" (guess), "Lunch twelve" (guess), "Lunch twelve" (final),
-    // "dollars" (guess) gives settled "Lunch twelve" and in progress "dollars".
+    // Runs once for each result the speech model sends, and waits in between. The loop ends
+    // when the analyzer finishes, such as when listening is cancelled.
     private func readWords(
         from transcriber: SpeechTranscriber,
         sendingTo continuation: AsyncThrowingStream<Transcript, any Error>.Continuation
     ) async throws {
-        var settledParts: [String] = []
+        var builder: TranscriptBuilder = TranscriptBuilder()
         voiceLog.debug("[voice] 9 waiting for words")
         for try await result in transcriber.results {
-            let text: String = String(result.text.characters).trimmingCharacters(in: .whitespaces)
+            let text: String = String(result.text.characters)
             voiceLog.debug("[voice] 9 result final: \(result.isFinal, privacy: .public), text: \(text)")
-            let inProgressText: String
-            if result.isFinal {
-                if !text.isEmpty {
-                    settledParts.append(text)
-                }
-                inProgressText = ""
-            } else {
-                inProgressText = text
-            }
-            continuation.yield(Transcript(
-                settledText: settledParts.joined(separator: " "),
-                inProgressText: inProgressText
-            ))
+            let transcript: Transcript = builder.add(
+                text,
+                isFinal: result.isFinal
+            )
+            continuation.yield(transcript)
         }
         voiceLog.debug("[voice] 9 results ended")
     }
