@@ -856,6 +856,18 @@
         }
       }
     },
+    "voice.confirm.dateNotRead": {
+      "comment": "Under the fields on the voice confirm card when the spoken date couldn't be read, such as November 31. The date shown is today",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t read “%@”. Check the date."
+          }
+        }
+      }
+    },
     "voice.confirm.discard": {
       "comment": "Button on the voice confirm card that closes it without saving",
       "extractionState": "manual",
