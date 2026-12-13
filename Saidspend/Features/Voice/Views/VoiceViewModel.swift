@@ -36,7 +36,7 @@ final class VoiceViewModel {
     }
 
     var canSave: Bool {
-        !heardExpenses.isEmpty && heardExpenses.allSatisfy(\.draft.isComplete) && !isSaving
+        !heardExpenses.isEmpty && heardExpenses.allSatisfy(\.isComplete) && !isSaving
     }
 
     // Loads the category list, and puts any expense without a category on Other.
