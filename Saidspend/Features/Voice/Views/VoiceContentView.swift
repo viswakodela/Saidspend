@@ -45,6 +45,9 @@ struct VoiceContentView: View {
             }
         }
         .animation(.default, value: viewModel.step)
+        .task(id: viewModel.step) {
+            await viewModel.onStepAppear()
+        }
     }
 }
 

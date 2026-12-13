@@ -48,6 +48,15 @@ final class VoiceViewModel {
         }
     }
 
+    // Runs the current step's work. The view calls it from `.task(id: step)`, so moving to
+    // another step, or closing the sheet, cancels it, and cancelling turns the mic off.
+    func onStepAppear() async {
+        guard step == .listening else {
+            return
+        }
+        await listen()
+    }
+
     // Stop with no words goes to "Didn't catch that" (docs/VOICE.md).
     func onUserDidTapStop() {
         step = transcript.isEmpty ? .notUnderstood : .understanding
@@ -82,6 +91,28 @@ final class VoiceViewModel {
     }
 
     // MARK: - Helpers
+
+    private func listen() async {
+        guard #available(iOS 26, *) else {
+            return
+        }
+        let listener: SpeechListener = SpeechListener()
+        do {
+            // Runs once for each new transcript as it's heard, and waits in between. It ends
+            // when this task is cancelled (Stop changed the step, or the sheet closed).
+            for try await heard in listener.transcripts() {
+                transcript = heard
+            }
+        } catch let error as ListeningError {
+            step = .error(error)
+        } catch {
+            guard !Task.isCancelled else {
+                return
+            }
+            assertionFailure("Listening failed: \(error)")
+            step = .error(.notReady)
+        }
+    }
 
     // Drops what was heard and listens again.
     private func listenAgain() {

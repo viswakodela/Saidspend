@@ -10,10 +10,11 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-13 | **Voice is built on `SpeechAnalyzer` and Foundation Models directly first.** Protocols and fakes are pulled out of the working code afterwards, shaped by what the real APIs give. Replaces the protocols-first decision below. | The protocols were designed before using either API, and were hard to follow or judge. |
 | 2026-12-06 | **The model picks out the raw words; Swift code works out the values.** For each expense the model returns the phrases as spoken (amount `"forty-two fifty"` or `"$42.50"`, date `"on Tuesday"`, category `"dinner"`). Our code turns them into a `Decimal`, a `Date` and one of the user's categories. | The small on-device model is good at finding words but unreliable with dates and arithmetic, and the user's categories change. Our code can be tested and fixed. The date phrase also gives the confirm card's "Date from 'on Tuesday'" line. |
 | 2026-12-06 | **Voice is one sheet that changes step**: Listening, Understanding, then Confirm or "Didn't catch that". It grows taller for Confirm instead of closing and opening a second sheet. | No gap or re-slide between steps. Chaining sheets in SwiftUI is fiddly and prone to timing bugs. |
 | 2026-12-06 | **Voice always works with a list of expenses.** The parser returns a list, and the confirm step holds a list of drafts; one expense is a list of one. How several confirm cards look is still open (open question 25). | Saying several expenses at once is wanted. Going from one to many later would mean reworking the parser, view model, confirm step and tests. |
-| 2026-12-06 | **Speech-to-text and the expense parser sit behind small protocols, each with a fake.** Only the real implementations use `SpeechAnalyzer` and Foundation Models, inside `@available(iOS 26, *)`. The rule-based mock parser from Developer mode is one of the fakes. | The voice flow builds, previews and tests on any simulator and on iOS 17.6, and the availability checks stay in two places. |
+| 2026-12-06 | *Superseded 2026-12-13, see above.* **Speech-to-text and the expense parser sit behind small protocols, each with a fake.** Only the real implementations use `SpeechAnalyzer` and Foundation Models, inside `@available(iOS 26, *)`. The rule-based mock parser from Developer mode is one of the fakes. | The voice flow builds, previews and tests on any simulator and on iOS 17.6, and the availability checks stay in two places. |
 
 ## Availability and permissions
 
