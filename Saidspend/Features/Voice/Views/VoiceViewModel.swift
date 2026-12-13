@@ -39,10 +39,7 @@ final class VoiceViewModel {
     func onViewAppear() async {
         do {
             categories = try await repositories.categories.categories()
-            let otherID: ExpenseCategory.ID? = categories.first(where: \.isOther)?.id
-            for index in heardExpenses.indices where heardExpenses[index].draft.categoryID == nil {
-                heardExpenses[index].draft.categoryID = otherID
-            }
+            putUncategorizedOnOther()
         } catch {
             assertionFailure("Couldn't load categories: \(error)")
         }
@@ -51,10 +48,14 @@ final class VoiceViewModel {
     // Runs the current step's work. The view calls it from `.task(id: step)`, so moving to
     // another step, or closing the sheet, cancels it, and cancelling turns the mic off.
     func onStepAppear() async {
-        guard step == .listening else {
-            return
+        switch step {
+        case .listening:
+            await listen()
+        case .understanding:
+            await understand()
+        case .confirm, .notUnderstood, .error:
+            break
         }
-        await listen()
     }
 
     // Stop with no words goes to "Didn't catch that" (docs/VOICE.md).
@@ -111,6 +112,55 @@ final class VoiceViewModel {
             }
             assertionFailure("Listening failed: \(error)")
             step = .error(.notReady)
+        }
+    }
+
+    // Asks the on-device model for the expenses in what was said. Nothing found goes to
+    // "Didn't catch that"; a model failure opens the card with the words in What, so it's
+    // never a dead end (docs/VOICE.md).
+    private func understand() async {
+        guard #available(iOS 26, *) else {
+            return
+        }
+        let spokenText: String = transcript.fullText
+        do {
+            let spokenExpenses: [SpokenExpense] = try await ExpenseParser().parse(spokenText)
+            // Swiping the sheet down cancels this task; then nothing should change.
+            guard !Task.isCancelled else {
+                return
+            }
+            guard !spokenExpenses.isEmpty else {
+                step = .notUnderstood
+                return
+            }
+            heardExpenses = spokenExpenses.map { spokenExpense in
+                HeardExpense(
+                    spokenExpense: spokenExpense,
+                    spokenText: spokenText
+                )
+            }
+        } catch {
+            guard !Task.isCancelled else {
+                return
+            }
+            logVoice("understanding failed: \(error)")
+            heardExpenses = [
+                HeardExpense(draft: ExpenseDraft(
+                    title: spokenText,
+                    source: .voice,
+                    spokenText: spokenText
+                )),
+            ]
+        }
+        putUncategorizedOnOther()
+        step = .confirm
+    }
+
+    // Categories come from the user's spoken words in #34; until then every expense is Other.
+    private func putUncategorizedOnOther() {
+        let otherID: ExpenseCategory.ID? = categories.first(where: \.isOther)?.id
+        for index in heardExpenses.indices where heardExpenses[index].draft.categoryID == nil {
+            heardExpenses[index].draft.categoryID = otherID
         }
     }
 

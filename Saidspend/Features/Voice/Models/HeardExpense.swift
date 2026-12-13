@@ -37,3 +37,33 @@ struct HeardExpense: Identifiable, Equatable {
         wasAmountHeard = draft.amount != nil
     }
 }
+
+@available(iOS 26, *)
+extension HeardExpense {
+    /// The confirm card's expense for one the model heard. Until #34 works out amounts,
+    /// dates and categories, it only uses the words that need no working out: the amount
+    /// stays empty and the date is today. For example, what "dinner" and place
+    /// "Sakura Sushi" give title "Dinner" and place "Sakura Sushi".
+    init(
+        spokenExpense: SpokenExpense,
+        spokenText: String
+    ) {
+        self.init(draft: ExpenseDraft(
+            title: Self.capitalizingFirstLetter(of: spokenExpense.what),
+            place: spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+            source: .voice,
+            spokenText: spokenText
+        ))
+    }
+
+    // MARK: - Helpers
+
+    // "dinner at home" → "Dinner at home"
+    private static func capitalizingFirstLetter(of text: String) -> String {
+        let trimmed: String = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let first = trimmed.first else {
+            return trimmed
+        }
+        return first.uppercased() + trimmed.dropFirst()
+    }
+}

@@ -1,0 +1,34 @@
+import FoundationModels
+
+/// Asks Apple's on-device model to pick the expenses out of what the user said.
+///
+/// Each call starts a fresh `LanguageModelSession`, so one sentence never carries over into
+/// the next. `@Generable` on `SpokenExpense` makes the model answer with a list of filled-in
+/// fields rather than free text.
+@available(iOS 26, *)
+final class ExpenseParser {
+    private static let instructions: String = """
+        You pick out expenses from what someone said while logging their spending.
+        Return one entry for each expense they mention, or none if they mention no expense.
+        Copy amounts, dates and places exactly as they were said: don't turn words into \
+        numbers or work out dates.
+        Leave a field empty when it wasn't said. Never make up details.
+        """
+
+    /// For example: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday" gives one
+    /// expense with what "dinner", amount "forty-two fifty", date "on Tuesday" and place
+    /// "Sakura Sushi". An empty list means nothing usable was heard.
+    ///
+    /// Throws when the model can't answer, such as a guardrail, an unsupported language, or
+    /// text too long for it.
+    func parse(_ text: String) async throws -> [SpokenExpense] {
+        let session: LanguageModelSession = LanguageModelSession(instructions: Self.instructions)
+        logVoice("understanding: \(text)")
+        let response: LanguageModelSession.Response<[SpokenExpense]> = try await session.respond(
+            to: text,
+            generating: [SpokenExpense].self
+        )
+        logVoice("understood: \(response.content)")
+        return response.content
+    }
+}
