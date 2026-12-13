@@ -43,7 +43,83 @@ struct HeardExpenseTests {
         #expect(sut.draft.amount == Decimal(string: "18.75"))
     }
 
+    // MARK: - From what was said
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_capitalizesWhatAsTheTitle() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: "Sakura Sushi"))
+
+        // Then
+        #expect(sut.draft.title == "Dinner at home")
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_keepsThePlace() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: " Sakura Sushi "))
+
+        // Then
+        #expect(sut.draft.place == "Sakura Sushi")
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesThePlaceEmpty_whenNoneWasSaid() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
+
+        // Then
+        #expect(sut.draft.place.isEmpty)
+    }
+
+    // Until #34 turns "forty-two fifty" into 42.50.
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesTheAmountEmpty() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
+
+        // Then
+        #expect(sut.draft.amount == nil)
+        #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_marksItAsVoiceWithWhatWasSaid() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
+
+        // Then
+        #expect(sut.draft.source == .voice)
+        #expect(sut.draft.spokenText == Self.spokenText)
+    }
+
     // MARK: - Helpers
+
+    private static let spokenText: String = "Spent forty-two fifty on dinner at home"
+
+    @available(iOS 26, *)
+    private func makeSUT(spokenExpense: SpokenExpense) -> HeardExpense {
+        HeardExpense(
+            spokenExpense: spokenExpense,
+            spokenText: Self.spokenText
+        )
+    }
+
+    @available(iOS 26, *)
+    private func dinner(place: String?) -> SpokenExpense {
+        SpokenExpense(
+            what: " dinner at home",
+            amount: "forty-two fifty",
+            date: nil,
+            category: "dinner",
+            place: place
+        )
+    }
 
     private func makeSUT(amount: Decimal?) -> HeardExpense {
         HeardExpense(

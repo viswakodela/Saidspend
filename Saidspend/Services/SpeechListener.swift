@@ -1,22 +1,6 @@
 import AVFoundation
 import Foundation
 import Speech
-#if DEBUG
-import OSLog
-
-nonisolated private let voiceLog: Logger = Logger(subsystem: "Saidspend", category: "Voice")
-#endif
-
-// Debug builds trace each listening step, numbered as on the voice diagram, in Xcode's
-// console: filter it by "[voice]". Release builds log nothing, and don't even build the
-// message, because `@autoclosure` only runs it when it's used.
-nonisolated private func logListening(_ message: @autoclosure () -> String) {
-    #if DEBUG
-    let text: String = message()
-    voiceLog.debug("[voice] \(text, privacy: .public)")
-    #endif
-}
-
 /// Listens to the mic and turns what the user says into words, all on the device, with
 /// Apple's `SpeechAnalyzer`.
 ///
@@ -53,10 +37,10 @@ final class SpeechListener {
             let listening: Task<Void, Never> = Task {
                 do {
                     try await listen(sendingTo: continuation)
-                    logListening("listening ended")
+                    logVoice("listening ended")
                     continuation.finish()
                 } catch {
-                    logListening("listening failed: \(String(describing: error))")
+                    logVoice("listening failed: \(String(describing: error))")
                     continuation.finish(throwing: error)
                 }
             }
@@ -70,7 +54,7 @@ final class SpeechListener {
 
     private func listen(sendingTo continuation: AsyncThrowingStream<Transcript, any Error>.Continuation) async throws {
         let isMicAllowed: Bool = await AVAudioApplication.requestRecordPermission()
-        logListening("1 mic allowed: \(isMicAllowed)")
+        logVoice("1 mic allowed: \(isMicAllowed)")
         guard isMicAllowed else {
             throw ListeningError.microphoneOff
         }
@@ -78,13 +62,13 @@ final class SpeechListener {
         // Output format: what the speech model reads, such as 16 kHz, 1 channel, 16-bit
         // whole numbers. The converter turns each mic chunk into this.
         guard let outputFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
-            logListening("4 no outputFormat")
+            logVoice("4 no outputFormat")
             throw ListeningError.notReady
         }
-        logListening("4 outputFormat: \(outputFormat)")
+        logVoice("4 outputFormat: \(outputFormat)")
 
         try await Self.turnOnAudioSession()
-        logListening("5 audio session active")
+        logVoice("5 audio session active")
 
         // A pipe for the mic's chunks, with two ends:
         // - `audioContinuation` is the end we write into: the tap calls `yield(_:)` with
@@ -95,7 +79,7 @@ final class SpeechListener {
         let (audioInput, audioContinuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
         let analyzer: SpeechAnalyzer = SpeechAnalyzer(modules: [transcriber])
         try await analyzer.start(inputSequence: audioInput)
-        logListening("6 analyzer started")
+        logVoice("6 analyzer started")
 
         let engine: AVAudioEngine = AVAudioEngine()
         do {
@@ -103,12 +87,12 @@ final class SpeechListener {
             // decimals. Apple calls it the input node's *output* format, because it's what
             // comes out of the mic.
             let inputFormat: AVAudioFormat = engine.inputNode.outputFormat(forBus: Self.micBus)
-            logListening("7 inputFormat: \(inputFormat)")
+            logVoice("7 inputFormat: \(inputFormat)")
             guard let converter = AudioChunkConverter(
                 inputFormat: inputFormat,
                 outputFormat: outputFormat
             ) else {
-                logListening("7 no converter from inputFormat to outputFormat")
+                logVoice("7 no converter from inputFormat to outputFormat")
                 throw ListeningError.notReady
             }
             engine.inputNode.installTap(
@@ -119,11 +103,11 @@ final class SpeechListener {
             )
             engine.prepare()
             try engine.start()
-            logListening("8 engine started")
+            logVoice("8 engine started")
             try await withTaskCancellationHandler {
                 try await readWords(from: transcriber, sendingTo: continuation)
             } onCancel: {
-                logListening("cancelled: stopping")
+                logVoice("cancelled: stopping")
                 // Ending the mic's stream and the analyzer ends `transcriber.results`,
                 // so `readWords` returns.
                 audioContinuation.finish()
@@ -142,7 +126,7 @@ final class SpeechListener {
     // Picks the speech model for the phone's language and downloads it the first time.
     private func makeTranscriber() async throws -> SpeechTranscriber {
         let supportedLocale: Locale? = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current)
-        logListening("2 phone locale: \(Locale.current.identifier), model locale: \(supportedLocale?.identifier ?? "none")")
+        logVoice("2 phone locale: \(Locale.current.identifier), model locale: \(supportedLocale?.identifier ?? "none")")
         guard let locale = supportedLocale else {
             throw ListeningError.notReady
         }
@@ -153,12 +137,12 @@ final class SpeechListener {
             attributeOptions: []
         )
         let status: AssetInventory.Status = await AssetInventory.status(forModules: [transcriber])
-        logListening("3 model status: \(String(describing: status))")
+        logVoice("3 model status: \(String(describing: status))")
         // nil means the model is already on the phone.
         if let download = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-            logListening("3 downloading model")
+            logVoice("3 downloading model")
             try await download.downloadAndInstall()
-            logListening("3 model downloaded")
+            logVoice("3 model downloaded")
         }
         return transcriber
     }
@@ -170,17 +154,17 @@ final class SpeechListener {
         sendingTo continuation: AsyncThrowingStream<Transcript, any Error>.Continuation
     ) async throws {
         var builder: TranscriptBuilder = TranscriptBuilder()
-        logListening("9 waiting for words")
+        logVoice("9 waiting for words")
         for try await result in transcriber.results {
             let text: String = String(result.text.characters)
-            logListening("9 result final: \(result.isFinal), text: \(text)")
+            logVoice("9 result final: \(result.isFinal), text: \(text)")
             let transcript: Transcript = builder.add(
                 text,
                 isFinal: result.isFinal
             )
             continuation.yield(transcript)
         }
-        logListening("9 results ended")
+        logVoice("9 results ended")
     }
 
     private func stop(
@@ -260,7 +244,7 @@ private nonisolated final class AudioChunkConverter: @unchecked Sendable {
         let capacity: AVAudioFrameCount = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
         chunkCount += 1
         guard let output = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else {
-            logListening("chunk \(self.chunkCount): no output buffer")
+            logVoice("chunk \(self.chunkCount): no output buffer")
             return nil
         }
         // The converter asks for input until it has enough; it gets this chunk once, then
@@ -278,10 +262,10 @@ private nonisolated final class AudioChunkConverter: @unchecked Sendable {
         }
         // The first chunk, then every 50th (about every 4 s), so the console isn't flooded.
         if chunkCount == 1 || chunkCount.isMultiple(of: 50) {
-            logListening("chunk \(self.chunkCount): \(buffer.frameLength) samples in, \(output.frameLength) out, status \(status.rawValue)")
+            logVoice("chunk \(self.chunkCount): \(buffer.frameLength) samples in, \(output.frameLength) out, status \(status.rawValue)")
         }
         guard status != .error, conversionError == nil else {
-            logListening("chunk \(self.chunkCount) failed: \(String(describing: conversionError))")
+            logVoice("chunk \(self.chunkCount) failed: \(String(describing: conversionError))")
             return nil
         }
         return output

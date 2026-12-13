@@ -1,0 +1,28 @@
+import FoundationModels
+
+/// One expense the on-device model picked out of what was said, in the user's own words.
+///
+/// The model copies the phrases; it doesn't work out values (docs/VOICE.md). For example,
+/// "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday" gives what "dinner",
+/// amount "forty-two fifty", date "on Tuesday", category "dinner", place "Sakura Sushi".
+///
+/// `@Generable` lets the model fill in exactly these fields, and each `@Guide` tells it
+/// what goes in one.
+@available(iOS 26, *)
+@Generable
+struct SpokenExpense: Equatable {
+    @Guide(description: "What the money was spent on, in a few words, such as \"dinner\" or \"taxi to the airport\".")
+    let what: String
+
+    @Guide(description: "The amount exactly as said, such as \"forty-two fifty\", \"$12\" or \"twenty bucks\". Empty if no amount was said.")
+    let amount: String?
+
+    @Guide(description: "When it was spent, exactly as said, such as \"on Tuesday\" or \"yesterday\". Empty if no day was said.")
+    let date: String?
+
+    @Guide(description: "The kind of spending in one or two words, such as \"groceries\" or \"dinner\". Empty if unclear.")
+    let category: String?
+
+    @Guide(description: "The shop, restaurant or place, exactly as said, such as \"Sakura Sushi\". Empty if no place was said.")
+    let place: String?
+}
