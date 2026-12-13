@@ -96,11 +96,18 @@ extension HeardExpense {
         now: Date,
         calendar: Calendar = .current
     ) {
-        let amount: Decimal? = SpokenAmount.isRefundOrIncome(in: spokenText)
-            ? nil
-            : SpokenAmount.value(in: spokenExpense.amount ?? "")
         let trimmedDate: String = spokenExpense.date?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let datePhrase: String? = trimmedDate.isEmpty ? nil : trimmedDate
+        let amountPhrase: String? = Self.saidAmountPhrase(
+            spokenExpense.amount,
+            spokenText: spokenText,
+            datePhrase: datePhrase
+        )
+        let amount: Decimal? = SpokenAmount.isRefundOrIncome(in: spokenText)
+            ? nil
+            : amountPhrase.flatMap { phrase in
+                SpokenAmount.value(in: phrase)
+            }
         let date: Date? = datePhrase.flatMap { phrase in
             SpokenDate.value(
                 in: phrase,
@@ -108,11 +115,13 @@ extension HeardExpense {
                 calendar: calendar
             )
         }
+        let place: String = spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let what: String = Self.saidWhat(spokenExpense.what, spokenText: spokenText) ?? place
         self.init(
             draft: ExpenseDraft(
-                title: Self.capitalizingFirstLetter(of: spokenExpense.what),
+                title: Self.capitalizingFirstLetter(of: what),
                 amount: amount,
-                place: spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+                place: place,
                 date: date ?? now,
                 source: .voice,
                 spokenText: spokenText
@@ -123,6 +132,75 @@ extension HeardExpense {
     }
 
     // MARK: - Helpers
+
+    // True when the words, or the same amount said another way, are in the transcript.
+    // "$300" is found in "around three hundred dollars" by reading each run of up to four
+    // words as an amount: "three hundred dollars" gives 300.
+    private static func wasSaid(
+        amountPhrase: String,
+        in spokenText: String
+    ) -> Bool {
+        if spokenText.range(of: amountPhrase, options: .caseInsensitive) != nil {
+            return true
+        }
+        guard let value: Decimal = SpokenAmount.value(in: amountPhrase) else {
+            return false
+        }
+        let saidWords: [String] = spokenText.split(separator: " ").map(String.init)
+        for start in saidWords.indices {
+            for length in 1...4 where start + length <= saidWords.count {
+                let run: String = saidWords[start..<(start + length)].joined(separator: " ")
+                if SpokenAmount.value(in: run) == value {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    // The model's What, only when every word of it was said. The model sometimes fills What
+    // when nothing was said, such as "Money", which gives nil; "dinner" from "Spent twenty on
+    // dinner" is kept.
+    private static func saidWhat(
+        _ what: String?,
+        spokenText: String
+    ) -> String? {
+        let phrase: String = what?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let saidWords: Set<String> = Set(words(in: spokenText))
+        let whatWords: [String] = words(in: phrase)
+        guard !whatWords.isEmpty, whatWords.allSatisfy(saidWords.contains) else {
+            return nil
+        }
+        return phrase
+    }
+
+    // "Taxi to the airport!" → ["taxi", "to", "the", "airport"]
+    private static func words(in text: String) -> [String] {
+        text.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { word in
+                !word.isEmpty
+            }
+    }
+
+    // The model's amount words, only when the user really said them and they aren't part of
+    // the date. The model sometimes makes up an amount, such as "forty-two fifty" for
+    // "November 30", or takes the day: "30" from "November 30" gives nil. It also rewrites
+    // words, so "three hundred dollars" counts as said when the transcript has "$300".
+    private static func saidAmountPhrase(
+        _ amount: String?,
+        spokenText: String,
+        datePhrase: String?
+    ) -> String? {
+        let phrase: String = amount?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !phrase.isEmpty, wasSaid(amountPhrase: phrase, in: spokenText) else {
+            return nil
+        }
+        if let datePhrase, datePhrase.range(of: phrase, options: .caseInsensitive) != nil {
+            return nil
+        }
+        return phrase
+    }
 
     // "dinner at home" → "Dinner at home"
     private static func capitalizingFirstLetter(of text: String) -> String {

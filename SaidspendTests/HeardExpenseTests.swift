@@ -205,6 +205,135 @@ struct HeardExpenseTests {
 
     @available(iOS 26, *)
     @Test
+    func initSpokenExpense_leavesTheAmountEmpty_whenTheModelMadeOneUp() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: dinner(place: nil, amount: "forty-two fifty", date: "November 30"),
+            spokenText: "Dinner at home on November 30",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == nil)
+        #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesTheAmountEmpty_whenItsTheDayOfTheDate() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: dinner(place: nil, amount: "30", date: "November 30"),
+            spokenText: "Dinner at home on November 30",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == nil)
+        #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_keepsAnAmountThatWasSaid_inAnyCase() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: dinner(place: nil, amount: "forty-two fifty", date: "November 30"),
+            spokenText: "Forty-two fifty for dinner at home on November 30",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == 42.5)
+    }
+
+    @available(iOS 26, *)
+    @Test(arguments: [
+        ("three hundred dollars", "Taxi around $300."),
+        ("$300", "Taxi around three hundred dollars"),
+    ])
+    func initSpokenExpense_keepsAnAmountThatWasSaidAnotherWay(amount: String, spokenText: String) {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: "taxi",
+                amount: amount,
+                date: nil,
+                category: nil,
+                place: nil
+            ),
+            spokenText: spokenText,
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == 300)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_usesThePlaceForWhat_whenTheModelMadeWhatUp() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: "Money",
+                amount: "200 dollars",
+                date: nil,
+                category: nil,
+                place: "Home Depot"
+            ),
+            spokenText: "200 dollars at Home Depot",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title == "Home Depot")
+        #expect(sut.draft.place == "Home Depot")
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesWhatEmpty_whenNeitherWhatNorAPlaceWasSaid() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: nil,
+                amount: "200 dollars",
+                date: nil,
+                category: nil,
+                place: nil
+            ),
+            spokenText: "200 dollars",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title.isEmpty)
+        #expect(sut.isTitleMissing)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_keepsWhat_whenItsWordsWereSaid_inAnyCaseOrPunctuation() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: "taxi to the airport",
+                amount: nil,
+                date: nil,
+                category: nil,
+                place: nil
+            ),
+            spokenText: "Taxi to the airport, forty dollars",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title == "Taxi to the airport")
+    }
+
+    @available(iOS 26, *)
+    @Test
     func initSpokenExpense_marksItAsVoiceWithWhatWasSaid() {
         // When
         let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
