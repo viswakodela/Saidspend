@@ -103,12 +103,49 @@ struct HeardExpenseTests {
         // When
         let sut: HeardExpense = HeardExpense(
             spokenExpense: dinner(place: nil),
-            spokenText: "Got a refund of forty-two fifty for dinner at home"
+            spokenText: "Got a refund of forty-two fifty for dinner at home",
+            now: Self.now
         )
 
         // Then
         #expect(sut.draft.amount == nil)
         #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_worksOutTheDate_andKeepsTheWordsForTheCard() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "yesterday"))
+
+        // Then
+        let yesterday: Date? = Calendar.current.date(
+            from: DateComponents(year: 2026, month: 12, day: 12)
+        )
+        #expect(sut.draft.date == yesterday)
+        #expect(sut.datePhrase == "yesterday")
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_datesItWhenSpoken_whenNoDateWasSaid() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
+
+        // Then
+        #expect(sut.draft.date == Self.now)
+        #expect(sut.datePhrase == nil)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_datesItWhenSpoken_whenTheDateCantBeRead() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "sometime"))
+
+        // Then
+        #expect(sut.draft.date == Self.now)
+        #expect(sut.datePhrase == nil)
     }
 
     @available(iOS 26, *)
@@ -126,23 +163,30 @@ struct HeardExpenseTests {
 
     private static let spokenText: String = "Spent forty-two fifty on dinner at home"
 
+    // Sunday 13 December 2026, in the user's time zone.
+    private static let now: Date = Calendar.current.date(
+        from: DateComponents(year: 2026, month: 12, day: 13, hour: 15, minute: 30)
+    ) ?? .now
+
     @available(iOS 26, *)
     private func makeSUT(spokenExpense: SpokenExpense) -> HeardExpense {
         HeardExpense(
             spokenExpense: spokenExpense,
-            spokenText: Self.spokenText
+            spokenText: Self.spokenText,
+            now: Self.now
         )
     }
 
     @available(iOS 26, *)
     private func dinner(
         place: String?,
-        amount: String? = "forty-two fifty"
+        amount: String? = "forty-two fifty",
+        date: String? = nil
     ) -> SpokenExpense {
         SpokenExpense(
             what: " dinner at home",
             amount: amount,
-            date: nil,
+            date: date,
             category: "dinner",
             place: place
         )

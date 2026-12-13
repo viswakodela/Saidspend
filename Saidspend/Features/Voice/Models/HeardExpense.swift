@@ -40,24 +40,39 @@ struct HeardExpense: Identifiable, Equatable {
 
 @available(iOS 26, *)
 extension HeardExpense {
-    /// The confirm card's expense for one the model heard. The amount is worked out from
-    /// the words (and left empty for a refund); until #34 does dates and categories, the date
-    /// is today. For example, what "dinner", amount "forty-two fifty" and place "Sakura Sushi"
-    /// give title "Dinner", amount 42.50 and place "Sakura Sushi".
+    /// The confirm card's expense for one the model heard. The amount and date are worked out
+    /// from the words (a refund leaves the amount empty); until #34 does categories, every
+    /// expense goes to Other. `now` is when the user started speaking, which "yesterday" counts
+    /// back from. For example, what "dinner", amount "forty-two fifty", date "on Tuesday" and
+    /// place "Sakura Sushi" give title "Dinner", amount 42.50, that Tuesday, and place "Sakura Sushi".
     init(
         spokenExpense: SpokenExpense,
-        spokenText: String
+        spokenText: String,
+        now: Date,
+        calendar: Calendar = .current
     ) {
         let amount: Decimal? = SpokenAmount.isRefundOrIncome(in: spokenText)
             ? nil
             : SpokenAmount.value(in: spokenExpense.amount ?? "")
-        self.init(draft: ExpenseDraft(
-            title: Self.capitalizingFirstLetter(of: spokenExpense.what),
-            amount: amount,
-            place: spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
-            source: .voice,
-            spokenText: spokenText
-        ))
+        let datePhrase: String? = spokenExpense.date?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let date: Date? = datePhrase.flatMap { phrase in
+            SpokenDate.value(
+                in: phrase,
+                now: now,
+                calendar: calendar
+            )
+        }
+        self.init(
+            draft: ExpenseDraft(
+                title: Self.capitalizingFirstLetter(of: spokenExpense.what),
+                amount: amount,
+                place: spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
+                date: date ?? now,
+                source: .voice,
+                spokenText: spokenText
+            ),
+            datePhrase: date == nil ? nil : datePhrase
+        )
     }
 
     // MARK: - Helpers

@@ -17,6 +17,10 @@ final class VoiceViewModel {
 
     private let repositories: Repositories
 
+    // "Today" for "yesterday" and "on Tuesday": when the user started speaking, so a sentence
+    // begun at 11:59 PM keeps that day (docs/VOICE.md).
+    private var startedListeningAt: Date = .now
+
     init(
         repositories: Repositories,
         step: ListeningStep = .listening,
@@ -97,6 +101,7 @@ final class VoiceViewModel {
         guard #available(iOS 26, *) else {
             return
         }
+        startedListeningAt = .now
         let listener: SpeechListener = SpeechListener()
         do {
             // Runs once for each new transcript as it's heard, and waits in between. It ends
@@ -136,7 +141,8 @@ final class VoiceViewModel {
             heardExpenses = spokenExpenses.map { spokenExpense in
                 HeardExpense(
                     spokenExpense: spokenExpense,
-                    spokenText: spokenText
+                    spokenText: spokenText,
+                    now: startedListeningAt
                 )
             }
         } catch {
