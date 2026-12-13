@@ -12,6 +12,9 @@ final class VoiceViewModel {
     /// The expenses on the Confirm step. Always a list; one expense is a list of one (docs/VOICE.md).
     var heardExpenses: [HeardExpense]
 
+    /// The expense whose date the user is choosing, while the calendar is open.
+    var heardExpenseChoosingDate: HeardExpense?
+
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
@@ -73,6 +76,22 @@ final class VoiceViewModel {
 
     func onUserDidTapTryAgain() {
         listenAgain()
+    }
+
+    func onUserDidTapChooseDate(for id: HeardExpense.ID) {
+        heardExpenseChoosingDate = heardExpenses.first { heardExpense in
+            heardExpense.id == id
+        }
+    }
+
+    func onUserDidChooseDate(
+        _ date: Date,
+        for id: HeardExpense.ID
+    ) {
+        if let index = heardExpenses.firstIndex(where: { $0.id == id }) {
+            heardExpenses[index].choose(date: date)
+        }
+        heardExpenseChoosingDate = nil
     }
 
     // Returns true once every expense is stored, so the view can close the sheet.

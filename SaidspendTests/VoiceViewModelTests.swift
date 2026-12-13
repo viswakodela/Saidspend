@@ -106,6 +106,35 @@ struct VoiceViewModelTests {
     }
 
     @Test
+    func onUserDidTapChooseDate_opensTheCalendarForThatExpense() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5, wasDateRead: false)
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner])
+
+        // When
+        sut.onUserDidTapChooseDate(for: dinner.id)
+
+        // Then
+        #expect(sut.heardExpenseChoosingDate?.id == dinner.id)
+    }
+
+    @Test
+    func onUserDidChooseDate_setsTheDateAndClosesTheCalendar() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5, wasDateRead: false)
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner])
+        sut.onUserDidTapChooseDate(for: dinner.id)
+
+        // When
+        sut.onUserDidChooseDate(dinner.draft.date, for: dinner.id)
+
+        // Then
+        #expect(sut.heardExpenses.first?.date == dinner.draft.date)
+        #expect(sut.heardExpenseChoosingDate == nil)
+        #expect(sut.canSave)
+    }
+
+    @Test
     func onUserDidTapSave_storesTheExpense() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
