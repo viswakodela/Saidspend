@@ -98,7 +98,7 @@ struct HeardExpenseConfirmView: View {
             if let datePhrase = heardExpense.wrappedValue.datePhrase {
                 dateNote(
                     datePhrase: datePhrase,
-                    wasDateRead: heardExpense.wrappedValue.wasDateRead
+                    wasDateRead: heardExpense.wrappedValue.date != nil
                 )
             }
         }
