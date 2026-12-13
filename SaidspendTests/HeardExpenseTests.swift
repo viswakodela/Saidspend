@@ -75,12 +75,36 @@ struct HeardExpenseTests {
         #expect(sut.draft.place.isEmpty)
     }
 
-    // Until #34 turns "forty-two fifty" into 42.50.
     @available(iOS 26, *)
     @Test
-    func initSpokenExpense_leavesTheAmountEmpty() {
+    func initSpokenExpense_worksOutTheAmount() {
         // When
         let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
+
+        // Then
+        #expect(sut.draft.amount == Decimal(string: "42.50"))
+        #expect(sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesTheAmountEmpty_whenNoneWasSaid() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, amount: nil))
+
+        // Then
+        #expect(sut.draft.amount == nil)
+        #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesTheAmountEmpty_forARefund() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: dinner(place: nil),
+            spokenText: "Got a refund of forty-two fifty for dinner at home"
+        )
 
         // Then
         #expect(sut.draft.amount == nil)
@@ -111,10 +135,13 @@ struct HeardExpenseTests {
     }
 
     @available(iOS 26, *)
-    private func dinner(place: String?) -> SpokenExpense {
+    private func dinner(
+        place: String?,
+        amount: String? = "forty-two fifty"
+    ) -> SpokenExpense {
         SpokenExpense(
             what: " dinner at home",
-            amount: "forty-two fifty",
+            amount: amount,
             date: nil,
             category: "dinner",
             place: place
