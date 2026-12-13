@@ -11,6 +11,15 @@ import Speech
 /// - Apple's `SpeechTranscriber` module, inside the analyzer, sends back the words it hears.
 @available(iOS 26, *)
 final class SpeechListener {
+    // Audio objects can have several connection points, called buses, numbered from 0.
+    // The mic's input node has only one.
+    private static let micBus: AVAudioNodeBus = 0
+
+    // How many samples we'd like in each chunk from the mic: at 48,000 samples a second,
+    // about 0.085 s of sound, so roughly 12 chunks a second. iOS may hand over a slightly
+    // different number, which is fine.
+    private static let samplesPerChunk: AVAudioFrameCount = 4096
+
     /// Turns the mic on and sends everything heard so far each time it changes, until the
     /// task reading the stream is cancelled.
     ///
@@ -67,7 +76,7 @@ final class SpeechListener {
             // Input format: what the mic records in, such as 48 kHz, 1 channel, 32-bit
             // decimals. Apple calls it the input node's *output* format, because it's what
             // comes out of the mic.
-            let inputFormat: AVAudioFormat = engine.inputNode.outputFormat(forBus: 0)
+            let inputFormat: AVAudioFormat = engine.inputNode.outputFormat(forBus: Self.micBus)
             guard let converter = AudioChunkConverter(
                 inputFormat: inputFormat,
                 outputFormat: outputFormat
@@ -75,8 +84,8 @@ final class SpeechListener {
                 throw ListeningError.notReady
             }
             engine.inputNode.installTap(
-                onBus: 0,
-                bufferSize: 4096,
+                onBus: Self.micBus,
+                bufferSize: Self.samplesPerChunk,
                 format: inputFormat,
                 block: Self.sendChunks(through: converter, to: audioContinuation)
             )
@@ -151,7 +160,7 @@ final class SpeechListener {
         audioContinuation: AsyncStream<AnalyzerInput>.Continuation
     ) {
         engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
+        engine.inputNode.removeTap(onBus: Self.micBus)
         audioContinuation.finish()
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
     }
