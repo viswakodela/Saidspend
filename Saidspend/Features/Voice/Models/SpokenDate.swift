@@ -18,7 +18,9 @@ enum SpokenDate {
         let text: String = phrase.lowercased()
         // "Last Friday!" → ["last", "friday"], so each reader can look words up without
         // caring about case or punctuation.
-        let words: [String] = text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        let words: [String] = digitDays(
+            in: text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+        )
         guard !words.contains("tomorrow"), !words.contains("next") else {
             return nil
         }
@@ -172,6 +174,35 @@ enum SpokenDate {
 
     // MARK: - Helpers
 
+    // Days said as words become digits, so the readers only handle one form. The model
+    // sometimes writes the day out even when the transcript has digits.
+    // ["november", "thirty"] → ["november", "30"], ["the", "twenty", "first"] → ["the", "21st"].
+    private static func digitDays(in words: [String]) -> [String] {
+        var result: [String] = []
+        var index: Int = 0
+        while index < words.count {
+            let word: String = words[index]
+            let next: String = index + 1 < words.count ? words[index + 1] : ""
+            if let tens: Int = dayTens[word], let unit: (Int, Bool) = dayUnits[next], unit.0 < 10 {
+                result.append("\(tens + unit.0)" + (unit.1 ? "th" : ""))
+                index += 2
+            } else if let tens: Int = dayTens[word] {
+                result.append("\(tens)")
+                index += 1
+            } else if let tensOrdinal: Int = dayTensOrdinals[word] {
+                result.append("\(tensOrdinal)th")
+                index += 1
+            } else if let unit: (Int, Bool) = dayUnits[word], unit.1 {
+                result.append("\(unit.0)th")
+                index += 1
+            } else {
+                result.append(word)
+                index += 1
+            }
+        }
+        return result
+    }
+
     // Today keeps the moment the user spoke; any other day starts at midnight.
     private static func day(
         daysAgo: Int,
@@ -215,6 +246,25 @@ enum SpokenDate {
     }
 
     private static let ordinalEndings: Set<String> = ["st", "nd", "rd", "th"]
+
+    private static let dayTens: [String: Int] = ["twenty": 20, "thirty": 30]
+
+    private static let dayTensOrdinals: [String: Int] = ["twentieth": 20, "thirtieth": 30]
+
+    // A day word and whether it's an ordinal ("first"). Cardinals stay words here so
+    // `number(from:)` still reads "three days ago"; they only become digits after
+    // "twenty" or "thirty".
+    private static let dayUnits: [String: (Int, Bool)] = [
+        "one": (1, false), "two": (2, false), "three": (3, false), "four": (4, false),
+        "five": (5, false), "six": (6, false), "seven": (7, false), "eight": (8, false),
+        "nine": (9, false),
+        "first": (1, true), "second": (2, true), "third": (3, true), "fourth": (4, true),
+        "fifth": (5, true), "sixth": (6, true), "seventh": (7, true), "eighth": (8, true),
+        "ninth": (9, true), "tenth": (10, true), "eleventh": (11, true), "twelfth": (12, true),
+        "thirteenth": (13, true), "fourteenth": (14, true), "fifteenth": (15, true),
+        "sixteenth": (16, true), "seventeenth": (17, true), "eighteenth": (18, true),
+        "nineteenth": (19, true),
+    ]
 
     private static let spokenNumbers: [String: Int] = [
         "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,

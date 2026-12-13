@@ -81,9 +81,25 @@ struct SpokenDateTests {
         #expect(date == day(expected))
     }
 
+    @Test(arguments: [
+        ("November thirty", (2026, 11, 30)),
+        ("November thirtieth", (2026, 11, 30)),
+        ("November twenty-one", (2026, 11, 21)),
+        ("the twenty-first of November", (2026, 11, 21)),
+        ("December fifth", (2026, 12, 5)),
+        ("the first", (2026, 12, 1)),
+    ])
+    func value_readsDaysSaidAsWords(phrase: String, expected: (Int, Int, Int)) {
+        // When
+        let date: Date? = makeSUT(phrase)
+
+        // Then
+        #expect(date == day(expected))
+    }
+
     // MARK: - Nothing to read
 
-    @Test(arguments: ["", "sometime", "tomorrow", "next Friday", "February 30"])
+    @Test(arguments: ["", "sometime", "tomorrow", "next Friday", "February 30", "February thirty"])
     func value_isNil_whenNoPastDayCanBeRead(phrase: String) {
         // When
         let date: Date? = makeSUT(phrase)
