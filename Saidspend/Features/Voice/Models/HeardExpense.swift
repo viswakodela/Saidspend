@@ -33,9 +33,28 @@ struct HeardExpense: Identifiable, Equatable {
     /// "November 31". The card then asks for a date, and Save waits for it.
     private(set) var date: Date?
 
+    /// False when a date was said but couldn't be read. It stays false after the user chooses
+    /// one, so the card doesn't say the chosen date came from the words.
+    let wasDateRead: Bool
+
     /// True when the card can save it: every needed field is filled in, the date included.
     var isComplete: Bool {
-        draft.isComplete && date != nil
+        draft.isComplete && !isDateMissing
+    }
+
+    /// True while What is empty, so the card shows an error for it.
+    var isTitleMissing: Bool {
+        draft.missingFields.contains(.title)
+    }
+
+    /// True while the amount is empty or zero, so the card shows an error for it.
+    var isAmountMissing: Bool {
+        draft.missingFields.contains(.amount)
+    }
+
+    /// True while a date that couldn't be read hasn't been chosen yet.
+    var isDateMissing: Bool {
+        date == nil
     }
 
     init(
@@ -47,12 +66,19 @@ struct HeardExpense: Identifiable, Equatable {
         self.id = id
         self.draft = draft
         self.datePhrase = datePhrase
+        self.wasDateRead = wasDateRead
         date = wasDateRead ? draft.date : nil
         let fractionDigits: Int = draft.currencyFractionDigits
         amountText = draft.amount.map { amount in
             amount.formatted(.number.grouping(.never).precision(.fractionLength(fractionDigits)))
         } ?? ""
         wasAmountHeard = draft.amount != nil
+    }
+
+    /// Sets the date the user chose on the card, even when it's the day the draft already had.
+    mutating func choose(date: Date) {
+        draft.date = date
+        self.date = date
     }
 }
 

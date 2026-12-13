@@ -167,6 +167,44 @@ struct HeardExpenseTests {
 
     @available(iOS 26, *)
     @Test
+    func chooseDate_fillsInTheDate_evenWhenItsTheDayTheDraftHad() {
+        // Given
+        var sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "November 31"))
+
+        // When
+        sut.choose(date: sut.draft.date)
+
+        // Then
+        #expect(sut.date == Self.now)
+        #expect(sut.isComplete)
+        #expect(!sut.wasDateRead)
+    }
+
+    @Test
+    func missingFields_areReported_untilTheyAreFilledIn() {
+        // Given
+        var sut: HeardExpense = HeardExpense(
+            draft: ExpenseDraft(currencyCode: "USD"),
+            wasDateRead: false
+        )
+        #expect(sut.isTitleMissing)
+        #expect(sut.isAmountMissing)
+        #expect(sut.isDateMissing)
+
+        // When
+        sut.draft.title = "Dinner"
+        sut.amountText = "18"
+        sut.choose(date: sut.draft.date)
+
+        // Then
+        #expect(!sut.isTitleMissing)
+        #expect(!sut.isAmountMissing)
+        #expect(!sut.isDateMissing)
+        #expect(sut.isComplete)
+    }
+
+    @available(iOS 26, *)
+    @Test
     func initSpokenExpense_marksItAsVoiceWithWhatWasSaid() {
         // When
         let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
