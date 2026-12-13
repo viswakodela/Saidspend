@@ -85,6 +85,27 @@ struct VoiceViewModelTests {
     }
 
     @Test
+    func canSave_isFalse_whenADateCouldntBeRead() async throws {
+        // When
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5, wasDateRead: false)])
+
+        // Then
+        #expect(!sut.canSave)
+    }
+
+    @Test
+    func canSave_isTrue_onceADateIsPicked() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5, wasDateRead: false)])
+
+        // When
+        sut.heardExpenses[0].draft.date = Date(timeIntervalSince1970: 0)
+
+        // Then
+        #expect(sut.canSave)
+    }
+
+    @Test
     func onUserDidTapSave_storesTheExpense() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
@@ -160,13 +181,17 @@ struct VoiceViewModelTests {
         )
     }
 
-    private func dinner(amount: Decimal?) -> HeardExpense {
+    private func dinner(
+        amount: Decimal?,
+        wasDateRead: Bool = true
+    ) -> HeardExpense {
         HeardExpense(
             draft: ExpenseDraft(
                 title: "Dinner",
                 amount: amount,
                 currencyCode: "USD"
-            )
+            ),
+            wasDateRead: wasDateRead
         )
     }
 }
