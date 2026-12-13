@@ -16,11 +16,15 @@ enum SpokenDate {
         calendar: Calendar
     ) -> Date? {
         let text: String = phrase.lowercased()
+        // "Last Friday!" → ["last", "friday"], so each reader can look words up without
+        // caring about case or punctuation.
         let words: [String] = text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
         guard !words.contains("tomorrow"), !words.contains("next") else {
             return nil
         }
         let today: Date = calendar.startOfDay(for: now)
+        // Each reader tries one way of saying "N days ago"; the first that matches wins.
+        // Weekdays come before "morning", so "Tuesday morning" is Tuesday, not today.
         let daysAgo: Int? = daysAgoFromRelativeWords(text: text, words: words)
             ?? daysAgoFromCountAndUnit(words: words)
             ?? daysAgoFromWeekday(words: words, today: today, calendar: calendar)
