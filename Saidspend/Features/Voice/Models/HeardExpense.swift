@@ -22,14 +22,20 @@ struct HeardExpense: Identifiable, Equatable {
     /// False when no amount was heard, so the card asks for one.
     let wasAmountHeard: Bool
 
+    /// False when a date was said but couldn't be read, such as "November 31". The card then
+    /// keeps today and asks the user to check it.
+    let wasDateRead: Bool
+
     init(
         id: UUID = UUID(),
         draft: ExpenseDraft,
-        datePhrase: String? = nil
+        datePhrase: String? = nil,
+        wasDateRead: Bool = true
     ) {
         self.id = id
         self.draft = draft
         self.datePhrase = datePhrase
+        self.wasDateRead = wasDateRead
         let fractionDigits: Int = draft.currencyFractionDigits
         amountText = draft.amount.map { amount in
             amount.formatted(.number.grouping(.never).precision(.fractionLength(fractionDigits)))
@@ -42,9 +48,10 @@ struct HeardExpense: Identifiable, Equatable {
 extension HeardExpense {
     /// The confirm card's expense for one the model heard. The amount and date are worked out
     /// from the words (a refund leaves the amount empty); until #34 does categories, every
-    /// expense goes to Other. `now` is when the user started speaking, which "yesterday" counts
-    /// back from. For example, what "dinner", amount "forty-two fifty", date "on Tuesday" and
-    /// place "Sakura Sushi" give title "Dinner", amount 42.50, that Tuesday, and place "Sakura Sushi".
+    /// expense goes to Other. `now` is when the user started speaking: "yesterday" counts back
+    /// from it, and it's the date when none was said or the one said can't be read.
+    /// For example, what "dinner", amount "forty-two fifty", date "on Tuesday" and place
+    /// "Sakura Sushi" give title "Dinner", amount 42.50, that Tuesday, and place "Sakura Sushi".
     init(
         spokenExpense: SpokenExpense,
         spokenText: String,
@@ -54,7 +61,8 @@ extension HeardExpense {
         let amount: Decimal? = SpokenAmount.isRefundOrIncome(in: spokenText)
             ? nil
             : SpokenAmount.value(in: spokenExpense.amount ?? "")
-        let datePhrase: String? = spokenExpense.date?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedDate: String = spokenExpense.date?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let datePhrase: String? = trimmedDate.isEmpty ? nil : trimmedDate
         let date: Date? = datePhrase.flatMap { phrase in
             SpokenDate.value(
                 in: phrase,
@@ -71,7 +79,8 @@ extension HeardExpense {
                 source: .voice,
                 spokenText: spokenText
             ),
-            datePhrase: date == nil ? nil : datePhrase
+            datePhrase: datePhrase,
+            wasDateRead: datePhrase == nil || date != nil
         )
     }
 
