@@ -47,7 +47,9 @@ final class SpeechListener {
             throw ListeningError.microphoneOff
         }
         let transcriber: SpeechTranscriber = try await makeTranscriber()
-        guard let analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+        // Output format: what the speech model reads, such as 16 kHz, 1 channel, 16-bit
+        // whole numbers. The converter turns each mic chunk into this.
+        guard let outputFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
             throw ListeningError.notReady
         }
 
@@ -62,14 +64,20 @@ final class SpeechListener {
 
         let engine: AVAudioEngine = AVAudioEngine()
         do {
-            let micFormat: AVAudioFormat = engine.inputNode.outputFormat(forBus: 0)
-            guard let converter = AudioChunkConverter(from: micFormat, to: analyzerFormat) else {
+            // Input format: what the mic records in, such as 48 kHz, 1 channel, 32-bit
+            // decimals. Apple calls it the input node's *output* format, because it's what
+            // comes out of the mic.
+            let inputFormat: AVAudioFormat = engine.inputNode.outputFormat(forBus: 0)
+            guard let converter = AudioChunkConverter(
+                inputFormat: inputFormat,
+                outputFormat: outputFormat
+            ) else {
                 throw ListeningError.notReady
             }
             engine.inputNode.installTap(
                 onBus: 0,
                 bufferSize: 4096,
-                format: micFormat,
+                format: inputFormat,
                 block: Self.sendChunks(through: converter, to: audioContinuation)
             )
             engine.prepare()
@@ -172,18 +180,26 @@ final class SpeechListener {
 @available(iOS 26, *)
 private nonisolated final class AudioChunkConverter: @unchecked Sendable {
     private let converter: AVAudioConverter
+    // What the mic records in, such as 48 kHz.
+    private let inputFormat: AVAudioFormat
+    // What the speech model reads, such as 16 kHz.
     private let outputFormat: AVAudioFormat
 
-    init?(from inputFormat: AVAudioFormat, to outputFormat: AVAudioFormat) {
+    init?(
+        inputFormat: AVAudioFormat,
+        outputFormat: AVAudioFormat
+    ) {
         guard let converter = AVAudioConverter(from: inputFormat, to: outputFormat) else {
             return nil
         }
         self.converter = converter
+        self.inputFormat = inputFormat
         self.outputFormat = outputFormat
     }
 
     func convert(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {
-        let ratio: Double = outputFormat.sampleRate / buffer.format.sampleRate
+        // For example, 48 kHz in and 16 kHz out gives 1/3: 4096 samples in, about 1366 out.
+        let ratio: Double = outputFormat.sampleRate / inputFormat.sampleRate
         let capacity: AVAudioFrameCount = AVAudioFrameCount((Double(buffer.frameLength) * ratio).rounded(.up))
         guard let output = AVAudioPCMBuffer(pcmFormat: outputFormat, frameCapacity: capacity) else {
             return nil
