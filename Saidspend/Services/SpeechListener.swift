@@ -73,9 +73,7 @@ final class SpeechListener {
         }
         voiceLog.debug("[voice] 4 outputFormat: \(outputFormat, privacy: .public)")
 
-        let session: AVAudioSession = AVAudioSession.sharedInstance()
-        try session.setCategory(.record, mode: .measurement)
-        try session.setActive(true, options: .notifyOthersOnDeactivation)
+        try await Self.turnOnAudioSession()
         voiceLog.debug("[voice] 5 audio session active")
 
         // The mic's chunks go in this stream, and the analyzer reads them from it.
@@ -119,11 +117,11 @@ final class SpeechListener {
                 }
             }
         } catch {
-            stop(engine, session: session, audioContinuation: audioContinuation)
+            await stop(engine, audioContinuation: audioContinuation)
             await analyzer.cancelAndFinishNow()
             throw error
         }
-        stop(engine, session: session, audioContinuation: audioContinuation)
+        await stop(engine, audioContinuation: audioContinuation)
     }
 
     // Picks the speech model for the phone's language and downloads it the first time.
@@ -182,13 +180,30 @@ final class SpeechListener {
 
     private func stop(
         _ engine: AVAudioEngine,
-        session: AVAudioSession,
         audioContinuation: AsyncStream<AnalyzerInput>.Continuation
-    ) {
+    ) async {
         engine.stop()
         engine.inputNode.removeTap(onBus: Self.micBus)
         audioContinuation.finish()
-        try? session.setActive(false, options: .notifyOthersOnDeactivation)
+        await Self.turnOffAudioSession()
+    }
+
+    // Turning the audio session on or off waits for iOS to set up the audio hardware, which
+    // can take a moment and would freeze the screen if done on the main thread.
+    // `@concurrent` runs these on a background thread instead. Apple's async
+    // `activate(options:)` would do the same, but it needs iOS 27 and voice runs on iOS 26.
+    @concurrent
+    private nonisolated static func turnOnAudioSession() async throws {
+        let session: AVAudioSession = AVAudioSession.sharedInstance()
+        // `.record`: the app needs the mic. `.measurement`: no extra processing on the
+        // sound, which suits speech recognition.
+        try session.setCategory(.record, mode: .measurement)
+        try session.setActive(true, options: .notifyOthersOnDeactivation)
+    }
+
+    @concurrent
+    private nonisolated static func turnOffAudioSession() async {
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     // The engine calls this block on its own audio thread, not the main thread, many times
