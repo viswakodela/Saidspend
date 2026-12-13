@@ -76,7 +76,12 @@ final class SpeechListener {
         try await Self.turnOnAudioSession()
         voiceLog.debug("[voice] 5 audio session active")
 
-        // The mic's chunks go in this stream, and the analyzer reads them from it.
+        // A pipe for the mic's chunks, with two ends:
+        // - `audioContinuation` is the end we write into: the tap calls `yield(_:)` with
+        //   each converted chunk.
+        // - `audioInput` is the end that's read. We don't read it ourselves: we hand it to
+        //   `analyzer.start(inputSequence:)`, and the analyzer runs its own
+        //   `for await chunk in audioInput` loop inside Apple's code.
         let (audioInput, audioContinuation) = AsyncStream.makeStream(of: AnalyzerInput.self)
         let analyzer: SpeechAnalyzer = SpeechAnalyzer(modules: [transcriber])
         try await analyzer.start(inputSequence: audioInput)
