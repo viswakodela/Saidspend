@@ -96,12 +96,31 @@ struct HeardExpenseConfirmView: View {
             )
             .padding(.top, 16)
             if let datePhrase = heardExpense.wrappedValue.datePhrase {
-                Text(.voiceConfirmDateFrom(datePhrase))
-                    .textStyle(.footnote(color: .secondaryLabel))
-                    .padding(.top, 6)
-                    .padding(.horizontal, 16)
+                dateNote(
+                    datePhrase: datePhrase,
+                    wasDateRead: heardExpense.wrappedValue.wasDateRead
+                )
             }
         }
+    }
+
+    // Says where the date came from, or, when the words couldn't be read, that today is only
+    // a placeholder to check.
+    private func dateNote(
+        datePhrase: String,
+        wasDateRead: Bool
+    ) -> some View {
+        Group {
+            if wasDateRead {
+                Text(.voiceConfirmDateFrom(datePhrase))
+                    .textStyle(.footnote(color: .secondaryLabel))
+            } else {
+                Text(.voiceConfirmDateNotRead(datePhrase))
+                    .textStyle(.footnote())
+            }
+        }
+        .padding(.top, 6)
+        .padding(.horizontal, 16)
     }
 
     // When no amount was heard, the field is labelled as needed and asks for one.
@@ -172,6 +191,17 @@ extension HeardExpense {
         ),
         datePhrase: "on Tuesday"
     )
+
+    static let previewFurnaceWithUnreadDate: HeardExpense = HeardExpense(
+        draft: ExpenseDraft(
+            title: "Furnace",
+            amount: 100,
+            place: "Home Depot",
+            source: .voice
+        ),
+        datePhrase: "November 31",
+        wasDateRead: false
+    )
 }
 #endif
 
@@ -207,6 +237,21 @@ extension HeardExpense {
                 inProgressText: ""
             ),
             heardExpenses: [.previewDinnerWithoutAmount]
+        ) { viewModel in
+            HeardExpenseConfirmView(viewModel: viewModel)
+        }
+    }
+}
+
+#Preview("Date not read") {
+    PreviewStoreView {
+        VoiceViewModelPreviewView(
+            step: .confirm,
+            transcript: Transcript(
+                settledText: "Hundred dollars on November 31 for furnace at Home Depot",
+                inProgressText: ""
+            ),
+            heardExpenses: [.previewFurnaceWithUnreadDate]
         ) { viewModel in
             HeardExpenseConfirmView(viewModel: viewModel)
         }
