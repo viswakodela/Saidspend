@@ -844,6 +844,30 @@
         }
       }
     },
+    "voice.confirm.chooseDate": {
+      "comment": "Button in the Date row on the voice confirm card that opens a calendar to choose the date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        }
+      }
+    },
+    "voice.confirm.chooseDateDone": {
+      "comment": "Button under the calendar on the voice confirm card that sets the chosen date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
     "voice.confirm.dateFrom": {
       "comment": "Under the fields on the voice confirm card. The date as it was said, such as on Tuesday",
       "extractionState": "manual",
@@ -856,14 +880,26 @@
         }
       }
     },
-    "voice.confirm.dateNotRead": {
-      "comment": "Under the fields on the voice confirm card when the spoken date couldn't be read, such as November 31. The date shown is today",
+    "voice.confirm.dateNeeded": {
+      "comment": "Label of the Date row on the voice confirm card when the date has to be chosen",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "We couldn’t read “%@”. Check the date."
+            "value": "Date (needed)"
+          }
+        }
+      }
+    },
+    "voice.confirm.dateNotRead": {
+      "comment": "Under the fields on the voice confirm card when the spoken date couldn't be read, such as November 31. The date is left empty",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t read “%@” as a date. Choose one to save."
           }
         }
       }
@@ -924,6 +960,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Say it again"
+          }
+        }
+      }
+    },
+    "voice.confirm.titleMissingHint": {
+      "comment": "Error under the fields on the voice confirm card when nothing was heard for What",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We didn’t hear what it was for. Type it in to save."
           }
         }
       }
