@@ -40,16 +40,20 @@ struct HeardExpense: Identifiable, Equatable {
 
 @available(iOS 26, *)
 extension HeardExpense {
-    /// The confirm card's expense for one the model heard. Until #34 works out amounts,
-    /// dates and categories, it only uses the words that need no working out: the amount
-    /// stays empty and the date is today. For example, what "dinner" and place
-    /// "Sakura Sushi" give title "Dinner" and place "Sakura Sushi".
+    /// The confirm card's expense for one the model heard. The amount is worked out from
+    /// the words (and left empty for a refund); until #34 does dates and categories, the date
+    /// is today. For example, what "dinner", amount "forty-two fifty" and place "Sakura Sushi"
+    /// give title "Dinner", amount 42.50 and place "Sakura Sushi".
     init(
         spokenExpense: SpokenExpense,
         spokenText: String
     ) {
+        let amount: Decimal? = SpokenAmount.isRefundOrIncome(in: spokenText)
+            ? nil
+            : SpokenAmount.value(in: spokenExpense.amount ?? "")
         self.init(draft: ExpenseDraft(
             title: Self.capitalizingFirstLetter(of: spokenExpense.what),
+            amount: amount,
             place: spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
             source: .voice,
             spokenText: spokenText
