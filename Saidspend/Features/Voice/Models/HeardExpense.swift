@@ -5,7 +5,14 @@ import SaidspendRepository
 struct HeardExpense: Identifiable, Equatable {
     let id: UUID
 
-    var draft: ExpenseDraft
+    /// Picking a date on the card also fills in `date`.
+    var draft: ExpenseDraft {
+        didSet {
+            if draft.date != oldValue.date {
+                date = draft.date
+            }
+        }
+    }
 
     /// What the amount field shows, typed with the locale's decimal separator.
     /// Changing it updates the draft's amount.
@@ -22,9 +29,14 @@ struct HeardExpense: Identifiable, Equatable {
     /// False when no amount was heard, so the card asks for one.
     let wasAmountHeard: Bool
 
-    /// False when a date was said but couldn't be read, such as "November 31". The card then
-    /// keeps today and asks the user to check it.
-    let wasDateRead: Bool
+    /// The expense's date, or nil when one was said but couldn't be read, such as
+    /// "November 31". The card then asks for a date, and Save waits for it.
+    private(set) var date: Date?
+
+    /// True when the card can save it: every needed field is filled in, the date included.
+    var isComplete: Bool {
+        draft.isComplete && date != nil
+    }
 
     init(
         id: UUID = UUID(),
@@ -35,7 +47,7 @@ struct HeardExpense: Identifiable, Equatable {
         self.id = id
         self.draft = draft
         self.datePhrase = datePhrase
-        self.wasDateRead = wasDateRead
+        date = wasDateRead ? draft.date : nil
         let fractionDigits: Int = draft.currencyFractionDigits
         amountText = draft.amount.map { amount in
             amount.formatted(.number.grouping(.never).precision(.fractionLength(fractionDigits)))
@@ -49,7 +61,7 @@ extension HeardExpense {
     /// The confirm card's expense for one the model heard. The amount and date are worked out
     /// from the words (a refund leaves the amount empty); until #34 does categories, every
     /// expense goes to Other. `now` is when the user started speaking: "yesterday" counts back
-    /// from it, and it's the date when none was said or the one said can't be read.
+    /// from it, and it's the date when none was said. A date that can't be read leaves `date` nil.
     /// For example, what "dinner", amount "forty-two fifty", date "on Tuesday" and place
     /// "Sakura Sushi" give title "Dinner", amount 42.50, that Tuesday, and place "Sakura Sushi".
     init(
