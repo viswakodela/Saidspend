@@ -122,9 +122,9 @@ struct HeardExpenseTests {
         let yesterday: Date? = Calendar.current.date(
             from: DateComponents(year: 2026, month: 12, day: 12)
         )
+        #expect(sut.date == yesterday)
         #expect(sut.draft.date == yesterday)
         #expect(sut.datePhrase == "yesterday")
-        #expect(sut.wasDateRead)
     }
 
     @available(iOS 26, *)
@@ -134,21 +134,35 @@ struct HeardExpenseTests {
         let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
 
         // Then
-        #expect(sut.draft.date == Self.now)
+        #expect(sut.date == Self.now)
         #expect(sut.datePhrase == nil)
-        #expect(sut.wasDateRead)
     }
 
     @available(iOS 26, *)
     @Test
-    func initSpokenExpense_keepsTheWordsToCheck_whenTheDateCantBeRead() {
+    func initSpokenExpense_leavesTheDateEmpty_whenItCantBeRead() {
         // When
         let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "November 31"))
 
         // Then
-        #expect(sut.draft.date == Self.now)
+        #expect(sut.date == nil)
         #expect(sut.datePhrase == "November 31")
-        #expect(!sut.wasDateRead)
+        #expect(!sut.isComplete)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func pickingADate_fillsInTheDateThatCouldntBeRead() {
+        // Given
+        var sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "November 31"))
+        let november30: Date = Self.now.addingTimeInterval(-13 * 24 * 60 * 60)
+
+        // When
+        sut.draft.date = november30
+
+        // Then
+        #expect(sut.date == november30)
+        #expect(sut.isComplete)
     }
 
     @available(iOS 26, *)
