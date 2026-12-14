@@ -11,6 +11,11 @@
   },
   "testTargets" : [
     {
+      "skippedTags" : {
+        "tags" : [
+          ".realModel"
+        ]
+      },
       "target" : {
         "containerPath" : "container:Saidspend.xcodeproj",
         "identifier" : "BD4E92D730BCABB000A2B86E",

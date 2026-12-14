@@ -70,6 +70,12 @@ struct HomeViewModelTests {
 
 - Store write methods are tested against an in-memory store, including the change they send (see [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md)).
 
+## Voice sentences (real model)
+
+`VoiceSentenceTests` says real sentences to the on-device model and checks what the confirm card would show. The model doesn't always answer the same way, so the suite has the `realModel` tag and the Saidspend test plan excludes that tag: ⌘U and CI never run it. It also skips itself without Apple Intelligence.
+
+Run it after changing the model's instructions or `@Guide`s, on a device or Mac with Apple Intelligence: run the suite from the Test navigator. A failure names the sentence. Add a sentence for every voice bug found on a device.
+
 ## Code style in tests
 
 The code style in [AGENTS.md › Code rules](../AGENTS.md#code-rules) applies to tests too: explicit types on every variable, no force unwraps (use `try #require(...)`), and 3+ parameters one per line.

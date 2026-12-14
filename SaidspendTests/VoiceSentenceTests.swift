@@ -1,0 +1,139 @@
+import Foundation
+import FoundationModels
+import SaidspendRepository
+import Testing
+@testable import Saidspend
+
+/// Says real sentences to the real on-device model and checks what the confirm card would
+/// show. It catches the model making things up, such as "$42.50" or "Money" when nobody
+/// said them, which the other tests can't, as they use made-up model answers.
+///
+/// Not part of ⌘U: the model doesn't always answer the same way, so the `realModel` tag is
+/// excluded in the Saidspend test plan. It only runs with Apple Intelligence on. Run it from
+/// the Test navigator after changing the model's instructions or guides (docs/TESTING.md). Each sentence is a separate test, so a
+/// failure names the sentence.
+@Suite(
+    "Voice sentences",
+    .serialized,
+    .tags(.voice, .realModel),
+    .enabled(if: isModelAvailable(), "Needs Apple Intelligence on this device or simulator")
+)
+struct VoiceSentenceTests {
+    @available(iOS 26, *)
+    @Test(arguments: voiceSentences)
+    func confirmCard_showsWhatWasSaid(sentence: VoiceSentence) async throws {
+        // Given
+        let sut: ExpenseParser = ExpenseParser()
+
+        // When
+        let spokenExpenses: [SpokenExpense] = try await sut.parse(sentence.text)
+
+        // Then
+        let spokenExpense: SpokenExpense = try #require(spokenExpenses.first)
+        let heardExpense: HeardExpense = HeardExpense(
+            spokenExpense: spokenExpense,
+            spokenText: sentence.text,
+            now: Self.now
+        )
+        #expect(heardExpense.draft.amount == sentence.amount)
+        #expect(heardExpense.draft.title.lowercased() == sentence.what.lowercased())
+        #expect(heardExpense.draft.place.lowercased() == sentence.place.lowercased())
+        #expect(heardExpense.date.map(Self.day) == sentence.day)
+    }
+
+    // MARK: - Helpers
+
+    private static let now: Date = Calendar.current.date(
+        from: DateComponents(year: 2026, month: 12, day: 13, hour: 15, minute: 30)
+    ) ?? .now
+
+    private static func day(_ date: Date) -> Day {
+        let parts: DateComponents = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        return Day(
+            year: parts.year ?? 0,
+            month: parts.month ?? 0,
+            day: parts.day ?? 0
+        )
+    }
+}
+
+// MARK: - Sentences
+
+nonisolated func isModelAvailable() -> Bool {
+    guard #available(iOS 26, *) else {
+        return false
+    }
+    return SystemLanguageModel.default.isAvailable
+}
+
+nonisolated struct VoiceSentence: CustomTestStringConvertible, Sendable {
+    let text: String
+    let amount: Decimal?
+    let what: String
+    let place: String
+    /// (year, month, day), or nil when the date can't be read.
+    let day: Day?
+
+    var testDescription: String {
+        text
+    }
+}
+
+nonisolated struct Day: Equatable, Sendable {
+    let year: Int
+    let month: Int
+    let day: Int
+}
+
+// Said on Sunday 13 December 2026, so "Tuesday" is 8 December.
+nonisolated let voiceSentences: [VoiceSentence] = [
+    VoiceSentence(
+        text: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday",
+        amount: 42.5,
+        what: "Dinner",
+        place: "Sakura Sushi",
+        day: Day(year: 2026, month: 12, day: 8)
+    ),
+    VoiceSentence(
+        text: "Dinner at Sakura Sushi on Tuesday",
+        amount: nil,
+        what: "Dinner",
+        place: "Sakura Sushi",
+        day: Day(year: 2026, month: 12, day: 8)
+    ),
+    VoiceSentence(
+        text: "200 dollars on November 30 at Home Depot",
+        amount: 200,
+        what: "Home Depot",
+        place: "Home Depot",
+        day: Day(year: 2026, month: 11, day: 30)
+    ),
+    VoiceSentence(
+        text: "November 30 at airport for the taxi around $300.",
+        amount: 300,
+        what: "Taxi",
+        place: "airport",
+        day: Day(year: 2026, month: 11, day: 30)
+    ),
+    VoiceSentence(
+        text: "Hundred dollars on November 31 for furnace at Home Depot",
+        amount: 100,
+        what: "Furnace",
+        place: "Home Depot",
+        day: nil
+    ),
+    VoiceSentence(
+        text: "Coffee yesterday",
+        amount: nil,
+        what: "Coffee",
+        place: "",
+        day: Day(year: 2026, month: 12, day: 12)
+    ),
+    VoiceSentence(
+        text: "Twenty bucks for lunch",
+        amount: 20,
+        what: "Lunch",
+        place: "",
+        day: Day(year: 2026, month: 12, day: 13)
+    ),
+]
