@@ -47,7 +47,10 @@ struct VoiceSentenceTests {
         let category: ExpenseCategory? = categories.first { category in
             category.id == heardExpense.draft.categoryID
         }
-        #expect(category?.name == sentence.category, "The model chose \(String(describing: spokenExpense.category))")
+        #expect(
+            category.map { sentence.categories.contains($0.name) } == true,
+            "The model chose \(String(describing: spokenExpense.category))"
+        )
     }
 
     // MARK: - Helpers
@@ -80,8 +83,9 @@ nonisolated struct VoiceSentence: CustomTestStringConvertible, Sendable {
     let amount: Decimal?
     let what: String
     let place: String
-    /// The category's name, such as "Food & Dining".
-    let category: String
+    /// The names of the categories that fit, such as ["Food & Dining"]. More than one when
+    /// either is fair: a furnace from Home Depot is Shopping or Bills & Utilities.
+    let categories: Set<String>
     /// (year, month, day), or nil when the date can't be read.
     let day: Day?
 
@@ -103,7 +107,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 42.5,
         what: "Dinner",
         place: "Sakura Sushi",
-        category: "Food & Dining",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 8)
     ),
     VoiceSentence(
@@ -111,7 +115,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: nil,
         what: "Dinner",
         place: "Sakura Sushi",
-        category: "Food & Dining",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 8)
     ),
     VoiceSentence(
@@ -119,7 +123,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 200,
         what: "Home Depot",
         place: "Home Depot",
-        category: "Shopping",
+        categories: ["Shopping"],
         day: Day(year: 2026, month: 11, day: 30)
     ),
     VoiceSentence(
@@ -127,7 +131,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 300,
         what: "Taxi",
         place: "airport",
-        category: "Transport",
+        categories: ["Transport"],
         day: Day(year: 2026, month: 11, day: 30)
     ),
     VoiceSentence(
@@ -135,7 +139,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 100,
         what: "Furnace",
         place: "Home Depot",
-        category: "Bills & Utilities",
+        categories: ["Shopping", "Bills & Utilities"],
         day: nil
     ),
     VoiceSentence(
@@ -143,7 +147,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: nil,
         what: "Coffee",
         place: "",
-        category: "Food & Dining",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 12)
     ),
     VoiceSentence(
@@ -151,7 +155,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 20,
         what: "Lunch",
         place: "",
-        category: "Food & Dining",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 13)
     ),
     VoiceSentence(
@@ -159,7 +163,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 45,
         what: "Groceries",
         place: "Trader Joe's",
-        category: "Groceries",
+        categories: ["Groceries"],
         day: Day(year: 2026, month: 12, day: 12)
     ),
 ]
