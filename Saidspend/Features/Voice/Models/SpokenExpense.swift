@@ -11,8 +11,8 @@ import FoundationModels
 @available(iOS 26, *)
 @Generable
 struct SpokenExpense: Equatable {
-    @Guide(description: "What the money was spent on, in a few words, such as \"dinner\" or \"taxi to the airport\".")
-    let what: String
+    @Guide(description: "What the money was spent on, in the speaker's own words, such as \"dinner\" or \"taxi to the airport\". Empty if they didn't say what it was for.")
+    let what: String?
 
     @Guide(description: "The amount exactly as said, such as \"forty-two fifty\", \"$12\" or \"twenty bucks\". Empty if no amount was said.")
     let amount: String?

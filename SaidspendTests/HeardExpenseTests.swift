@@ -103,12 +103,233 @@ struct HeardExpenseTests {
         // When
         let sut: HeardExpense = HeardExpense(
             spokenExpense: dinner(place: nil),
-            spokenText: "Got a refund of forty-two fifty for dinner at home"
+            spokenText: "Got a refund of forty-two fifty for dinner at home",
+            now: Self.now
         )
 
         // Then
         #expect(sut.draft.amount == nil)
         #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_worksOutTheDate_andKeepsTheWordsForTheCard() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "yesterday"))
+
+        // Then
+        let yesterday: Date? = Calendar.current.date(
+            from: DateComponents(year: 2026, month: 12, day: 12)
+        )
+        #expect(sut.date == yesterday)
+        #expect(sut.draft.date == yesterday)
+        #expect(sut.datePhrase == "yesterday")
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_datesItWhenSpoken_whenNoDateWasSaid() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil))
+
+        // Then
+        #expect(sut.date == Self.now)
+        #expect(sut.datePhrase == nil)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesTheDateEmpty_whenItCantBeRead() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "November 31"))
+
+        // Then
+        #expect(sut.date == nil)
+        #expect(sut.datePhrase == "November 31")
+        #expect(!sut.isComplete)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func pickingADate_fillsInTheDateThatCouldntBeRead() {
+        // Given
+        var sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "November 31"))
+        let november30: Date = Self.now.addingTimeInterval(-13 * 24 * 60 * 60)
+
+        // When
+        sut.draft.date = november30
+
+        // Then
+        #expect(sut.date == november30)
+        #expect(sut.isComplete)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func chooseDate_fillsInTheDate_evenWhenItsTheDayTheDraftHad() {
+        // Given
+        var sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, date: "November 31"))
+
+        // When
+        sut.choose(date: sut.draft.date)
+
+        // Then
+        #expect(sut.date == Self.now)
+        #expect(sut.isComplete)
+        #expect(!sut.wasDateRead)
+    }
+
+    @Test
+    func missingFields_areReported_untilTheyAreFilledIn() {
+        // Given
+        var sut: HeardExpense = HeardExpense(
+            draft: ExpenseDraft(currencyCode: "USD"),
+            wasDateRead: false
+        )
+        #expect(sut.isTitleMissing)
+        #expect(sut.isAmountMissing)
+        #expect(sut.isDateMissing)
+
+        // When
+        sut.draft.title = "Dinner"
+        sut.amountText = "18"
+        sut.choose(date: sut.draft.date)
+
+        // Then
+        #expect(!sut.isTitleMissing)
+        #expect(!sut.isAmountMissing)
+        #expect(!sut.isDateMissing)
+        #expect(sut.isComplete)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesTheAmountEmpty_whenTheModelMadeOneUp() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: dinner(place: nil, amount: "forty-two fifty", date: "November 30"),
+            spokenText: "Dinner at home on November 30",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == nil)
+        #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesTheAmountEmpty_whenItsTheDayOfTheDate() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: dinner(place: nil, amount: "30", date: "November 30"),
+            spokenText: "Dinner at home on November 30",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == nil)
+        #expect(!sut.wasAmountHeard)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_keepsAnAmountThatWasSaid_inAnyCase() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: dinner(place: nil, amount: "forty-two fifty", date: "November 30"),
+            spokenText: "Forty-two fifty for dinner at home on November 30",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == 42.5)
+    }
+
+    @available(iOS 26, *)
+    @Test(arguments: [
+        ("three hundred dollars", "Taxi around $300."),
+        ("$300", "Taxi around three hundred dollars"),
+    ])
+    func initSpokenExpense_keepsAnAmountThatWasSaidAnotherWay(amount: String, spokenText: String) {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: "taxi",
+                amount: amount,
+                date: nil,
+                category: nil,
+                place: nil
+            ),
+            spokenText: spokenText,
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.amount == 300)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_usesThePlaceForWhat_whenTheModelMadeWhatUp() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: "Money",
+                amount: "200 dollars",
+                date: nil,
+                category: nil,
+                place: "Home Depot"
+            ),
+            spokenText: "200 dollars at Home Depot",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title == "Home Depot")
+        #expect(sut.draft.place == "Home Depot")
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_leavesWhatEmpty_whenNeitherWhatNorAPlaceWasSaid() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: nil,
+                amount: "200 dollars",
+                date: nil,
+                category: nil,
+                place: nil
+            ),
+            spokenText: "200 dollars",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title.isEmpty)
+        #expect(sut.isTitleMissing)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_keepsWhat_whenItsWordsWereSaid_inAnyCaseOrPunctuation() {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: "taxi to the airport",
+                amount: nil,
+                date: nil,
+                category: nil,
+                place: nil
+            ),
+            spokenText: "Taxi to the airport, forty dollars",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title == "Taxi to the airport")
     }
 
     @available(iOS 26, *)
@@ -126,23 +347,30 @@ struct HeardExpenseTests {
 
     private static let spokenText: String = "Spent forty-two fifty on dinner at home"
 
+    // Sunday 13 December 2026, in the user's time zone.
+    private static let now: Date = Calendar.current.date(
+        from: DateComponents(year: 2026, month: 12, day: 13, hour: 15, minute: 30)
+    ) ?? .now
+
     @available(iOS 26, *)
     private func makeSUT(spokenExpense: SpokenExpense) -> HeardExpense {
         HeardExpense(
             spokenExpense: spokenExpense,
-            spokenText: Self.spokenText
+            spokenText: Self.spokenText,
+            now: Self.now
         )
     }
 
     @available(iOS 26, *)
     private func dinner(
         place: String?,
-        amount: String? = "forty-two fifty"
+        amount: String? = "forty-two fifty",
+        date: String? = nil
     ) -> SpokenExpense {
         SpokenExpense(
             what: " dinner at home",
             amount: amount,
-            date: nil,
+            date: date,
             category: "dinner",
             place: place
         )

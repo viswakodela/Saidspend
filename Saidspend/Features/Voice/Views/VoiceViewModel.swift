@@ -12,10 +12,17 @@ final class VoiceViewModel {
     /// The expenses on the Confirm step. Always a list; one expense is a list of one (docs/VOICE.md).
     var heardExpenses: [HeardExpense]
 
+    /// The expense whose date the user is choosing, while the calendar is open.
+    var heardExpenseChoosingDate: HeardExpense?
+
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
     private let repositories: Repositories
+
+    // "Today" for "yesterday" and "on Tuesday": when the user started speaking, so a sentence
+    // begun at 11:59 PM keeps that day (docs/VOICE.md).
+    private var startedListeningAt: Date = .now
 
     init(
         repositories: Repositories,
@@ -32,7 +39,7 @@ final class VoiceViewModel {
     }
 
     var canSave: Bool {
-        !heardExpenses.isEmpty && heardExpenses.allSatisfy(\.draft.isComplete) && !isSaving
+        !heardExpenses.isEmpty && heardExpenses.allSatisfy(\.isComplete) && !isSaving
     }
 
     // Loads the category list, and puts any expense without a category on Other.
@@ -71,6 +78,22 @@ final class VoiceViewModel {
         listenAgain()
     }
 
+    func onUserDidTapChooseDate(for id: HeardExpense.ID) {
+        heardExpenseChoosingDate = heardExpenses.first { heardExpense in
+            heardExpense.id == id
+        }
+    }
+
+    func onUserDidChooseDate(
+        _ date: Date,
+        for id: HeardExpense.ID
+    ) {
+        if let index = heardExpenses.firstIndex(where: { $0.id == id }) {
+            heardExpenses[index].choose(date: date)
+        }
+        heardExpenseChoosingDate = nil
+    }
+
     // Returns true once every expense is stored, so the view can close the sheet.
     func onUserDidTapSave() async -> Bool {
         guard canSave else {
@@ -97,6 +120,7 @@ final class VoiceViewModel {
         guard #available(iOS 26, *) else {
             return
         }
+        startedListeningAt = .now
         let listener: SpeechListener = SpeechListener()
         do {
             // Runs once for each new transcript as it's heard, and waits in between. It ends
@@ -136,7 +160,8 @@ final class VoiceViewModel {
             heardExpenses = spokenExpenses.map { spokenExpense in
                 HeardExpense(
                     spokenExpense: spokenExpense,
-                    spokenText: spokenText
+                    spokenText: spokenText,
+                    now: startedListeningAt
                 )
             }
         } catch {

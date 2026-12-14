@@ -6,7 +6,6 @@ struct HeardExpenseConfirmView: View {
     @Bindable var viewModel: VoiceViewModel
 
     @Environment(\.dismiss) private var dismiss
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             youSaidCard
@@ -92,14 +91,45 @@ struct HeardExpenseConfirmView: View {
                 .padding(.top, 14)
             ExpenseFieldsCardView(
                 draft: heardExpense.draft,
-                categories: viewModel.categories
+                categories: viewModel.categories,
+                onUserDidTapChooseDate: chooseDateAction(for: heardExpense.wrappedValue)
             )
             .padding(.top, 16)
-            if let datePhrase = heardExpense.wrappedValue.datePhrase {
-                Text(.voiceConfirmDateFrom(datePhrase))
-                    .textStyle(.footnote(color: .secondaryLabel))
-                    .padding(.top, 6)
-                    .padding(.horizontal, 16)
+            fieldNotes(for: heardExpense.wrappedValue)
+                .padding(.top, 6)
+                .padding(.horizontal, 16)
+        }
+        .bottomSheet(item: $viewModel.heardExpenseChoosingDate, height: .content) { choosing in
+            DateChooserView(date: choosing.draft.date) { date in
+                viewModel.onUserDidChooseDate(date, for: choosing.id)
+            }
+        }
+    }
+
+    // The Date row asks for a date only while it's missing.
+    private func chooseDateAction(for heardExpense: HeardExpense) -> (() -> Void)? {
+        guard heardExpense.isDateMissing else {
+            return nil
+        }
+        return {
+            viewModel.onUserDidTapChooseDate(for: heardExpense.id)
+        }
+    }
+
+    // A red line for each field still needed under the fields, or where the date came from.
+    // Each line goes once its field is filled in.
+    private func fieldNotes(for heardExpense: HeardExpense) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if heardExpense.isTitleMissing {
+                FieldError(String(localized: .voiceConfirmTitleMissingHint))
+            }
+            if let datePhrase = heardExpense.datePhrase {
+                if heardExpense.isDateMissing {
+                    FieldError(String(localized: .voiceConfirmDateNotRead(datePhrase)))
+                } else if heardExpense.wasDateRead {
+                    Text(.voiceConfirmDateFrom(datePhrase))
+                        .textStyle(.footnote(color: .secondaryLabel))
+                }
             }
         }
     }
@@ -122,9 +152,9 @@ struct HeardExpenseConfirmView: View {
                 formatter: AmountInputFormatter(fractionDigits: draft.currencyFractionDigits),
                 text: heardExpense.amountText
             )
-            if !wasAmountHeard {
-                Text(.voiceConfirmAmountMissingHint)
-                    .textStyle(.footnote())
+            if heardExpense.wrappedValue.isAmountMissing {
+                FieldError(String(localized: .voiceConfirmAmountMissingHint))
+                    .padding(.horizontal, 12)
             }
         }
         .padding(.horizontal, 4)
@@ -172,6 +202,17 @@ extension HeardExpense {
         ),
         datePhrase: "on Tuesday"
     )
+
+    static let previewFurnaceWithUnreadDate: HeardExpense = HeardExpense(
+        draft: ExpenseDraft(
+            title: "Furnace",
+            amount: 100,
+            place: "Home Depot",
+            source: .voice
+        ),
+        datePhrase: "November 31",
+        wasDateRead: false
+    )
 }
 #endif
 
@@ -207,6 +248,21 @@ extension HeardExpense {
                 inProgressText: ""
             ),
             heardExpenses: [.previewDinnerWithoutAmount]
+        ) { viewModel in
+            HeardExpenseConfirmView(viewModel: viewModel)
+        }
+    }
+}
+
+#Preview("Date not read") {
+    PreviewStoreView {
+        VoiceViewModelPreviewView(
+            step: .confirm,
+            transcript: Transcript(
+                settledText: "Hundred dollars on November 31 for furnace at Home Depot",
+                inProgressText: ""
+            ),
+            heardExpenses: [.previewFurnaceWithUnreadDate]
         ) { viewModel in
             HeardExpenseConfirmView(viewModel: viewModel)
         }

@@ -6,6 +6,10 @@ struct ExpenseFieldsCardView: View {
     @Binding var draft: ExpenseDraft
     let categories: [ExpenseCategory]
 
+    /// Set when the date has to be chosen, such as a spoken one that couldn't be read. The Date
+    /// row then shows a Choose button that calls it, in place of the date picker.
+    var onUserDidTapChooseDate: (() -> Void)? = nil
+
     var body: some View {
         VStack(spacing: 0) {
             row(divider: true) {
@@ -40,12 +44,16 @@ struct ExpenseFieldsCardView: View {
                 .tint(.secondaryLabel)
             }
             row(divider: true) {
-                DatePicker(
-                    String(localized: .manualEntryDate),
-                    selection: $draft.date,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.compact)
+                if let onUserDidTapChooseDate {
+                    chooseDateRow(action: onUserDidTapChooseDate)
+                } else {
+                    DatePicker(
+                        String(localized: .manualEntryDate),
+                        selection: $draft.date,
+                        displayedComponents: .date
+                    )
+                    .datePickerStyle(.compact)
+                }
             }
             row(divider: false) {
                 InputField(
@@ -62,6 +70,24 @@ struct ExpenseFieldsCardView: View {
     }
 
     // MARK: - Pieces
+
+    @ViewBuilder
+    private func chooseDateRow(action: @escaping () -> Void) -> some View {
+        Text(.voiceConfirmDateNeeded)
+        Spacer()
+        Button(action: action) {
+            Text(.voiceConfirmChooseDate)
+                .textStyle(.body(color: .secondaryLabel))
+                .padding(.horizontal, 11)
+                .padding(.vertical, 6)
+                .background(.tertiarySystemFill, in: .rect(cornerRadius: 8))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(.tintColor, lineWidth: 2)
+                }
+        }
+        .buttonStyle(.plain)
+    }
 
     private func row<Content: View>(
         divider: Bool,
