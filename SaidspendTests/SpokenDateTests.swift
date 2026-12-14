@@ -99,7 +99,7 @@ struct SpokenDateTests {
 
     // MARK: - Nothing to read
 
-    @Test(arguments: ["", "sometime", "tomorrow", "next Friday", "February 30", "February thirty"])
+    @Test(arguments: ["", "sometime", "tomorrow", "next Friday", "February 30", "February thirty", "November 31st", "November thirty first"])
     func value_isNil_whenNoPastDayCanBeRead(phrase: String) {
         // When
         let date: Date? = makeSUT(phrase)

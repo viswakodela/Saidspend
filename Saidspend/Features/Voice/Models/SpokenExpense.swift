@@ -4,14 +4,14 @@ import FoundationModels
 ///
 /// The model copies the phrases; it doesn't work out values (docs/VOICE.md). For example,
 /// "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday" gives what "dinner",
-/// amount "forty-two fifty", date "on Tuesday", category "dinner", place "Sakura Sushi".
+/// amount "forty-two fifty", date "on Tuesday", category "Food & Dining" (from the list given), place "Sakura Sushi".
 ///
 /// `@Generable` lets the model fill in exactly these fields, and each `@Guide` tells it
 /// what goes in one.
 @available(iOS 26, *)
 @Generable
 struct SpokenExpense: Equatable {
-    @Guide(description: "The item or service paid for, in the speaker's own words, such as \"dinner\", \"lunch\", \"furnace\" or \"taxi\". Not the shop or place. Leave it empty only when no item or service was named at all.")
+    @Guide(description: "The item or service paid for, in the speaker's own words, such as \"dinner\", \"lunch\", \"groceries\", \"furnace\" or \"taxi\". Fill it in even when the same word also names the category. Not the shop or place. Leave it empty only when no item or service was named at all.")
     let what: String?
 
     @Guide(description: "The amount exactly as said, such as \"forty-two fifty\", \"$12\" or \"twenty bucks\". Empty if no amount was said.")
@@ -20,7 +20,7 @@ struct SpokenExpense: Equatable {
     @Guide(description: "When it was spent, exactly as said, such as \"on Tuesday\" or \"yesterday\". Empty if no day was said.")
     let date: String?
 
-    @Guide(description: "The kind of spending in one or two words, such as \"groceries\" or \"dinner\". Empty if unclear.")
+    @Guide(description: "The category from the list given with the sentence that fits best, copied exactly, judged from what was bought or else the place, such as \"Food & Dining\" for dinner or \"Shopping\" for Home Depot. When an item or place was said, pick the closest category. Never \"Other\": if nothing on the list is close, give the kind of spending as said.")
     let category: String?
 
     @Guide(description: "The shop, restaurant or place, exactly as said, such as \"Sakura Sushi\". Empty if no place was said.")

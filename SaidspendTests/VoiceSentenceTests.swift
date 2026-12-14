@@ -24,21 +24,33 @@ struct VoiceSentenceTests {
     func confirmCard_showsWhatWasSaid(sentence: VoiceSentence) async throws {
         // Given
         let sut: ExpenseParser = ExpenseParser()
+        let categories: [ExpenseCategory] = try await Repositories.inMemory().categories.categories()
 
         // When
-        let spokenExpenses: [SpokenExpense] = try await sut.parse(sentence.text)
+        let spokenExpenses: [SpokenExpense] = try await sut.parse(
+            sentence.text,
+            categoryNames: categories.map(\.name)
+        )
 
         // Then
         let spokenExpense: SpokenExpense = try #require(spokenExpenses.first)
         let heardExpense: HeardExpense = HeardExpense(
             spokenExpense: spokenExpense,
             spokenText: sentence.text,
-            now: Self.now
+            now: Self.now,
+            categories: categories
         )
         #expect(heardExpense.draft.amount == sentence.amount)
-        #expect(heardExpense.draft.title.lowercased() == sentence.what.lowercased())
+        #expect(sentence.whats.contains(heardExpense.draft.title.lowercased()))
         #expect(heardExpense.draft.place.lowercased() == sentence.place.lowercased())
         #expect(heardExpense.date.map(Self.day) == sentence.day)
+        let category: ExpenseCategory? = categories.first { category in
+            category.id == heardExpense.draft.categoryID
+        }
+        #expect(
+            category.map { sentence.categories.contains($0.name) } == true,
+            "The model chose \(String(describing: spokenExpense.category))"
+        )
     }
 
     // MARK: - Helpers
@@ -69,8 +81,13 @@ nonisolated func isModelAvailable() -> Bool {
 nonisolated struct VoiceSentence: CustomTestStringConvertible, Sendable {
     let text: String
     let amount: Decimal?
-    let what: String
+    /// What the card's What may say, lowercased, such as ["dinner"]. More than one when
+    /// either is fair: "groceries at Trader Joe's" can come back as either.
+    let whats: Set<String>
     let place: String
+    /// The names of the categories that fit, such as ["Food & Dining"]. More than one when
+    /// either is fair: a furnace from Home Depot is Shopping or Bills & Utilities.
+    let categories: Set<String>
     /// (year, month, day), or nil when the date can't be read.
     let day: Day?
 
@@ -90,50 +107,65 @@ nonisolated let voiceSentences: [VoiceSentence] = [
     VoiceSentence(
         text: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday",
         amount: 42.5,
-        what: "Dinner",
+        whats: ["dinner"],
         place: "Sakura Sushi",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 8)
     ),
     VoiceSentence(
         text: "Dinner at Sakura Sushi on Tuesday",
         amount: nil,
-        what: "Dinner",
+        whats: ["dinner"],
         place: "Sakura Sushi",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 8)
     ),
     VoiceSentence(
         text: "200 dollars on November 30 at Home Depot",
         amount: 200,
-        what: "Home Depot",
+        whats: ["home depot"],
         place: "Home Depot",
+        categories: ["Shopping"],
         day: Day(year: 2026, month: 11, day: 30)
     ),
     VoiceSentence(
         text: "November 30 at airport for the taxi around $300.",
         amount: 300,
-        what: "Taxi",
+        whats: ["taxi"],
         place: "airport",
+        categories: ["Transport"],
         day: Day(year: 2026, month: 11, day: 30)
     ),
     VoiceSentence(
         text: "Hundred dollars on November 31 for furnace at Home Depot",
         amount: 100,
-        what: "Furnace",
+        whats: ["furnace"],
         place: "Home Depot",
+        categories: ["Shopping", "Bills & Utilities"],
         day: nil
     ),
     VoiceSentence(
         text: "Coffee yesterday",
         amount: nil,
-        what: "Coffee",
+        whats: ["coffee"],
         place: "",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 12)
     ),
     VoiceSentence(
         text: "Twenty bucks for lunch",
         amount: 20,
-        what: "Lunch",
+        whats: ["lunch"],
         place: "",
+        categories: ["Food & Dining"],
         day: Day(year: 2026, month: 12, day: 13)
+    ),
+    VoiceSentence(
+        text: "45 dollars on groceries at Trader Joe's yesterday",
+        amount: 45,
+        whats: ["groceries", "trader joe's"],
+        place: "Trader Joe's",
+        categories: ["Groceries"],
+        day: Day(year: 2026, month: 12, day: 12)
     ),
 ]

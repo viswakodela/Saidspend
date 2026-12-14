@@ -343,7 +343,76 @@ struct HeardExpenseTests {
         #expect(sut.draft.spokenText == Self.spokenText)
     }
 
+    @available(iOS 26, *)
+    @Test(arguments: ["200 dollars", "November 30"])
+    func initSpokenExpense_usesThePlaceForWhat_whenWhatIsOnlyTheAmountOrDate(what: String) {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: what,
+                amount: "200 dollars",
+                date: "November 30",
+                category: nil,
+                place: "Home Depot"
+            ),
+            spokenText: "200 dollars on November 30 at Home Depot",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title == "Home Depot")
+    }
+
+    // MARK: - Category
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_usesTheCategoryTheModelChose_ignoringCase() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, category: "food & dining"))
+
+        // Then
+        #expect(sut.draft.categoryID == Self.foodAndDining.id)
+        #expect(sut.draft.notes.isEmpty)
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_usesOtherWithTheSpokenWordInNotes_whenItsNotOneOfTheUsersCategories() {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, category: "pets"))
+
+        // Then
+        #expect(sut.draft.categoryID == Self.other.id)
+        #expect(sut.draft.notes == "pets")
+    }
+
+    @available(iOS 26, *)
+    @Test(arguments: [nil, "Other"])
+    func initSpokenExpense_usesOtherWithEmptyNotes_whenNoneOrOtherWasChosen(category: String?) {
+        // When
+        let sut: HeardExpense = makeSUT(spokenExpense: dinner(place: nil, category: category))
+
+        // Then
+        #expect(sut.draft.categoryID == Self.other.id)
+        #expect(sut.draft.notes.isEmpty)
+    }
+
     // MARK: - Helpers
+
+    private static let foodAndDining: ExpenseCategory = ExpenseCategory(
+        name: "Food & Dining",
+        symbolName: "fork.knife",
+        sortOrder: 0,
+        builtIn: .foodAndDining
+    )
+
+    private static let other: ExpenseCategory = ExpenseCategory(
+        name: "Other",
+        symbolName: "ellipsis",
+        sortOrder: 8,
+        builtIn: .other
+    )
 
     private static let spokenText: String = "Spent forty-two fifty on dinner at home"
 
@@ -357,7 +426,8 @@ struct HeardExpenseTests {
         HeardExpense(
             spokenExpense: spokenExpense,
             spokenText: Self.spokenText,
-            now: Self.now
+            now: Self.now,
+            categories: [Self.foodAndDining, Self.other]
         )
     }
 
@@ -365,13 +435,14 @@ struct HeardExpenseTests {
     private func dinner(
         place: String?,
         amount: String? = "forty-two fifty",
-        date: String? = nil
+        date: String? = nil,
+        category: String? = "dinner"
     ) -> SpokenExpense {
         SpokenExpense(
             what: " dinner at home",
             amount: amount,
             date: date,
-            category: "dinner",
+            category: category,
             place: place
         )
     }

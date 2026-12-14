@@ -147,8 +147,12 @@ final class VoiceViewModel {
             return
         }
         let spokenText: String = transcript.fullText
+        await loadCategoriesIfNeeded()
         do {
-            let spokenExpenses: [SpokenExpense] = try await ExpenseParser().parse(spokenText)
+            let spokenExpenses: [SpokenExpense] = try await ExpenseParser().parse(
+                spokenText,
+                categoryNames: categories.map(\.name)
+            )
             // Swiping the sheet down cancels this task; then nothing should change.
             guard !Task.isCancelled else {
                 return
@@ -161,7 +165,8 @@ final class VoiceViewModel {
                 HeardExpense(
                     spokenExpense: spokenExpense,
                     spokenText: spokenText,
-                    now: startedListeningAt
+                    now: startedListeningAt,
+                    categories: categories
                 )
             }
         } catch {
@@ -181,7 +186,19 @@ final class VoiceViewModel {
         step = .confirm
     }
 
-    // Categories come from the user's spoken words in #34; until then every expense is Other.
+    // The model picks from the user's category names, so they're needed before it runs.
+    private func loadCategoriesIfNeeded() async {
+        guard categories.isEmpty else {
+            return
+        }
+        do {
+            categories = try await repositories.categories.categories()
+        } catch {
+            assertionFailure("Couldn't load categories: \(error)")
+        }
+    }
+
+    // An expense the model couldn't place, or one from a failed answer, goes on Other.
     private func putUncategorizedOnOther() {
         let otherID: ExpenseCategory.ID? = categories.first(where: \.isOther)?.id
         for index in heardExpenses.indices where heardExpenses[index].draft.categoryID == nil {
