@@ -8,9 +8,9 @@ import Testing
 /// show. It catches the model making things up, such as "$42.50" or "Money" when nobody
 /// said them, which the other tests can't, as they use made-up model answers.
 ///
-/// Not part of ⌘U: the model doesn't always answer the same way, and it only runs on a Mac
-/// or phone with Apple Intelligence on. Run the VoiceSentences test plan after changing the
-/// model's instructions or guides (docs/TESTING.md). Each sentence is a separate test, so a
+/// Not part of ⌘U: the model doesn't always answer the same way, so the `realModel` tag is
+/// excluded in the Saidspend test plan. It only runs with Apple Intelligence on. Run it from
+/// the Test navigator after changing the model's instructions or guides (docs/TESTING.md). Each sentence is a separate test, so a
 /// failure names the sentence.
 @Suite(
     "Voice sentences",
@@ -23,14 +23,14 @@ struct VoiceSentenceTests {
     @Test(arguments: voiceSentences)
     func confirmCard_showsWhatWasSaid(sentence: VoiceSentence) async throws {
         // Given
-    let sut: ExpenseParser = ExpenseParser()
+        let sut: ExpenseParser = ExpenseParser()
 
         // When
-    let spokenExpenses: [SpokenExpense] = try await sut.parse(sentence.text)
+        let spokenExpenses: [SpokenExpense] = try await sut.parse(sentence.text)
 
         // Then
-    let spokenExpense: SpokenExpense = try #require(spokenExpenses.first)
-    let heardExpense: HeardExpense = HeardExpense(
+        let spokenExpense: SpokenExpense = try #require(spokenExpenses.first)
+        let heardExpense: HeardExpense = HeardExpense(
             spokenExpense: spokenExpense,
             spokenText: sentence.text,
             now: Self.now
@@ -48,7 +48,7 @@ struct VoiceSentenceTests {
     ) ?? .now
 
     private static func day(_ date: Date) -> Day {
-    let parts: DateComponents = Calendar.current.dateComponents([.year, .month, .day], from: date)
+        let parts: DateComponents = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return Day(
             year: parts.year ?? 0,
             month: parts.month ?? 0,
