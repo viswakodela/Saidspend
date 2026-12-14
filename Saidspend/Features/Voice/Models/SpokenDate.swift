@@ -34,8 +34,11 @@ enum SpokenDate {
         if let daysAgo {
             return day(daysAgo: daysAgo, now: now, today: today, calendar: calendar)
         }
-        return monthAndDay(words: words, today: today, calendar: calendar)
-            ?? dayOfMonth(words: words, today: today, calendar: calendar)
+        // With a month named, only that month counts: "November 31st" is nil, not October 31.
+        guard !words.contains(where: { months[$0] != nil }) else {
+            return monthAndDay(words: words, today: today, calendar: calendar)
+        }
+        return dayOfMonth(words: words, today: today, calendar: calendar)
     }
 
     // MARK: - Relative days
