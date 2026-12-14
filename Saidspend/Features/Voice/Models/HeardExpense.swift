@@ -88,12 +88,16 @@ extension HeardExpense {
     /// from the words (a refund leaves the amount empty); until #34 does categories, every
     /// expense goes to Other. `now` is when the user started speaking: "yesterday" counts back
     /// from it, and it's the date when none was said. A date that can't be read leaves `date` nil.
-    /// For example, what "dinner", amount "forty-two fifty", date "on Tuesday" and place
-    /// "Sakura Sushi" give title "Dinner", amount 42.50, that Tuesday, and place "Sakura Sushi".
+    /// The category is the one the model chose from `categories`; when it gave a word that
+    /// isn't one of the user's categories, it's Other and that word goes into Notes.
+    /// For example, what "dinner", amount "forty-two fifty", date "on Tuesday", place
+    /// "Sakura Sushi" and category "Food & Dining" give title "Dinner", amount 42.50,
+    /// that Tuesday, place "Sakura Sushi" and Food & Dining.
     init(
         spokenExpense: SpokenExpense,
         spokenText: String,
         now: Date,
+        categories: [ExpenseCategory] = [],
         calendar: Calendar = .current
     ) {
         let trimmedDate: String = spokenExpense.date?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -117,12 +121,19 @@ extension HeardExpense {
         }
         let place: String = spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let what: String = Self.saidWhat(spokenExpense.what, spokenText: spokenText) ?? place
+        let category: ExpenseCategory? = Self.category(
+            named: spokenExpense.category,
+            in: categories
+        )
+        let spokenCategory: String = spokenExpense.category?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         self.init(
             draft: ExpenseDraft(
                 title: Self.capitalizingFirstLetter(of: what),
                 amount: amount,
                 place: place,
                 date: date ?? now,
+                notes: category == nil && !Self.isOther(spokenCategory, in: categories) ? spokenCategory : "",
+                categoryID: (category ?? categories.first(where: \.isOther))?.id,
                 source: .voice,
                 spokenText: spokenText
             ),
@@ -132,6 +143,32 @@ extension HeardExpense {
     }
 
     // MARK: - Helpers
+
+    // "other" is the Other category itself, not a word to keep in Notes.
+    private static func isOther(
+        _ name: String,
+        in categories: [ExpenseCategory]
+    ) -> Bool {
+        categories.contains { category in
+            category.isOther && category.name.compare(name, options: .caseInsensitive) == .orderedSame
+        }
+    }
+
+    // The user's category the model chose, matched by name ignoring case. Other and names
+    // that aren't the user's give nil, so the spoken word goes into Notes.
+    // "food & dining" → Food & Dining; "Pets" with no Pets category → nil.
+    private static func category(
+        named name: String?,
+        in categories: [ExpenseCategory]
+    ) -> ExpenseCategory? {
+        let trimmed: String = name?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty else {
+            return nil
+        }
+        return categories.first { category in
+            !category.isOther && category.name.compare(trimmed, options: .caseInsensitive) == .orderedSame
+        }
+    }
 
     // True when the words, or the same amount said another way, are in the transcript.
     // "$300" is found in "around three hundred dollars" by reading each run of up to four

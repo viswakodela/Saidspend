@@ -24,21 +24,30 @@ struct VoiceSentenceTests {
     func confirmCard_showsWhatWasSaid(sentence: VoiceSentence) async throws {
         // Given
         let sut: ExpenseParser = ExpenseParser()
+        let categories: [ExpenseCategory] = try await Repositories.inMemory().categories.categories()
 
         // When
-        let spokenExpenses: [SpokenExpense] = try await sut.parse(sentence.text)
+        let spokenExpenses: [SpokenExpense] = try await sut.parse(
+            sentence.text,
+            categoryNames: categories.map(\.name)
+        )
 
         // Then
         let spokenExpense: SpokenExpense = try #require(spokenExpenses.first)
         let heardExpense: HeardExpense = HeardExpense(
             spokenExpense: spokenExpense,
             spokenText: sentence.text,
-            now: Self.now
+            now: Self.now,
+            categories: categories
         )
         #expect(heardExpense.draft.amount == sentence.amount)
         #expect(heardExpense.draft.title.lowercased() == sentence.what.lowercased())
         #expect(heardExpense.draft.place.lowercased() == sentence.place.lowercased())
         #expect(heardExpense.date.map(Self.day) == sentence.day)
+        let category: ExpenseCategory? = categories.first { category in
+            category.id == heardExpense.draft.categoryID
+        }
+        #expect(category?.name == sentence.category, "The model chose \(String(describing: spokenExpense.category))")
     }
 
     // MARK: - Helpers
@@ -71,6 +80,8 @@ nonisolated struct VoiceSentence: CustomTestStringConvertible, Sendable {
     let amount: Decimal?
     let what: String
     let place: String
+    /// The category's name, such as "Food & Dining".
+    let category: String
     /// (year, month, day), or nil when the date can't be read.
     let day: Day?
 
@@ -92,6 +103,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 42.5,
         what: "Dinner",
         place: "Sakura Sushi",
+        category: "Food & Dining",
         day: Day(year: 2026, month: 12, day: 8)
     ),
     VoiceSentence(
@@ -99,6 +111,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: nil,
         what: "Dinner",
         place: "Sakura Sushi",
+        category: "Food & Dining",
         day: Day(year: 2026, month: 12, day: 8)
     ),
     VoiceSentence(
@@ -106,6 +119,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 200,
         what: "Home Depot",
         place: "Home Depot",
+        category: "Shopping",
         day: Day(year: 2026, month: 11, day: 30)
     ),
     VoiceSentence(
@@ -113,6 +127,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 300,
         what: "Taxi",
         place: "airport",
+        category: "Transport",
         day: Day(year: 2026, month: 11, day: 30)
     ),
     VoiceSentence(
@@ -120,6 +135,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 100,
         what: "Furnace",
         place: "Home Depot",
+        category: "Bills & Utilities",
         day: nil
     ),
     VoiceSentence(
@@ -127,6 +143,7 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: nil,
         what: "Coffee",
         place: "",
+        category: "Food & Dining",
         day: Day(year: 2026, month: 12, day: 12)
     ),
     VoiceSentence(
@@ -134,6 +151,15 @@ nonisolated let voiceSentences: [VoiceSentence] = [
         amount: 20,
         what: "Lunch",
         place: "",
+        category: "Food & Dining",
         day: Day(year: 2026, month: 12, day: 13)
+    ),
+    VoiceSentence(
+        text: "45 dollars on groceries at Trader Joe's yesterday",
+        amount: 45,
+        what: "Groceries",
+        place: "Trader Joe's",
+        category: "Groceries",
+        day: Day(year: 2026, month: 12, day: 12)
     ),
 ]

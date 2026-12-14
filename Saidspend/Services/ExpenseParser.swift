@@ -13,19 +13,29 @@ final class ExpenseParser {
         Copy amounts, dates and places exactly as they were said: don't turn words into \
         numbers or work out dates.
         Leave a field empty when it wasn't said. Never make up details.
+        The only exception is the category: pick it from the categories listed with the \
+        sentence.
         """
 
     /// For example: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday" gives one
-    /// expense with what "dinner", amount "forty-two fifty", date "on Tuesday" and place
-    /// "Sakura Sushi". An empty list means nothing usable was heard.
+    /// expense with what "dinner", amount "forty-two fifty", date "on Tuesday", place
+    /// "Sakura Sushi" and, from `categoryNames`, category "Food & Dining". An empty
+    /// list means nothing usable was heard.
     ///
     /// Throws when the model can't answer, such as a guardrail, an unsupported language, or
     /// text too long for it.
-    func parse(_ text: String) async throws -> [SpokenExpense] {
+    func parse(
+        _ text: String,
+        categoryNames: [String]
+    ) async throws -> [SpokenExpense] {
         let session: LanguageModelSession = LanguageModelSession(instructions: Self.instructions)
-        logVoice("understanding: \(text)")
+        let prompt: String = """
+            Categories: \(categoryNames.joined(separator: ", "))
+            Sentence: \(text)
+            """
+        logVoice("understanding: \(prompt)")
         let response: LanguageModelSession.Response<[SpokenExpense]> = try await session.respond(
-            to: text,
+            to: prompt,
             generating: [SpokenExpense].self
         )
         logVoice("understood: \(response.content)")
