@@ -11,7 +11,7 @@ import FoundationModels
 @available(iOS 26, *)
 @Generable
 struct SpokenExpense: Equatable {
-    @Guide(description: "The item or service paid for, in the speaker's own words, such as \"dinner\", \"lunch\", \"furnace\" or \"taxi\". Not the shop or place. Leave it empty only when no item or service was named at all.")
+    @Guide(description: "The item or service paid for, in the speaker's own words, such as \"dinner\", \"lunch\", \"groceries\", \"furnace\" or \"taxi\". Fill it in even when the same word also names the category. Not the shop or place. Leave it empty only when no item or service was named at all.")
     let what: String?
 
     @Guide(description: "The amount exactly as said, such as \"forty-two fifty\", \"$12\" or \"twenty bucks\". Empty if no amount was said.")

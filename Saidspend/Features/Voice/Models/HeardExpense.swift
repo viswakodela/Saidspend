@@ -120,7 +120,11 @@ extension HeardExpense {
             )
         }
         let place: String = spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let what: String = Self.saidWhat(spokenExpense.what, spokenText: spokenText) ?? place
+        let what: String = Self.saidWhat(
+            spokenExpense.what,
+            spokenText: spokenText,
+            amountAndDatePhrases: [spokenExpense.amount, spokenExpense.date].compactMap { $0 }
+        ) ?? place
         let category: ExpenseCategory? = Self.category(
             named: spokenExpense.category,
             in: categories
@@ -196,16 +200,20 @@ extension HeardExpense {
     }
 
     // The model's What, only when every word of it was said. The model sometimes fills What
-    // when nothing was said, such as "Money", which gives nil; "dinner" from "Spent twenty on
-    // dinner" is kept.
+    // when nothing was said, such as "Money", or with the amount or date, such as "200 dollars";
+    // both give nil. "dinner" from "Spent twenty on dinner" is kept.
     private static func saidWhat(
         _ what: String?,
-        spokenText: String
+        spokenText: String,
+        amountAndDatePhrases: [String]
     ) -> String? {
         let phrase: String = what?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let saidWords: Set<String> = Set(words(in: spokenText))
+        let amountAndDateWords: Set<String> = Set(amountAndDatePhrases.flatMap(words(in:)))
         let whatWords: [String] = words(in: phrase)
-        guard !whatWords.isEmpty, whatWords.allSatisfy(saidWords.contains) else {
+        guard !whatWords.isEmpty,
+              whatWords.allSatisfy(saidWords.contains),
+              !whatWords.allSatisfy(amountAndDateWords.contains) else {
             return nil
         }
         return phrase

@@ -343,6 +343,26 @@ struct HeardExpenseTests {
         #expect(sut.draft.spokenText == Self.spokenText)
     }
 
+    @available(iOS 26, *)
+    @Test(arguments: ["200 dollars", "November 30"])
+    func initSpokenExpense_usesThePlaceForWhat_whenWhatIsOnlyTheAmountOrDate(what: String) {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: what,
+                amount: "200 dollars",
+                date: "November 30",
+                category: nil,
+                place: "Home Depot"
+            ),
+            spokenText: "200 dollars on November 30 at Home Depot",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title == "Home Depot")
+    }
+
     // MARK: - Category
 
     @available(iOS 26, *)
