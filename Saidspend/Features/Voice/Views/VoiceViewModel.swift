@@ -18,6 +18,8 @@ final class VoiceViewModel {
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
+    // The expenses as the Confirm step opened with them, to tell whether the user edited any.
+    private var originalHeardExpenses: [HeardExpense]
     private let repositories: Repositories
 
     // "Today" for "yesterday" and "on Tuesday": when the user started speaking, so a sentence
@@ -36,6 +38,13 @@ final class VoiceViewModel {
         self.transcript = transcript
         self.audioLevels = audioLevels
         self.heardExpenses = heardExpenses
+        originalHeardExpenses = heardExpenses
+    }
+
+    // True once anything on the Confirm step differs from how it opened, so swiping the
+    // sheet down asks before throwing the edits away.
+    var hasChanges: Bool {
+        heardExpenses != originalHeardExpenses
     }
 
     var canSave: Bool {
@@ -161,27 +170,31 @@ final class VoiceViewModel {
                 step = .notUnderstood
                 return
             }
-            heardExpenses = spokenExpenses.map { spokenExpense in
+            showOnConfirm(spokenExpenses.map { spokenExpense in
                 HeardExpense(
                     spokenExpense: spokenExpense,
                     spokenText: spokenText,
                     now: startedListeningAt,
                     categories: categories
                 )
-            }
+            })
         } catch {
             guard !Task.isCancelled else {
                 return
             }
             logVoice("understanding failed: \(error)")
-            heardExpenses = [
-                HeardExpense(draft: ExpenseDraft(
-                    title: spokenText,
-                    source: .voice,
-                    spokenText: spokenText
-                )),
-            ]
+            showOnConfirm([
+                HeardExpense(
+                    unparsedText: spokenText,
+                    now: startedListeningAt
+                ),
+            ])
         }
+    }
+
+    private func showOnConfirm(_ expenses: [HeardExpense]) {
+        heardExpenses = expenses
+        originalHeardExpenses = expenses
         putUncategorizedOnOther()
         step = .confirm
     }
@@ -199,16 +212,21 @@ final class VoiceViewModel {
     }
 
     // An expense the model couldn't place, or one from a failed answer, goes on Other.
+    // The originals get it too, so it doesn't count as the user's edit.
     private func putUncategorizedOnOther() {
         let otherID: ExpenseCategory.ID? = categories.first(where: \.isOther)?.id
         for index in heardExpenses.indices where heardExpenses[index].draft.categoryID == nil {
             heardExpenses[index].draft.categoryID = otherID
+        }
+        for index in originalHeardExpenses.indices where originalHeardExpenses[index].draft.categoryID == nil {
+            originalHeardExpenses[index].draft.categoryID = otherID
         }
     }
 
     // Drops what was heard and listens again.
     private func listenAgain() {
         heardExpenses = []
+        originalHeardExpenses = []
         transcript = .empty
         audioLevels = []
         step = .listening

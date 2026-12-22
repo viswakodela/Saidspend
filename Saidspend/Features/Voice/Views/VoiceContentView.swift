@@ -2,7 +2,9 @@ import MobileDesignSystem
 import SwiftUI
 
 struct VoiceContentView: View {
+    @Environment(\.dismiss) private var dismiss
     @State private var viewModel: VoiceViewModel
+    @State private var isConfirmingDiscard: Bool = false
 
     private let onTypeInstead: () -> Void
 
@@ -21,7 +23,9 @@ struct VoiceContentView: View {
     }
 
     var body: some View {
-        Group {
+        // A ZStack, not a Group: a Group passes its modifiers on to each step, so `blocksDismiss`
+        // would be rebuilt on every step change and lose the sheet's own dismiss handling.
+        ZStack(alignment: .top) {
             switch viewModel.step {
             case .listening:
                 ListeningStepView(
@@ -47,6 +51,20 @@ struct VoiceContentView: View {
         .animation(.default, value: viewModel.step)
         .task(id: viewModel.step) {
             await viewModel.onStepAppear()
+        }
+        .blocksDismiss(viewModel.hasChanges) {
+            isConfirmingDiscard = true
+        }
+        .alert(
+            String(localized: .manualEntryDiscardTitle),
+            isPresented: $isConfirmingDiscard
+        ) {
+            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
+            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+                dismiss()
+            }
+        } message: {
+            Text(.manualEntryDiscardMessage)
         }
     }
 }

@@ -75,6 +75,22 @@ struct HeardExpense: Identifiable, Equatable {
         wasAmountHeard = draft.amount != nil
     }
 
+    /// The confirm card's expense when the model failed: all the words go in What for the user
+    /// to sort out. `now` is when the user started speaking, and is the expense's date.
+    init(
+        unparsedText: String,
+        now: Date
+    ) {
+        self.init(
+            draft: ExpenseDraft(
+                title: unparsedText,
+                date: now,
+                source: .voice,
+                spokenText: unparsedText
+            )
+        )
+    }
+
     /// Sets the date the user chose on the card, even when it's the day the draft already had.
     mutating func choose(date: Date) {
         draft.date = date
