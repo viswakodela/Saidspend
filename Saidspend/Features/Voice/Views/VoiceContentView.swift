@@ -4,7 +4,6 @@ import SwiftUI
 struct VoiceContentView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: VoiceViewModel
-    @State private var isConfirmingDiscard: Bool = false
 
     private let onTypeInstead: () -> Void
 
@@ -53,11 +52,11 @@ struct VoiceContentView: View {
             await viewModel.onStepAppear()
         }
         .blocksDismiss(viewModel.hasChanges) {
-            isConfirmingDiscard = true
+            viewModel.onUserDidAttemptDismiss()
         }
         .alert(
             String(localized: .manualEntryDiscardTitle),
-            isPresented: $isConfirmingDiscard
+            isPresented: $viewModel.isConfirmingDiscard
         ) {
             Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
             Button(String(localized: .manualEntryDiscard), role: .destructive) {

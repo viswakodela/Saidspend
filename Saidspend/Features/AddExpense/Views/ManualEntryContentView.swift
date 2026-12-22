@@ -6,7 +6,6 @@ import SwiftUI
 struct ManualEntryContentView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ManualEntryViewModel
-    @State private var isConfirmingDiscard: Bool = false
 
     init(repositories: Repositories) {
         _viewModel = State(initialValue: ManualEntryViewModel(repositories: repositories))
@@ -30,11 +29,11 @@ struct ManualEntryContentView: View {
             saveButton
         }
         .blocksDismiss(viewModel.hasChanges) {
-            isConfirmingDiscard = true
+            viewModel.onUserDidAttemptDismiss()
         }
         .alert(
             String(localized: .manualEntryDiscardTitle),
-            isPresented: $isConfirmingDiscard
+            isPresented: $viewModel.isConfirmingDiscard
         ) {
             Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
             Button(String(localized: .manualEntryDiscard), role: .destructive) {

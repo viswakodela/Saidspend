@@ -174,7 +174,7 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 - **Build from the canvas.** Before building or changing a screen, read its artboard on the [design canvas](https://claude.ai/artifact/Eui8kysapj6oq6eT3TfQk7) (`project/<Screen>.dc.html`) and match it. Where it doesn't fit a native control, ask.
 - Present sheets with `.bottomSheet(isPresented:)` or `.bottomSheet(item:)` from MobileDesignSystem, not `.sheet`. They open full height; pass `height: .content` only when the design calls for it. A sheet holds plain content, never its own `NavigationStack`.
-- A sheet where the user types something uses `.blocksDismiss(viewModel.hasChanges) { … }` and shows an `.alert` ("Discard this expense?", Keep Editing / Discard). `hasChanges` compares the draft with how the sheet opened.
+- A sheet where the user types something uses `.blocksDismiss(viewModel.hasChanges) { … }` and shows an `.alert` ("Discard this expense?", Keep Editing / Discard). `hasChanges` compares the draft with how the sheet opened. The view model also holds `isConfirmingDiscard`, which shows the alert, and sets it in `onUserDidAttemptDismiss()`; the view only calls `dismiss()`.
 - Text input goes through `InputField`. Rules about what may be typed live in a `TextInputFormatter` passed to it, not in the view or the view model.
 - Required fields are decided by `ExpenseDraft.missingFields`; screens disable Save while `isComplete` is false.
 

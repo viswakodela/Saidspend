@@ -241,6 +241,18 @@ struct VoiceViewModelTests {
     }
 
     @Test
+    func onUserDidAttemptDismiss_asksBeforeDiscarding() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
+
+        // When
+        sut.onUserDidAttemptDismiss()
+
+        // Then
+        #expect(sut.isConfirmingDiscard)
+    }
+
+    @Test
     func onUserDidTapSayAgain_dropsWhatWasHeardAndListensAgain() async throws {
         // Given
         let sut: VoiceViewModel = try await makeSUT(

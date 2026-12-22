@@ -15,6 +15,9 @@ final class VoiceViewModel {
     /// The expense whose date the user is choosing, while the calendar is open.
     var heardExpenseChoosingDate: HeardExpense?
 
+    /// True while the "Discard this expense?" alert is showing.
+    var isConfirmingDiscard: Bool = false
+
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
@@ -101,6 +104,11 @@ final class VoiceViewModel {
             heardExpenses[index].choose(date: date)
         }
         heardExpenseChoosingDate = nil
+    }
+
+    // Swiping the sheet down with unsaved edits asks before throwing them away.
+    func onUserDidAttemptDismiss() {
+        isConfirmingDiscard = true
     }
 
     // Returns true once every expense is stored, so the view can close the sheet.
