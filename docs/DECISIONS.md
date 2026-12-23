@@ -72,6 +72,7 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | **App icon: a voice wave ending in a coin**, on the black `label` colour. Gradient bars, a plain light disc with one slot. No gold, no currency symbol. [Concepts](https://claude.ai/artifact/XisB6sgBCK74hbnURX26TN#page-final). | Minimal, and works for any currency. |
 | 2026-11-28 | **Brand colour: Dusk gradient** (lavender, rose, peach), used sparingly. Ocean, Sorbet, Rosé and Mist kept on the canvas for reference. | Rejected mint and solid pink. Viswa prefers minimal over bold. |
 | 2026-11-28 | **Native Apple components first** (Liquid Glass buttons, system toggles, segmented controls, grouped lists). Brand style only for mic, charts, amounts, headings. | Feels at home on iOS and gets accessibility for free. |
 | 2026-11-28 | **Fonts:** Archivo Expanded for titles and amounts, JetBrains Mono for `caption2` labels, SF Pro for everything else. | Brand character where it shows; SF where people read, for Dynamic Type and native control matching. |

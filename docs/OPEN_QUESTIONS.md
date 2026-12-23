@@ -90,4 +90,4 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- |
 | 19 | Edit can be opened from Home or All expenses; Back should return to where you came from. | Implementation detail, nothing to decide. |
 | 32 | What does tapping a notification open? | The daily reminder opens Home with the Listening sheet up (Manual entry without voice). The weekly and month-end ones open Home. |
-| 33 | No app icon or launch screen design. | Design them on the canvas. |
+| 33 | No launch screen design. | Design it on the canvas. |
