@@ -138,16 +138,16 @@ final class HomeViewModel {
         let range: ChartRange = range
         let expenses: any ExpenseRepository = repositories.expenses
         let currencyCode: String = currencyCode
-        let thisWeekMonthOrYear: DateInterval = dateRanges.thisWeekMonthOrYear(for: range)
+        let thisWeekMonthOrYearSoFar: DateInterval = dateRanges.soFar(dateRanges.thisWeekMonthOrYear(for: range))
         let lastWeekMonthOrYear: DateInterval = dateRanges.lastWeekMonthOrYear(for: range)
         do {
             async let hasAnyExpensesFetch: Bool = expenses.hasExpenses()
             async let recentExpensesFetch: [Expense] = expenses.expenses(in: RecentExpenses.datesTheListCanShow(for: dateRanges))
-            async let thisWeekDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.thisWeek, currencyCode: currencyCode)
-            async let thisMonthDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.thisMonth, currencyCode: currencyCode)
-            async let thisWeekMonthOrYearDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: thisWeekMonthOrYear, currencyCode: currencyCode)
+            async let thisWeekDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.soFar(dateRanges.thisWeek), currencyCode: currencyCode)
+            async let thisMonthDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.soFar(dateRanges.thisMonth), currencyCode: currencyCode)
+            async let thisWeekMonthOrYearDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: thisWeekMonthOrYearSoFar, currencyCode: currencyCode)
             async let lastWeekMonthOrYearDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: lastWeekMonthOrYear, currencyCode: currencyCode)
-            async let thisWeekMonthOrYearCategoryTotalsFetch: [CategoryTotal] = expenses.categoryTotals(in: thisWeekMonthOrYear, currencyCode: currencyCode)
+            async let thisWeekMonthOrYearCategoryTotalsFetch: [CategoryTotal] = expenses.categoryTotals(in: thisWeekMonthOrYearSoFar, currencyCode: currencyCode)
 
             let hasAnyExpenses: Bool = try await hasAnyExpensesFetch
             let recentExpenses: [Expense] = try await recentExpensesFetch

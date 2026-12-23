@@ -57,6 +57,15 @@ struct DateRanges: Hashable {
         return lastTime.thisWeekMonthOrYear(for: chartRange)
     }
 
+    /// The part of a period that has happened, up to the end of today. Totals use it, because
+    /// an expense counts only once its day arrives.
+    ///
+    /// On Saturday, November 28, `soFar(thisMonth)` gives November 1 to November 28, so rent
+    /// dated November 30 isn't counted yet.
+    func soFar(_ period: DateInterval) -> DateInterval {
+        DateInterval(start: period.start, end: min(period.end, today.end))
+    }
+
     var dayOfMonth: Int {
         calendar.component(.day, from: now)
     }

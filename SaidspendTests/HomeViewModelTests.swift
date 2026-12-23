@@ -63,6 +63,45 @@ struct HomeViewModelTests {
         #expect(sut.monthTotal == 0)
     }
 
+    // MARK: - Later-dated expenses
+
+    @Test
+    func onViewAppear_leavesLaterExpensesOutOfTheTiles() async throws {
+        // Given
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await repositoriesWithLaterExpenses(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.todayTotal == 10)
+        #expect(sut.weekTotal == 10)
+        #expect(sut.monthTotal == 10)
+    }
+
+    @Test(arguments: ChartRange.allCases)
+    func onViewAppear_leavesLaterExpensesOutOfEveryChart(range: ChartRange) async throws {
+        // Given
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await repositoriesWithLaterExpenses(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+        sut.onUserDidSelectRange(range)
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.bars.reduce(Decimal.zero) { $0 + $1.amountSpent } == 10)
+        #expect(sut.categorySlices.totalSpent == 10)
+        #expect(sut.trend.thisWeekMonthOrYearSoFar.last?.runningTotal == 10)
+    }
+
     // MARK: - Reloading on changes
 
     @Test(.timeLimit(.minutes(1)))
@@ -295,6 +334,16 @@ struct HomeViewModelTests {
             now: try day(2026, 11, 28),
             calendar: testCalendar
         )
+    }
+
+    // One expense today, Saturday 28 November, then one later this week, this month and this year.
+    private func repositoriesWithLaterExpenses() async throws -> Repositories {
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(10, on: try day(2026, 11, 28), in: repositories)
+        try await save(100, on: try day(2026, 11, 29), in: repositories)
+        try await save(1000, on: try day(2026, 11, 30), in: repositories)
+        try await save(10000, on: try day(2026, 12, 15), in: repositories)
+        return repositories
     }
 
     private func freshDefaults() throws -> UserDefaults {
