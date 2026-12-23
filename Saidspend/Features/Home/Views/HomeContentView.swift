@@ -25,7 +25,7 @@ struct HomeContentView: View {
                 }
                 RecentExpensesSectionView(viewModel: viewModel)
                     .padding(.top, 18)
-                if viewModel.hasAnyExpenses {
+                if viewModel.showsSeeAllExpenses {
                     DisclosureButton(String(localized: .homeSeeAllExpenses)) {
                         router.path.append(HomeRoute.allExpenses)
                     }

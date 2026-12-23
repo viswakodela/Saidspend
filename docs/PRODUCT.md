@@ -49,7 +49,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Home's recent expenses** list the 3 most recent days that have expenses, newest first, so the list is rarely empty:
   - Days come from this month, plus any days of this week that fall in last month. Future-dated expenses show in Upcoming until their day.
   - **Upcoming** sits above the list when there are expenses due in the rest of this month, or in the next 7 days if that reaches further: soonest first, each with its date, and with its own total. They count in no other total or chart until their day.
-  - Every expense of those days is shown, with no row limit. "See all expenses" under the list opens All expenses. It shows whenever any expense is saved, even if this month has none.
+  - Every expense of those days is shown, with no row limit. "See all expenses" under the list opens All expenses. It shows only when more than 3 days, up to today and in any month, have expenses.
   - Day headings read "TODAY", "YESTERDAY", then "THU, NOV 26", each with that day's total.
   - The heading names the period the shown days reach: TODAY if only today shows, THIS WEEK if every day is in this week, otherwise THIS MONTH. Its detail is the count and total of what's shown ("THIS WEEK · 5 EXPENSES · $133.48").
   - Rows show their own currency. Totals count only the device currency, like the tiles, with a "+ €12.00" note when other currencies are left out.
