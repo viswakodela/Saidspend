@@ -3,7 +3,7 @@ import SaidspendRepository
 import Testing
 @testable import Saidspend
 
-// The time limits. Nothing here waits on real time:
+// The time limits and interruptions. Nothing here waits on real time:
 // `ManualClock` moves only when a test advances it, and `FakeSpeechListener` and
 // `FakeExpenseParser` stand in for the mic and the model.
 //
@@ -155,7 +155,56 @@ struct VoiceTimingTests {
         #expect(sut.step == .understanding)
     }
 
+    // MARK: - Interruptions
+
+    @Test
+    func interruption_movesToUnderstanding_whenSomethingWasHeard() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        speechListener.send(.started)
+        speechListener.hear("Lunch twelve dollars")
+        speechListener.send(.interrupted)
+
+        // When
+        await sut.onStepAppear()
+
+        // Then
+        #expect(sut.step == .understanding)
+        #expect(sut.transcript.fullText == "Lunch twelve dollars")
+    }
+
+    @Test
+    func interruption_showsNotUnderstood_whenNothingWasHeard() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        speechListener.send(.started)
+        speechListener.send(.interrupted)
+
+        // When
+        await sut.onStepAppear()
+
+        // Then
+        #expect(sut.step == .notUnderstood)
+    }
+
+    @Test
+    func listeningFailure_keepsTheWords_whenSomethingWasHeard() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        speechListener.send(.started)
+        speechListener.hear("Lunch twelve dollars")
+        speechListener.finish(throwing: TestError())
+
+        // When
+        await sut.onStepAppear()
+
+        // Then
+        #expect(sut.step == .understanding)
+    }
+
     // MARK: - Helpers
+
+    private struct TestError: Error {}
 
     private func makeSUT(
         step: ListeningStep = .listening,

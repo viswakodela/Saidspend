@@ -68,6 +68,20 @@ final class SpeechListener: SpeechListening {
         }
         logVoice("4 outputFormat: \(outputFormat)")
 
+        let interruptionObservers: [any NSObjectProtocol] = AudioInterruption.notificationNames.map { name in
+            NotificationCenter.default.addObserver(
+                forName: name,
+                object: nil,
+                queue: nil,
+                using: Self.endWhenInterrupted(continuation)
+            )
+        }
+        defer {
+            for observer in interruptionObservers {
+                NotificationCenter.default.removeObserver(observer)
+            }
+        }
+
         try await Self.turnOnAudioSession()
         logVoice("5 audio session active")
 
@@ -198,6 +212,22 @@ final class SpeechListener: SpeechListening {
     @concurrent
     private nonisolated static func turnOffAudioSession() async {
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    // Ending the stream also cancels the listening task (`onTermination`), which turns the mic
+    // off. iOS may post these notifications on any thread, so the block is built in a
+    // `nonisolated` function, like `sendChunks` below.
+    private nonisolated static func endWhenInterrupted(
+        _ continuation: AsyncThrowingStream<ListeningEvent, any Error>.Continuation
+    ) -> @Sendable (Notification) -> Void {
+        { notification in
+            guard AudioInterruption.hasStarted(in: notification) else {
+                return
+            }
+            logVoice("interrupted: \(notification.name.rawValue)")
+            continuation.yield(.interrupted)
+            continuation.finish()
+        }
     }
 
     // The engine calls this block on its own audio thread, not the main thread, many times

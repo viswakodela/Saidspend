@@ -177,6 +177,9 @@ final class VoiceViewModel {
                     if hasNewWords {
                         restartSilenceTimer()
                     }
+                case .interrupted:
+                    finishListening()
+                    return
                 }
             }
             guard !Task.isCancelled else {
@@ -193,12 +196,17 @@ final class VoiceViewModel {
                 return
             }
             logVoice("listening failed: \(error)")
-            step = .error(.notReady)
+            // Words already heard are kept, as in an interruption.
+            if transcript.isEmpty {
+                step = .error(.notReady)
+            } else {
+                finishListening()
+            }
         }
     }
 
-    // Every way listening can end goes through here: Stop, silence or the 60 s limit.
-    // Words go on to Understanding; none gives
+    // Every way listening can end goes through here: Stop, silence, the 60 s limit or
+    // an interruption. Words go on to Understanding; none gives
     // "Didn't catch that" (docs/VOICE.md).
     private func finishListening() {
         guard step == .listening else {
