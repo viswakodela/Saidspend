@@ -35,3 +35,6 @@ fastlane/test_output
 
 # Shared workspace (overrides a global ignore of contents.xcworkspacedata)
 !Saidspend.xcworkspace/contents.xcworkspacedata
+
+# Session handoff notes (sps-handoff skill)
+PROGRESS.md
