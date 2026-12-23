@@ -6,7 +6,7 @@ import Testing
 // A private NotificationCenter stands in for the system's, so tests can post
 // the day-change notification themselves.
 @MainActor
-@Suite("All expenses view model", .tags(.expenses))
+@Suite("All expenses view model", .tags(.allExpenses))
 struct AllExpensesViewModelTests {
     // MARK: - Loading
 
