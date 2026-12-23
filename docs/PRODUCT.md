@@ -30,7 +30,8 @@ Leaving the sheet:
 
 ## Device support
 
-- iOS 26 or later with Apple Intelligence available and on: show the microphone button alongside manual entry.
+- iOS 26 or later with Apple Intelligence available and on, and English as the first language: show the microphone button alongside manual entry.
+- The same phone with Apple Intelligence off or still downloading: show the microphone dimmed. Tapping it explains why.
 - Any other device: hide the microphone completely and show only manual entry. Check model availability at runtime and update the UI if it changes.
 - Manual-only devices need iOS 17.6 or later (SwiftData).
 

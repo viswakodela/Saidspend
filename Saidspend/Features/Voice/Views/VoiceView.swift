@@ -2,6 +2,7 @@ import MobileDesignSystem
 import SwiftUI
 
 struct VoiceView: View {
+    var step: ListeningStep = .listening
     let onTypeInstead: () -> Void
 
     @Environment(Repositories.self) private var repositories
@@ -9,6 +10,7 @@ struct VoiceView: View {
     var body: some View {
         VoiceContentView(
             repositories: repositories,
+            step: step,
             onTypeInstead: onTypeInstead
         )
     }

@@ -64,10 +64,10 @@ final class HomeViewModel {
         bars.first(where: \.isTodayOrThisMonth)?.amountSpent ?? 0
     }
 
-    // Home shows the voice bar beside the manual "+" when the on-device
-    // model is ready, and only the full-width "Add expense" button otherwise.
-    var isVoiceAvailable: Bool {
-        modelAvailability.current == .available
+    // Home shows the voice bar beside the manual "+", dimmed while voice isn't ready,
+    // and only the full-width "Add expense" button when voice can't work here.
+    var voiceAvailability: VoiceAvailability {
+        modelAvailability.current
     }
 
     func onUserDidSelectChartType(_ chartType: ChartType) {
@@ -83,7 +83,7 @@ final class HomeViewModel {
     }
 
     func onUserDidTapSayExpense() {
-        addExpenseSheet = .voice
+        addExpenseSheet = voiceAvailability == .available ? .voice : .voiceNotReady
     }
 
     // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).

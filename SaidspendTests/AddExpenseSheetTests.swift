@@ -6,24 +6,6 @@ import Testing
 @Suite("Add expense sheet", .tags(.home))
 struct AddExpenseSheetTests {
     @Test
-    func isVoiceAvailable_isFalse_whenModelIsUnavailable() async throws {
-        // When
-        let sut: HomeViewModel = try await makeSUT(availability: .unavailable)
-
-        // Then
-        #expect(!sut.isVoiceAvailable)
-    }
-
-    @Test
-    func isVoiceAvailable_isTrue_whenModelIsAvailable() async throws {
-        // When
-        let sut: HomeViewModel = try await makeSUT(availability: .available)
-
-        // Then
-        #expect(sut.isVoiceAvailable)
-    }
-
-    @Test
     func onUserDidTapAddManually_opensManualEntry() async throws {
         // Given
         let sut: HomeViewModel = try await makeSUT(availability: .available)
@@ -61,12 +43,15 @@ struct AddExpenseSheetTests {
     }
 
     @Test
-    func systemAvailability_isUnavailable_whenForcedOff() {
+    func onUserDidTapSayExpense_explainsWhy_whenVoiceIsntReady() async throws {
+        // Given
+        let sut: HomeViewModel = try await makeSUT(availability: .notReady)
+
         // When
-        let sut: SystemLanguageModelAvailability = makeSUT(forceUnavailable: true)
+        sut.onUserDidTapSayExpense()
 
         // Then
-        #expect(sut.current == .unavailable)
+        #expect(sut.addExpenseSheet == .voiceNotReady)
     }
 
     // MARK: - Helpers
@@ -82,9 +67,5 @@ struct AddExpenseSheetTests {
             notificationCenter: NotificationCenter(),
             modelAvailability: FixedAvailability(current: availability)
         )
-    }
-
-    private func makeSUT(forceUnavailable: Bool) -> SystemLanguageModelAvailability {
-        SystemLanguageModelAvailability(forceUnavailable: forceUnavailable)
     }
 }

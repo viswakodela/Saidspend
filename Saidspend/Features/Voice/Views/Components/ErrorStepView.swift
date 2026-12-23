@@ -65,6 +65,7 @@ struct ErrorStepView: View {
                         .textStyle(.subheadline())
                     Text(.voiceErrorTurnOnHint)
                         .textStyle(.footnote(color: .secondaryLabel))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)

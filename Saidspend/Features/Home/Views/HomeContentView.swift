@@ -49,6 +49,10 @@ struct HomeContentView: View {
                 VoiceView {
                     viewModel.onUserDidTapTypeInstead()
                 }
+            case .voiceNotReady:
+                VoiceView(step: .error(.notReady)) {
+                    viewModel.onUserDidTapTypeInstead()
+                }
             }
         }
         .task(id: viewModel.range) {
@@ -62,14 +66,15 @@ struct HomeContentView: View {
         switch sheet {
         case .manualEntry:
             .full
-        case .voice:
+        case .voice, .voiceNotReady:
             .content
         }
     }
 
     @ViewBuilder
     private var addExpenseBar: some View {
-        if viewModel.isVoiceAvailable {
+        switch viewModel.voiceAvailability {
+        case .available, .notReady:
             HStack(spacing: 10) {
                 GlassIconButton(
                     systemName: "plus",
@@ -77,11 +82,11 @@ struct HomeContentView: View {
                 ) {
                     viewModel.onUserDidTapAddManually()
                 }
-                VoiceEntryBarView {
+                VoiceEntryBarView(isReady: viewModel.voiceAvailability == .available) {
                     viewModel.onUserDidTapSayExpense()
                 }
             }
-        } else {
+        case .unavailable:
             PrimaryButton(String(localized: .homeAddExpense), systemName: "plus") {
                 viewModel.onUserDidTapAddManually()
             }
