@@ -43,6 +43,30 @@ struct HeardExpenseTests {
         #expect(sut.draft.amount == Decimal(string: "18.75"))
     }
 
+    // MARK: - When the model failed
+
+    @Test
+    func initUnparsedText_putsTheWordsInWhat() {
+        // When
+        let sut: HeardExpense = makeSUT(unparsedText: Self.spokenText)
+
+        // Then
+        #expect(sut.draft.title == Self.spokenText)
+        #expect(sut.draft.spokenText == Self.spokenText)
+        #expect(sut.draft.source == .voice)
+        #expect(sut.isAmountMissing)
+    }
+
+    @Test
+    func initUnparsedText_isDatedWhenSpeakingStarted() {
+        // When
+        let sut: HeardExpense = makeSUT(unparsedText: Self.spokenText)
+
+        // Then
+        #expect(sut.draft.date == Self.now)
+        #expect(sut.date == Self.now)
+    }
+
     // MARK: - From what was said
 
     @available(iOS 26, *)
@@ -444,6 +468,13 @@ struct HeardExpenseTests {
             date: date,
             category: category,
             place: place
+        )
+    }
+
+    private func makeSUT(unparsedText: String) -> HeardExpense {
+        HeardExpense(
+            unparsedText: unparsedText,
+            now: Self.now
         )
     }
 

@@ -155,6 +155,104 @@ struct VoiceViewModelTests {
     }
 
     @Test
+    func onUserDidTapSave_storesTheSourceAndTheSpokenText() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: VoiceViewModel = try await makeSUT(
+            repositories: repositories,
+            heardExpenses: [dinner(amount: 42.5)]
+        )
+        await sut.onViewAppear()
+
+        // When
+        _ = await sut.onUserDidTapSave()
+
+        // Then
+        let saved: [Expense] = try await repositories.expenses.allExpenses()
+        #expect(saved.map(\.source) == [.voice])
+        #expect(saved.first?.spokenText == "Forty-two fifty on dinner")
+    }
+
+    @Test
+    func hasChanges_isFalse_whenConfirmOpens() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(!sut.hasChanges)
+    }
+
+    @Test
+    func hasChanges_isTrue_whenAFieldIsEdited() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
+        await sut.onViewAppear()
+
+        // When
+        sut.heardExpenses[0].draft.place = "Sakura Sushi"
+
+        // Then
+        #expect(sut.hasChanges)
+    }
+
+    @Test
+    func hasChanges_isFalse_whenTheEditIsUndone() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
+        await sut.onViewAppear()
+        sut.heardExpenses[0].draft.place = "Sakura Sushi"
+
+        // When
+        sut.heardExpenses[0].draft.place = ""
+
+        // Then
+        #expect(!sut.hasChanges)
+    }
+
+    @Test
+    func hasChanges_isTrue_onceAMissingDateIsChosen() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5, wasDateRead: false)
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner])
+        await sut.onViewAppear()
+
+        // When
+        sut.onUserDidChooseDate(dinner.draft.date, for: dinner.id)
+
+        // Then
+        #expect(sut.hasChanges)
+    }
+
+    @Test
+    func hasChanges_isFalse_afterSayingItAgain() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
+        await sut.onViewAppear()
+        sut.heardExpenses[0].draft.place = "Sakura Sushi"
+
+        // When
+        sut.onUserDidTapSayAgain()
+
+        // Then
+        #expect(!sut.hasChanges)
+    }
+
+    @Test
+    func onUserDidAttemptDismiss_asksBeforeDiscarding() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
+
+        // When
+        sut.onUserDidAttemptDismiss()
+
+        // Then
+        #expect(sut.isConfirmingDiscard)
+    }
+
+    @Test
     func onUserDidTapSayAgain_dropsWhatWasHeardAndListensAgain() async throws {
         // Given
         let sut: VoiceViewModel = try await makeSUT(
@@ -218,7 +316,9 @@ struct VoiceViewModelTests {
             draft: ExpenseDraft(
                 title: "Dinner",
                 amount: amount,
-                currencyCode: "USD"
+                currencyCode: "USD",
+                source: .voice,
+                spokenText: "Forty-two fifty on dinner"
             ),
             wasDateRead: wasDateRead
         )

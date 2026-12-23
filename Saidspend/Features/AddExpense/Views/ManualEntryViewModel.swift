@@ -11,6 +11,10 @@ final class ManualEntryViewModel {
             draft.amount = Decimal(string: amountText, locale: Locale.current)
         }
     }
+
+    /// True while the "Discard this expense?" alert is showing.
+    var isConfirmingDiscard: Bool = false
+
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
@@ -56,6 +60,11 @@ final class ManualEntryViewModel {
         } catch {
             assertionFailure("Couldn't load categories: \(error)")
         }
+    }
+
+    // Swiping the sheet down with unsaved edits asks before throwing them away.
+    func onUserDidAttemptDismiss() {
+        isConfirmingDiscard = true
     }
 
     // Returns true once the expense is stored, so the view can dismiss.

@@ -95,6 +95,18 @@ struct ManualEntryViewModelTests {
     }
 
     @Test
+    func onUserDidAttemptDismiss_asksBeforeDiscarding() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+
+        // When
+        sut.onUserDidAttemptDismiss()
+
+        // Then
+        #expect(sut.isConfirmingDiscard)
+    }
+
+    @Test
     func canSave_isTrue_whenAmountAndTitleAreSet() async throws {
         // Given
         let sut: ManualEntryViewModel = try await makeSUT()
