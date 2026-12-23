@@ -35,6 +35,7 @@ struct ManualEntryContentView: View {
             String(localized: .manualEntryDiscardTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
+            // Empty because tapping any alert button closes the alert.
             Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
             Button(String(localized: .manualEntryDiscard), role: .destructive) {
                 dismiss()
