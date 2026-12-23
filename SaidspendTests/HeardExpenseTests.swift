@@ -387,7 +387,81 @@ struct HeardExpenseTests {
         #expect(sut.draft.title == "Home Depot")
     }
 
+    // MARK: - Place
+
+    @available(iOS 26, *)
+    @Test(arguments: ["N/A", "Saturday", "on Saturday", "Internet bill", "internet"])
+    func initSpokenExpense_leavesThePlaceEmpty_whenTheModelOnlyFilledItIn(place: String) {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: "Internet bill",
+                amount: "$70",
+                date: "on Saturday",
+                category: nil,
+                place: place
+            ),
+            spokenText: "Internet bill $70 on Saturday",
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.title == "Internet bill")
+        #expect(sut.draft.place.isEmpty)
+    }
+
+    @available(iOS 26, *)
+    @Test(arguments: [
+        ("flight to Chicago", "Chicago", "Flight to Chicago, $340"),
+        ("Uber to the airport", "airport", "Uber to the airport, 38 bucks"),
+        ("Home Depot", "Home Depot", "200 dollars at Home Depot"),
+    ])
+    func initSpokenExpense_keepsAPlaceThatRepeatsWhat_whenSaidAsAPlace(
+        what: String,
+        place: String,
+        spokenText: String
+    ) {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: what,
+                amount: nil,
+                date: nil,
+                category: nil,
+                place: place
+            ),
+            spokenText: spokenText,
+            now: Self.now
+        )
+
+        // Then
+        #expect(sut.draft.place == place)
+    }
+
     // MARK: - Category
+
+    @available(iOS 26, *)
+    @Test(arguments: ["yesterday", "spent"])
+    func initSpokenExpense_usesOther_whenThereWasNothingToJudgeTheCategoryFrom(what: String) {
+        // When
+        let sut: HeardExpense = HeardExpense(
+            spokenExpense: SpokenExpense(
+                what: what,
+                amount: "$75",
+                date: "yesterday",
+                category: "Food & Dining",
+                place: nil
+            ),
+            spokenText: "Spent $75 yesterday",
+            now: Self.now,
+            categories: [Self.foodAndDining, Self.other]
+        )
+
+        // Then
+        #expect(sut.draft.title.isEmpty)
+        #expect(sut.draft.categoryID == Self.other.id)
+        #expect(sut.draft.notes.isEmpty)
+    }
 
     @available(iOS 26, *)
     @Test

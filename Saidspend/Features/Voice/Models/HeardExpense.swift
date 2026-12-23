@@ -135,17 +135,27 @@ extension HeardExpense {
                 calendar: calendar
             )
         }
-        let place: String = spokenExpense.place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let what: String = Self.saidWhat(
+        let saidWhat: String? = Self.saidWhat(
             spokenExpense.what,
             spokenText: spokenText,
             amountAndDatePhrases: [spokenExpense.amount, spokenExpense.date].compactMap { $0 }
-        ) ?? place
+        )
+        let place: String = Self.realPlace(
+            spokenExpense.place,
+            what: saidWhat,
+            datePhrase: datePhrase,
+            spokenText: spokenText
+        ) ?? ""
+        let what: String = saidWhat ?? place
+        let spokenCategory: String = Self.supportedCategory(
+            spokenExpense.category,
+            what: what,
+            spokenText: spokenText
+        )
         let category: ExpenseCategory? = Self.category(
-            named: spokenExpense.category,
+            named: spokenCategory,
             in: categories
         )
-        let spokenCategory: String = spokenExpense.category?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         self.init(
             draft: ExpenseDraft(
                 title: Self.capitalizingFirstLetter(of: what),
@@ -217,7 +227,7 @@ extension HeardExpense {
 
     // The model's What, only when every word of it was said. The model sometimes fills What
     // when nothing was said, such as "Money", or with the amount or date, such as "200 dollars";
-    // both give nil. "dinner" from "Spent twenty on dinner" is kept.
+    // both give nil, and so does "spent". "dinner" from "Spent twenty on dinner" is kept.
     private static func saidWhat(
         _ what: String?,
         spokenText: String,
@@ -229,11 +239,76 @@ extension HeardExpense {
         let whatWords: [String] = words(in: phrase)
         guard !whatWords.isEmpty,
               whatWords.allSatisfy(saidWords.contains),
-              !whatWords.allSatisfy(amountAndDateWords.contains) else {
+              !whatWords.allSatisfy(amountAndDateWords.union(spendingWords).contains) else {
             return nil
         }
         return phrase
     }
+
+    // The model's place, unless it only fills the field: "N/A", the date again ("Saturday"),
+    // or the What again ("brunch", or "internet" from "internet bill"). A place that repeats
+    // the What is kept when it was said as one: "Chicago" in "Flight to Chicago".
+    private static func realPlace(
+        _ place: String?,
+        what: String?,
+        datePhrase: String?,
+        spokenText: String
+    ) -> String? {
+        let phrase: String = place?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let placeWords: [String] = words(in: phrase)
+        guard !placeWords.isEmpty, !emptyAnswers.contains(phrase.lowercased()) else {
+            return nil
+        }
+        let dateWords: Set<String> = Set(words(in: datePhrase ?? ""))
+        guard !placeWords.allSatisfy(dateWords.contains) else {
+            return nil
+        }
+        let whatWords: Set<String> = Set(words(in: what ?? ""))
+        let repeatsWhat: Bool = placeWords.allSatisfy(whatWords.contains)
+        guard !repeatsWhat || wasSaidAsPlace(placeWords, in: spokenText) else {
+            return nil
+        }
+        return phrase
+    }
+
+    // True when the words come right after "at", "to" and the like: "at Home Depot",
+    // "to the airport".
+    private static func wasSaidAsPlace(
+        _ placeWords: [String],
+        in spokenText: String
+    ) -> Bool {
+        let saidWords: [String] = words(in: spokenText)
+        return saidWords.indices.contains { start in
+            guard saidWords[start...].starts(with: placeWords) else {
+                return false
+            }
+            let wordsBefore: [String] = saidWords[..<start].suffix(2).reversed()
+            guard let wordBefore = wordsBefore.first else {
+                return false
+            }
+            return placePrepositions.contains(wordBefore)
+                || (wordBefore == "the" && wordsBefore.last.map(placePrepositions.contains) == true)
+        }
+    }
+
+    // The model's category, or "" when there was no What or place to judge it from and it
+    // wasn't said either: "Spent $75 yesterday" can't be Food & Dining.
+    private static func supportedCategory(
+        _ category: String?,
+        what: String,
+        spokenText: String
+    ) -> String {
+        let phrase: String = category?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let saidWords: Set<String> = Set(words(in: spokenText))
+        guard !what.isEmpty || words(in: phrase).allSatisfy(saidWords.contains) else {
+            return ""
+        }
+        return phrase
+    }
+
+    private static let spendingWords: Set<String> = ["i", "spent", "paid", "bought", "cost"]
+    private static let emptyAnswers: Set<String> = ["n/a", "na", "none", "null", "empty", "unknown"]
+    private static let placePrepositions: Set<String> = ["at", "from", "in", "to", "near"]
 
     // "Taxi to the airport!" → ["taxi", "to", "the", "airport"]
     private static func words(in text: String) -> [String] {

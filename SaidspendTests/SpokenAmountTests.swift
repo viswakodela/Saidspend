@@ -72,6 +72,7 @@ struct SpokenAmountTests {
         "Got a refund of twelve dollars",
         "My salary came in",
         "They reimbursed me forty bucks",
+        "Got an income tax refund of forty bucks",
     ])
     func isRefundOrIncome_isTrue_forRefundsAndIncome(spokenText: String) {
         // When
@@ -81,10 +82,10 @@ struct SpokenAmountTests {
         #expect(isRefund)
     }
 
-    @Test
-    func isRefundOrIncome_isFalse_forAnExpense() {
+    @Test(arguments: ["Spent forty-two fifty on dinner", "Paid $1,200 for income tax"])
+    func isRefundOrIncome_isFalse_forAnExpense(spokenText: String) {
         // When
-        let isRefund: Bool = SpokenAmount.isRefundOrIncome(in: "Spent forty-two fifty on dinner")
+        let isRefund: Bool = SpokenAmount.isRefundOrIncome(in: spokenText)
 
         // Then
         #expect(!isRefund)

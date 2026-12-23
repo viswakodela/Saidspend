@@ -336,7 +336,6 @@ nonisolated let tuningSentences: [VoiceSentence] = [
             ),
         ]
     ),
-    // Fails until "income tax" stops counting as money coming in (SpokenAmount).
     VoiceSentence(
         text: "Paid $1,200 for income tax",
         expenses: [
@@ -421,7 +420,6 @@ nonisolated let tuningSentences: [VoiceSentence] = [
             ),
         ]
     ),
-    // Fails until "Black Friday" stops reading as the latest Friday (SpokenDate).
     VoiceSentence(
         text: "Concert tickets on Black Friday, $120",
         expenses: [
@@ -434,7 +432,6 @@ nonisolated let tuningSentences: [VoiceSentence] = [
             ),
         ]
     ),
-    // Fails until SpokenDate can read "a couple of days ago".
     VoiceSentence(
         text: "Dog food a couple of days ago, $54",
         expenses: [

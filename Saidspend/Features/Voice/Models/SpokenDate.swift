@@ -4,8 +4,8 @@ import Foundation
 ///
 /// "yesterday", "on Tuesday", "last Friday", "3 days ago" and "December 30" all give the most
 /// recent past day they can mean. A weekday that is today means a week ago, and a date with no
-/// year means its latest past year (docs/VOICE.md). Nil when no day can be read, and for days
-/// still to come, which the card dates today.
+/// year means its latest past year (docs/VOICE.md). Nil when no day can be read, for days
+/// still to come, and for named days such as "Black Friday", so the card asks for a date.
 enum SpokenDate {
     // MARK: - Reading
 
@@ -22,6 +22,9 @@ enum SpokenDate {
             in: text.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
         )
         guard !words.contains("tomorrow"), !words.contains("next") else {
+            return nil
+        }
+        guard !isNamedDay(words: words) else {
             return nil
         }
         let today: Date = calendar.startOfDay(for: now)
@@ -63,13 +66,13 @@ enum SpokenDate {
         return todayWords.isDisjoint(with: words) ? nil : 0
     }
 
-    // "3 days ago", "two weeks ago", "a week ago".
+    // "3 days ago", "two weeks ago", "a week ago", "a couple of days ago".
     private static func daysAgoFromCountAndUnit(words: [String]) -> Int? {
         guard words.contains("ago") else {
             return nil
         }
         for (index, word) in words.enumerated() where index > 0 {
-            let count: Int? = number(from: words[index - 1])
+            let count: Int? = words[..<index].last { $0 != "of" }.flatMap(number(from:))
             switch word {
             case "day", "days":
                 return count
@@ -177,6 +180,13 @@ enum SpokenDate {
 
     // MARK: - Helpers
 
+    // "Black Friday" is one day a year, not the latest Friday.
+    private static func isNamedDay(words: [String]) -> Bool {
+        zip(words, words.dropFirst()).contains { first, second in
+            namedDays.contains([first, second])
+        }
+    }
+
     // Days said as words become digits, so the readers only handle one form. The model
     // sometimes writes the day out even when the transcript has digits.
     // ["november", "thirty"] → ["november", "30"], ["the", "twenty", "first"] → ["the", "21st"].
@@ -271,7 +281,11 @@ enum SpokenDate {
 
     private static let spokenNumbers: [String: Int] = [
         "a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
-        "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+        "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "couple": 2,
+    ]
+
+    private static let namedDays: [[String]] = [
+        ["black", "friday"], ["good", "friday"], ["cyber", "monday"], ["easter", "monday"], ["easter", "sunday"],
     ]
 
     // Calendar's numbering: Sunday is 1.
