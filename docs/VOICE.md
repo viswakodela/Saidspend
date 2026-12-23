@@ -21,6 +21,7 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | **A missing speech model shows "Voice is getting ready" at once** and downloads in the background, also after the sheet closes. | The sheet used to say "Listening" during the download, while nothing was listening. |
 | 2026-12-06 | **The speech language pack not being on the phone yet** (first use, or offline) shows the "Voice is getting ready" screen. | On-device speech needs its own download, separate from Apple Intelligence. One "not ready" screen covers both. |
 | 2026-12-06 | **Microphone blocked by parental controls or device management** shows the "Microphone is off" screen without Open Settings. First-time permission prompts appear over the Listening sheet. | Open Settings can't fix a restriction, so the button would be a dead end. |
 | 2026-12-06 | **A phone or Apple Intelligence language the model doesn't support** hides the mic, the same as the model being unavailable. | English only in v1. Manual entry still works. |

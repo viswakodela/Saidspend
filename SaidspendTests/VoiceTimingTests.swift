@@ -202,6 +202,21 @@ struct VoiceTimingTests {
         #expect(sut.step == .understanding)
     }
 
+    // MARK: - Missing speech model
+
+    @Test
+    func listening_showsNotReady_whenTheSpeechModelIsMissing() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        speechListener.finish(throwing: ListeningError.notReady)
+
+        // When
+        await sut.onStepAppear()
+
+        // Then
+        #expect(sut.step == .error(.notReady))
+    }
+
     // MARK: - Understanding limit
 
     @Test

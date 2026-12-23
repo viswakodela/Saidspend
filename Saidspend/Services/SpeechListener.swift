@@ -139,7 +139,9 @@ final class SpeechListener: SpeechListening {
         await stop(engine, audioContinuation: audioContinuation)
     }
 
-    // Picks the speech model for the phone's language and downloads it the first time.
+    // Picks the speech model for the phone's language. When it isn't on the phone yet, starts
+    // its download and throws `notReady` right away, so the sheet never says "Listening"
+    // while nothing listens. The download carries on after the sheet closes.
     @available(iOS 26, *)
     private func makeTranscriber() async throws -> SpeechTranscriber {
         let supportedLocale: Locale? = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current)
@@ -153,15 +155,32 @@ final class SpeechListener: SpeechListening {
             reportingOptions: [.volatileResults],
             attributeOptions: []
         )
+        let download: AssetInstallationRequest?
+        do {
+            // nil means the model is already on the phone. Asking also reserves the language
+            // for this app, so the status is checked after it: a model another app downloaded
+            // can be used right away.
+            download = try await AssetInventory.assetInstallationRequest(supporting: [transcriber])
+        } catch {
+            logVoice("3 model can't be installed: \(error)")
+            throw ListeningError.notReady
+        }
         let status: AssetInventory.Status = await AssetInventory.status(forModules: [transcriber])
         logVoice("3 model status: \(String(describing: status))")
-        // nil means the model is already on the phone.
-        if let download = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-            logVoice("3 downloading model")
-            try await download.downloadAndInstall()
-            logVoice("3 model downloaded")
+        guard let download, status != .installed else {
+            return transcriber
         }
-        return transcriber
+        Task {
+            do {
+                logVoice("3 downloading model")
+                try await download.downloadAndInstall()
+                logVoice("3 model downloaded")
+            } catch {
+                // Such as being offline. iOS tries again later by itself.
+                logVoice("3 model download failed: \(error)")
+            }
+        }
+        throw ListeningError.notReady
     }
 
     // Runs once for each result the speech model sends, and waits in between. The loop ends
