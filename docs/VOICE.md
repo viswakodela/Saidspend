@@ -45,6 +45,7 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-22 | **Named days such as "Black Friday" or "Cyber Monday"** can't be read, so the card asks for a date. | Reading only the weekday would silently save the wrong day. |
 | 2026-12-06 | **Spoken amounts are checked against a fixed set of test sentences** ("forty-two fifty", "twenty bucks", "1.5k", no amount) before voice turns on. | "Forty-two fifty" could be $42.50 or $4,250. The set makes the model's behaviour visible and repeatable. |
 | 2026-12-06 | **Refunds or income said aloud** open the confirm card with the amount empty. | Expenses only in v1. An empty amount makes the user decide, and the app never speaks back. |
 | 2026-12-06 | **A spoken category that doesn't exist** (or one the model makes up) becomes Other, and the spoken word goes into Notes. | Never creates categories by accident, and the word isn't lost. |

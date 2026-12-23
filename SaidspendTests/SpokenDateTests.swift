@@ -14,6 +14,9 @@ struct SpokenDateTests {
         ("three days ago", (2026, 12, 10)),
         ("a week ago", (2026, 12, 6)),
         ("two weeks ago", (2026, 11, 29)),
+        ("a couple of days ago", (2026, 12, 11)),
+        ("a couple days ago", (2026, 12, 11)),
+        ("a couple of weeks ago", (2026, 11, 29)),
     ])
     func value_readsRelativeDays(phrase: String, expected: (Int, Int, Int)) {
         // When
@@ -101,6 +104,15 @@ struct SpokenDateTests {
 
     @Test(arguments: ["", "sometime", "tomorrow", "next Friday", "February 30", "February thirty", "November 31st", "November thirty first"])
     func value_isNil_whenNoPastDayCanBeRead(phrase: String) {
+        // When
+        let date: Date? = makeSUT(phrase)
+
+        // Then
+        #expect(date == nil)
+    }
+
+    @Test(arguments: ["on Black Friday", "Cyber Monday", "Good Friday"])
+    func value_isNil_forANamedDay(phrase: String) {
         // When
         let date: Date? = makeSUT(phrase)
 
