@@ -99,6 +99,28 @@ struct ExpenseDayTests {
         ])
     }
 
+    @Test
+    func titleWithDate_showsTheDate_evenForToday() throws {
+        // Given
+        let dateRanges: DateRanges = DateRanges(
+            now: try day(2026, 11, 28, hour: 15),
+            calendar: testCalendar
+        )
+        let sut: [ExpenseDay] = makeSUT([
+            expense(9, on: try day(2026, 11, 28)),
+            expense(18, on: try day(2026, 11, 27)),
+        ])
+
+        // When
+        let titles: [String] = sut.map { $0.titleWithDate(dateRanges: dateRanges) }
+
+        // Then
+        let today: Date = try day(2026, 11, 28, hour: 0)
+        let yesterday: Date = try day(2026, 11, 27, hour: 0)
+        let format: Date.FormatStyle = .dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        #expect(titles == ["Today · \(today.formatted(format))", yesterday.formatted(format)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(_ expenses: [Expense]) -> [ExpenseDay] {

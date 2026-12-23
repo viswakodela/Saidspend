@@ -27,7 +27,19 @@ struct ExpenseDay: Identifiable, Hashable {
            calendar.isDate(date, inSameDayAs: yesterday) {
             return String(localized: .expenseDayYesterday)
         }
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        return shortDate
+    }
+
+    /// The heading with its date always shown: "Today · Sat, Nov 28", then "Fri, Nov 27".
+    func titleWithDate(dateRanges: DateRanges) -> String {
+        if dateRanges.calendar.isDate(date, inSameDayAs: dateRanges.now) {
+            return String(localized: .expenseDayTodayWithDate(shortDate))
+        }
+        return shortDate
+    }
+
+    private var shortDate: String {
+        date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 }
 

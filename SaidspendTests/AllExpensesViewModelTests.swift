@@ -1,0 +1,196 @@
+import Foundation
+import SaidspendRepository
+import Testing
+@testable import Saidspend
+
+// A private NotificationCenter stands in for the system's, so tests can post
+// the day-change notification themselves.
+@MainActor
+@Suite("All expenses view model", .tags(.expenses))
+struct AllExpensesViewModelTests {
+    // MARK: - Loading
+
+    @Test
+    func onViewAppear_showsThisMonthByDay_newestFirst() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(10, on: try day(2026, 11, 28), in: repositories)
+        try await save(5, on: try day(2026, 11, 24), in: repositories)
+        try await save(20, on: try day(2026, 11, 1), in: repositories)
+        try await save(99, on: try day(2026, 10, 31), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.days.map(\.total) == [10, 5, 20])
+        #expect(sut.total == 35)
+        #expect(sut.hasLoaded)
+    }
+
+    @Test
+    func onViewAppear_showsEveryLaterExpenseInUpcoming_soonestFirst() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(10, on: try day(2026, 11, 28), in: repositories)
+        try await save(300, on: try day(2027, 11, 15), in: repositories)
+        try await save(65, on: try day(2026, 12, 15), in: repositories)
+        try await save(1200, on: try day(2026, 11, 30), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.upcoming.expenses.map(\.amount) == [1200, 65, 300])
+        #expect(sut.upcoming.total == 1565)
+        #expect(sut.days.count == 1)
+        #expect(sut.total == 10)
+    }
+
+    @Test
+    func onViewAppear_keepsOtherCurrenciesOutOfTheTotal() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(64, on: try day(2026, 11, 24), in: repositories)
+        try await save(
+            12,
+            on: try day(2026, 11, 24),
+            currencyCode: "EUR",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.total == 64)
+        #expect(sut.otherCurrencies == ["EUR": 12])
+    }
+
+    @Test
+    func onViewAppear_showsNoDays_whenThisMonthHasNone() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(99, on: try day(2026, 10, 31), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.days.isEmpty)
+        #expect(sut.upcoming.isEmpty)
+        #expect(sut.total == 0)
+        #expect(sut.hasLoaded)
+    }
+
+    // MARK: - Reloading on changes
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_addsTheExpense_whenOneIsSaved() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: DateRanges()
+        )
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.days.isEmpty)
+
+        // When
+        try await save(12, on: .now, in: repositories)
+
+        // Then
+        await waitForChange { sut.total == 12 }
+        #expect(sut.days.count == 1)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_movesAnUpcomingExpenseToToday_whenItsDayComes() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let yesterday: Date = try #require(Calendar.current.date(byAdding: .day, value: -1, to: .now))
+        try await save(4, on: .now, in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: DateRanges(now: yesterday)
+        )
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.upcoming.total == 4)
+
+        // When
+        notificationCenter.post(name: .NSCalendarDayChanged, object: nil)
+
+        // Then
+        await waitForChange { sut.upcoming.isEmpty }
+        #expect(sut.total == 4)
+    }
+
+    // MARK: - Helpers
+
+    private let notificationCenter: NotificationCenter = NotificationCenter()
+
+    private func makeSUT(
+        repositories: Repositories,
+        dateRanges: DateRanges
+    ) -> AllExpensesViewModel {
+        AllExpensesViewModel(
+            repositories: repositories,
+            dateRanges: dateRanges,
+            currencyCode: "USD",
+            notificationCenter: notificationCenter
+        )
+    }
+
+    // Saturday 28 November 2026.
+    private func saturday() throws -> DateRanges {
+        DateRanges(
+            now: try day(2026, 11, 28, hour: 15),
+            calendar: testCalendar
+        )
+    }
+
+    private func save(
+        _ amount: Decimal,
+        on date: Date,
+        currencyCode: String = "USD",
+        in repositories: Repositories
+    ) async throws {
+        let draft: ExpenseDraft = ExpenseDraft(
+            title: "Test",
+            amount: amount,
+            currencyCode: currencyCode,
+            date: date
+        )
+        try await repositories.expenses.save(draft)
+    }
+}
