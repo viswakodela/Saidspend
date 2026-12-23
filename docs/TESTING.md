@@ -76,6 +76,11 @@ struct HomeViewModelTests {
 
 Run it after changing the model's instructions or `@Guide`s, on a device or Mac with Apple Intelligence: run the suite from the Test navigator. A failure names the sentence. Add a sentence for every voice bug found on a device.
 
+The sentences are in `VoiceSentences.swift`, in two lists, each with its own test:
+
+- `tuningSentences` are for working on the instructions. New sentences go here.
+- `heldBackSentences` only judge a finished change. Never adjust the instructions to fix one. If the first list improves and this one doesn't, the change only fits the sentences it was tuned on.
+
 ## Code style in tests
 
 The code style in [AGENTS.md › Code rules](../AGENTS.md#code-rules) applies to tests too: explicit types on every variable, no force unwraps (use `try #require(...)`), and 3+ parameters one per line.
