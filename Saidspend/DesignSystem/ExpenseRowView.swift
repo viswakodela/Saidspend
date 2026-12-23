@@ -4,19 +4,34 @@ import SwiftUI
 
 // An expense shown as the design system's standard RowItem. An upcoming one shows
 // its date in place of the place, and a grey amount because it isn't spent yet.
+// `isInGroupedList` switches to the plain iOS look for white cards in a List.
 struct ExpenseRowView: View {
     let expense: Expense
     var isUpcoming: Bool = false
+    var isInGroupedList: Bool = false
 
     var body: some View {
-        RowItem(
-            style: .standard(
+        RowItem(style: style)
+    }
+
+    private var style: RowItem.Style {
+        let amount: String = String(localized: .expenseAmountSpent(expense.amount.currency(expense.currencyCode)))
+        let amountColor: Color? = isUpcoming ? Color.secondaryLabel : nil
+        if isInGroupedList {
+            return .grouped(
                 systemName: expense.category.symbolName,
                 title: title,
                 subtitle: details,
-                value: String(localized: .expenseAmountSpent(expense.amount.currency(expense.currencyCode))),
-                valueColor: isUpcoming ? Color.secondaryLabel : nil
+                value: amount,
+                valueColor: amountColor
             )
+        }
+        return .standard(
+            systemName: expense.category.symbolName,
+            title: title,
+            subtitle: details,
+            value: amount,
+            valueColor: amountColor
         )
     }
 
