@@ -24,6 +24,23 @@ final class VoiceViewModel {
     // The expenses as the Confirm step opened with them, to tell whether the user edited any.
     private var originalHeardExpenses: [HeardExpense]
     private let repositories: Repositories
+    private let speechListener: any SpeechListening
+    private let expenseParser: any ExpenseParsing
+
+    // Every time limit waits on this clock, so tests can move time by hand.
+    private let clock: any Clock<Duration>
+
+    private static let silenceLimit: Duration = .seconds(5)
+    private static let listeningLimit: Duration = .seconds(60)
+    private static let understandingLimit: Duration = .seconds(10)
+
+    // Ends listening when no new words come. Starts over with each new word.
+    @ObservationIgnored private var silenceTimer: Task<Void, Never>?
+
+    // Ends listening however much is being said.
+    @ObservationIgnored private var listeningTimer: Task<Void, Never>?
+
+    private var isAppInBackground: Bool = false
 
     // "Today" for "yesterday" and "on Tuesday": when the user started speaking, so a sentence
     // begun at 11:59 PM keeps that day (docs/VOICE.md).
@@ -34,7 +51,10 @@ final class VoiceViewModel {
         step: ListeningStep = .listening,
         transcript: Transcript = .empty,
         audioLevels: [Double] = [],
-        heardExpenses: [HeardExpense] = []
+        heardExpenses: [HeardExpense] = [],
+        speechListener: any SpeechListening = SpeechListener(),
+        expenseParser: any ExpenseParsing = ExpenseParser(),
+        clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
         self.step = step
@@ -42,6 +62,15 @@ final class VoiceViewModel {
         self.audioLevels = audioLevels
         self.heardExpenses = heardExpenses
         originalHeardExpenses = heardExpenses
+        self.speechListener = speechListener
+        self.expenseParser = expenseParser
+        self.clock = clock
+    }
+
+    /// The step whose work should be running, or nil while the app is in the background.
+    /// iOS pauses the app there, which would use up the time limit for understanding.
+    var stepToRun: ListeningStep? {
+        isAppInBackground ? nil : step
     }
 
     // True once anything on the Confirm step differs from how it opened, so swiping the
@@ -64,10 +93,14 @@ final class VoiceViewModel {
         }
     }
 
-    // Runs the current step's work. The view calls it from `.task(id: step)`, so moving to
-    // another step, or closing the sheet, cancels it, and cancelling turns the mic off.
+    // Runs the current step's work. The view calls it from `.task(id: stepToRun)`, so
+    // moving to another step, leaving the app or closing the sheet cancels it, and cancelling
+    // turns the mic off. Coming back to the app starts Understanding again.
     func onStepAppear() async {
-        switch step {
+        guard let stepToRun else {
+            return
+        }
+        switch stepToRun {
         case .listening:
             await listen()
         case .understanding:
@@ -79,7 +112,17 @@ final class VoiceViewModel {
 
     // Stop with no words goes to "Didn't catch that" (docs/VOICE.md).
     func onUserDidTapStop() {
-        step = transcript.isEmpty ? .notUnderstood : .understanding
+        finishListening()
+    }
+
+    // Leaving the app while listening ends it like a call does: the words are kept.
+    func onUserDidLeaveApp() {
+        isAppInBackground = true
+        finishListening()
+    }
+
+    func onUserDidReturnToApp() {
+        isAppInBackground = false
     }
 
     func onUserDidTapSayAgain() {
@@ -134,70 +177,138 @@ final class VoiceViewModel {
     // MARK: - Helpers
 
     private func listen() async {
-        guard #available(iOS 26, *) else {
-            return
+        defer {
+            silenceTimer?.cancel()
+            listeningTimer?.cancel()
         }
-        startedListeningAt = .now
-        let listener: SpeechListener = SpeechListener()
         do {
-            // Runs once for each new transcript as it's heard, and waits in between. It ends
-            // when this task is cancelled (Stop changed the step, or the sheet closed).
-            for try await heard in listener.transcripts() {
-                transcript = heard
+            // Runs once for each event, and waits in between. It ends when this task is
+            // cancelled (the step changed, or the sheet closed).
+            for try await event in speechListener.events() {
+                guard step == .listening else {
+                    return
+                }
+                switch event {
+                case .started:
+                    startedListeningAt = .now
+                    restartSilenceTimer()
+                    listeningTimer = timer(for: Self.listeningLimit, onEnd: finishListening)
+                case .heard(let heard):
+                    let hasNewWords: Bool = heard.fullText != transcript.fullText
+                    transcript = heard
+                    // The model settling words it already sent isn't the user speaking.
+                    if hasNewWords {
+                        restartSilenceTimer()
+                    }
+                case .interrupted:
+                    finishListening()
+                    return
+                }
             }
-        } catch let error as ListeningError {
-            step = .error(error)
-        } catch {
             guard !Task.isCancelled else {
                 return
             }
-            assertionFailure("Listening failed: \(error)")
-            step = .error(.notReady)
+            finishListening()
+        } catch let error as ListeningError {
+            guard step == .listening else {
+                return
+            }
+            step = .error(error)
+        } catch {
+            guard !Task.isCancelled, step == .listening else {
+                return
+            }
+            logVoice("listening failed: \(error)")
+            // Words already heard are kept, as in an interruption.
+            if transcript.isEmpty {
+                step = .error(.notReady)
+            } else {
+                finishListening()
+            }
+        }
+    }
+
+    // Every way listening can end goes through here: Stop, silence, the 60 s limit, an
+    // interruption or leaving the app. Words go on to Understanding; none gives
+    // "Didn't catch that" (docs/VOICE.md).
+    private func finishListening() {
+        guard step == .listening else {
+            return
+        }
+        step = transcript.isEmpty ? .notUnderstood : .understanding
+    }
+
+    private func restartSilenceTimer() {
+        silenceTimer?.cancel()
+        silenceTimer = timer(for: Self.silenceLimit, onEnd: finishListening)
+    }
+
+    // Calls `onEnd` once `limit` has passed, unless the returned task is cancelled first.
+    private func timer(
+        for limit: Duration,
+        onEnd: @escaping @MainActor () -> Void
+    ) -> Task<Void, Never> {
+        Task {
+            do {
+                try await clock.sleep(for: limit)
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else {
+                return
+            }
+            onEnd()
         }
     }
 
     // Asks the on-device model for the expenses in what was said. Nothing found goes to
-    // "Didn't catch that"; a model failure opens the card with the words in What, so it's
-    // never a dead end (docs/VOICE.md).
+    // "Didn't catch that"; a model that fails or takes too long opens the card with the words
+    // in What, so it's never a dead end (docs/VOICE.md).
     private func understand() async {
-        guard #available(iOS 26, *) else {
-            return
-        }
         let spokenText: String = transcript.fullText
+        let understandingTimer: Task<Void, Never> = timer(for: Self.understandingLimit) {
+            logVoice("understanding took too long")
+            self.showUnparsedOnConfirm(spokenText)
+        }
+        defer {
+            understandingTimer.cancel()
+        }
         await loadCategoriesIfNeeded()
         do {
-            let spokenExpenses: [SpokenExpense] = try await ExpenseParser().parse(
-                spokenText,
-                categoryNames: categories.map(\.name)
+            let expenses: [HeardExpense] = try await expenseParser.heardExpenses(
+                in: spokenText,
+                startedListeningAt: startedListeningAt,
+                categories: categories
             )
-            // Swiping the sheet down cancels this task; then nothing should change.
-            guard !Task.isCancelled else {
+            // Swiping the sheet down cancels this task; then nothing should change. The step
+            // has moved on when the time limit already opened the card.
+            guard !Task.isCancelled, step == .understanding else {
                 return
             }
-            guard !spokenExpenses.isEmpty else {
+            guard !expenses.isEmpty else {
                 step = .notUnderstood
                 return
             }
-            showOnConfirm(spokenExpenses.map { spokenExpense in
-                HeardExpense(
-                    spokenExpense: spokenExpense,
-                    spokenText: spokenText,
-                    now: startedListeningAt,
-                    categories: categories
-                )
-            })
+            showOnConfirm(expenses)
         } catch {
             guard !Task.isCancelled else {
                 return
             }
             logVoice("understanding failed: \(error)")
-            showOnConfirm([
-                HeardExpense(
-                    unparsedText: spokenText,
-                    now: startedListeningAt
-                ),
-            ])
+            showUnparsedOnConfirm(spokenText)
         }
+    }
+
+    private func showUnparsedOnConfirm(_ spokenText: String) {
+        guard step == .understanding else {
+            return
+        }
+        showOnConfirm([
+            HeardExpense(
+                unparsedText: spokenText,
+                now: startedListeningAt
+            ),
+        ])
     }
 
     private func showOnConfirm(_ expenses: [HeardExpense]) {
