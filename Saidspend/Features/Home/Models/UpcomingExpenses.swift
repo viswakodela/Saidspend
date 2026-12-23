@@ -1,7 +1,7 @@
 import Foundation
 import SaidspendRepository
 
-/// The later-dated expenses Home lists above the recent ones, the soonest first.
+/// Expenses dated after today, the soonest first.
 /// They count in no other total until their day.
 struct UpcomingExpenses: Hashable {
     let expenses: [Expense]
@@ -20,7 +20,12 @@ struct UpcomingExpenses: Hashable {
 
     private static let fewestDaysAhead: Int = 7
 
-    /// From tomorrow to the end of this month, and always at least the next 7 days, so rent due
+    /// From tomorrow on, with no end. All expenses shows every one of them.
+    static func datesAfterToday(for dateRanges: DateRanges) -> DateInterval {
+        DateInterval(start: dateRanges.today.end, end: .distantFuture)
+    }
+
+    /// What Home shows: from tomorrow to the end of this month, and always at least the next 7 days, so rent due
     /// on the 1st doesn't stay hidden until it's due.
     ///
     /// - On December 23, the list can show December 24 to 31.
@@ -43,9 +48,20 @@ struct UpcomingExpenses: Hashable {
         dateRanges: DateRanges,
         currencyCode: String
     ) -> UpcomingExpenses {
-        let datesTheListCanShow: DateInterval = datesTheListCanShow(for: dateRanges)
+        make(
+            from: expenses,
+            datedIn: datesTheListCanShow(for: dateRanges),
+            currencyCode: currencyCode
+        )
+    }
+
+    static func make(
+        from expenses: [Expense],
+        datedIn dates: DateInterval,
+        currencyCode: String
+    ) -> UpcomingExpenses {
         let upcoming: [Expense] = expenses
-            .filter { $0.date >= datesTheListCanShow.start && $0.date < datesTheListCanShow.end }
+            .filter { $0.date >= dates.start && $0.date < dates.end }
             .sorted { ($0.date, $0.createdAt) < ($1.date, $1.createdAt) }
         let (total, others): (Decimal, [String: Decimal]) = upcoming.totals(currencyCode: currencyCode)
         return UpcomingExpenses(

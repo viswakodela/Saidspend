@@ -63,6 +63,51 @@ struct HomeViewModelTests {
         #expect(sut.monthTotal == 0)
     }
 
+    // MARK: - See all expenses
+
+    @Test
+    func showsSeeAllExpenses_isFalse_whenThreeDaysHaveExpenses() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(10, on: try day(2026, 11, 27), in: repositories)
+        try await save(10, on: try day(2026, 11, 26), in: repositories)
+        try await save(10, on: try day(2026, 11, 25), in: repositories)
+        // Upcoming expenses have their own section, so they don't count.
+        try await save(10, on: try day(2026, 12, 15), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.showsSeeAllExpenses == false)
+    }
+
+    @Test
+    func showsSeeAllExpenses_isTrue_whenAFourthDayIsInAnOlderMonth() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(10, on: try day(2026, 11, 27), in: repositories)
+        try await save(10, on: try day(2026, 11, 26), in: repositories)
+        try await save(10, on: try day(2026, 11, 25), in: repositories)
+        try await save(10, on: try day(2026, 9, 3), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.showsSeeAllExpenses)
+    }
+
     // MARK: - Later-dated expenses
 
     @Test

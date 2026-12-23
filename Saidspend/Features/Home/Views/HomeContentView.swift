@@ -4,6 +4,7 @@ import SwiftUI
 // The Home screen itself. It owns the view model, built once from what
 // HomeView passes in (see HomeView for why it's split this way).
 struct HomeContentView: View {
+    @Environment(Router.self) private var router
     @State private var viewModel: HomeViewModel
 
     init(repositories: Repositories) {
@@ -24,6 +25,12 @@ struct HomeContentView: View {
                 }
                 RecentExpensesSectionView(viewModel: viewModel)
                     .padding(.top, 18)
+                if viewModel.showsSeeAllExpenses {
+                    DisclosureButton(String(localized: .homeSeeAllExpenses)) {
+                        router.path.append(HomeRoute.allExpenses)
+                    }
+                    .padding(.top, 4)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -120,26 +127,20 @@ struct HomeContentView: View {
 #if DEBUG
 #Preview("Sample data") {
     PreviewStoreView {
-        NavigationStack {
-            HomeView()
-        }
+        HomeTabView(router: Router())
     }
 }
 
 #Preview("Sample data, dark") {
     PreviewStoreView {
-        NavigationStack {
-            HomeView()
-        }
+        HomeTabView(router: Router())
     }
     .preferredColorScheme(.dark)
 }
 
 #Preview("Empty") {
     PreviewStoreView(sampleData: false) {
-        NavigationStack {
-            HomeView()
-        }
+        HomeTabView(router: Router())
     }
 }
 #endif

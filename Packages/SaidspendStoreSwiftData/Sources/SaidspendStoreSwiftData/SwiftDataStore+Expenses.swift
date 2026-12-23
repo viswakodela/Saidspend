@@ -44,6 +44,18 @@ extension SwiftDataStore: ExpenseRepository {
         return try modelContext.fetchCount(descriptor) > 0
     }
 
+    // Steps back one day with expenses at a time, so it never loads the whole history.
+    public func hasExpenses(onMoreThan dayCount: Int, daysBefore end: Date) async throws -> Bool {
+        var end: Date = end
+        for _ in 0...dayCount {
+            guard let newest = try newestExpenseEntity(before: end) else {
+                return false
+            }
+            end = Calendar.current.startOfDay(for: newest.date)
+        }
+        return true
+    }
+
     public func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
         let calendar: Calendar = Calendar.current
         let expenses: [ExpenseEntity] = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }

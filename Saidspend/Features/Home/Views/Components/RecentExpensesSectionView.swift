@@ -52,18 +52,10 @@ struct RecentExpensesSectionView: View {
     }
 
     private var emptyCard: some View {
-        CardBase(style: .dashed, cornerRadius: 18) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(.homeRecentEmptyTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide))))
-                    .textCase(.uppercase)
-                    .textStyle(.subheadline())
-                    .textDesign(.brand)
-                Text(.homeRecentEmptyMessage)
-                    .textStyle(.callout(color: .secondaryLabel))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-        }
+        EmptyMessageCard(
+            title: String(localized: .homeRecentEmptyTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide)))),
+            message: String(localized: .homeRecentEmptyMessage)
+        )
         .padding(.top, 8)
     }
 }

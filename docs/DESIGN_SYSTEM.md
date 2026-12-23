@@ -166,9 +166,12 @@ Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Compon
 | `CardBase(style:cornerRadius:)` | Just the rounded background: fill, border, corner radius. Content and padding are the caller's. `.standard` white card with border, `.accent` gradient, `.inverse` dark in both modes (content drawn in the dark scheme) | `secondarySystemBackground` + `opaqueSeparator`, `accentGradient`, `inverseBackground` |
 | `SummaryTile(title:value:style:)` | Mono label over a brand amount, radius 14. `.standard` or `.accent` | `caption2`, `subheadline` brand, `secondaryLabel`, `onAccent` |
 | `IconTile(systemName:)` | SF Symbol on a 38 pt square, radius 11 | `tertiarySystemBackground` |
-| `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:valueColor:)`: icon tile, uppercase title, mono subtitle, brand trailing value (grey for an upcoming expense). More styles get added as cases | `subheadline`, `caption2`, `opaqueSeparator` |
+| `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:valueColor:)`: icon tile, uppercase title, mono subtitle, brand trailing value (grey for an upcoming expense). `.grouped(…)`: the same parts in plain iOS text with no divider, for white cards in an inset grouped `List`. More styles get added as cases | `subheadline`, `caption2`, `footnote`, `opaqueSeparator` |
 | `SectionHeader(title:detail:)` | Brand uppercase heading, optional mono detail on the right | `footnote` brand, `caption2`, `secondaryLabel` |
 | `SubsectionHeader(title:detail:)` | Small mono heading for a group inside a section, with a detail on the right, such as a day and its total | `caption2`, `secondaryLabel` |
+| `GroupedSectionHeader(title:detail:)` | Plain iOS heading above a card in an inset grouped `List`, with a detail on the right | `footnote`, `secondaryLabel` |
+| `EmptyMessageCard(title:message:)` | Dashed card with a brand title and a line under it, for an empty list | `subheadline` brand, `callout`, `secondaryLabel`, `tertiaryLabel` |
+| `DisclosureButton(_:action:)` | Centred text button with a small chevron right after the text, at least 44 pt tall, for opening another screen ("See all expenses") | `subheadline`, `label` |
 | `AccentTag(_:)` | Mono text on the gradient, radius 6 | `caption2`, `onAccent`, `accentGradient` |
 | `LegendItem(color:title:value:)` | One chart legend row on the dark card: 9 pt swatch, name, mono value on the right | `caption1`, `caption2`, `chartLabel`, `chartSecondaryLabel` |
 | `ChartAxisLabels(leading:center:trailing:)` | The mono labels under a chart on the dark card, such as NOV 1 · DAILY SPEND · NOV 30 | `caption2`, `chartSecondaryLabel` |

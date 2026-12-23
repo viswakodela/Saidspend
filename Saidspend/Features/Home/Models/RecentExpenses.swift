@@ -35,6 +35,9 @@ struct RecentExpenses: Hashable {
         days.isEmpty
     }
 
+    /// The most days Home lists. "See all expenses" shows once more days than this have expenses.
+    static let dayLimit: Int = 3
+
     static let empty: RecentExpenses = RecentExpenses(
         scope: .month,
         days: [],
@@ -64,7 +67,7 @@ struct RecentExpenses: Hashable {
         from expenses: [Expense],
         dateRanges: DateRanges,
         currencyCode: String,
-        dayLimit: Int = 3
+        dayLimit: Int = RecentExpenses.dayLimit
     ) -> RecentExpenses {
         let datesTheListCanShow: DateInterval = datesTheListCanShow(for: dateRanges)
         let showableExpenses: [Expense] = expenses.filter {

@@ -28,6 +28,7 @@ final class HomeViewModel {
     private(set) var upcoming: UpcomingExpenses = UpcomingExpenses.empty
     private(set) var hasLoaded: Bool = false
     private(set) var hasAnyExpenses: Bool = false
+    private(set) var showsSeeAllExpenses: Bool = false
     var addExpenseSheet: AddExpenseSheet?
 
     let currencyCode: String
@@ -143,6 +144,10 @@ final class HomeViewModel {
         let lastWeekMonthOrYear: DateInterval = dateRanges.lastWeekMonthOrYear(for: range)
         do {
             async let hasAnyExpensesFetch: Bool = expenses.hasExpenses()
+            async let showsSeeAllExpensesFetch: Bool = expenses.hasExpenses(
+                onMoreThan: RecentExpenses.dayLimit,
+                daysBefore: dateRanges.today.end
+            )
             async let recentExpensesFetch: [Expense] = expenses.expenses(in: RecentExpenses.datesTheListCanShow(for: dateRanges))
             async let upcomingExpensesFetch: [Expense] = expenses.expenses(in: UpcomingExpenses.datesTheListCanShow(for: dateRanges))
             async let thisWeekDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.soFar(dateRanges.thisWeek), currencyCode: currencyCode)
@@ -152,6 +157,7 @@ final class HomeViewModel {
             async let thisWeekMonthOrYearCategoryTotalsFetch: [CategoryTotal] = expenses.categoryTotals(in: thisWeekMonthOrYearSoFar, currencyCode: currencyCode)
 
             let hasAnyExpenses: Bool = try await hasAnyExpensesFetch
+            let showsSeeAllExpenses: Bool = try await showsSeeAllExpensesFetch
             let recentExpenses: [Expense] = try await recentExpensesFetch
             let upcomingExpenses: [Expense] = try await upcomingExpensesFetch
             let thisWeekDailyTotals: [DailyTotal] = try await thisWeekDailyTotalsFetch
@@ -161,6 +167,7 @@ final class HomeViewModel {
             let thisWeekMonthOrYearCategoryTotals: [CategoryTotal] = try await thisWeekMonthOrYearCategoryTotalsFetch
 
             self.hasAnyExpenses = hasAnyExpenses
+            self.showsSeeAllExpenses = showsSeeAllExpenses
             recent = RecentExpenses.make(
                 from: recentExpenses,
                 dateRanges: dateRanges,

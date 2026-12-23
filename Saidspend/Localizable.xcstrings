@@ -37,6 +37,18 @@
         }
       }
     },
+    "expense.day.todayWithDate": {
+      "extractionState": "manual",
+      "comment": "Day heading in All expenses. The argument is a date like Sat, Nov 28",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today · %@"
+          }
+        }
+      }
+    },
     "expense.day.yesterday": {
       "extractionState": "manual",
       "comment": "Day heading in a list of expenses",
@@ -57,6 +69,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "expenses.empty.message": {
+      "extractionState": "manual",
+      "comment": "All expenses, when this month has none. Under a title like Nothing in November yet",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses you add this month show up here."
+          }
+        }
+      }
+    },
+    "expenses.title": {
+      "extractionState": "manual",
+      "comment": "Heading of the All expenses screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses"
           }
         }
       }
@@ -475,6 +511,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "This week"
+          }
+        }
+      }
+    },
+    "home.seeAllExpenses": {
+      "extractionState": "manual",
+      "comment": "Under Home's recent list. Opens All expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all expenses"
           }
         }
       }

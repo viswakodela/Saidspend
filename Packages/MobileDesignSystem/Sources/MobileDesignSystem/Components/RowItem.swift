@@ -1,10 +1,20 @@
 import SwiftUI
 
-/// A list row with a divider underneath. Each `Style` is a different layout.
+/// A list row. Each `Style` is a different layout.
 public struct RowItem: View {
     public enum Style: Sendable, Hashable {
-        /// Icon tile, uppercase title, mono subtitle and a trailing value, such as an expense.
+        /// Icon tile, uppercase title, mono subtitle, a trailing value and a divider underneath,
+        /// such as an expense on Home.
         case standard(
+            systemName: String,
+            title: String,
+            subtitle: String,
+            value: String,
+            valueColor: Color? = nil
+        )
+        /// The same parts in plain iOS text, for a white card in an inset grouped `List`.
+        /// It draws no divider, because the list draws its own.
+        case grouped(
             systemName: String,
             title: String,
             subtitle: String,
@@ -23,11 +33,20 @@ public struct RowItem: View {
         content
             .padding(.vertical, 10)
             .overlay(alignment: .bottom) {
-                Rectangle()
-                    .fill(.opaqueSeparator)
-                    .frame(height: 1)
+                if hasDivider {
+                    Rectangle()
+                        .fill(.opaqueSeparator)
+                        .frame(height: 1)
+                }
             }
             .accessibilityElement(children: .combine)
+    }
+
+    private var hasDivider: Bool {
+        switch style {
+        case .standard: true
+        case .grouped: false
+        }
     }
 
     @ViewBuilder
@@ -44,12 +63,31 @@ public struct RowItem: View {
                         .textStyle(.caption2(color: .secondaryLabel, lineLimit: 1))
                 }
                 Spacer(minLength: 8)
-                Text(value)
-                    .textStyle(.subheadline(color: valueColor, lineLimit: 1))
-                    .textDesign(.brand)
-                    .monospacedDigit()
+                trailingValue(value, color: valueColor)
+            }
+        case let .grouped(systemName, title, subtitle, value, valueColor):
+            HStack(spacing: 12) {
+                IconTile(systemName: systemName)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .textStyle(.subheadline(lineLimit: 1))
+                    Text(subtitle)
+                        .textStyle(.footnote(color: .secondaryLabel, lineLimit: 1))
+                }
+                Spacer(minLength: 8)
+                trailingValue(value, color: valueColor)
             }
         }
+    }
+
+    private func trailingValue(
+        _ value: String,
+        color: Color?
+    ) -> some View {
+        Text(value)
+            .textStyle(.subheadline(color: color, lineLimit: 1))
+            .textDesign(.brand)
+            .monospacedDigit()
     }
 }
 
@@ -83,4 +121,27 @@ public struct RowItem: View {
     }
     .padding()
     .background(Color.systemBackground)
+}
+
+#Preview("Grouped") {
+    List {
+        RowItem(
+            style: .grouped(
+                systemName: "fork.knife",
+                title: "Coffee & croissant",
+                subtitle: "Corner Café · Food & Dining",
+                value: "−$9.40"
+            )
+        )
+        RowItem(
+            style: .grouped(
+                systemName: "doc.text",
+                title: "Rent",
+                subtitle: "Wed, Dec 30 · Bills & Utilities",
+                value: "−$1,200.00",
+                valueColor: .secondaryLabel
+            )
+        )
+    }
+    .listStyle(.insetGrouped)
 }
