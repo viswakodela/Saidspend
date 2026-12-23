@@ -158,7 +158,7 @@ Work happens in several apps (Claude, VS Code, Xcode), and none of them can see 
 **At the start of a session, and before each new ticket:**
 1. `git fetch`, then look at what merged to `main`, the open PRs and the open issues.
 2. Look for work that isn't on GitHub yet: `git status`, local branches ahead of `main`, `git stash list` and `git worktree list`.
-3. If `PROGRESS.md` exists in this checkout, read it. It's the last session's handoff ([sps-handoff](.agents/skills/sps-handoff/SKILL.md)). If git disagrees with it, trust git.
+3. If `PROGRESS.md` exists in this checkout, read it. It says where the project stands, what's next, and which issues are in progress, to do or done, as of its last update ([sps-handoff](.agents/skills/sps-handoff/SKILL.md)). If GitHub disagrees with it, trust GitHub.
 4. Say in a line or two what changed. Ask about anything git can't explain. Never overwrite, stash or tidy uncommitted work you didn't make.
 
 **While working:** one branch per ticket, started from an up-to-date `main`, and used in only one app at a time. Put "Closes #N" in the PR.
