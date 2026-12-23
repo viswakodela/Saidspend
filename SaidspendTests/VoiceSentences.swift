@@ -336,7 +336,6 @@ nonisolated let tuningSentences: [VoiceSentence] = [
             ),
         ]
     ),
-    // Fails until "income tax" stops counting as money coming in (SpokenAmount).
     VoiceSentence(
         text: "Paid $1,200 for income tax",
         expenses: [

@@ -18,9 +18,11 @@ enum SpokenAmount {
     }
 
     /// Refunds and income aren't expenses, so the card asks for the amount instead
-    /// (docs/VOICE.md). For example, "got a refund of twelve dollars" is one.
+    /// (docs/VOICE.md). For example, "got a refund of twelve dollars" is one. Paying income tax
+    /// isn't: that's an expense.
     static func isRefundOrIncome(in spokenText: String) -> Bool {
         let text: String = spokenText.lowercased()
+            .replacingOccurrences(of: "income tax", with: "tax")
         return refundWords.contains { word in
             text.contains(word)
         }
