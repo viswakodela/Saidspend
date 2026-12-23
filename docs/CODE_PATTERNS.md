@@ -196,7 +196,7 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 - Every view has a `#Preview`, with a dark variant where it matters.
 - Wrap previews in `PreviewStoreView { … }`; a screen preview is then just `HomeView()`. It builds an in-memory store, fills it with `SampleData` (pass `sampleData: false` for the empty state) and injects it.
 - For a screen's parts, also wrap in a helper that builds and loads the view model, such as `HomeViewModelPreviewView { viewModel in … }`.
-- Preview helpers live behind `#if DEBUG`.
+- Preview helpers live behind `#if DEBUG`. A `#Preview` that uses one goes inside `#if DEBUG` too: Release builds compile previews, and fail without the helper.
 
 ## Tests
 

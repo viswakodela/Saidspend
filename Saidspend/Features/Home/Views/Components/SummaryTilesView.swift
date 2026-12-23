@@ -40,6 +40,7 @@ struct SummaryTilesView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView { viewModel in
@@ -48,3 +49,4 @@ struct SummaryTilesView: View {
         }
     }
 }
+#endif

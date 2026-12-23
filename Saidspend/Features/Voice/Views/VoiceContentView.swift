@@ -99,7 +99,6 @@ private struct VoiceStepPreviewView: View {
             }
     }
 }
-#endif
 
 #Preview("Didn't catch that") {
     PreviewStoreView {
@@ -112,3 +111,4 @@ private struct VoiceStepPreviewView: View {
         VoiceStepPreviewView(step: .error(.microphoneOff))
     }
 }
+#endif

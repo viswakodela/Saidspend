@@ -14,6 +14,7 @@ struct VoiceView: View {
     }
 }
 
+#if DEBUG
 #Preview("Light") {
     PreviewStoreView {
         Color.systemBackground
@@ -32,3 +33,4 @@ struct VoiceView: View {
     }
     .preferredColorScheme(.dark)
 }
+#endif

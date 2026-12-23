@@ -15,8 +15,10 @@ struct HomeTabView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         HomeTabView(router: Router())
     }
 }
+#endif

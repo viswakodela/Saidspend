@@ -90,6 +90,7 @@ struct ManualEntryContentView: View {
     }
 }
 
+#if DEBUG
 #Preview("Light") {
     PreviewStoreView {
         Color.systemBackground
@@ -108,3 +109,4 @@ struct ManualEntryContentView: View {
     }
     .preferredColorScheme(.dark)
 }
+#endif

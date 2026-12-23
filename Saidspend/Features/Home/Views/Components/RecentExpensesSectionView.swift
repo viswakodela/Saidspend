@@ -90,6 +90,7 @@ struct RecentExpensesSectionView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView { viewModel in
@@ -107,3 +108,4 @@ struct RecentExpensesSectionView: View {
         }
     }
 }
+#endif

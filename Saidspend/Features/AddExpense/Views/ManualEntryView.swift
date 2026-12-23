@@ -10,6 +10,7 @@ struct ManualEntryView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         Color.systemBackground
@@ -18,3 +19,4 @@ struct ManualEntryView: View {
             }
     }
 }
+#endif

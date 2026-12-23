@@ -108,6 +108,7 @@ struct HomeContentView: View {
     }
 }
 
+#if DEBUG
 #Preview("Sample data") {
     PreviewStoreView {
         NavigationStack {
@@ -132,3 +133,4 @@ struct HomeContentView: View {
         }
     }
 }
+#endif

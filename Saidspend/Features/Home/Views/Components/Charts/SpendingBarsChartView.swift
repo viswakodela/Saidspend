@@ -92,6 +92,7 @@ struct SpendingBarsChartView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView { viewModel in
@@ -113,3 +114,4 @@ struct SpendingBarsChartView: View {
         }
     }
 }
+#endif

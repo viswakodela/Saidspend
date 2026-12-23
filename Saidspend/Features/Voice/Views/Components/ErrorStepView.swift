@@ -132,6 +132,7 @@ struct ErrorStepView: View {
     }
 }
 
+#if DEBUG
 #Preview("Microphone off") {
     PreviewStoreView {
         Color.systemBackground
@@ -168,3 +169,4 @@ struct ErrorStepView: View {
             }
     }
 }
+#endif

@@ -102,6 +102,7 @@ struct CategoryDonutChartView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView(chartType: .donut) { viewModel in
@@ -123,3 +124,4 @@ struct CategoryDonutChartView: View {
         }
     }
 }
+#endif
