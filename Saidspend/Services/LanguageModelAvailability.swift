@@ -1,10 +1,15 @@
 import Foundation
-#if canImport(FoundationModels)
 import FoundationModels
-#endif
 
+/// Whether an expense can be added by voice, which decides how Home shows the mic.
 enum VoiceAvailability: Equatable {
     case available
+
+    /// Apple Intelligence is turned off or still downloading, so voice can work later.
+    /// Home dims the mic, and tapping it explains why.
+    case notReady
+
+    /// Voice can't work on this phone or in its language. Home has no mic.
     case unavailable
 }
 
@@ -12,27 +17,41 @@ protocol LanguageModelAvailability {
     var current: VoiceAvailability { get }
 }
 
-// Asks Foundation Models whether Apple's on-device model is ready.
-// Release builds force it off until the voice flow is built; debug builds run
-// the real check, so the voice flow can be tried on a device with Apple Intelligence.
+/// Asks Foundation Models whether Apple's on-device model is ready.
+///
+/// `SystemLanguageModel` is `@Observable`, so a view that reads `current` in its body redraws
+/// when the answer changes, such as when the model finishes downloading.
 struct SystemLanguageModelAvailability: LanguageModelAvailability {
-    #if DEBUG
-    var forceUnavailable: Bool = false
-    #else
-    var forceUnavailable: Bool = true
-    #endif
+    // The phone's languages in the user's order, such as ["fr-CA", "en-CA"]. Not
+    // `Locale.current`: the app is only in English, so that says English on a French phone too.
+    var phoneLanguages: [String] = Locale.preferredLanguages
 
     var current: VoiceAvailability {
-        guard !forceUnavailable else {
+        guard #available(iOS 26, *), isPhoneInEnglish else {
             return .unavailable
         }
-        #if canImport(FoundationModels)
-        if #available(iOS 26, *) {
-            if case .available = SystemLanguageModel.default.availability {
-                return .available
-            }
+        return Self.voiceAvailability(for: SystemLanguageModel.default.availability)
+    }
+
+    // Spoken dates and amounts are only read in English for now (#63).
+    var isPhoneInEnglish: Bool {
+        guard let phoneLanguage = phoneLanguages.first else {
+            return false
         }
-        #endif
-        return .unavailable
+        return Locale.Language(identifier: phoneLanguage).languageCode == .english
+    }
+
+    @available(iOS 26, *)
+    static func voiceAvailability(for model: SystemLanguageModel.Availability) -> VoiceAvailability {
+        switch model {
+        case .available:
+            .available
+        case .unavailable(.appleIntelligenceNotEnabled), .unavailable(.modelNotReady):
+            .notReady
+        case .unavailable:
+            .unavailable
+        @unknown default:
+            .unavailable
+        }
     }
 }

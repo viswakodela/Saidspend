@@ -669,6 +669,18 @@
         }
       }
     },
+    "home.sayExpenseNotReady": {
+      "comment": "VoiceOver says this after the dimmed mic bar's name, while Apple Intelligence is off or downloading",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not ready yet"
+          }
+        }
+      }
+    },
     "manualEntry.discardTitle": {
       "extractionState": "manual",
       "localizations": {
@@ -1139,7 +1151,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Intelligence is still downloading or is turned off. You can keep adding expenses by typing. The mic appears once it’s ready."
+            "value": "Apple Intelligence is still downloading or is turned off. You can keep adding expenses by typing. The mic turns on once it’s ready."
           }
         }
       }
