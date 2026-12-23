@@ -166,7 +166,7 @@ Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Compon
 | `CardBase(style:cornerRadius:)` | Just the rounded background: fill, border, corner radius. Content and padding are the caller's. `.standard` white card with border, `.accent` gradient, `.inverse` dark in both modes (content drawn in the dark scheme) | `secondarySystemBackground` + `opaqueSeparator`, `accentGradient`, `inverseBackground` |
 | `SummaryTile(title:value:style:)` | Mono label over a brand amount, radius 14. `.standard` or `.accent` | `caption2`, `subheadline` brand, `secondaryLabel`, `onAccent` |
 | `IconTile(systemName:)` | SF Symbol on a 38 pt square, radius 11 | `tertiarySystemBackground` |
-| `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:)`: icon tile, uppercase title, mono subtitle, brand trailing value. More styles get added as cases | `subheadline`, `caption2`, `opaqueSeparator` |
+| `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:valueColor:)`: icon tile, uppercase title, mono subtitle, brand trailing value (grey for an upcoming expense). More styles get added as cases | `subheadline`, `caption2`, `opaqueSeparator` |
 | `SectionHeader(title:detail:)` | Brand uppercase heading, optional mono detail on the right | `footnote` brand, `caption2`, `secondaryLabel` |
 | `AccentTag(_:)` | Mono text on the gradient, radius 6 | `caption2`, `onAccent`, `accentGradient` |
 | `LegendItem(color:title:value:)` | One chart legend row on the dark card: 9 pt swatch, name, mono value on the right | `caption1`, `caption2`, `chartLabel`, `chartSecondaryLabel` |

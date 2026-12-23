@@ -2,9 +2,11 @@ import MobileDesignSystem
 import SaidspendRepository
 import SwiftUI
 
-// An expense shown as the design system's standard RowItem.
+// An expense shown as the design system's standard RowItem. An upcoming one shows
+// its date in place of the place, and a grey amount because it isn't spent yet.
 struct ExpenseRowView: View {
     let expense: Expense
+    var isUpcoming: Bool = false
 
     var body: some View {
         RowItem(
@@ -12,7 +14,8 @@ struct ExpenseRowView: View {
                 systemName: expense.category.symbolName,
                 title: title,
                 subtitle: details,
-                value: String(localized: .expenseAmountSpent(expense.amount.currency(expense.currencyCode)))
+                value: String(localized: .expenseAmountSpent(expense.amount.currency(expense.currencyCode))),
+                valueColor: isUpcoming ? Color.secondaryLabel : nil
             )
         )
     }
@@ -30,7 +33,11 @@ struct ExpenseRowView: View {
     }
 
     private var details: String {
-        expense.place.isEmpty
+        if isUpcoming {
+            let date: String = expense.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            return String(localized: .expenseUpcomingDetails(date, expense.category.name))
+        }
+        return expense.place.isEmpty
             ? expense.category.name
             : String(localized: .expenseDetails(expense.place, expense.category.name))
     }
@@ -63,6 +70,16 @@ struct ExpenseRowView: View {
                 date: .now,
                 category: category
             )
+        )
+        ExpenseRowView(
+            expense: Expense(
+                title: "Rent",
+                amount: 1200,
+                currencyCode: "USD",
+                date: .now,
+                category: category
+            ),
+            isUpcoming: true
         )
     }
     .padding()

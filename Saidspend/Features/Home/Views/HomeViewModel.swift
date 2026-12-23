@@ -25,6 +25,7 @@ final class HomeViewModel {
     private(set) var categorySlices: CategorySlices = CategorySlices(categoryTotals: [])
     private(set) var trend: SpendingTrend = SpendingTrend.empty
     private(set) var recent: RecentExpenses = RecentExpenses.empty
+    private(set) var upcoming: UpcomingExpenses = UpcomingExpenses.empty
     private(set) var hasLoaded: Bool = false
     private(set) var hasAnyExpenses: Bool = false
     var addExpenseSheet: AddExpenseSheet?
@@ -143,6 +144,7 @@ final class HomeViewModel {
         do {
             async let hasAnyExpensesFetch: Bool = expenses.hasExpenses()
             async let recentExpensesFetch: [Expense] = expenses.expenses(in: RecentExpenses.datesTheListCanShow(for: dateRanges))
+            async let upcomingExpensesFetch: [Expense] = expenses.expenses(in: UpcomingExpenses.datesTheListCanShow(for: dateRanges))
             async let thisWeekDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.soFar(dateRanges.thisWeek), currencyCode: currencyCode)
             async let thisMonthDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: dateRanges.soFar(dateRanges.thisMonth), currencyCode: currencyCode)
             async let thisWeekMonthOrYearDailyTotalsFetch: [DailyTotal] = expenses.dailyTotals(in: thisWeekMonthOrYearSoFar, currencyCode: currencyCode)
@@ -151,6 +153,7 @@ final class HomeViewModel {
 
             let hasAnyExpenses: Bool = try await hasAnyExpensesFetch
             let recentExpenses: [Expense] = try await recentExpensesFetch
+            let upcomingExpenses: [Expense] = try await upcomingExpensesFetch
             let thisWeekDailyTotals: [DailyTotal] = try await thisWeekDailyTotalsFetch
             let thisMonthDailyTotals: [DailyTotal] = try await thisMonthDailyTotalsFetch
             let thisWeekMonthOrYearDailyTotals: [DailyTotal] = try await thisWeekMonthOrYearDailyTotalsFetch
@@ -160,6 +163,11 @@ final class HomeViewModel {
             self.hasAnyExpenses = hasAnyExpenses
             recent = RecentExpenses.make(
                 from: recentExpenses,
+                dateRanges: dateRanges,
+                currencyCode: currencyCode
+            )
+            upcoming = UpcomingExpenses.make(
+                from: upcomingExpenses,
                 dateRanges: dateRanges,
                 currencyCode: currencyCode
             )

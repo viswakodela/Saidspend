@@ -25,6 +25,18 @@
       },
       "comment": "Under an expense name. 1: place. 2: category"
     },
+    "expense.upcoming.details": {
+      "extractionState": "manual",
+      "comment": "Under an upcoming expense's name. 1: date like Wed, Dec 30. 2: category",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "home.amount.withOther": {
       "extractionState": "manual",
       "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
@@ -502,6 +514,18 @@
         }
       },
       "comment": "Summary tile: total spent today"
+    },
+    "home.upcoming.title": {
+      "extractionState": "manual",
+      "comment": "Heading above expenses dated after today",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upcoming"
+          }
+        }
+      }
     },
     "tab.home": {
       "extractionState": "manual",

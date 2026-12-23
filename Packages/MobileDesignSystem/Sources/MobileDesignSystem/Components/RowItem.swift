@@ -8,7 +8,8 @@ public struct RowItem: View {
             systemName: String,
             title: String,
             subtitle: String,
-            value: String
+            value: String,
+            valueColor: Color? = nil
         )
     }
 
@@ -32,7 +33,7 @@ public struct RowItem: View {
     @ViewBuilder
     private var content: some View {
         switch style {
-        case let .standard(systemName, title, subtitle, value):
+        case let .standard(systemName, title, subtitle, value, valueColor):
             HStack(spacing: 12) {
                 IconTile(systemName: systemName)
                 VStack(alignment: .leading, spacing: 3) {
@@ -44,7 +45,7 @@ public struct RowItem: View {
                 }
                 Spacer(minLength: 8)
                 Text(value)
-                    .textStyle(.subheadline(lineLimit: 1))
+                    .textStyle(.subheadline(color: valueColor, lineLimit: 1))
                     .textDesign(.brand)
                     .monospacedDigit()
             }
@@ -68,6 +69,15 @@ public struct RowItem: View {
                 title: "Taxi home",
                 subtitle: "City Cab · Transport",
                 value: "−$18.75"
+            )
+        )
+        RowItem(
+            style: .standard(
+                systemName: "doc.text",
+                title: "Rent",
+                subtitle: "Wed, Dec 30 · Bills & Utilities",
+                value: "−$1,200.00",
+                valueColor: .secondaryLabel
             )
         )
     }
