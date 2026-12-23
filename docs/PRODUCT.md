@@ -142,4 +142,4 @@ First launch shows $0.00 tiles, an empty chart that says spending will show up h
 
 ## Out of scope for v1
 
-Paywall (the app is free), budgets, recurring expenses, income and refunds, languages other than English, maps.
+Paywall (the app is free), budgets, income and refunds, languages other than English, maps.
