@@ -718,6 +718,18 @@
         }
       }
     },
+    "home.allExpenses": {
+      "extractionState": "manual",
+      "comment": "VoiceOver name of the list button at the top of Home. Opens All expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All expenses"
+          }
+        }
+      }
+    },
     "home.sayExpense": {
       "extractionState": "manual",
       "localizations": {

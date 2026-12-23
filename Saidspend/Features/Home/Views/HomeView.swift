@@ -14,9 +14,7 @@ struct HomeView: View {
 #if DEBUG
 #Preview {
     PreviewStoreView {
-        NavigationStack {
-            HomeView()
-        }
+        HomeTabView(router: Router())
     }
 }
 #endif
