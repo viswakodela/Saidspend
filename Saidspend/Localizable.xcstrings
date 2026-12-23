@@ -73,6 +73,30 @@
         }
       }
     },
+    "expenses.empty.message": {
+      "extractionState": "manual",
+      "comment": "All expenses, when this month has none. Under a title like Nothing in November yet",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses you add this month show up here."
+          }
+        }
+      }
+    },
+    "expenses.title": {
+      "extractionState": "manual",
+      "comment": "Heading of the All expenses screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses"
+          }
+        }
+      }
+    },
     "home.amount.withOther": {
       "extractionState": "manual",
       "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
