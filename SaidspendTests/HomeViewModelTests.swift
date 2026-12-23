@@ -314,18 +314,4 @@ struct HomeViewModelTests {
         )
         try await repositories.expenses.save(draft)
     }
-
-    // Waits until `condition` is true, waking each time the view model's observed
-    // state changes, so the test never sleeps or polls.
-    private func waitForChange(until condition: @escaping @MainActor () -> Bool) async {
-        while !condition() {
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                withObservationTracking {
-                    _ = condition()
-                } onChange: {
-                    continuation.resume()
-                }
-            }
-        }
-    }
 }

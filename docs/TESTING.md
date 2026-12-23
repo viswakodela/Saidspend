@@ -61,7 +61,7 @@ struct HomeViewModelTests {
 
 - **The first load:** `await sut.onViewAppear()`, then `#expect`. It loads once and returns, so nothing else is needed.
 - **Reacting to changes:** call `await sut.onViewAppear()` first (it starts listening), then run `reloadOnChanges()` in a `Task`, because it runs until cancelled. Cancel it with `defer { listening.cancel() }` so it doesn't outlive the test. Make the change (save to the store, or post on the test's notification center), then `await waitForChange { … }`.
-- `waitForChange` uses `withObservationTracking` to wake exactly when the view model's observed state changes, so there's no sleeping or polling. These tests carry `.timeLimit(.minutes(1))`, so a change that never comes fails the test instead of hanging it.
+- `waitForChange` (in `WaitForChange.swift`) uses `withObservationTracking` to wake exactly when the view model's observed state changes, so there's no sleeping or polling. These tests carry `.timeLimit(.minutes(1))`, so a change that never comes fails the test instead of hanging it.
 
 ### No flaky tests, no hidden mechanics
 
