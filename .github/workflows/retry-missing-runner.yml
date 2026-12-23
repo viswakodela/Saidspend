@@ -1,0 +1,43 @@
+# GitHub sometimes can't find a free Mac for the CI workflow. After about 15
+# minutes it gives up and marks the run as failed, although nothing was built:
+# "The job was not acquired by Runner of type hosted even after multiple attempts".
+# This workflow restarts CI when that happens. A real build or test failure
+# is never retried, so it stays red.
+name: Retry CI without a runner
+
+on:
+  # Runs each time the CI workflow ends. GitHub always uses the copy of this
+  # file on main for this event, so changes here only count once merged.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+# Only what's needed to restart a run.
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    name: Retry
+    # At most 3 tries in total, so a long shortage can't loop forever.
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt < 3
+    # Linux machines are plentiful; this job doesn't need a Mac.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restart CI if no Mac was found
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        # A job that never got a machine has no runner name and no steps.
+        run: |
+          never_started=$(gh api "$RUN/attempts/$ATTEMPT/jobs" --jq '
+            [.jobs[] | select(.conclusion != "success" and .conclusion != "skipped")]
+            | length > 0 and all((.runner_name // "") == "" and (.steps | length) == 0)')
+          if [ "$never_started" = "true" ]; then
+            echo "No Mac was found on try $ATTEMPT. Restarting CI."
+            gh api -X POST "$RUN/rerun-failed-jobs"
+          else
+            echo "CI ran and failed for real. Not restarting."
+          fi
