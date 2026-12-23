@@ -144,6 +144,7 @@ The Foundation Models and speech paths only work on a real device or a simulator
 ## Working agreements
 
 - Don't commit, push or open PRs unless Viswa asks.
+- **Name branches `<type>/<short-description>`** after the work, in lowercase with hyphens: `feature/voice-categories`, `fix/sheet-background`. Types in use: `feature`, `fix`, `refactor`, `tests`, `docs`, `ci`, `revert`. Never push or open a PR from an auto-generated name such as `claude/kind-ptolemy-2k1b0p`. If a tool or session starts you on one, create a properly named branch before the first push. If its setup only allows pushing to the generated name, stop and ask Viswa.
 - A PR description fills in [.github/pull_request_template.md](.github/pull_request_template.md) and nothing more: short What bullets, one Testing line, Screenshots only when a screen changes. Keep it short.
 - Don't change build settings, bundle ID, signing or deployment targets without asking.
 - Don't add third-party packages. New local packages of our own go in `Packages/`, and only after agreeing on them.
@@ -151,7 +152,7 @@ The Foundation Models and speech paths only work on a real device or a simulator
 
 ## Git worktrees
 
-Viswa works in the main checkout at `/Users/viswakodela/Documents/apps/Saidspend`. Agent sessions usually run in their own git worktree under `.claude/worktrees/<name>/`, each on its own `claude/<name>` branch. Worktree folders are excluded from git (`.git/info/exclude`). Only commits made inside them reach the repository, on the worktree's branch.
+Viswa works in the main checkout at `/Users/viswakodela/Documents/apps/Saidspend`. Agent sessions usually run in their own git worktree under `.claude/worktrees/<name>/`, each on its own `claude/<name>` branch. That name is only for local work: rename the branch to match [Working agreements](#working-agreements) before pushing it. Worktree folders are excluded from git (`.git/info/exclude`). Only commits made inside them reach the repository, on the worktree's branch.
 
 - Edit files only in your own worktree. Never touch the main checkout unless Viswa asks.
 - When work is done, stage it (`git add`) and give the full worktree path (e.g. `<worktree>/Saidspend.xcworkspace`) so Viswa can open and try it in Xcode. Changes in a worktree don't show up in the main checkout.
