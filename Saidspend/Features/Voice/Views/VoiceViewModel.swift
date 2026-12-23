@@ -32,6 +32,7 @@ final class VoiceViewModel {
 
     private static let silenceLimit: Duration = .seconds(5)
     private static let listeningLimit: Duration = .seconds(60)
+    private static let understandingLimit: Duration = .seconds(10)
 
     // Ends listening when no new words come. Starts over with each new word.
     @ObservationIgnored private var silenceTimer: Task<Void, Never>?
@@ -239,10 +240,17 @@ final class VoiceViewModel {
     }
 
     // Asks the on-device model for the expenses in what was said. Nothing found goes to
-    // "Didn't catch that"; a model failure opens the card with the words in What, so it's
-    // never a dead end (docs/VOICE.md).
+    // "Didn't catch that"; a model that fails or takes too long opens the card with the words
+    // in What, so it's never a dead end (docs/VOICE.md).
     private func understand() async {
         let spokenText: String = transcript.fullText
+        let understandingTimer: Task<Void, Never> = timer(for: Self.understandingLimit) {
+            logVoice("understanding took too long")
+            self.showUnparsedOnConfirm(spokenText)
+        }
+        defer {
+            understandingTimer.cancel()
+        }
         await loadCategoriesIfNeeded()
         do {
             let expenses: [HeardExpense] = try await expenseParser.heardExpenses(
@@ -250,8 +258,9 @@ final class VoiceViewModel {
                 startedListeningAt: startedListeningAt,
                 categories: categories
             )
-            // Swiping the sheet down cancels this task; then nothing should change.
-            guard !Task.isCancelled else {
+            // Swiping the sheet down cancels this task; then nothing should change. The step
+            // has moved on when the time limit already opened the card.
+            guard !Task.isCancelled, step == .understanding else {
                 return
             }
             guard !expenses.isEmpty else {
@@ -264,13 +273,20 @@ final class VoiceViewModel {
                 return
             }
             logVoice("understanding failed: \(error)")
-            showOnConfirm([
-                HeardExpense(
-                    unparsedText: spokenText,
-                    now: startedListeningAt
-                ),
-            ])
+            showUnparsedOnConfirm(spokenText)
         }
+    }
+
+    private func showUnparsedOnConfirm(_ spokenText: String) {
+        guard step == .understanding else {
+            return
+        }
+        showOnConfirm([
+            HeardExpense(
+                unparsedText: spokenText,
+                now: startedListeningAt
+            ),
+        ])
     }
 
     private func showOnConfirm(_ expenses: [HeardExpense]) {

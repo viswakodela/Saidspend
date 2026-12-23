@@ -202,9 +202,82 @@ struct VoiceTimingTests {
         #expect(sut.step == .understanding)
     }
 
+    // MARK: - Understanding limit
+
+    @Test
+    func understanding_opensConfirm_whenTheModelAnswersInTime() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(step: .understanding, transcript: lunch)
+        expenseParser.answer(with: [parsedLunch])
+
+        // When
+        await sut.onStepAppear()
+
+        // Then
+        #expect(sut.step == .confirm)
+        #expect(sut.heardExpenses.map(\.draft.title) == ["Lunch"])
+        #expect(clock.pendingDeadlines.isEmpty)
+    }
+
+    @Test
+    func understanding_opensConfirmWithTheTranscriptInWhat_whenTheModelTakesTooLong() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(step: .understanding, transcript: lunch)
+        let understanding: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            understanding.cancel()
+        }
+        await clock.waitForSleeps(1)
+
+        // When
+        clock.advance(by: .seconds(10))
+        await waitForChange { sut.step != .understanding }
+
+        // Then
+        #expect(sut.step == .confirm)
+        #expect(sut.heardExpenses.map(\.draft.title) == ["Lunch twelve dollars"])
+        #expect(sut.heardExpenses.first?.draft.amount == nil)
+        #expect(!sut.hasChanges)
+    }
+
+    @Test
+    func understanding_ignoresAnAnswerThatComesTooLate() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(step: .understanding, transcript: lunch)
+        let understanding: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        await clock.waitForSleeps(1)
+        clock.advance(by: .seconds(10))
+        await waitForChange { sut.step == .confirm }
+
+        // When
+        expenseParser.answer(with: [parsedLunch])
+        await understanding.value
+
+        // Then
+        #expect(sut.heardExpenses.map(\.draft.title) == ["Lunch twelve dollars"])
+    }
+
     // MARK: - Helpers
 
     private struct TestError: Error {}
+
+    private let lunch: Transcript = Transcript(
+        settledText: "Lunch twelve dollars",
+        inProgressText: ""
+    )
+
+    private let parsedLunch: HeardExpense = HeardExpense(
+        draft: ExpenseDraft(
+            title: "Lunch",
+            amount: 12,
+            currencyCode: "USD",
+            source: .voice
+        )
+    )
 
     private func makeSUT(
         step: ListeningStep = .listening,
