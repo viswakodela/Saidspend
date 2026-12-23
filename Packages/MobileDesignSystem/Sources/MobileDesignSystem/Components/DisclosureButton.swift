@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A full-width text button with a chevron on the right, for opening another screen,
+/// A centred text button with a chevron right after the text, for opening another screen,
 /// such as "See all expenses" under Home's list.
 public struct DisclosureButton: View {
     private let title: String
@@ -16,14 +16,14 @@ public struct DisclosureButton: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack {
+            HStack(spacing: 6) {
                 Text(title)
-                Spacer()
                 Image(systemName: "chevron.right")
+                    .imageScale(.small)
                     .accessibilityHidden(true)
             }
             .textStyle(.subheadline(color: .label))
-            .frame(minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)

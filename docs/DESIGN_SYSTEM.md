@@ -171,7 +171,7 @@ Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Compon
 | `SubsectionHeader(title:detail:)` | Small mono heading for a group inside a section, with a detail on the right, such as a day and its total | `caption2`, `secondaryLabel` |
 | `GroupedSectionHeader(title:detail:)` | Plain iOS heading above a card in an inset grouped `List`, with a detail on the right | `footnote`, `secondaryLabel` |
 | `EmptyMessageCard(title:message:)` | Dashed card with a brand title and a line under it, for an empty list | `subheadline` brand, `callout`, `secondaryLabel`, `tertiaryLabel` |
-| `DisclosureButton(_:action:)` | Full-width text button with a chevron on the right, at least 44 pt tall, for opening another screen ("See all expenses") | `subheadline`, `label` |
+| `DisclosureButton(_:action:)` | Centred text button with a small chevron right after the text, at least 44 pt tall, for opening another screen ("See all expenses") | `subheadline`, `label` |
 | `AccentTag(_:)` | Mono text on the gradient, radius 6 | `caption2`, `onAccent`, `accentGradient` |
 | `LegendItem(color:title:value:)` | One chart legend row on the dark card: 9 pt swatch, name, mono value on the right | `caption1`, `caption2`, `chartLabel`, `chartSecondaryLabel` |
 | `ChartAxisLabels(leading:center:trailing:)` | The mono labels under a chart on the dark card, such as NOV 1 · DAILY SPEND · NOV 30 | `caption2`, `chartSecondaryLabel` |
