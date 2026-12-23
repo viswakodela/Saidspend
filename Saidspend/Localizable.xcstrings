@@ -515,6 +515,18 @@
         }
       }
     },
+    "home.seeAllExpenses": {
+      "extractionState": "manual",
+      "comment": "Under Home's recent list. Opens All expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all expenses"
+          }
+        }
+      }
+    },
     "home.tile.month": {
       "extractionState": "manual",
       "localizations": {
@@ -714,18 +726,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Add expense manually"
-          }
-        }
-      }
-    },
-    "home.allExpenses": {
-      "extractionState": "manual",
-      "comment": "VoiceOver name of the list button at the top of Home. Opens All expenses",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All expenses"
           }
         }
       }

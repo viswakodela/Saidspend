@@ -25,6 +25,12 @@ struct HomeContentView: View {
                 }
                 RecentExpensesSectionView(viewModel: viewModel)
                     .padding(.top, 18)
+                if viewModel.hasAnyExpenses {
+                    DisclosureButton(String(localized: .homeSeeAllExpenses)) {
+                        router.path.append(HomeRoute.allExpenses)
+                    }
+                    .padding(.top, 4)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -37,14 +43,6 @@ struct HomeContentView: View {
                     .frame(height: 340)
             }
             .ignoresSafeArea()
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(String(localized: .homeAllExpenses), systemImage: "list.bullet") {
-                    router.path.append(HomeRoute.allExpenses)
-                }
-                .tint(Color.label)
-            }
         }
         .safeAreaInset(edge: .bottom) {
             addExpenseBar

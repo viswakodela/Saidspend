@@ -45,11 +45,11 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 
 ## Screens
 
-- **Home:** month summary tiles, a spending chart with an in-card chart switcher, a recent expenses list, a manual-add button, and the mic button where supported. Settings and All expenses sit in a Liquid Glass toolbar above the large month title.
+- **Home:** month summary tiles, a spending chart with an in-card chart switcher, a recent expenses list, a manual-add button, and the mic button where supported. Settings sits in a Liquid Glass toolbar above the large month title.
 - **Home's recent expenses** list the 3 most recent days that have expenses, newest first, so the list is rarely empty:
   - Days come from this month, plus any days of this week that fall in last month. Future-dated expenses show in Upcoming until their day.
   - **Upcoming** sits above the list when there are expenses due in the rest of this month, or in the next 7 days if that reaches further: soonest first, each with its date, and with its own total. They count in no other total or chart until their day.
-  - Every expense of those days is shown, with no row limit. If older days exist this month, a "See all N expenses" row opens All expenses.
+  - Every expense of those days is shown, with no row limit. "See all expenses" under the list opens All expenses. It shows whenever any expense is saved, even if this month has none.
   - Day headings read "TODAY", "YESTERDAY", then "THU, NOV 26", each with that day's total.
   - The heading names the period the shown days reach: TODAY if only today shows, THIS WEEK if every day is in this week, otherwise THIS MONTH. Its detail is the count and total of what's shown ("THIS WEEK · 5 EXPENSES · $133.48").
   - Rows show their own currency. Totals count only the device currency, like the tiles, with a "+ €12.00" note when other currencies are left out.
@@ -61,7 +61,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Didn't catch that:** sheet after about 5 seconds of silence, with Try again and Type instead.
 - **Confirm:** bottom sheet over Home showing what the user said on a glass card above it, including a version with the amount missing.
 - **Manual entry** form.
-- **All expenses:** grouped by day, with search, a month strip under the search bar (All, then each month, newest first) and a category filter. Opens on the current month, with Upcoming at the top, showing every future-dated expense. Opens from the list button at the top of Home. Day headings read "Today · Sat, Nov 28", then "Fri, Nov 27", each with that day's total. A month with no expenses shows the same dashed card as Home, without the hint about adding one.
+- **All expenses:** grouped by day, with search, a month strip under the search bar (All, then each month, newest first) and a category filter. Opens on the current month, with Upcoming at the top, showing every future-dated expense. Opens from "See all expenses" on Home. Day headings read "Today · Sat, Nov 28", then "Fri, Nov 27", each with that day's total. A month with no expenses shows the same dashed card as Home, without the hint about adding one.
 - **Expense detail and edit:** shows the original spoken words when added by voice.
 - **Categories:** built-in and custom, with monthly totals.
 - **Settings** and **Developer options** (debug builds only).
