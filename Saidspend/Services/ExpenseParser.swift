@@ -1,12 +1,16 @@
+import Foundation
 import FoundationModels
+import SaidspendRepository
 
 /// Asks Apple's on-device model to pick the expenses out of what the user said.
 ///
 /// Each call starts a fresh `LanguageModelSession`, so one sentence never carries over into
 /// the next. `@Generable` on `SpokenExpense` makes the model answer with a list of filled-in
 /// fields rather than free text.
-@available(iOS 26, *)
-final class ExpenseParser {
+///
+/// The class itself exists on every iOS version, so the view model can hold one. Before
+/// iOS 26 it only throws.
+final class ExpenseParser: ExpenseParsing {
     private static let instructions: String = """
         You pick out expenses from what someone said while logging their spending.
         Return one entry for each expense they mention, or none if they mention no expense.
@@ -17,6 +21,28 @@ final class ExpenseParser {
         sentence.
         """
 
+    func heardExpenses(
+        in spokenText: String,
+        startedListeningAt: Date,
+        categories: [ExpenseCategory]
+    ) async throws -> [HeardExpense] {
+        guard #available(iOS 26, *) else {
+            throw ListeningError.notReady
+        }
+        let spokenExpenses: [SpokenExpense] = try await parse(
+            spokenText,
+            categoryNames: categories.map(\.name)
+        )
+        return spokenExpenses.map { spokenExpense in
+            HeardExpense(
+                spokenExpense: spokenExpense,
+                spokenText: spokenText,
+                now: startedListeningAt,
+                categories: categories
+            )
+        }
+    }
+
     /// For example: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday" gives one
     /// expense with what "dinner", amount "forty-two fifty", date "on Tuesday", place
     /// "Sakura Sushi" and, from `categoryNames`, category "Food & Dining". An empty
@@ -24,6 +50,7 @@ final class ExpenseParser {
     ///
     /// Throws when the model can't answer, such as a guardrail, an unsupported language, or
     /// text too long for it.
+    @available(iOS 26, *)
     func parse(
         _ text: String,
         categoryNames: [String]

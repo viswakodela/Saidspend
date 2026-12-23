@@ -61,7 +61,7 @@ struct HomeViewModelTests {
 
 - **The first load:** `await sut.onViewAppear()`, then `#expect`. It loads once and returns, so nothing else is needed.
 - **Reacting to changes:** call `await sut.onViewAppear()` first (it starts listening), then run `reloadOnChanges()` in a `Task`, because it runs until cancelled. Cancel it with `defer { listening.cancel() }` so it doesn't outlive the test. Make the change (save to the store, or post on the test's notification center), then `await waitForChange { … }`.
-- `waitForChange` uses `withObservationTracking` to wake exactly when the view model's observed state changes, so there's no sleeping or polling. These tests carry `.timeLimit(.minutes(1))`, so a change that never comes fails the test instead of hanging it.
+- `waitForChange` (in `WaitForChange.swift`) uses `withObservationTracking` to wake exactly when the view model's observed state changes, so there's no sleeping or polling. These tests carry `.timeLimit(.minutes(1))`, so a change that never comes fails the test instead of hanging it.
 
 ### No flaky tests, no hidden mechanics
 
@@ -69,6 +69,13 @@ struct HomeViewModelTests {
 - **If a test needs a non-obvious mechanism** (a `Task` it cancels, a private `NotificationCenter`, a helper that waits), explain why in a short comment above the suite and in this file. Nobody should have to work out a test's plumbing from the code alone.
 
 - Store write methods are tested against an in-memory store, including the change they send (see [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md)).
+
+### Testing time limits
+
+- A view model that waits for a time limit takes a `clock: any Clock<Duration>` (default `ContinuousClock()`). Tests pass a `ManualClock`, which moves only on `advance(by:)`.
+- A timer starts in its own task, so wait for it before moving the time: `await clock.waitForSleeps(2)` returns once two sleeps have been asked for in total. Then `clock.advance(by: .seconds(5))` and `await waitForChange { … }`.
+- To check that something did *not* end early, look at `clock.pendingDeadlines` instead of waiting.
+- `VoiceTimingTests` is the example. It also uses `FakeSpeechListener` and `FakeExpenseParser`, because the store has no stand-in for the mic or the model.
 
 ## Voice sentences (real model)
 
