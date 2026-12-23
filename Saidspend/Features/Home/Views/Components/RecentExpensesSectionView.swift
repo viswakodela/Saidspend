@@ -24,7 +24,7 @@ struct RecentExpensesSectionView: View {
                     ForEach(recent.days) { day in
                         RecentDayHeaderView(
                             label: label(for: day.date),
-                            total: amount(day.total, others: day.otherCurrencies)
+                            total: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
                         )
                         ForEach(day.expenses) { expense in
                             ExpenseRowView(expense: expense)
@@ -48,7 +48,7 @@ struct RecentExpensesSectionView: View {
         if recent.isEmpty {
             return count
         }
-        return String(localized: .homeRecentSummary(count, amount(recent.total, others: recent.otherCurrencies)))
+        return String(localized: .homeRecentSummary(count, recent.total.currency(viewModel.currencyCode, others: recent.otherCurrencies)))
     }
 
     private var emptyCard: some View {
@@ -78,15 +78,6 @@ struct RecentExpensesSectionView: View {
             return String(localized: .homeRecentDayYesterday)
         }
         return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-    }
-
-    private func amount(
-        _ total: Decimal,
-        others: [String: Decimal]
-    ) -> String {
-        others.keys.sorted().reduce(total.currency(viewModel.currencyCode)) { text, code in
-            String(localized: .homeAmountWithOther(text, (others[code] ?? 0).currency(code)))
-        }
     }
 }
 

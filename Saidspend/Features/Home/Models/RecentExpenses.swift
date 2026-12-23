@@ -94,7 +94,7 @@ struct RecentExpenses: Hashable {
             .prefix(dayLimit)
             .map { date in
                 let dayExpenses: [Expense] = (showableExpensesByDay[date] ?? []).sorted { $0.createdAt > $1.createdAt }
-                let (total, others): (Decimal, [String: Decimal]) = sums(of: dayExpenses, currencyCode: currencyCode)
+                let (total, others): (Decimal, [String: Decimal]) = dayExpenses.totals(currencyCode: currencyCode)
                 return Day(
                     date: date,
                     expenses: dayExpenses,
@@ -102,10 +102,7 @@ struct RecentExpenses: Hashable {
                     otherCurrencies: others
                 )
             }
-        let (total, others): (Decimal, [String: Decimal]) = sums(
-            of: days.flatMap(\.expenses),
-            currencyCode: currencyCode
-        )
+        let (total, others): (Decimal, [String: Decimal]) = days.flatMap(\.expenses).totals(currencyCode: currencyCode)
         return RecentExpenses(
             scope: scope(of: days, dateRanges: dateRanges),
             days: Array(days),
@@ -126,21 +123,5 @@ struct RecentExpenses: Hashable {
             return .week
         }
         return .month
-    }
-
-    private static func sums(
-        of expenses: [Expense],
-        currencyCode: String
-    ) -> (Decimal, [String: Decimal]) {
-        var total: Decimal = Decimal.zero
-        var others: [String: Decimal] = [:]
-        for expense in expenses {
-            if expense.currencyCode == currencyCode {
-                total += expense.amount
-            } else {
-                others[expense.currencyCode, default: 0] += expense.amount
-            }
-        }
-        return (total, others)
     }
 }
