@@ -13,6 +13,8 @@ public protocol ExpenseRepository: Sendable {
     func allExpenses() async throws -> [Expense]
     // Whether any expense has ever been saved, for first-launch states.
     func hasExpenses() async throws -> Bool
+    // Whether more than `dayCount` different days before `end` have expenses.
+    func hasExpenses(onMoreThan dayCount: Int, daysBefore end: Date) async throws -> Bool
 
     // MARK: Totals (calculated in the store)
 

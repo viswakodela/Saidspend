@@ -283,6 +283,26 @@ struct ExpenseStoreTests {
         #expect(hasExpenses)
     }
 
+    @Test(arguments: [(3, false), (4, true)])
+    func hasExpensesOnMoreThanThreeDays_countsDaysWithExpenses(dayCount: Int, expected: Bool) async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        for month in 1...dayCount {
+            // Two on each day, so counting expenses instead of days would fail.
+            try await sut.save(ExpenseDraft(title: "Test", amount: 5, date: try day(2026, month, 10)))
+            try await sut.save(ExpenseDraft(title: "Test", amount: 5, date: try day(2026, month, 10)))
+        }
+
+        // When
+        let hasExpenses: Bool = try await sut.hasExpenses(
+            onMoreThan: 3,
+            daysBefore: try day(2026, 11, 29, hour: 0)
+        )
+
+        // Then
+        #expect(hasExpenses == expected)
+    }
+
     // MARK: - Updating, deleting, undo
 
     @Test

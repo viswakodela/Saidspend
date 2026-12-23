@@ -24,6 +24,15 @@ extension SwiftDataStore {
         return try modelContext.fetch(descriptor)
     }
 
+    func newestExpenseEntity(before end: Date) throws -> ExpenseEntity? {
+        var descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>(
+            predicate: #Predicate { $0.date < end },
+            sortBy: Self.newestFirst
+        )
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first
+    }
+
     func allExpenseEntities() throws -> [ExpenseEntity] {
         try modelContext.fetch(FetchDescriptor(sortBy: Self.newestFirst))
     }
