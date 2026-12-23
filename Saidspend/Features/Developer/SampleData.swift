@@ -5,7 +5,7 @@ import SaidspendRepository
 // Fake expenses for previews and the -sampleData launch argument.
 //
 // Fills about 13 months up to today, so the week, month and year ranges all
-// have data. A fixed-seed random generator keeps the numbers the same on
+// have data, plus two upcoming expenses. A fixed-seed random generator keeps the numbers the same on
 // every run, so previews don't change between refreshes. It only goes through
 // the repository protocols, so any store works.
 enum SampleData {
@@ -118,6 +118,16 @@ enum SampleData {
                 )
                 try await repositories.expenses.save(draft)
             }
+        }
+
+        for (title, amount, daysAhead): (String, Decimal, Int) in [("Gym membership", 45, 2), ("Rent", 1200, 7)] {
+            let draft: ExpenseDraft = ExpenseDraft(
+                title: title,
+                amount: amount,
+                date: calendar.date(byAdding: .day, value: daysAhead, to: today) ?? today,
+                categoryID: categories.first { $0.builtIn == .billsAndUtilities }?.id
+            )
+            try await repositories.expenses.save(draft)
         }
     }
 }

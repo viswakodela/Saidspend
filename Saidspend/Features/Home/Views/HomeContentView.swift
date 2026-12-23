@@ -18,6 +18,10 @@ struct HomeContentView: View {
                     .padding(.top, 18)
                 SpendingChartCardView(viewModel: viewModel)
                     .padding(.top, 14)
+                if !viewModel.upcoming.isEmpty {
+                    UpcomingExpensesSectionView(viewModel: viewModel)
+                        .padding(.top, 18)
+                }
                 RecentExpensesSectionView(viewModel: viewModel)
                     .padding(.top, 18)
             }
