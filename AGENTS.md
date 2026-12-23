@@ -150,6 +150,19 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - Don't add third-party packages. New local packages of our own go in `Packages/`, and only after agreeing on them.
 - Follow Apple's naming for text styles (largeTitle, title1, caption2 …) and colours (label, secondaryLabel, systemBackground …). Never invent names like `displayHero`.
 
+## Catch up first, then keep the status page current
+
+Work happens in several apps (Claude, VS Code, Xcode), and none of them can see the others' chats. Git and GitHub are the shared record.
+
+**At the start of a session, and before each new ticket:**
+1. `git fetch`, then look at what merged to `main`, the open PRs and the open issues.
+2. Look for work that isn't on GitHub yet: `git status`, local branches ahead of `main`, `git stash list` and `git worktree list`.
+3. Say in a line or two what changed. Ask about anything git can't explain. Never overwrite, stash or tidy uncommitted work you didn't make.
+
+**While working:** one branch per ticket, started from an up-to-date `main`, and used in only one app at a time. Put "Closes #N" in the PR.
+
+**After a ticket merges:** update [Where Saidspend stands](https://claude.ai/artifact/133rSmeR9PkJfx5rZcWCbG), the page that shows every screen as built or design only. Update the screens, the history, what's left, and the PR and commit in its header. Always use this same page. If your tool can't edit it, say it's out of date; the next session that can edit it catches up from the commit in its header.
+
 ## Git worktrees
 
 Viswa works in the main checkout at `/Users/viswakodela/Documents/apps/Saidspend`. Agent sessions usually run in their own git worktree under `.claude/worktrees/<name>/`, each on its own `claude/<name>` branch. That name is only for local work: rename the branch to match [Working agreements](#working-agreements) before pushing it. Worktree folders are excluded from git (`.git/info/exclude`). Only commits made inside them reach the repository, on the worktree's branch.
