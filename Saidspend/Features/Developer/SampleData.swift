@@ -16,6 +16,25 @@ enum SampleData {
         let amounts: ClosedRange<Double>
     }
 
+    private struct UpcomingExpense {
+        let title: String
+        let amount: Decimal
+        let daysAhead: Int
+    }
+
+    private static let upcomingExpenses: [UpcomingExpense] = [
+        UpcomingExpense(
+            title: "Gym membership",
+            amount: 45,
+            daysAhead: 2
+        ),
+        UpcomingExpense(
+            title: "Rent",
+            amount: 1200,
+            daysAhead: 7
+        ),
+    ]
+
     private static let templates: [Template] = [
         Template(
             title: "Coffee & croissant",
@@ -120,11 +139,11 @@ enum SampleData {
             }
         }
 
-        for (title, amount, daysAhead): (String, Decimal, Int) in [("Gym membership", 45, 2), ("Rent", 1200, 7)] {
+        for upcoming: UpcomingExpense in upcomingExpenses {
             let draft: ExpenseDraft = ExpenseDraft(
-                title: title,
-                amount: amount,
-                date: calendar.date(byAdding: .day, value: daysAhead, to: today) ?? today,
+                title: upcoming.title,
+                amount: upcoming.amount,
+                date: calendar.date(byAdding: .day, value: upcoming.daysAhead, to: today) ?? today,
                 categoryID: categories.first { $0.builtIn == .billsAndUtilities }?.id
             )
             try await repositories.expenses.save(draft)
