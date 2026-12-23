@@ -40,6 +40,8 @@ final class VoiceViewModel {
     // Ends listening however much is being said.
     @ObservationIgnored private var listeningTimer: Task<Void, Never>?
 
+    private var isAppInBackground: Bool = false
+
     // "Today" for "yesterday" and "on Tuesday": when the user started speaking, so a sentence
     // begun at 11:59 PM keeps that day (docs/VOICE.md).
     private var startedListeningAt: Date = .now
@@ -65,6 +67,12 @@ final class VoiceViewModel {
         self.clock = clock
     }
 
+    /// The step whose work should be running, or nil while the app is in the background.
+    /// iOS pauses the app there, which would use up the time limit for understanding.
+    var stepToRun: ListeningStep? {
+        isAppInBackground ? nil : step
+    }
+
     // True once anything on the Confirm step differs from how it opened, so swiping the
     // sheet down asks before throwing the edits away.
     var hasChanges: Bool {
@@ -85,10 +93,14 @@ final class VoiceViewModel {
         }
     }
 
-    // Runs the current step's work. The view calls it from `.task(id: step)`, so moving to
-    // another step, or closing the sheet, cancels it, and cancelling turns the mic off.
+    // Runs the current step's work. The view calls it from `.task(id: stepToRun)`, so
+    // moving to another step, leaving the app or closing the sheet cancels it, and cancelling
+    // turns the mic off. Coming back to the app starts Understanding again.
     func onStepAppear() async {
-        switch step {
+        guard let stepToRun else {
+            return
+        }
+        switch stepToRun {
         case .listening:
             await listen()
         case .understanding:
@@ -101,6 +113,16 @@ final class VoiceViewModel {
     // Stop with no words goes to "Didn't catch that" (docs/VOICE.md).
     func onUserDidTapStop() {
         finishListening()
+    }
+
+    // Leaving the app while listening ends it like a call does: the words are kept.
+    func onUserDidLeaveApp() {
+        isAppInBackground = true
+        finishListening()
+    }
+
+    func onUserDidReturnToApp() {
+        isAppInBackground = false
     }
 
     func onUserDidTapSayAgain() {
@@ -206,8 +228,8 @@ final class VoiceViewModel {
         }
     }
 
-    // Every way listening can end goes through here: Stop, silence, the 60 s limit or
-    // an interruption. Words go on to Understanding; none gives
+    // Every way listening can end goes through here: Stop, silence, the 60 s limit, an
+    // interruption or leaving the app. Words go on to Understanding; none gives
     // "Didn't catch that" (docs/VOICE.md).
     private func finishListening() {
         guard step == .listening else {

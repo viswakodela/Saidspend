@@ -3,7 +3,7 @@ import SaidspendRepository
 import Testing
 @testable import Saidspend
 
-// The time limits and interruptions. Nothing here waits on real time:
+// The time limits, interruptions and leaving the app. Nothing here waits on real time:
 // `ManualClock` moves only when a test advances it, and `FakeSpeechListener` and
 // `FakeExpenseParser` stand in for the mic and the model.
 //
@@ -215,6 +215,58 @@ struct VoiceTimingTests {
 
         // Then
         #expect(sut.step == .error(.notReady))
+    }
+
+    // MARK: - Leaving the app
+
+    @Test
+    func onUserDidLeaveApp_keepsTheWords_whenSomethingWasHeard() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(transcript: lunch)
+
+        // When
+        sut.onUserDidLeaveApp()
+
+        // Then
+        #expect(sut.step == .understanding)
+        #expect(sut.stepToRun == nil)
+    }
+
+    @Test
+    func onUserDidLeaveApp_showsNotUnderstood_whenNothingWasHeard() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+
+        // When
+        sut.onUserDidLeaveApp()
+
+        // Then
+        #expect(sut.step == .notUnderstood)
+    }
+
+    @Test
+    func onUserDidReturnToApp_runsUnderstanding() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(transcript: lunch)
+        sut.onUserDidLeaveApp()
+
+        // When
+        sut.onUserDidReturnToApp()
+
+        // Then
+        #expect(sut.stepToRun == .understanding)
+    }
+
+    @Test
+    func onUserDidLeaveApp_staysOnConfirm() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT(step: .confirm)
+
+        // When
+        sut.onUserDidLeaveApp()
+
+        // Then
+        #expect(sut.step == .confirm)
     }
 
     // MARK: - Understanding limit

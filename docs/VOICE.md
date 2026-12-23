@@ -31,6 +31,7 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | **Leaving the app while listening** keeps the words like a call does. Understanding starts when the user comes back, with its full 10 seconds. | iOS pauses the app in the background, which would use up the 10 seconds and always open Confirm with the raw transcript. |
 | 2026-12-23 | **The 5 and 60 seconds count from when the mic is on**, not from when the sheet opens. The 5 seconds start over with each new word; the model settling words it already sent doesn't count. | The permission prompt would use up the time before the user can speak. |
 | 2026-12-06 | **Silence:** about 5 seconds with no words at all shows "Didn't catch that". About 5 seconds of silence after some words stops listening and goes to the confirm card. | People pause after they finish speaking. That pause means "done", not "failed". |
 | 2026-12-06 | **Tapping Stop before any words** shows "Didn't catch that". | There's nothing to put on a confirm card. |

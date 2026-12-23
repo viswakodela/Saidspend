@@ -3,6 +3,7 @@ import SwiftUI
 
 struct VoiceContentView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: VoiceViewModel
 
     private let onTypeInstead: () -> Void
@@ -48,8 +49,20 @@ struct VoiceContentView: View {
             }
         }
         .animation(.default, value: viewModel.step)
-        .task(id: viewModel.step) {
+        .task(id: viewModel.stepToRun) {
             await viewModel.onStepAppear()
+        }
+        // Only the background counts as leaving: `.inactive` also comes with the microphone
+        // prompt and Control Center.
+        .onChange(of: scenePhase) { _, newPhase in
+            switch newPhase {
+            case .background:
+                viewModel.onUserDidLeaveApp()
+            case .active:
+                viewModel.onUserDidReturnToApp()
+            default:
+                break
+            }
         }
         .blocksDismiss(viewModel.hasChanges) {
             viewModel.onUserDidAttemptDismiss()
