@@ -22,9 +22,9 @@ struct RecentExpensesSectionView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(recent.days) { day in
-                        RecentDayHeaderView(
-                            label: label(for: day.date),
-                            total: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
+                        SubsectionHeader(
+                            title: day.title(dateRanges: viewModel.dateRanges),
+                            detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
                         )
                         ForEach(day.expenses) { expense in
                             ExpenseRowView(expense: expense)
@@ -65,19 +65,6 @@ struct RecentExpensesSectionView: View {
             .padding(16)
         }
         .padding(.top, 8)
-    }
-
-    private func label(for date: Date) -> String {
-        let dateRanges: DateRanges = viewModel.dateRanges
-        let calendar: Calendar = dateRanges.calendar
-        if calendar.isDate(date, inSameDayAs: dateRanges.now) {
-            return String(localized: .homeRecentDayToday)
-        }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: dateRanges.now),
-           calendar.isDate(date, inSameDayAs: yesterday) {
-            return String(localized: .homeRecentDayYesterday)
-        }
-        return date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
 }
 

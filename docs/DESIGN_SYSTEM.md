@@ -168,6 +168,7 @@ Reusable views in `Packages/MobileDesignSystem/Sources/MobileDesignSystem/Compon
 | `IconTile(systemName:)` | SF Symbol on a 38 pt square, radius 11 | `tertiarySystemBackground` |
 | `RowItem(style:)` | List row with a bottom divider. `.standard(systemName:title:subtitle:value:valueColor:)`: icon tile, uppercase title, mono subtitle, brand trailing value (grey for an upcoming expense). More styles get added as cases | `subheadline`, `caption2`, `opaqueSeparator` |
 | `SectionHeader(title:detail:)` | Brand uppercase heading, optional mono detail on the right | `footnote` brand, `caption2`, `secondaryLabel` |
+| `SubsectionHeader(title:detail:)` | Small mono heading for a group inside a section, with a detail on the right, such as a day and its total | `caption2`, `secondaryLabel` |
 | `AccentTag(_:)` | Mono text on the gradient, radius 6 | `caption2`, `onAccent`, `accentGradient` |
 | `LegendItem(color:title:value:)` | One chart legend row on the dark card: 9 pt swatch, name, mono value on the right | `caption1`, `caption2`, `chartLabel`, `chartSecondaryLabel` |
 | `ChartAxisLabels(leading:center:trailing:)` | The mono labels under a chart on the dark card, such as NOV 1 · DAILY SPEND · NOV 30 | `caption2`, `chartSecondaryLabel` |
