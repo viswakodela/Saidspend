@@ -27,6 +27,18 @@ final class VoiceViewModel {
     private let speechListener: any SpeechListening
     private let expenseParser: any ExpenseParsing
 
+    // Every time limit waits on this clock, so tests can move time by hand.
+    private let clock: any Clock<Duration>
+
+    private static let silenceLimit: Duration = .seconds(5)
+    private static let listeningLimit: Duration = .seconds(60)
+
+    // Ends listening when no new words come. Starts over with each new word.
+    @ObservationIgnored private var silenceTimer: Task<Void, Never>?
+
+    // Ends listening however much is being said.
+    @ObservationIgnored private var listeningTimer: Task<Void, Never>?
+
     // "Today" for "yesterday" and "on Tuesday": when the user started speaking, so a sentence
     // begun at 11:59 PM keeps that day (docs/VOICE.md).
     private var startedListeningAt: Date = .now
@@ -38,7 +50,8 @@ final class VoiceViewModel {
         audioLevels: [Double] = [],
         heardExpenses: [HeardExpense] = [],
         speechListener: any SpeechListening = SpeechListener(),
-        expenseParser: any ExpenseParsing = ExpenseParser()
+        expenseParser: any ExpenseParsing = ExpenseParser(),
+        clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
         self.step = step
@@ -48,6 +61,7 @@ final class VoiceViewModel {
         originalHeardExpenses = heardExpenses
         self.speechListener = speechListener
         self.expenseParser = expenseParser
+        self.clock = clock
     }
 
     // True once anything on the Confirm step differs from how it opened, so swiping the
@@ -85,7 +99,7 @@ final class VoiceViewModel {
 
     // Stop with no words goes to "Didn't catch that" (docs/VOICE.md).
     func onUserDidTapStop() {
-        step = transcript.isEmpty ? .notUnderstood : .understanding
+        finishListening()
     }
 
     func onUserDidTapSayAgain() {
@@ -140,6 +154,10 @@ final class VoiceViewModel {
     // MARK: - Helpers
 
     private func listen() async {
+        defer {
+            silenceTimer?.cancel()
+            listeningTimer?.cancel()
+        }
         do {
             // Runs once for each event, and waits in between. It ends when this task is
             // cancelled (the step changed, or the sheet closed).
@@ -150,10 +168,21 @@ final class VoiceViewModel {
                 switch event {
                 case .started:
                     startedListeningAt = .now
+                    restartSilenceTimer()
+                    listeningTimer = timer(for: Self.listeningLimit, onEnd: finishListening)
                 case .heard(let heard):
+                    let hasNewWords: Bool = heard.fullText != transcript.fullText
                     transcript = heard
+                    // The model settling words it already sent isn't the user speaking.
+                    if hasNewWords {
+                        restartSilenceTimer()
+                    }
                 }
             }
+            guard !Task.isCancelled else {
+                return
+            }
+            finishListening()
         } catch let error as ListeningError {
             guard step == .listening else {
                 return
@@ -165,6 +194,39 @@ final class VoiceViewModel {
             }
             logVoice("listening failed: \(error)")
             step = .error(.notReady)
+        }
+    }
+
+    // Every way listening can end goes through here: Stop, silence or the 60 s limit.
+    // Words go on to Understanding; none gives
+    // "Didn't catch that" (docs/VOICE.md).
+    private func finishListening() {
+        guard step == .listening else {
+            return
+        }
+        step = transcript.isEmpty ? .notUnderstood : .understanding
+    }
+
+    private func restartSilenceTimer() {
+        silenceTimer?.cancel()
+        silenceTimer = timer(for: Self.silenceLimit, onEnd: finishListening)
+    }
+
+    // Calls `onEnd` once `limit` has passed, unless the returned task is cancelled first.
+    private func timer(
+        for limit: Duration,
+        onEnd: @escaping @MainActor () -> Void
+    ) -> Task<Void, Never> {
+        Task {
+            do {
+                try await clock.sleep(for: limit)
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else {
+                return
+            }
+            onEnd()
         }
     }
 

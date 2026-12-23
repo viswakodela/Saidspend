@@ -70,6 +70,13 @@ struct HomeViewModelTests {
 
 - Store write methods are tested against an in-memory store, including the change they send (see [LOCAL_STORE_UPDATES.md](LOCAL_STORE_UPDATES.md)).
 
+### Testing time limits
+
+- A view model that waits for a time limit takes a `clock: any Clock<Duration>` (default `ContinuousClock()`). Tests pass a `ManualClock`, which moves only on `advance(by:)`.
+- A timer starts in its own task, so wait for it before moving the time: `await clock.waitForSleeps(2)` returns once two sleeps have been asked for in total. Then `clock.advance(by: .seconds(5))` and `await waitForChange { … }`.
+- To check that something did *not* end early, look at `clock.pendingDeadlines` instead of waiting.
+- `VoiceTimingTests` is the example. It also uses `FakeSpeechListener` and `FakeExpenseParser`, because the store has no stand-in for the mic or the model.
+
 ## Voice sentences (real model)
 
 `VoiceSentenceTests` says real sentences to the on-device model and checks what the confirm card would show. The model doesn't always answer the same way, so the suite has the `realModel` tag and the Saidspend test plan excludes that tag: ⌘U and CI never run it. It also skips itself without Apple Intelligence.

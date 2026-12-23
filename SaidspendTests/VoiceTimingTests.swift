@@ -1,0 +1,173 @@
+import Foundation
+import SaidspendRepository
+import Testing
+@testable import Saidspend
+
+// The time limits. Nothing here waits on real time:
+// `ManualClock` moves only when a test advances it, and `FakeSpeechListener` and
+// `FakeExpenseParser` stand in for the mic and the model.
+//
+// `onStepAppear()` runs until its step is over, so tests that move the clock run it in a Task
+// and cancel it at the end, as the view does when the step changes. Before advancing, they wait
+// for the timers to start: `started` starts two (silence and the 60 s limit), and each new
+// word starts one more. The time limit fails a test whose change never comes.
+@MainActor
+@Suite("Voice timing", .tags(.voice), .timeLimit(.minutes(1)))
+struct VoiceTimingTests {
+    private let clock: ManualClock = ManualClock()
+    private let speechListener: FakeSpeechListener = FakeSpeechListener()
+    private let expenseParser: FakeExpenseParser = FakeExpenseParser()
+
+    // MARK: - Silence
+
+    @Test
+    func silence_showsNotUnderstood_whenNothingWasHeard() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let listening: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            listening.cancel()
+        }
+        speechListener.send(.started)
+        await clock.waitForSleeps(2)
+
+        // When
+        clock.advance(by: .seconds(5))
+        await waitForChange { sut.step != .listening }
+
+        // Then
+        #expect(sut.step == .notUnderstood)
+    }
+
+    @Test
+    func silence_movesToUnderstanding_whenSomethingWasHeard() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let listening: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            listening.cancel()
+        }
+        speechListener.send(.started)
+        speechListener.hear("Lunch twelve dollars")
+        await clock.waitForSleeps(3)
+
+        // When
+        clock.advance(by: .seconds(5))
+        await waitForChange { sut.step != .listening }
+
+        // Then
+        #expect(sut.step == .understanding)
+        #expect(sut.transcript.fullText == "Lunch twelve dollars")
+    }
+
+    @Test
+    func newWords_startTheSilenceLimitOver() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let listening: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            listening.cancel()
+        }
+        speechListener.send(.started)
+        await clock.waitForSleeps(2)
+        clock.advance(by: .seconds(4))
+
+        // When
+        speechListener.hear("Lunch")
+        await clock.waitForSleeps(3)
+
+        // Then
+        #expect(clock.pendingDeadlines == [.seconds(9), .seconds(60)])
+        #expect(sut.step == .listening)
+    }
+
+    @Test
+    func settlingTheSameWords_doesntStartTheSilenceLimitOver() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let listening: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            listening.cancel()
+        }
+        speechListener.send(.started)
+        speechListener.hear("Lunch")
+        await clock.waitForSleeps(3)
+        clock.advance(by: .seconds(4))
+        speechListener.send(.heard(Transcript(settledText: "Lunch", inProgressText: "")))
+        await waitForChange { sut.transcript.settledText == "Lunch" }
+
+        // When
+        clock.advance(by: .seconds(1))
+        await waitForChange { sut.step != .listening }
+
+        // Then
+        #expect(sut.step == .understanding)
+    }
+
+    @Test
+    func timeLimits_dontStart_beforeTheMicIsOn() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        speechListener.finish(throwing: ListeningError.microphoneOff)
+
+        // When
+        await sut.onStepAppear()
+
+        // Then
+        #expect(clock.pendingDeadlines.isEmpty)
+        #expect(sut.step == .error(.microphoneOff))
+    }
+
+    // MARK: - Listening limit
+
+    @Test
+    func listening_stopsAfterAMinute_whileTheUserKeepsTalking() async throws {
+        // Given: a new word every 4 s, so silence never ends it. After 56 s the silence limit
+        // is at 61 s.
+        let sut: VoiceViewModel = try await makeSUT()
+        let listening: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            listening.cancel()
+        }
+        speechListener.send(.started)
+        await clock.waitForSleeps(2)
+        for wordCount in 1...14 {
+            clock.advance(by: .seconds(4))
+            speechListener.hear("word \(wordCount)")
+            await clock.waitForSleeps(2 + wordCount)
+        }
+
+        // When
+        clock.advance(by: .seconds(4))
+        await waitForChange { sut.step != .listening }
+
+        // Then
+        #expect(sut.step == .understanding)
+    }
+
+    // MARK: - Helpers
+
+    private func makeSUT(
+        step: ListeningStep = .listening,
+        transcript: Transcript = .empty
+    ) async throws -> VoiceViewModel {
+        VoiceViewModel(
+            repositories: try await Repositories.inMemory(),
+            step: step,
+            transcript: transcript,
+            speechListener: speechListener,
+            expenseParser: expenseParser,
+            clock: clock
+        )
+    }
+}
