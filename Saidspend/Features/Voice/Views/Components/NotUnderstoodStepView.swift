@@ -116,6 +116,7 @@ struct NotUnderstoodStepView: View {
     }
 }
 
+#if DEBUG
 #Preview("Light") {
     PreviewStoreView {
         VoiceViewModelPreviewView(
@@ -155,3 +156,4 @@ struct NotUnderstoodStepView: View {
     }
     .dynamicTypeSize(.accessibility3)
 }
+#endif

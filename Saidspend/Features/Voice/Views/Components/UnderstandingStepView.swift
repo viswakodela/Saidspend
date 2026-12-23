@@ -26,6 +26,7 @@ struct UnderstandingStepView: View {
     }
 }
 
+#if DEBUG
 #Preview("Light") {
     PreviewStoreView {
         VoiceViewModelPreviewView(step: .understanding) { viewModel in
@@ -51,3 +52,4 @@ struct UnderstandingStepView: View {
     }
     .dynamicTypeSize(.accessibility3)
 }
+#endif

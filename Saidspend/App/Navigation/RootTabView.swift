@@ -15,8 +15,10 @@ struct RootTabView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         RootTabView()
     }
 }
+#endif

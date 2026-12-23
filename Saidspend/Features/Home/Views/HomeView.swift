@@ -11,6 +11,7 @@ struct HomeView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         NavigationStack {
@@ -18,3 +19,4 @@ struct HomeView: View {
         }
     }
 }
+#endif

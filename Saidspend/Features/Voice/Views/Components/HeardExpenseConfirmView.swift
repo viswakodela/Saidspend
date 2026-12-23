@@ -214,7 +214,6 @@ extension HeardExpense {
         wasDateRead: false
     )
 }
-#endif
 
 #Preview("Light") {
     PreviewStoreView {
@@ -268,3 +267,4 @@ extension HeardExpense {
         }
     }
 }
+#endif

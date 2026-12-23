@@ -113,6 +113,7 @@ struct SpendingTrendChartView: View {
     }
 }
 
+#if DEBUG
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView(chartType: .trend) { viewModel in
@@ -134,3 +135,4 @@ struct SpendingTrendChartView: View {
         }
     }
 }
+#endif

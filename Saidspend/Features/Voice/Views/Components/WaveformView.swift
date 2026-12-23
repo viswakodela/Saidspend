@@ -50,7 +50,6 @@ extension WaveformView {
         8, 14, 22, 32, 18, 40, 46, 28, 18, 36, 48, 42, 24, 12, 26, 44, 48, 36, 20, 32, 42, 24, 16, 10, 20, 30, 22, 14, 10,
     ].map { $0 / 48 }
 }
-#endif
 
 #Preview("Light") {
     WaveformView(levels: WaveformView.previewLevels)
@@ -70,3 +69,4 @@ extension WaveformView {
         .padding()
         .background(Color.systemBackground)
 }
+#endif
