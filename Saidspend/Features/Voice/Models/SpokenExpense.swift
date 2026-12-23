@@ -20,9 +20,9 @@ struct SpokenExpense: Equatable {
     @Guide(description: "When it was spent, exactly as said, such as \"on Tuesday\" or \"yesterday\". Empty if no day was said.")
     let date: String?
 
-    @Guide(description: "The category from the list given with the sentence that fits best, copied exactly, judged from what was bought or else the place, such as \"Food & Dining\" for dinner or \"Shopping\" for Home Depot. When an item or place was said, pick the closest category. Never \"Other\": if nothing on the list is close, give the kind of spending as said.")
+    @Guide(description: "The category from the list given with the sentence that fits best, copied exactly, judged from what was bought or else the place, such as \"Food & Dining\" for dinner, \"Travel\" for a flight, or \"Shopping\" for Home Depot or things for a pet. When an item or place was said, pick the closest category. Never \"Other\": if nothing on the list is close, give the kind of spending as said.")
     let category: String?
 
-    @Guide(description: "The shop, restaurant or place, exactly as said, such as \"Sakura Sushi\". Empty if no place was said.")
+    @Guide(description: "The shop, restaurant or place, exactly as said, such as \"Sakura Sushi\". Empty if no place was said. Never repeat the item or the day here.")
     let place: String?
 }

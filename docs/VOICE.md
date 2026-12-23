@@ -45,6 +45,8 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-22 | **A place that only fills the field is dropped:** "N/A", the date again, or the What again ("Brunch"), unless it was said as a place ("Flight to Chicago"). Other places nobody said are still accepted, as decided on 2026-12-06. | On the real model, 9 of 48 test sentences came back with a made-up place like these. |
+| 2026-12-22 | **With no What and no place, the category is Other**, unless the category itself was said. | There's nothing to judge it from. The model answered Food & Dining for "Spent $75 yesterday". |
 | 2026-12-22 | **Named days such as "Black Friday" or "Cyber Monday"** can't be read, so the card asks for a date. | Reading only the weekday would silently save the wrong day. |
 | 2026-12-06 | **Spoken amounts are checked against a fixed set of test sentences** ("forty-two fifty", "twenty bucks", "1.5k", no amount) before voice turns on. | "Forty-two fifty" could be $42.50 or $4,250. The set makes the model's behaviour visible and repeatable. |
 | 2026-12-06 | **Refunds or income said aloud** open the confirm card with the amount empty. | Expenses only in v1. An empty amount makes the user decide, and the app never speaks back. |
