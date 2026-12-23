@@ -104,6 +104,7 @@ The Foundation Models and speech paths only work on a real device or a simulator
 - Use `@Observable` for models and view models. No `ObservableObject`, `@Published` or `@StateObject`.
 - Use async/await and structured concurrency. No Combine, no completion handlers, no `DispatchQueue`.
 - Keep work that must leave the main actor explicitly `nonisolated` or in an actor. Don't scatter `@MainActor`; it is already the default.
+- A Claude Code hook ([check-swift-rules.py](.claude/hooks/check-swift-rules.py)) checks new Swift for GCD, `ObservableObject`, UIKit and app types named `Store`. For a real exception, end the line with `// rule-ok: <reason>`. Never add one just to silence the hook.
 
 **Availability**
 - Wrap every Foundation Models and `SpeechAnalyzer` use in `if #available(iOS 26, *)` / `@available(iOS 26, *)`.
@@ -157,7 +158,8 @@ Work happens in several apps (Claude, VS Code, Xcode), and none of them can see 
 **At the start of a session, and before each new ticket:**
 1. `git fetch`, then look at what merged to `main`, the open PRs and the open issues.
 2. Look for work that isn't on GitHub yet: `git status`, local branches ahead of `main`, `git stash list` and `git worktree list`.
-3. Say in a line or two what changed. Ask about anything git can't explain. Never overwrite, stash or tidy uncommitted work you didn't make.
+3. If `PROGRESS.md` exists in this checkout, read it. It says where the project stands, what's next, and which issues are in progress, to do or done, as of its last update ([sps-handoff](.agents/skills/sps-handoff/SKILL.md)). If GitHub disagrees with it, trust GitHub.
+4. Say in a line or two what changed. Ask about anything git can't explain. Never overwrite, stash or tidy uncommitted work you didn't make.
 
 **While working:** one branch per ticket, started from an up-to-date `main`, and used in only one app at a time. Put "Closes #N" in the PR.
 
