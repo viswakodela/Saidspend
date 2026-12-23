@@ -22,9 +22,9 @@ struct RecentExpensesSectionView: View {
             } else {
                 VStack(spacing: 0) {
                     ForEach(recent.days) { day in
-                        RecentDayHeaderView(
-                            label: day.title(dateRanges: viewModel.dateRanges),
-                            total: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
+                        SubsectionHeader(
+                            title: day.title(dateRanges: viewModel.dateRanges),
+                            detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
                         )
                         ForEach(day.expenses) { expense in
                             ExpenseRowView(expense: expense)
