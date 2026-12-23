@@ -174,6 +174,45 @@ struct VoiceViewModelTests {
     }
 
     @Test
+    func onUserDidTapSave_storesOnlyTheExpenseShown_whenSeveralWereHeard() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let expenseParser: FakeExpenseParser = FakeExpenseParser()
+        let sut: VoiceViewModel = try await makeSUT(
+            repositories: repositories,
+            step: .understanding,
+            expenseParser: expenseParser
+        )
+        expenseParser.answer(with: [dinner(amount: 42.5), gas(amount: 30)])
+        await sut.onStepAppear()
+
+        // When
+        let didSave: Bool = await sut.onUserDidTapSave()
+
+        // Then
+        let saved: [Expense] = try await repositories.expenses.allExpenses()
+        #expect(didSave)
+        #expect(saved.map(\.title) == ["Dinner"])
+    }
+
+    @Test
+    func canSave_isTrue_whenOnlyAnExpenseNotShownIsIncomplete() async throws {
+        // Given
+        let expenseParser: FakeExpenseParser = FakeExpenseParser()
+        let sut: VoiceViewModel = try await makeSUT(
+            step: .understanding,
+            expenseParser: expenseParser
+        )
+        expenseParser.answer(with: [dinner(amount: 42.5), gas(amount: nil)])
+
+        // When
+        await sut.onStepAppear()
+
+        // Then
+        #expect(sut.canSave)
+    }
+
+    @Test
     func hasChanges_isFalse_whenConfirmOpens() async throws {
         // Given
         let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
@@ -292,7 +331,8 @@ struct VoiceViewModelTests {
         repositories: Repositories? = nil,
         step: ListeningStep = .listening,
         transcript: Transcript = .empty,
-        heardExpenses: [HeardExpense] = []
+        heardExpenses: [HeardExpense] = [],
+        expenseParser: FakeExpenseParser = FakeExpenseParser()
     ) async throws -> VoiceViewModel {
         let store: Repositories
         if let repositories {
@@ -304,7 +344,8 @@ struct VoiceViewModelTests {
             repositories: store,
             step: step,
             transcript: transcript,
-            heardExpenses: heardExpenses
+            heardExpenses: heardExpenses,
+            expenseParser: expenseParser
         )
     }
 
@@ -321,6 +362,17 @@ struct VoiceViewModelTests {
                 spokenText: "Forty-two fifty on dinner"
             ),
             wasDateRead: wasDateRead
+        )
+    }
+
+    private func gas(amount: Decimal?) -> HeardExpense {
+        HeardExpense(
+            draft: ExpenseDraft(
+                title: "Gas",
+                amount: amount,
+                currencyCode: "USD",
+                source: .voice
+            )
         )
     }
 }

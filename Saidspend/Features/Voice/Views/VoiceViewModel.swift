@@ -311,9 +311,13 @@ final class VoiceViewModel {
         ])
     }
 
+    // Confirm has one card for now, so only the first expense is kept: Save must never store
+    // one the user didn't see. For example, "twelve for lunch and thirty for gas" keeps Lunch.
+    // Keep them all once Confirm shows a card for each (#32).
     private func showOnConfirm(_ expenses: [HeardExpense]) {
-        heardExpenses = expenses
-        originalHeardExpenses = expenses
+        let shownExpenses: [HeardExpense] = Array(expenses.prefix(1))
+        heardExpenses = shownExpenses
+        originalHeardExpenses = shownExpenses
         putUncategorizedOnOther()
         step = .confirm
     }
