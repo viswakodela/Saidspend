@@ -25,6 +25,30 @@
       },
       "comment": "Under an expense name. 1: place. 2: category"
     },
+    "expense.day.today": {
+      "extractionState": "manual",
+      "comment": "Day heading in a list of expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "expense.day.yesterday": {
+      "extractionState": "manual",
+      "comment": "Day heading in a list of expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        }
+      }
+    },
     "expense.upcoming.details": {
       "extractionState": "manual",
       "comment": "Under an upcoming expense's name. 1: date like Wed, Dec 30. 2: category",
@@ -379,30 +403,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "home.recent.day.today": {
-      "extractionState": "manual",
-      "comment": "Day heading in Home's recent list",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today"
-          }
-        }
-      }
-    },
-    "home.recent.day.yesterday": {
-      "extractionState": "manual",
-      "comment": "Day heading in Home's recent list",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yesterday"
           }
         }
       }

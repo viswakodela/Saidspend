@@ -17,25 +17,8 @@ struct RecentExpenses: Hashable {
         case month
     }
 
-    /// One day in the list: a date heading with that day's expenses under it.
-    struct Day: Identifiable, Hashable {
-        /// The day, such as November 28.
-        let date: Date
-        /// That day's expenses, the most recently added first.
-        let expenses: [Expense]
-        /// That day's total in the device's currency.
-        let total: Decimal
-        /// Amounts spent in other currencies, by currency code, such as ["EUR": 12],
-        /// shown after the total as "+ €12.00".
-        let otherCurrencies: [String: Decimal]
-
-        var id: Date {
-            date
-        }
-    }
-
     let scope: Scope
-    let days: [Day]
+    let days: [ExpenseDay]
     let total: Decimal
     let otherCurrencies: [String: Decimal]
     let totalCount: Int
@@ -83,29 +66,19 @@ struct RecentExpenses: Hashable {
         currencyCode: String,
         dayLimit: Int = 3
     ) -> RecentExpenses {
-        let calendar: Calendar = dateRanges.calendar
         let datesTheListCanShow: DateInterval = datesTheListCanShow(for: dateRanges)
         let showableExpenses: [Expense] = expenses.filter {
             $0.date >= datesTheListCanShow.start && $0.date < datesTheListCanShow.end
         }
-        let showableExpensesByDay: [Date: [Expense]] = Dictionary(grouping: showableExpenses) { calendar.startOfDay(for: $0.date) }
-        let days: [Day] = showableExpensesByDay.keys
-            .sorted(by: >)
-            .prefix(dayLimit)
-            .map { date in
-                let dayExpenses: [Expense] = (showableExpensesByDay[date] ?? []).sorted { $0.createdAt > $1.createdAt }
-                let (total, others): (Decimal, [String: Decimal]) = dayExpenses.totals(currencyCode: currencyCode)
-                return Day(
-                    date: date,
-                    expenses: dayExpenses,
-                    total: total,
-                    otherCurrencies: others
-                )
-            }
+        let days: [ExpenseDay] = Array(
+            showableExpenses
+                .groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
+                .prefix(dayLimit)
+        )
         let (total, others): (Decimal, [String: Decimal]) = days.flatMap(\.expenses).totals(currencyCode: currencyCode)
         return RecentExpenses(
             scope: scope(of: days, dateRanges: dateRanges),
-            days: Array(days),
+            days: days,
             total: total,
             otherCurrencies: others,
             totalCount: showableExpenses.count
@@ -113,7 +86,7 @@ struct RecentExpenses: Hashable {
     }
 
     private static func scope(
-        of days: [Day],
+        of days: [ExpenseDay],
         dateRanges: DateRanges
     ) -> Scope {
         if days.count == 1, let only = days.first, dateRanges.today.contains(only.date) {
