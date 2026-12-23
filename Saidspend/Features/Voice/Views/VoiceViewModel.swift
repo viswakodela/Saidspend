@@ -24,6 +24,8 @@ final class VoiceViewModel {
     // The expenses as the Confirm step opened with them, to tell whether the user edited any.
     private var originalHeardExpenses: [HeardExpense]
     private let repositories: Repositories
+    private let speechListener: any SpeechListening
+    private let expenseParser: any ExpenseParsing
 
     // "Today" for "yesterday" and "on Tuesday": when the user started speaking, so a sentence
     // begun at 11:59 PM keeps that day (docs/VOICE.md).
@@ -34,7 +36,9 @@ final class VoiceViewModel {
         step: ListeningStep = .listening,
         transcript: Transcript = .empty,
         audioLevels: [Double] = [],
-        heardExpenses: [HeardExpense] = []
+        heardExpenses: [HeardExpense] = [],
+        speechListener: any SpeechListening = SpeechListener(),
+        expenseParser: any ExpenseParsing = ExpenseParser()
     ) {
         self.repositories = repositories
         self.step = step
@@ -42,6 +46,8 @@ final class VoiceViewModel {
         self.audioLevels = audioLevels
         self.heardExpenses = heardExpenses
         originalHeardExpenses = heardExpenses
+        self.speechListener = speechListener
+        self.expenseParser = expenseParser
     }
 
     // True once anything on the Confirm step differs from how it opened, so swiping the
@@ -134,24 +140,30 @@ final class VoiceViewModel {
     // MARK: - Helpers
 
     private func listen() async {
-        guard #available(iOS 26, *) else {
-            return
-        }
-        startedListeningAt = .now
-        let listener: SpeechListener = SpeechListener()
         do {
-            // Runs once for each new transcript as it's heard, and waits in between. It ends
-            // when this task is cancelled (Stop changed the step, or the sheet closed).
-            for try await heard in listener.transcripts() {
-                transcript = heard
+            // Runs once for each event, and waits in between. It ends when this task is
+            // cancelled (the step changed, or the sheet closed).
+            for try await event in speechListener.events() {
+                guard step == .listening else {
+                    return
+                }
+                switch event {
+                case .started:
+                    startedListeningAt = .now
+                case .heard(let heard):
+                    transcript = heard
+                }
             }
         } catch let error as ListeningError {
-            step = .error(error)
-        } catch {
-            guard !Task.isCancelled else {
+            guard step == .listening else {
                 return
             }
-            assertionFailure("Listening failed: \(error)")
+            step = .error(error)
+        } catch {
+            guard !Task.isCancelled, step == .listening else {
+                return
+            }
+            logVoice("listening failed: \(error)")
             step = .error(.notReady)
         }
     }
@@ -160,32 +172,23 @@ final class VoiceViewModel {
     // "Didn't catch that"; a model failure opens the card with the words in What, so it's
     // never a dead end (docs/VOICE.md).
     private func understand() async {
-        guard #available(iOS 26, *) else {
-            return
-        }
         let spokenText: String = transcript.fullText
         await loadCategoriesIfNeeded()
         do {
-            let spokenExpenses: [SpokenExpense] = try await ExpenseParser().parse(
-                spokenText,
-                categoryNames: categories.map(\.name)
+            let expenses: [HeardExpense] = try await expenseParser.heardExpenses(
+                in: spokenText,
+                startedListeningAt: startedListeningAt,
+                categories: categories
             )
             // Swiping the sheet down cancels this task; then nothing should change.
             guard !Task.isCancelled else {
                 return
             }
-            guard !spokenExpenses.isEmpty else {
+            guard !expenses.isEmpty else {
                 step = .notUnderstood
                 return
             }
-            showOnConfirm(spokenExpenses.map { spokenExpense in
-                HeardExpense(
-                    spokenExpense: spokenExpense,
-                    spokenText: spokenText,
-                    now: startedListeningAt,
-                    categories: categories
-                )
-            })
+            showOnConfirm(expenses)
         } catch {
             guard !Task.isCancelled else {
                 return

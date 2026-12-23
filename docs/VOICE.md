@@ -10,6 +10,7 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | **The mic and the model sit behind two small protocols**, `SpeechListening` and `ExpenseParsing`, taken from the working `SpeechListener` and `ExpenseParser`. | The follow-up planned on 2026-12-13. Tests send the words and the answers themselves. |
 | 2026-12-13 | **Voice is built on `SpeechAnalyzer` and Foundation Models directly first.** Protocols and fakes are pulled out of the working code afterwards, shaped by what the real APIs give. Replaces the protocols-first decision below. | The protocols were designed before using either API, and were hard to follow or judge. |
 | 2026-12-06 | **The model picks out the raw words; Swift code works out the values.** For each expense the model returns the phrases as spoken (amount `"forty-two fifty"` or `"$42.50"`, date `"on Tuesday"`, category `"dinner"`). Our code turns them into a `Decimal`, a `Date` and one of the user's categories. | The small on-device model is good at finding words but unreliable with dates and arithmetic, and the user's categories change. Our code can be tested and fixed. The date phrase also gives the confirm card's "Date from 'on Tuesday'" line. |
 | 2026-12-06 | **Voice is one sheet that changes step**: Listening, Understanding, then Confirm or "Didn't catch that". It grows taller for Confirm instead of closing and opening a second sheet. | No gap or re-slide between steps. Chaining sheets in SwiftUI is fiddly and prone to timing bugs. |

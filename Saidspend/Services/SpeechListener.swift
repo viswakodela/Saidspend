@@ -8,8 +8,10 @@ import Speech
 /// - `AVAudioEngine` hands over the mic's sound in small chunks, many times a second.
 /// - Each chunk is converted to the format the speech model wants and fed to `SpeechAnalyzer`.
 /// - Apple's `SpeechTranscriber` module, inside the analyzer, sends back the words it hears.
-@available(iOS 26, *)
-final class SpeechListener {
+///
+/// The class itself exists on every iOS version, so the view model can hold one. Before
+/// iOS 26 it only says voice isn't ready.
+final class SpeechListener: SpeechListening {
     // Audio objects can have several connection points, called buses, numbered from 0.
     // The mic's input node has only one.
     private static let micBus: AVAudioNodeBus = 0
@@ -19,21 +21,19 @@ final class SpeechListener {
     // different number, which is fine.
     private static let samplesPerChunk: AVAudioFrameCount = 4096
 
-    /// Turns the mic on and sends everything heard so far each time it changes, until the
-    /// task reading the stream is cancelled.
-    ///
-    /// For example, while the user says "Lunch twelve dollars", the stream sends
-    /// ("", "Lunch"), then ("", "Lunch twelve"), then ("Lunch twelve dollars", ""): words
-    /// start in progress, and move to settled once the model is sure of them.
-    ///
-    /// Throws `ListeningError.microphoneOff` when the mic isn't allowed, and
-    /// `ListeningError.notReady` when the speech model can't be used yet.
-    func transcripts() -> AsyncThrowingStream<Transcript, any Error> {
+    /// For example, while the user says "Lunch twelve dollars", the stream sends `started`,
+    /// then `heard` with ("", "Lunch"), ("", "Lunch twelve") and ("Lunch twelve dollars", ""):
+    /// words start in progress, and move to settled once the model is sure of them.
+    func events() -> AsyncThrowingStream<ListeningEvent, any Error> {
         // `AsyncThrowingStream { continuation in … }` makes a stream and hands over its
-        // sending end: `yield(_:)` sends a transcript to the reader, `finish()` ends the
+        // sending end: `yield(_:)` sends an event to the reader, `finish()` ends the
         // stream. The work runs in its own task, and the reader stopping (its task was
         // cancelled, such as the sheet closing) cancels that task, which turns the mic off.
         AsyncThrowingStream { continuation in
+            guard #available(iOS 26, *) else {
+                continuation.finish(throwing: ListeningError.notReady)
+                return
+            }
             let listening: Task<Void, Never> = Task {
                 do {
                     try await listen(sendingTo: continuation)
@@ -52,7 +52,8 @@ final class SpeechListener {
 
     // MARK: - Helpers
 
-    private func listen(sendingTo continuation: AsyncThrowingStream<Transcript, any Error>.Continuation) async throws {
+    @available(iOS 26, *)
+    private func listen(sendingTo continuation: AsyncThrowingStream<ListeningEvent, any Error>.Continuation) async throws {
         let isMicAllowed: Bool = await AVAudioApplication.requestRecordPermission()
         logVoice("1 mic allowed: \(isMicAllowed)")
         guard isMicAllowed else {
@@ -104,6 +105,7 @@ final class SpeechListener {
             engine.prepare()
             try engine.start()
             logVoice("8 engine started")
+            continuation.yield(.started)
             try await withTaskCancellationHandler {
                 try await readWords(from: transcriber, sendingTo: continuation)
             } onCancel: {
@@ -124,6 +126,7 @@ final class SpeechListener {
     }
 
     // Picks the speech model for the phone's language and downloads it the first time.
+    @available(iOS 26, *)
     private func makeTranscriber() async throws -> SpeechTranscriber {
         let supportedLocale: Locale? = await SpeechTranscriber.supportedLocale(equivalentTo: Locale.current)
         logVoice("2 phone locale: \(Locale.current.identifier), model locale: \(supportedLocale?.identifier ?? "none")")
@@ -149,9 +152,10 @@ final class SpeechListener {
 
     // Runs once for each result the speech model sends, and waits in between. The loop ends
     // when the analyzer finishes, such as when listening is cancelled.
+    @available(iOS 26, *)
     private func readWords(
         from transcriber: SpeechTranscriber,
-        sendingTo continuation: AsyncThrowingStream<Transcript, any Error>.Continuation
+        sendingTo continuation: AsyncThrowingStream<ListeningEvent, any Error>.Continuation
     ) async throws {
         var builder: TranscriptBuilder = TranscriptBuilder()
         logVoice("9 waiting for words")
@@ -162,11 +166,12 @@ final class SpeechListener {
                 text,
                 isFinal: result.isFinal
             )
-            continuation.yield(transcript)
+            continuation.yield(.heard(transcript))
         }
         logVoice("9 results ended")
     }
 
+    @available(iOS 26, *)
     private func stop(
         _ engine: AVAudioEngine,
         audioContinuation: AsyncStream<AnalyzerInput>.Continuation
@@ -198,6 +203,7 @@ final class SpeechListener {
     // The engine calls this block on its own audio thread, not the main thread, many times
     // a second. The app makes everything main-thread by default, and a main-thread block
     // called from the audio thread crashes, so it's built in a `nonisolated` function.
+    @available(iOS 26, *)
     private nonisolated static func sendChunks(
         through converter: AudioChunkConverter,
         to audioContinuation: AsyncStream<AnalyzerInput>.Continuation
