@@ -102,6 +102,23 @@ struct HomeViewModelTests {
         #expect(sut.trend.thisWeekMonthOrYearSoFar.last?.runningTotal == 10)
     }
 
+    @Test
+    func onViewAppear_listsLaterExpensesAsUpcoming() async throws {
+        // Given
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await repositoriesWithLaterExpenses(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.upcoming.expenses.map(\.amount) == [100, 1000])
+        #expect(sut.upcoming.total == 1100)
+    }
+
     // MARK: - Reloading on changes
 
     @Test(.timeLimit(.minutes(1)))
