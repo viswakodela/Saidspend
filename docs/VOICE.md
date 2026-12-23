@@ -62,6 +62,7 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | **Until Confirm shows a card for each expense, only the first one heard is kept.** The others are dropped, not saved. | Save must never store an expense the user didn't check. Several cards come with [#32](https://github.com/viswakodela/Saidspend/issues/32). |
 | 2026-12-06 | **The confirm card has a small mic button to say it again.** | Re-recording is faster than fixing every field by hand. |
 | 2026-12-06 | **Swiping the confirm card down after an edit asks "Discard this expense?"**, the same as Manual entry. | One rule for every expense sheet. |
 | 2026-12-06 | **A confirm card lost because the app was closed in the background isn't restored** in v1. | Rare, and restoring it means storing unsaved drafts. |
