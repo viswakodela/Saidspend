@@ -52,6 +52,33 @@ struct DateRangesTests {
         #expect(year.end == (try day(2027, 1, 1, hour: 0)))
     }
 
+    // MARK: - So far
+
+    @Test
+    func soFar_endsAtTheEndOfToday() throws {
+        // Given
+        let sut: DateRanges = try makeSUT(now: day(2026, 11, 28))
+
+        // When
+        let monthSoFar: DateInterval = sut.soFar(sut.thisMonth)
+
+        // Then
+        #expect(monthSoFar.start == (try day(2026, 11, 1, hour: 0)))
+        #expect(monthSoFar.end == (try day(2026, 11, 29, hour: 0)))
+    }
+
+    @Test
+    func soFar_keepsAPeriodThatIsOver() throws {
+        // Given
+        let sut: DateRanges = try makeSUT(now: day(2026, 11, 28))
+
+        // When
+        let lastMonth: DateInterval = sut.soFar(sut.lastWeekMonthOrYear(for: .month))
+
+        // Then
+        #expect(lastMonth.end == (try day(2026, 11, 1, hour: 0)))
+    }
+
     // MARK: - Last week, month or year
 
     @Test

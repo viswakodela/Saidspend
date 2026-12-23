@@ -77,6 +77,13 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- |
 | 38 | **The prediction notification** ("last year this was your highest-spending month"): when is it sent, and does it show the amount? Local notifications fix their text when scheduled, so it's rescheduled each time the app opens. | 3 days before last year's top month starts, scheduled on each app open. No "you're ahead of last year's pace" check in v1, since that needs background work. |
 
+## Repeating expenses
+
+| # | Question | Suggestion |
+| --- | --- | --- |
+| 47 | Can it be said by voice ("every month")? | Not at first. Start with the form. |
+| 48 | With iCloud on, two phones could both add the same one. | The store checks for that before sync is turned on. |
+
 ## Outside the screens
 
 | # | Question | Suggestion |

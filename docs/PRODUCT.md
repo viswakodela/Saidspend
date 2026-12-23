@@ -47,7 +47,8 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 
 - **Home:** month summary tiles, a spending chart with an in-card chart switcher, a recent expenses list, a manual-add button, and the mic button where supported. Settings and All expenses sit in a Liquid Glass toolbar above the large month title.
 - **Home's recent expenses** list the 3 most recent days that have expenses, newest first, so the list is rarely empty:
-  - Days come from this month, plus any days of this week that fall in last month. Future-dated expenses are hidden until their day (they still count in the tiles and chart).
+  - Days come from this month, plus any days of this week that fall in last month. Future-dated expenses show in Upcoming until their day.
+  - **Upcoming** sits above the list when there are expenses dated in the next 7 days: soonest first, each with its date, and with its own total. They count in no other total or chart until their day.
   - Every expense of those days is shown, with no row limit. If older days exist this month, a "See all N expenses" row opens All expenses.
   - Day headings read "TODAY", "YESTERDAY", then "THU, NOV 26", each with that day's total.
   - The heading names the period the shown days reach: TODAY if only today shows, THIS WEEK if every day is in this week, otherwise THIS MONTH. Its detail is the count and total of what's shown ("THIS WEEK · 5 EXPENSES · $133.48").
@@ -60,7 +61,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Didn't catch that:** sheet after about 5 seconds of silence, with Try again and Type instead.
 - **Confirm:** bottom sheet over Home showing what the user said on a glass card above it, including a version with the amount missing.
 - **Manual entry** form.
-- **All expenses:** grouped by day, with search, a month strip under the search bar (All, then each month, newest first) and a category filter. Opens on the current month.
+- **All expenses:** grouped by day, with search, a month strip under the search bar (All, then each month, newest first) and a category filter. Opens on the current month, with Upcoming at the top, showing every future-dated expense.
 - **Expense detail and edit:** shows the original spoken words when added by voice.
 - **Categories:** built-in and custom, with monthly totals.
 - **Settings** and **Developer options** (debug builds only).
@@ -141,4 +142,4 @@ First launch shows $0.00 tiles, an empty chart that says spending will show up h
 
 ## Out of scope for v1
 
-Paywall (the app is free), budgets, recurring expenses, income and refunds, languages other than English, maps.
+Paywall (the app is free), budgets, income and refunds, languages other than English, maps.
