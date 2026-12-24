@@ -76,6 +76,7 @@ struct ManualEntryContentView: View {
         VStack(alignment: .leading, spacing: 4) {
             if viewModel.draft.isInFuture() {
                 Text(.manualEntryFutureDate)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(.manualEntryCategoryHint)
         }
