@@ -18,7 +18,9 @@ struct AllExpensesContentView: View {
             ForEach(viewModel.days) { day in
                 section(for: day)
             }
-            if viewModel.hasLoaded, viewModel.days.isEmpty {
+            if viewModel.hasNoSearchResults {
+                noSearchResults
+            } else if viewModel.hasLoaded, viewModel.days.isEmpty, !viewModel.isShowingSearchResults {
                 emptyMessage
             }
         }
@@ -27,8 +29,10 @@ struct AllExpensesContentView: View {
         .contentMargins(.top, 8, for: .scrollContent)
         .scrollContentBackground(.hidden)
         .background(Color.systemBackground)
-        .navigationTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide).year()))
+        .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        // Without a placement, iOS 26 puts the search bar at the bottom of the screen.
+        .searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always))
         .glassMessage(
             item: $viewModel.deletedExpense,
             message: String(localized: .expensesDeletedMessage),
@@ -56,9 +60,20 @@ struct AllExpensesContentView: View {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
         }
+        .task(id: viewModel.searchText) {
+            await viewModel.onUserDidChangeSearchText()
+        }
     }
 
     // MARK: - Pieces
+
+    // A search covers all months, so the title doesn't name one.
+    private var navigationTitle: String {
+        guard !viewModel.isShowingSearchResults else {
+            return String(localized: .expensesTitle)
+        }
+        return viewModel.dateRanges.now.formatted(.dateTime.month(.wide).year())
+    }
 
     private var heading: some View {
         ViewThatFits(in: .horizontal) {
@@ -146,6 +161,12 @@ struct AllExpensesContentView: View {
             }
         }
         .tint(Color.systemRed)
+    }
+
+    private var noSearchResults: some View {
+        ContentUnavailableView.search(text: viewModel.shownSearchQuery)
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
     }
 
     // In a header, because the list rounds its rows and would cut off the card's corners.

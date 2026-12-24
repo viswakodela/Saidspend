@@ -121,6 +121,24 @@ struct ExpenseDayTests {
         #expect(titles == ["Today · \(today.formatted(format))", yesterday.formatted(format)])
     }
 
+    @Test
+    func titleWithDate_showsTheYear_whenItIsNotThisYear() throws {
+        // Given
+        let dateRanges: DateRanges = DateRanges(
+            now: try day(2026, 11, 28, hour: 15),
+            calendar: testCalendar
+        )
+        let sut: [ExpenseDay] = makeSUT([expense(9, on: try day(2025, 11, 28))])
+
+        // When
+        let titles: [String] = sut.map { $0.titleWithDate(dateRanges: dateRanges) }
+
+        // Then
+        let lastYear: Date = try day(2025, 11, 28, hour: 0)
+        let format: Date.FormatStyle = .dateTime.weekday(.abbreviated).month(.abbreviated).day().year()
+        #expect(titles == [lastYear.formatted(format)])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(_ expenses: [Expense]) -> [ExpenseDay] {

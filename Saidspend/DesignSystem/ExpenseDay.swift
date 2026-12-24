@@ -31,15 +31,23 @@ struct ExpenseDay: Identifiable, Hashable {
     }
 
     /// The heading with its date always shown: "Today · Sat, Nov 28", then "Fri, Nov 27".
+    /// A day in another year shows the year too: "Fri, Nov 28, 2025".
     func titleWithDate(dateRanges: DateRanges) -> String {
         if dateRanges.calendar.isDate(date, inSameDayAs: dateRanges.now) {
             return String(localized: .expenseDayTodayWithDate(shortDate))
+        }
+        guard dateRanges.calendar.isDate(date, equalTo: dateRanges.now, toGranularity: .year) else {
+            return dateWithYear
         }
         return shortDate
     }
 
     private var shortDate: String {
         date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+    }
+
+    private var dateWithYear: String {
+        date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year())
     }
 }
 
