@@ -36,18 +36,11 @@ struct ExpenseDay: Identifiable, Hashable {
         if dateRanges.calendar.isDate(date, inSameDayAs: dateRanges.now) {
             return String(localized: .expenseDayTodayWithDate(shortDate))
         }
-        guard dateRanges.calendar.isDate(date, equalTo: dateRanges.now, toGranularity: .year) else {
-            return dateWithYear
-        }
-        return shortDate
+        return dateRanges.shortText(for: date)
     }
 
     private var shortDate: String {
         date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-    }
-
-    private var dateWithYear: String {
-        date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year())
     }
 }
 

@@ -133,6 +133,34 @@ struct DateRangesTests {
         #expect(lastYear.end == (try day(2026, 1, 1, hour: 0)))
     }
 
+    // MARK: - Dates as text
+
+    @Test
+    func shortText_leavesOutTheYear_whenItIsThisYear() throws {
+        // Given
+        let sut: DateRanges = try makeSUT(now: day(2026, 12, 24))
+        let date: Date = try day(2026, 12, 31)
+
+        // When
+        let text: String = sut.shortText(for: date)
+
+        // Then
+        #expect(text == date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))
+    }
+
+    @Test
+    func shortText_showsTheYear_whenItIsNotThisYear() throws {
+        // Given
+        let sut: DateRanges = try makeSUT(now: day(2026, 12, 24))
+        let date: Date = try day(2027, 12, 15)
+
+        // When
+        let text: String = sut.shortText(for: date)
+
+        // Then
+        #expect(text == date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()))
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(now: Date) -> DateRanges {
