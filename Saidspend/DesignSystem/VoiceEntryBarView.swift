@@ -6,6 +6,8 @@ import SwiftUI
 // tappable while voice isn't ready, because tapping it explains why.
 // Collapsed, only the mic circle is left, in a round button of the same height.
 struct VoiceEntryBarView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var isReady: Bool = true
     var isCollapsed: Bool = false
     let action: () -> Void
@@ -44,7 +46,10 @@ struct VoiceEntryBarView: View {
 
     // The label is gone before the bar gets too narrow for it, and comes back once there's room.
     private var labelTransition: AnyTransition {
-        .asymmetric(
+        guard !reduceMotion else {
+            return .identity
+        }
+        return .asymmetric(
             insertion: .opacity.animation(.easeIn(duration: 0.2).delay(0.15)),
             removal: .opacity.animation(.easeOut(duration: 0.1))
         )
