@@ -4,7 +4,8 @@ import Testing
 @testable import Saidspend
 
 // A private NotificationCenter stands in for the system's, so tests can post
-// the day-change notification themselves.
+// the day-change notification themselves. A ManualClock stands in for the real one, so the
+// pause before a search takes no time.
 @MainActor
 @Suite("All expenses view model", .tags(.allExpenses))
 struct AllExpensesViewModelTests {
@@ -128,10 +129,9 @@ struct AllExpensesViewModelTests {
             dateRanges: try saturday()
         )
         await sut.onViewAppear()
-        sut.searchText = "coffee"
 
         // When
-        await sut.onUserDidChangeSearchText()
+        await search(for: "coffee", in: sut)
 
         // Then
         #expect(sut.days.map(\.total) == [5, 4])
@@ -166,10 +166,9 @@ struct AllExpensesViewModelTests {
             dateRanges: try saturday()
         )
         await sut.onViewAppear()
-        sut.searchText = "rent"
 
         // When
-        await sut.onUserDidChangeSearchText()
+        await search(for: "rent", in: sut)
 
         // Then
         #expect(sut.upcoming.expenses.map(\.amount) == [1300])
@@ -191,14 +190,62 @@ struct AllExpensesViewModelTests {
             dateRanges: try saturday()
         )
         await sut.onViewAppear()
-        sut.searchText = "piano"
 
         // When
-        await sut.onUserDidChangeSearchText()
+        await search(for: "piano", in: sut)
 
         // Then
         #expect(sut.hasNoSearchResults)
         #expect(sut.shownSearchQuery == "piano")
+    }
+
+    @Test
+    func onUserDidChangeSearchText_waitsForAPauseInTyping() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "coffee"
+
+        // When
+        // It waits on the clock, so it runs in a Task that the test cancels.
+        let searching: Task<Void, Never> = Task {
+            await sut.onUserDidChangeSearchText()
+        }
+        defer {
+            searching.cancel()
+        }
+        await clock.waitForSleeps(1)
+
+        // Then
+        #expect(clock.pendingDeadlines == [.milliseconds(300)])
+        #expect(!sut.isShowingSearchResults)
+    }
+
+    @Test
+    func onUserDidChangeSearchText_doesNotSearch_whenCancelledDuringThePause() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "coffee"
+        let searching: Task<Void, Never> = Task {
+            await sut.onUserDidChangeSearchText()
+        }
+        await clock.waitForSleeps(1)
+
+        // When
+        searching.cancel()
+        await searching.value
+
+        // Then
+        #expect(!sut.isShowingSearchResults)
     }
 
     @Test
@@ -222,8 +269,7 @@ struct AllExpensesViewModelTests {
             dateRanges: try saturday()
         )
         await sut.onViewAppear()
-        sut.searchText = "taxi"
-        await sut.onUserDidChangeSearchText()
+        await search(for: "taxi", in: sut)
         try #require(sut.total == 4)
         sut.searchText = ""
 
@@ -377,8 +423,7 @@ struct AllExpensesViewModelTests {
             dateRanges: DateRanges()
         )
         await sut.onViewAppear()
-        sut.searchText = "coffee"
-        await sut.onUserDidChangeSearchText()
+        await search(for: "coffee", in: sut)
         // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
         let listening: Task<Void, Never> = Task {
             await sut.reloadOnChanges()
@@ -496,6 +541,21 @@ struct AllExpensesViewModelTests {
     // MARK: - Helpers
 
     private let notificationCenter: NotificationCenter = NotificationCenter()
+    private let clock: ManualClock = ManualClock()
+
+    // Types the text, then moves the clock past the pause before a search.
+    private func search(
+        for text: String,
+        in sut: AllExpensesViewModel
+    ) async {
+        sut.searchText = text
+        let searching: Task<Void, Never> = Task {
+            await sut.onUserDidChangeSearchText()
+        }
+        await clock.waitForSleeps(1)
+        clock.advance(by: .milliseconds(300))
+        await searching.value
+    }
 
     private func makeSUT(
         repositories: Repositories,
@@ -505,7 +565,8 @@ struct AllExpensesViewModelTests {
             repositories: repositories,
             dateRanges: dateRanges,
             currencyCode: "USD",
-            notificationCenter: notificationCenter
+            notificationCenter: notificationCenter,
+            clock: clock
         )
     }
 

@@ -43,11 +43,15 @@ final class AllExpensesViewModel {
 
     private let repositories: Repositories
     private let notificationCenter: NotificationCenter
+    // The pause before searching waits on this clock, so tests can move time by hand.
+    private let clock: any Clock<Duration>
 
     @ObservationIgnored private var storeChanges: AsyncStream<Set<StoreChange>>?
     @ObservationIgnored private var dayChanges: NotificationCenter.Notifications?
 
     // MARK: - Constants
+
+    private static let pauseBeforeSearching: Duration = .milliseconds(300)
 
     private static let logger: Logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "Saidspend",
@@ -60,12 +64,14 @@ final class AllExpensesViewModel {
         repositories: Repositories,
         dateRanges: DateRanges = DateRanges(),
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
-        notificationCenter: NotificationCenter = .default
+        notificationCenter: NotificationCenter = .default,
+        clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
         self.notificationCenter = notificationCenter
+        self.clock = clock
     }
 
     // MARK: - Entry point
@@ -99,9 +105,18 @@ final class AllExpensesViewModel {
 
     // MARK: - User actions
 
+    /// Searches once typing pauses. The view cancels this and calls it again on every letter.
+    /// Clearing the search shows the month right away.
     func onUserDidChangeSearchText() async {
         guard searchQuery != shownSearchQuery else {
             return
+        }
+        if !searchQuery.isEmpty {
+            do {
+                try await clock.sleep(for: Self.pauseBeforeSearching)
+            } catch {
+                return
+            }
         }
         await reload()
     }
@@ -147,8 +162,8 @@ final class AllExpensesViewModel {
         let query: String = searchQuery
         do {
             let expenses: [Expense] = try await expensesToShow(matching: query, dateRanges: dateRanges)
-            // The search text changed while this loaded, so a newer load is on its way.
-            guard query == searchQuery else {
+            // Skips results for a search that was typed over while they loaded.
+            guard query == searchQuery || query == shownSearchQuery else {
                 return
             }
             let datesAfterToday: DateInterval = UpcomingExpenses.datesAfterToday(for: dateRanges)
