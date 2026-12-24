@@ -99,6 +99,173 @@ struct AllExpensesViewModelTests {
         #expect(sut.hasLoaded)
     }
 
+    // MARK: - Search
+
+    @Test
+    func onUserDidChangeSearchText_showsMatchesFromAllMonths() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(
+            5,
+            on: try day(2026, 11, 28),
+            title: "Coffee",
+            in: repositories
+        )
+        try await save(
+            18,
+            on: try day(2026, 11, 28),
+            title: "Taxi",
+            in: repositories
+        )
+        try await save(
+            4,
+            on: try day(2025, 3, 2),
+            title: "Iced coffee",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "coffee"
+
+        // When
+        await sut.onUserDidChangeSearchText()
+
+        // Then
+        #expect(sut.days.map(\.total) == [5, 4])
+        #expect(sut.total == 9)
+        #expect(sut.isShowingSearchResults)
+    }
+
+    @Test
+    func onUserDidChangeSearchText_keepsLaterMatchesInUpcoming() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(
+            1200,
+            on: try day(2026, 10, 30),
+            title: "Rent",
+            in: repositories
+        )
+        try await save(
+            1300,
+            on: try day(2026, 11, 30),
+            title: "Rent",
+            in: repositories
+        )
+        try await save(
+            65,
+            on: try day(2026, 12, 15),
+            title: "Phone bill",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "rent"
+
+        // When
+        await sut.onUserDidChangeSearchText()
+
+        // Then
+        #expect(sut.upcoming.expenses.map(\.amount) == [1300])
+        #expect(sut.total == 1200)
+    }
+
+    @Test
+    func onUserDidChangeSearchText_hasNoResults_whenNothingMatches() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(
+            5,
+            on: try day(2026, 11, 28),
+            title: "Coffee",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "piano"
+
+        // When
+        await sut.onUserDidChangeSearchText()
+
+        // Then
+        #expect(sut.hasNoSearchResults)
+        #expect(sut.shownSearchQuery == "piano")
+    }
+
+    @Test
+    func onUserDidChangeSearchText_showsTheMonthAgain_whenTheSearchIsCleared() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(
+            5,
+            on: try day(2026, 11, 28),
+            title: "Coffee",
+            in: repositories
+        )
+        try await save(
+            4,
+            on: try day(2026, 10, 2),
+            title: "Taxi",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "taxi"
+        await sut.onUserDidChangeSearchText()
+        try #require(sut.total == 4)
+        sut.searchText = ""
+
+        // When
+        await sut.onUserDidChangeSearchText()
+
+        // Then
+        #expect(sut.total == 5)
+        #expect(!sut.isShowingSearchResults)
+    }
+
+    @Test
+    func onUserDidChangeSearchText_keepsTheMonth_whenOnlySpacesAreTyped() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(
+            5,
+            on: try day(2026, 11, 28),
+            title: "Coffee",
+            in: repositories
+        )
+        try await save(
+            4,
+            on: try day(2026, 10, 2),
+            title: "Taxi",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "  "
+
+        // When
+        await sut.onUserDidChangeSearchText()
+
+        // Then
+        #expect(sut.total == 5)
+        #expect(!sut.isShowingSearchResults)
+    }
+
     // MARK: - Reloading on changes
 
     @Test(.timeLimit(.minutes(1)))
@@ -181,6 +348,52 @@ struct AllExpensesViewModelTests {
         // Then
         await waitForChange { sut.total == 18 }
         #expect(sut.days.map(\.total) == [18])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_keepsTheSearch_whenAResultIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(
+            5,
+            on: .now,
+            title: "Coffee",
+            in: repositories
+        )
+        try await save(
+            3,
+            on: .now,
+            title: "Coffee beans",
+            in: repositories
+        )
+        try await save(
+            18,
+            on: .now,
+            title: "Taxi",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: DateRanges()
+        )
+        await sut.onViewAppear()
+        sut.searchText = "coffee"
+        await sut.onUserDidChangeSearchText()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.total == 8)
+
+        // When
+        await sut.onUserDidTapDelete(coffee)
+
+        // Then
+        await waitForChange { sut.total == 3 }
+        #expect(sut.isShowingSearchResults)
     }
 
     // MARK: - Deleting and Undo
@@ -325,11 +538,12 @@ struct AllExpensesViewModelTests {
     private func save(
         _ amount: Decimal,
         on date: Date,
+        title: String = "Test",
         currencyCode: String = "USD",
         in repositories: Repositories
     ) async throws -> Expense {
         let draft: ExpenseDraft = ExpenseDraft(
-            title: "Test",
+            title: title,
             amount: amount,
             currencyCode: currencyCode,
             date: date
