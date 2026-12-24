@@ -99,7 +99,7 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 - **Two expenses in one sentence:** two confirm cards in one scrolling sheet. Each can be edited or removed, and "Save 2 expenses" saves them all.
 - **Expenses only in v1:** no refunds or income.
 - **Foreign currency spoken:** save in local currency without converting, and add a note with the spoken amount and currency.
-- **Future dates:** allowed with a warning. "Last Friday" means the most recent Friday.
+- **Future dates:** allowed, with a grey line under the fields: "This date is in the future. You can still save it." The same on Manual entry and the voice confirm card. "Last Friday" means the most recent Friday.
 - **Phone call or leaving the app while listening:** keep the transcript and go to the confirm card.
 - **English only** in v1.
 - **Possible duplicate** (same amount and place within a few minutes): soft warning on the confirm card.

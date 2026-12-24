@@ -21,8 +21,7 @@ struct ManualEntryContentView: View {
                 .padding(.top, 26)
             fieldsCard
                 .padding(.top, 24)
-            Text(.manualEntryCategoryHint)
-                .textStyle(.footnote(color: .secondaryLabel))
+            fieldNotes
                 .padding(.top, 6)
                 .padding(.horizontal, 16)
             Spacer(minLength: 24)
@@ -71,6 +70,17 @@ struct ManualEntryContentView: View {
             draft: $viewModel.draft,
             categories: viewModel.categories
         )
+    }
+
+    private var fieldNotes: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if viewModel.draft.isInFuture() {
+                Text(.manualEntryFutureDate)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(.manualEntryCategoryHint)
+        }
+        .textStyle(.footnote(color: .secondaryLabel))
     }
 
     private var saveButton: some View {
