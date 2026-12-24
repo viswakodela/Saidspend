@@ -34,7 +34,9 @@ struct AllExpensesContentView: View {
             message: String(localized: .expensesDeletedMessage),
             actionTitle: String(localized: .expensesDeletedUndo)
         ) { expense in
-            undoDelete(of: expense)
+            Task {
+                await viewModel.onUserDidUndoDelete(expense)
+            }
         }
         // With no buttons of its own, an alert shows OK.
         .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
@@ -45,7 +47,9 @@ struct AllExpensesContentView: View {
         ) { expense in
             Button(String(localized: .expensesUndoErrorCancel), role: .cancel) {}
             Button(String(localized: .expensesUndoErrorTryAgain)) {
-                undoDelete(of: expense)
+                Task {
+                    await viewModel.onUserDidUndoDelete(expense)
+                }
             }
         }
         .task {
@@ -154,14 +158,6 @@ struct AllExpensesContentView: View {
             )
             .foregroundStyle(.label)
             .listRowInsets(EdgeInsets())
-        }
-    }
-
-    // MARK: - Undo
-
-    private func undoDelete(of expense: Expense) {
-        Task {
-            await viewModel.onUserDidTapUndo(expense)
         }
     }
 }

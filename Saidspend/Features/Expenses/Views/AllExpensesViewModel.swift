@@ -93,7 +93,7 @@ final class AllExpensesViewModel {
         }
     }
 
-    func onUserDidTapUndo(_ expense: Expense) async {
+    func onUserDidUndoDelete(_ expense: Expense) async {
         deletedExpense = nil
         do {
             try await repositories.expenses.restore(expense)

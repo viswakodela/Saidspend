@@ -243,7 +243,7 @@ struct AllExpensesViewModelTests {
     }
 
     @Test
-    func onUserDidTapUndo_putsTheExpenseBackAndHidesTheMessage() async throws {
+    func onUserDidUndoDelete_putsTheExpenseBackAndHidesTheMessage() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
@@ -254,7 +254,7 @@ struct AllExpensesViewModelTests {
         await sut.onUserDidTapDelete(coffee)
 
         // When
-        await sut.onUserDidTapUndo(coffee)
+        await sut.onUserDidUndoDelete(coffee)
 
         // Then
         #expect(sut.deletedExpense == nil)
@@ -262,7 +262,7 @@ struct AllExpensesViewModelTests {
     }
 
     @Test
-    func onUserDidTapUndo_keepsTheExpenseForTryingAgain_whenRestoringFails() async throws {
+    func onUserDidUndoDelete_keepsTheExpenseForTryingAgain_whenRestoringFails() async throws {
         // Given
         let repositories: Repositories = try await makeFailingRepositories(failsToRestore: true)
         let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
@@ -273,7 +273,7 @@ struct AllExpensesViewModelTests {
         await sut.onUserDidTapDelete(coffee)
 
         // When
-        await sut.onUserDidTapUndo(coffee)
+        await sut.onUserDidUndoDelete(coffee)
 
         // Then
         #expect(sut.isShowingUndoError)
