@@ -31,7 +31,7 @@ struct AllExpensesContentView: View {
                 }
                 if viewModel.hasNoSearchResults {
                     ContentUnavailableView.search(text: viewModel.shownSearchQuery)
-                        .padding(.top, 20)
+                        .padding(.top, 14)
                 } else if viewModel.hasLoaded, viewModel.days.isEmpty, !viewModel.isShowingSearchResults {
                     emptyMessage
                 }
