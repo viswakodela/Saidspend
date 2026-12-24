@@ -213,6 +213,7 @@ struct HeardExpenseConfirmView: View {
             if viewModel.possibleDuplicateIDs.contains(heardExpense.id) {
                 Text(.voiceConfirmPossibleDuplicate)
                     .textStyle(.footnote(color: .secondaryLabel))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
