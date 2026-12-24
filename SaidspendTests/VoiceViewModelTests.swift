@@ -213,6 +213,56 @@ struct VoiceViewModelTests {
     }
 
     @Test
+    func onHeardExpensesChange_marksAnExpenseLikeOneJustSaved() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5)
+        let sut: VoiceViewModel = try await makeSUT(
+            repositories: try await repositories(withSaved: dinner),
+            heardExpenses: [dinner, gas(amount: 30)]
+        )
+
+        // When
+        await sut.onHeardExpensesChange()
+
+        // Then
+        #expect(sut.possibleDuplicateIDs == [dinner.id])
+    }
+
+    @Test
+    func onHeardExpensesChange_unmarksTheExpense_whenItsAmountIsEdited() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5)
+        let sut: VoiceViewModel = try await makeSUT(
+            repositories: try await repositories(withSaved: dinner),
+            heardExpenses: [dinner]
+        )
+        await sut.onHeardExpensesChange()
+
+        // When
+        sut.heardExpenses[0].amountText = "18"
+        await sut.onHeardExpensesChange()
+
+        // Then
+        #expect(sut.possibleDuplicateIDs.isEmpty)
+    }
+
+    @Test
+    func canSave_isTrue_forAPossibleDuplicate() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5)
+        let sut: VoiceViewModel = try await makeSUT(
+            repositories: try await repositories(withSaved: dinner),
+            heardExpenses: [dinner]
+        )
+
+        // When
+        await sut.onHeardExpensesChange()
+
+        // Then
+        #expect(sut.canSave)
+    }
+
+    @Test
     func hasChanges_isFalse_whenConfirmOpens() async throws {
         // Given
         let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5)])
@@ -347,6 +397,12 @@ struct VoiceViewModelTests {
             heardExpenses: heardExpenses,
             expenseParser: expenseParser
         )
+    }
+
+    private func repositories(withSaved heardExpense: HeardExpense) async throws -> Repositories {
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await repositories.expenses.save(heardExpense.draft)
+        return repositories
     }
 
     private func dinner(
