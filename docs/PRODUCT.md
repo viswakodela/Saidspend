@@ -102,7 +102,7 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 - **Future dates:** allowed with a warning. "Last Friday" means the most recent Friday.
 - **Phone call or leaving the app while listening:** keep the transcript and go to the confirm card.
 - **English only** in v1.
-- **Possible duplicate** (same amount and place within a few minutes): soft warning on the confirm card.
+- **Possible duplicate** (same amount and place saved in the last 5 minutes): the confirm card has a grey line under the fields, "This looks like an expense you just saved. You can still save it."
 
 ## Data
 
