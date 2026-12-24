@@ -33,6 +33,12 @@ fastlane/test_output
 *.xcconfig.local
 .env
 
+# Apple keys, certificates and profiles
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+
 # Shared workspace (overrides a global ignore of contents.xcworkspacedata)
 !Saidspend.xcworkspace/contents.xcworkspacedata
 
