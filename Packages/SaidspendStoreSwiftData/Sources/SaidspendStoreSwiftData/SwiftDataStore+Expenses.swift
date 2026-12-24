@@ -56,6 +56,18 @@ extension SwiftDataStore: ExpenseRepository {
         return true
     }
 
+    // Steps back one month with expenses at a time, so it never loads the whole history.
+    public func monthsWithExpenses(before end: Date, calendar: Calendar) async throws -> [Date] {
+        var months: [Date] = []
+        var end: Date = end
+        while let newest = try newestExpenseEntity(before: end),
+              let month = calendar.dateInterval(of: .month, for: newest.date) {
+            months.append(month.start)
+            end = month.start
+        }
+        return months
+    }
+
     public func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
         let calendar: Calendar = Calendar.current
         let expenses: [ExpenseEntity] = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }

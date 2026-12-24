@@ -15,6 +15,8 @@ public protocol ExpenseRepository: Sendable {
     func hasExpenses() async throws -> Bool
     // Whether more than `dayCount` different days before `end` have expenses.
     func hasExpenses(onMoreThan dayCount: Int, daysBefore end: Date) async throws -> Bool
+    // The start of each month that has expenses dated before `end`, newest first.
+    func monthsWithExpenses(before end: Date, calendar: Calendar) async throws -> [Date]
 
     // MARK: Totals (calculated in the store)
 

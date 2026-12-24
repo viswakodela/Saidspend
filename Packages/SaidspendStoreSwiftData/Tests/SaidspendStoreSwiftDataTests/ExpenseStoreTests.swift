@@ -303,6 +303,52 @@ struct ExpenseStoreTests {
         #expect(hasExpenses == expected)
     }
 
+    // MARK: - Months with expenses
+
+    @Test
+    func monthsWithExpenses_listsEachMonthOnce_newestFirst() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        for date in [
+            try day(2026, 11, 28),
+            try day(2026, 11, 1),
+            try day(2026, 9, 30),
+            try day(2025, 11, 5),
+        ] {
+            try await sut.save(ExpenseDraft(title: "Test", amount: 5, date: date))
+        }
+
+        // When
+        let months: [Date] = try await sut.monthsWithExpenses(
+            before: try day(2026, 11, 29, hour: 0),
+            calendar: .current
+        )
+
+        // Then
+        let expected: [Date] = [
+            try day(2026, 11, 1, hour: 0),
+            try day(2026, 9, 1, hour: 0),
+            try day(2025, 11, 1, hour: 0),
+        ]
+        #expect(months == expected)
+    }
+
+    @Test
+    func monthsWithExpenses_leavesOutLaterExpenses() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await sut.save(ExpenseDraft(title: "Test", amount: 5, date: try day(2026, 12, 15)))
+
+        // When
+        let months: [Date] = try await sut.monthsWithExpenses(
+            before: try day(2026, 11, 29, hour: 0),
+            calendar: .current
+        )
+
+        // Then
+        #expect(months.isEmpty)
+    }
+
     // MARK: - Updating, deleting, undo
 
     @Test
