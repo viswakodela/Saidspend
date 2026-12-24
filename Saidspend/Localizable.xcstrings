@@ -85,6 +85,90 @@
         }
       }
     },
+    "expenses.delete": {
+      "extractionState": "manual",
+      "comment": "Button behind an expense row, shown by swiping left",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "expenses.deleted.message": {
+      "extractionState": "manual",
+      "comment": "Message at the bottom after deleting an expense, beside an Undo button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense deleted"
+          }
+        }
+      }
+    },
+    "expenses.deleted.undo": {
+      "extractionState": "manual",
+      "comment": "Button that brings back the expense just deleted",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        }
+      }
+    },
+    "expenses.deleteError.title": {
+      "extractionState": "manual",
+      "comment": "Alert when deleting an expense fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete the expense"
+          }
+        }
+      }
+    },
+    "expenses.undoError.title": {
+      "extractionState": "manual",
+      "comment": "Alert when undoing a delete fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t bring the expense back"
+          }
+        }
+      }
+    },
+    "expenses.undoError.tryAgain": {
+      "extractionState": "manual",
+      "comment": "Button in the alert when undoing a delete fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        }
+      }
+    },
+    "expenses.undoError.cancel": {
+      "extractionState": "manual",
+      "comment": "Button in the alert when undoing a delete fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
     "expenses.title": {
       "extractionState": "manual",
       "comment": "Heading of the All expenses screen",

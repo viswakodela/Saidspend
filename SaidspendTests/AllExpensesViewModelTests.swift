@@ -155,6 +155,131 @@ struct AllExpensesViewModelTests {
         #expect(sut.total == 4)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_updatesTheTotals_whenAnExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, on: .now, in: repositories)
+        try await save(18, on: .now, in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: DateRanges()
+        )
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.total == 23)
+
+        // When
+        await sut.onUserDidTapDelete(coffee)
+
+        // Then
+        await waitForChange { sut.total == 18 }
+        #expect(sut.days.map(\.total) == [18])
+    }
+
+    // MARK: - Deleting and Undo
+
+    @Test
+    func onUserDidTapDelete_deletesTheExpenseAndOffersUndo() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+
+        // When
+        await sut.onUserDidTapDelete(coffee)
+
+        // Then
+        #expect(sut.deletedExpense == coffee)
+        #expect(try await repositories.expenses.allExpenses().isEmpty)
+    }
+
+    @Test
+    func onUserDidTapDelete_offersUndoForTheLatest_whenAnotherWasJustDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
+        let taxi: Expense = try await save(18, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onUserDidTapDelete(coffee)
+
+        // When
+        await sut.onUserDidTapDelete(taxi)
+
+        // Then
+        #expect(sut.deletedExpense == taxi)
+        #expect(try await repositories.expenses.allExpenses().isEmpty)
+    }
+
+    @Test
+    func onUserDidTapDelete_keepsTheExpenseAndShowsAnError_whenDeletingFails() async throws {
+        // Given
+        let repositories: Repositories = try await makeFailingRepositories(failsToDelete: true)
+        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+
+        // When
+        await sut.onUserDidTapDelete(coffee)
+
+        // Then
+        #expect(sut.isShowingDeleteError)
+        #expect(sut.deletedExpense == nil)
+        #expect(try await repositories.expenses.allExpenses() == [coffee])
+    }
+
+    @Test
+    func onUserDidUndoDelete_putsTheExpenseBackAndHidesTheMessage() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onUserDidTapDelete(coffee)
+
+        // When
+        await sut.onUserDidUndoDelete(coffee)
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+        #expect(try await repositories.expenses.allExpenses() == [coffee])
+    }
+
+    @Test
+    func onUserDidUndoDelete_keepsTheExpenseForTryingAgain_whenRestoringFails() async throws {
+        // Given
+        let repositories: Repositories = try await makeFailingRepositories(failsToRestore: true)
+        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onUserDidTapDelete(coffee)
+
+        // When
+        await sut.onUserDidUndoDelete(coffee)
+
+        // Then
+        #expect(sut.isShowingUndoError)
+        #expect(sut.expenseNotRestored == coffee)
+    }
+
     // MARK: - Helpers
 
     private let notificationCenter: NotificationCenter = NotificationCenter()
@@ -171,6 +296,23 @@ struct AllExpensesViewModelTests {
         )
     }
 
+    // The real store in memory, except that deleting or restoring throws.
+    private func makeFailingRepositories(
+        failsToDelete: Bool = false,
+        failsToRestore: Bool = false
+    ) async throws -> Repositories {
+        let repositories: Repositories = try await Repositories.inMemory()
+        return Repositories(
+            expenses: FailingExpenseRepository(
+                store: repositories.expenses,
+                failsToDelete: failsToDelete,
+                failsToRestore: failsToRestore
+            ),
+            categories: repositories.categories,
+            changes: repositories.changes
+        )
+    }
+
     // Saturday 28 November 2026.
     private func saturday() throws -> DateRanges {
         DateRanges(
@@ -179,18 +321,19 @@ struct AllExpensesViewModelTests {
         )
     }
 
+    @discardableResult
     private func save(
         _ amount: Decimal,
         on date: Date,
         currencyCode: String = "USD",
         in repositories: Repositories
-    ) async throws {
+    ) async throws -> Expense {
         let draft: ExpenseDraft = ExpenseDraft(
             title: "Test",
             amount: amount,
             currencyCode: currencyCode,
             date: date
         )
-        try await repositories.expenses.save(draft)
+        return try await repositories.expenses.save(draft)
     }
 }
