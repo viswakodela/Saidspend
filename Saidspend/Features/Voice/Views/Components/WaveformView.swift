@@ -4,7 +4,7 @@ import SwiftUI
 struct WaveformView: View {
     let levels: [Double]
 
-    private static let barCount: Int = 40
+    static let barCount: Int = 40
 
     private static let height: CGFloat = 48
     private static let silentBarHeight: CGFloat = 5

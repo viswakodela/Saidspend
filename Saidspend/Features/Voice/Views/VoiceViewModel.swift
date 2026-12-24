@@ -200,6 +200,9 @@ final class VoiceViewModel {
                     if hasNewWords {
                         restartSilenceTimer()
                     }
+                case .level(let level):
+                    // Doesn't restart the silence timer: background noise isn't words.
+                    addAudioLevel(level)
                 case .interrupted:
                     finishListening()
                     return
@@ -226,6 +229,11 @@ final class VoiceViewModel {
                 finishListening()
             }
         }
+    }
+
+    // Keeps only as many levels as the waveform has bars.
+    private func addAudioLevel(_ level: Double) {
+        audioLevels = Array((audioLevels + [level]).suffix(WaveformView.barCount))
     }
 
     // Every way listening can end goes through here: Stop, silence, the 60 s limit, an
