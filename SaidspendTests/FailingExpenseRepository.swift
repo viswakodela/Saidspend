@@ -1,0 +1,82 @@
+import Foundation
+import SaidspendRepository
+
+/// Reads and saves through the real store, but throws where a test asks it to, because the
+/// real store can't be made to fail.
+nonisolated struct FailingExpenseRepository: ExpenseRepository {
+    nonisolated struct Failure: Error {}
+
+    let store: any ExpenseRepository
+    var failsToDelete: Bool = false
+
+    // MARK: - Failing
+
+    func delete(_ id: Expense.ID) async throws -> Expense {
+        guard !failsToDelete else {
+            throw Failure()
+        }
+        return try await store.delete(id)
+    }
+
+    // MARK: - Passed on to the store
+
+    func expense(id: Expense.ID) async throws -> Expense? {
+        try await store.expense(id: id)
+    }
+
+    func expenses(in interval: DateInterval) async throws -> [Expense] {
+        try await store.expenses(in: interval)
+    }
+
+    func search(
+        _ text: String,
+        in interval: DateInterval?,
+        categoryID: ExpenseCategory.ID?
+    ) async throws -> [Expense] {
+        try await store.search(
+            text,
+            in: interval,
+            categoryID: categoryID
+        )
+    }
+
+    func allExpenses() async throws -> [Expense] {
+        try await store.allExpenses()
+    }
+
+    func hasExpenses() async throws -> Bool {
+        try await store.hasExpenses()
+    }
+
+    func hasExpenses(onMoreThan dayCount: Int, daysBefore end: Date) async throws -> Bool {
+        try await store.hasExpenses(onMoreThan: dayCount, daysBefore: end)
+    }
+
+    func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
+        try await store.dailyTotals(in: interval, currencyCode: currencyCode)
+    }
+
+    func categoryTotals(in interval: DateInterval, currencyCode: String) async throws -> [CategoryTotal] {
+        try await store.categoryTotals(in: interval, currencyCode: currencyCode)
+    }
+
+    func possibleDuplicates(of draft: ExpenseDraft) async throws -> [Expense] {
+        try await store.possibleDuplicates(of: draft)
+    }
+
+    func save(_ draft: ExpenseDraft) async throws -> Expense {
+        try await store.save(draft)
+    }
+
+    func update(_ id: Expense.ID, with draft: ExpenseDraft) async throws -> Expense {
+        try await store.update(id, with: draft)
+    }
+
+    func restore(_ expense: Expense) async throws {
+        try await store.restore(expense)
+    }
+
+    func deleteAll() async throws {
+        try await store.deleteAll()
+    }
+}

@@ -15,6 +15,10 @@ final class AllExpensesViewModel {
     private(set) var upcoming: UpcomingExpenses = UpcomingExpenses.empty
     private(set) var hasLoaded: Bool = false
 
+    /// The last deleted expense, while the message offers to undo it.
+    var deletedExpense: Expense?
+    var isShowingDeleteError: Bool = false
+
     let currencyCode: String
 
     // MARK: - Dependencies
@@ -72,6 +76,17 @@ final class AllExpensesViewModel {
                     await self.dayChanged()
                 }
             }
+        }
+    }
+
+    // MARK: - User actions
+
+    func onUserDidTapDelete(_ expense: Expense) async {
+        do {
+            deletedExpense = try await repositories.expenses.delete(expense.id)
+        } catch {
+            Self.logger.error("The expense couldn't be deleted: \(error)")
+            isShowingDeleteError = true
         }
     }
 
