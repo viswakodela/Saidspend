@@ -39,7 +39,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 
 Protocols:
 
-- **`ExpenseRepository`**: read (by ID, by date range, search, all, which months have expenses), totals per currency, possible duplicates for a draft, and save / update / delete / restore (Undo) / delete all.
+- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency, possible duplicates for a draft, and save / update / delete / restore (Undo) / delete all.
 - **`CategoryRepository`**: list, create, rename, delete (moves expenses to Other), and seed the defaults.
 - **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`). Every listener gets every change.
 
