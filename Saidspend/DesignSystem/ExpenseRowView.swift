@@ -8,6 +8,8 @@ import SwiftUI
 struct ExpenseRowView: View {
     let expense: Expense
     var isUpcoming: Bool = false
+    /// Tells whether an upcoming date is in another year, and so shows its year.
+    var dateRanges: DateRanges = DateRanges()
     var isInGroupedList: Bool = false
 
     var body: some View {
@@ -49,7 +51,7 @@ struct ExpenseRowView: View {
 
     private var details: String {
         if isUpcoming {
-            let date: String = expense.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            let date: String = dateRanges.shortText(for: expense.date)
             return String(localized: .expenseUpcomingDetails(date, expense.category.name))
         }
         return expense.place.isEmpty

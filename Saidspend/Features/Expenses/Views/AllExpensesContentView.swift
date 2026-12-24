@@ -141,6 +141,7 @@ struct AllExpensesContentView: View {
         ExpenseRowView(
             expense: expense,
             isUpcoming: isUpcoming,
+            dateRanges: viewModel.dateRanges,
             isInGroupedList: true
         )
         .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
