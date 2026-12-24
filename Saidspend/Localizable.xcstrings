@@ -1084,6 +1084,18 @@
         }
       }
     },
+    "voice.confirm.expenseCount": {
+      "comment": "Above each card when several expenses were heard. The first number is this expense, the second is how many there are",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "voice.confirm.filledOnDevice": {
       "comment": "Next to the voice confirm card's title: the fields were filled in on the phone",
       "extractionState": "manual",
@@ -1108,6 +1120,18 @@
         }
       }
     },
+    "voice.confirm.remove": {
+      "comment": "VoiceOver label for the trash button on a card when several expenses were heard. The number is the one in Expense 1 of 2",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove expense %lld"
+          }
+        }
+      }
+    },
     "voice.confirm.saidAs": {
       "comment": "Put in Notes on the voice confirm card when the amount was said in another currency. The amount as it was said, such as thirty euros",
       "extractionState": "manual",
@@ -1128,6 +1152,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Save expense"
+          }
+        }
+      }
+    },
+    "voice.confirm.saveSeveral": {
+      "comment": "Button that saves every expense on the voice confirm step, when several were heard",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Save %lld expense"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Save %lld expenses"
+                }
+              }
+            }
           }
         }
       }
