@@ -1,7 +1,6 @@
 import Foundation
 import OSLog
 import SaidspendRepository
-import SwiftUI
 
 // One month's expenses by day, or those of all months, loaded a month at a time. This month and All also show every
 // expense dated after today. While searching, the matches from all months. A category filter
@@ -16,6 +15,9 @@ final class AllExpensesViewModel {
     private(set) var otherCurrencies: [String: Decimal] = [:]
     private(set) var upcoming: UpcomingExpenses = UpcomingExpenses.empty
     private(set) var hasLoaded: Bool = false
+    /// Goes up when the list already on screen changes, such as after a delete. Not for the first
+    /// load, a new month, search or category, or a month added at the end.
+    private(set) var listUpdateCount: Int = 0
 
     /// What's typed in the search bar.
     var searchText: String = ""
@@ -365,8 +367,6 @@ final class AllExpensesViewModel {
         )
     }
 
-    // The first load and new results just appear. Later changes animate, such as a deleted
-    // row closing up.
     private func show(
         _ upToToday: [Expense],
         totals: (Decimal, [String: Decimal]),
@@ -375,18 +375,19 @@ final class AllExpensesViewModel {
         dateRanges: DateRanges,
         loadedMonths: LoadedMonths? = nil
     ) {
-        withAnimation(hasLoaded && filter == shownFilter ? .default : nil) {
-            days = upToToday.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
-            (total, otherCurrencies) = totals
-            upcoming = UpcomingExpenses.make(
-                from: later,
-                datedIn: UpcomingExpenses.datesAfterToday(for: dateRanges),
-                currencyCode: currencyCode
-            )
-            self.loadedMonths = loadedMonths
-            shownFilter = filter
-            hasLoaded = true
+        if hasLoaded, filter == shownFilter {
+            listUpdateCount += 1
         }
+        days = upToToday.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
+        (total, otherCurrencies) = totals
+        upcoming = UpcomingExpenses.make(
+            from: later,
+            datedIn: UpcomingExpenses.datesAfterToday(for: dateRanges),
+            currencyCode: currencyCode
+        )
+        self.loadedMonths = loadedMonths
+        shownFilter = filter
+        hasLoaded = true
     }
 
     /// The picked month's expenses, plus every later one when it's this month. The matches from

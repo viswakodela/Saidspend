@@ -660,6 +660,7 @@ struct AllExpensesViewModelTests {
         #expect(sut.days.map(\.total) == [6, 5])
         #expect(sut.total == 15)
         #expect(sut.loadedMonths?.hasMore == true)
+        #expect(sut.listUpdateCount == 0)
     }
 
     @Test
@@ -841,6 +842,7 @@ struct AllExpensesViewModelTests {
         // Then
         await waitForChange { sut.total == 18 }
         #expect(sut.days.map(\.total) == [18])
+        #expect(sut.listUpdateCount == 1)
     }
 
     @Test(.timeLimit(.minutes(1)))

@@ -35,6 +35,8 @@ struct AllExpensesContentView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
+            // Animates changes such as a deleted row closing up. A new filter's results just appear.
+            .animation(.default, value: viewModel.listUpdateCount)
         }
         .swipeToDeleteContainer()
         .background(Color.systemBackground)
