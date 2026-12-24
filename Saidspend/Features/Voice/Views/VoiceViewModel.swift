@@ -21,6 +21,9 @@ final class VoiceViewModel {
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
 
+    // The expenses already stored, so saving again after one failed doesn't store them twice.
+    private var savedIDs: Set<HeardExpense.ID> = []
+
     // The expenses as the Confirm step opened with them, to tell whether the user edited any.
     private var originalHeardExpenses: [HeardExpense]
     private let repositories: Repositories
@@ -81,6 +84,11 @@ final class VoiceViewModel {
 
     var canSave: Bool {
         !heardExpenses.isEmpty && heardExpenses.allSatisfy(\.isComplete) && !isSaving
+    }
+
+    /// True when each card says which expense it is and can be removed.
+    var hasSeveralExpenses: Bool {
+        heardExpenses.count > 1
     }
 
     // Loads the category list, and puts any expense without a category on Other.
@@ -149,6 +157,16 @@ final class VoiceViewModel {
         heardExpenseChoosingDate = nil
     }
 
+    // The last card can't be removed; Discard is for that.
+    func onUserDidTapRemove(_ id: HeardExpense.ID) {
+        guard hasSeveralExpenses else {
+            return
+        }
+        heardExpenses.removeAll { heardExpense in
+            heardExpense.id == id
+        }
+    }
+
     // Swiping the sheet down with unsaved edits asks before throwing them away.
     func onUserDidAttemptDismiss() {
         isConfirmingDiscard = true
@@ -164,8 +182,9 @@ final class VoiceViewModel {
             isSaving = false
         }
         do {
-            for heardExpense in heardExpenses {
+            for heardExpense in heardExpenses where !savedIDs.contains(heardExpense.id) {
                 try await repositories.expenses.save(heardExpense.draft)
+                savedIDs.insert(heardExpense.id)
             }
             return true
         } catch {
@@ -319,13 +338,10 @@ final class VoiceViewModel {
         ])
     }
 
-    // Confirm has one card for now, so only the first expense is kept: Save must never store
-    // one the user didn't see. For example, "twelve for lunch and thirty for gas" keeps Lunch.
-    // Keep them all once Confirm shows a card for each (#32).
+    // Every expense gets a card: "twelve for lunch and thirty for gas" shows Lunch and Gas.
     private func showOnConfirm(_ expenses: [HeardExpense]) {
-        let shownExpenses: [HeardExpense] = Array(expenses.prefix(1))
-        heardExpenses = shownExpenses
-        originalHeardExpenses = shownExpenses
+        heardExpenses = expenses
+        originalHeardExpenses = expenses
         putUncategorizedOnOther()
         step = .confirm
     }
