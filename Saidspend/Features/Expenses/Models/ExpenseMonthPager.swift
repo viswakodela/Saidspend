@@ -26,7 +26,10 @@ struct ExpenseMonthPager {
         from month: Date,
         to end: Date
     ) async throws -> Page {
-        let oldestDate: Date = try await expenses.oldestExpenseDate() ?? month
+        let expenses: any ExpenseRepository = expenses
+        // `async let` keeps the main thread free while the store is busy with something else.
+        async let oldestExpenseDate: Date? = expenses.oldestExpenseDate()
+        let oldestDate: Date = try await oldestExpenseDate ?? month
         var start: Date = month
         var found: [Expense] = try await load(DateInterval(start: start, end: end))
         while found.isEmpty, oldestDate < start, let previousMonth = monthBefore(start) {
@@ -50,10 +53,13 @@ struct ExpenseMonthPager {
     }
 
     private func load(_ interval: DateInterval) async throws -> [Expense] {
-        try await expenses.search(
+        let expenses: any ExpenseRepository = expenses
+        let categoryID: ExpenseCategory.ID? = categoryID
+        async let found: [Expense] = expenses.search(
             "",
             in: interval,
             categoryID: categoryID
         )
+        return try await found
     }
 }
