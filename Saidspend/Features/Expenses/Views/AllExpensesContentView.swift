@@ -21,6 +21,9 @@ struct AllExpensesContentView: View {
             ForEach(viewModel.days) { day in
                 section(for: day)
             }
+            if let loadedMonths = viewModel.loadedMonths, loadedMonths.hasMore {
+                endOfLoadedMonths(loadedMonths)
+            }
             if viewModel.hasNoSearchResults {
                 noSearchResults
             } else if viewModel.hasLoaded, viewModel.days.isEmpty, !viewModel.isShowingSearchResults {
@@ -192,6 +195,18 @@ struct AllExpensesContentView: View {
                 detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
             )
         }
+    }
+
+    // An empty row that loads the next month when it scrolls into view. Its `id` changes with
+    // every month added, so it goes on while it's still in view.
+    private func endOfLoadedMonths(_ loadedMonths: LoadedMonths) -> some View {
+        Color.clear
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+            .accessibilityHidden(true)
+            .task(id: loadedMonths) {
+                await viewModel.onUserDidScrollToEnd()
+            }
     }
 
     private func row(

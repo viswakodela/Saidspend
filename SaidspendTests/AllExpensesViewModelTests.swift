@@ -568,7 +568,7 @@ struct AllExpensesViewModelTests {
     }
 
     @Test
-    func onUserDidSelectMonth_showsEveryMonthAndUpcoming_whenAllIsPicked() async throws {
+    func onUserDidSelectMonth_showsTheNewestMonthAndEveryMonthsTotal_whenAllIsPicked() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         try await save(5, on: try day(2026, 10, 3), in: repositories)
@@ -585,7 +585,7 @@ struct AllExpensesViewModelTests {
 
         // Then
         #expect(sut.total == 11)
-        #expect(sut.days.map(\.total) == [6, 5])
+        #expect(sut.days.map(\.total) == [6])
         #expect(sut.upcoming.total == 7)
     }
 
@@ -635,6 +635,128 @@ struct AllExpensesViewModelTests {
 
         // Then
         #expect(sut.total == 11)
+    }
+
+    // MARK: - Scrolling back through All
+
+    @Test
+    func onUserDidScrollToEnd_addsTheNextMonthWithExpenses_andKeepsTheTotal() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(4, on: try day(2026, 7, 3), in: repositories)
+        try await save(5, on: try day(2026, 9, 3), in: repositories)
+        try await save(6, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        await sut.onUserDidSelectMonth(.all)
+
+        // When
+        await sut.onUserDidScrollToEnd()
+
+        // Then
+        #expect(sut.days.map(\.total) == [6, 5])
+        #expect(sut.total == 15)
+        #expect(sut.loadedMonths?.hasMore == true)
+    }
+
+    @Test
+    func onUserDidScrollToEnd_stopsAtTheOldestExpense() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(5, on: try day(2026, 9, 3), in: repositories)
+        try await save(6, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        await sut.onUserDidSelectMonth(.all)
+        await sut.onUserDidScrollToEnd()
+
+        // When
+        await sut.onUserDidScrollToEnd()
+
+        // Then
+        #expect(sut.days.map(\.total) == [6, 5])
+        #expect(sut.loadedMonths?.hasMore == false)
+    }
+
+    @Test
+    func onUserDidScrollToEnd_doesNothing_whenOneMonthIsShown() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(5, on: try day(2026, 10, 3), in: repositories)
+        try await save(6, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+
+        // When
+        await sut.onUserDidScrollToEnd()
+
+        // Then
+        #expect(sut.days.map(\.total) == [6])
+    }
+
+    @Test
+    func onUserDidSelectMonth_keepsOtherCurrenciesOutOfTheTotal_whenAllIsPicked() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(6, on: try day(2026, 11, 28), in: repositories)
+        try await save(
+            12,
+            on: try day(2025, 3, 2),
+            currencyCode: "EUR",
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+
+        // When
+        await sut.onUserDidSelectMonth(.all)
+
+        // Then
+        #expect(sut.total == 6)
+        #expect(sut.otherCurrencies == ["EUR": 12])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_keepsTheLoadedMonths_whenAnExpenseIsDeletedInAll() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(4, on: try day(2026, 7, 3), in: repositories)
+        try await save(5, on: try day(2026, 9, 3), in: repositories)
+        let coffee: Expense = try await save(6, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        await sut.onUserDidSelectMonth(.all)
+        await sut.onUserDidScrollToEnd()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+
+        // When
+        await sut.onUserDidTapDelete(coffee)
+
+        // Then
+        await waitForChange { sut.total == 9 }
+        #expect(sut.days.map(\.total) == [5])
+        #expect(sut.loadedMonths?.hasMore == true)
     }
 
     // MARK: - Reloading on changes

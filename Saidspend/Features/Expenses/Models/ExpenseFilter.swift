@@ -9,4 +9,9 @@ struct ExpenseFilter: Hashable {
     var searchQuery: String = ""
     /// The only category to show, or nil for all of them.
     var categoryID: ExpenseCategory.ID?
+
+    /// Whether All is picked and there's no search.
+    var showsAllMonths: Bool {
+        month == .all && searchQuery.isEmpty
+    }
 }
