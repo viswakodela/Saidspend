@@ -74,10 +74,19 @@ struct DateRanges: Hashable {
         calendar.range(of: .day, in: .month, for: now)?.count ?? 30
     }
 
+    func isThisYear(_ date: Date) -> Bool {
+        calendar.isDate(date, equalTo: now, toGranularity: .year)
+    }
+
+    /// The whole month that `date` falls in.
+    func month(of date: Date) -> DateInterval {
+        DateRanges(now: date, calendar: calendar).thisMonth
+    }
+
     /// A date as "Fri, Nov 27", with the year only when it isn't this year: "Wed, Dec 15, 2027".
     func shortText(for date: Date) -> String {
         let weekdayMonthAndDay: Date.FormatStyle = .dateTime.weekday(.abbreviated).month(.abbreviated).day()
-        guard calendar.isDate(date, equalTo: now, toGranularity: .year) else {
+        guard isThisYear(date) else {
             return date.formatted(weekdayMonthAndDay.year())
         }
         return date.formatted(weekdayMonthAndDay)

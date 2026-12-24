@@ -3,8 +3,9 @@ import OSLog
 import SaidspendRepository
 import SwiftUI
 
-// This month's expenses by day, and every expense dated after today.
-// While searching, the matches from all months. A category filter narrows down both.
+// One month's expenses by day, or those of all months. This month and All also show every
+// expense dated after today. While searching, the matches from all months. A category filter
+// narrows down any of them.
 @Observable
 final class AllExpensesViewModel {
     // MARK: - State
@@ -18,12 +19,35 @@ final class AllExpensesViewModel {
 
     /// What's typed in the search bar.
     var searchText: String = ""
+    private(set) var selectedMonth: MonthChoice
     private(set) var categories: [ExpenseCategory] = []
     /// The category picked in the filter menu, or nil for all of them.
     private(set) var selectedCategoryID: ExpenseCategory.ID?
     /// What the list shows now. It changes only once the results are in, so the screen never
     /// says "No Results" while they load.
-    private(set) var shownFilter: ExpenseFilter = ExpenseFilter()
+    private(set) var shownFilter: ExpenseFilter
+
+    private var monthsWithExpenses: [Date] = []
+
+    /// The months to pick from, newest first: those with expenses, this month, and the picked
+    /// one, so deleting its last expense doesn't take its pill away before Undo.
+    var months: [Date] {
+        var months: Set<Date> = Set(monthsWithExpenses)
+        months.insert(dateRanges.thisMonth.start)
+        if case .month(let month) = selectedMonth {
+            months.insert(month)
+        }
+        return months.sorted(by: >)
+    }
+
+    /// Whether the list shows the month that today is in.
+    var isShowingThisMonth: Bool {
+        shownFilter.month == thisMonth
+    }
+
+    private var thisMonth: MonthChoice {
+        .month(dateRanges.thisMonth.start)
+    }
 
     var shownSearchQuery: String {
         shownFilter.searchQuery
@@ -87,6 +111,9 @@ final class AllExpensesViewModel {
         self.currencyCode = currencyCode
         self.notificationCenter = notificationCenter
         self.clock = clock
+        let thisMonth: MonthChoice = .month(dateRanges.thisMonth.start)
+        selectedMonth = thisMonth
+        shownFilter = ExpenseFilter(month: thisMonth)
     }
 
     // MARK: - Entry point
@@ -97,6 +124,7 @@ final class AllExpensesViewModel {
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await loadCategories()
+        await loadMonths()
         await reload()
     }
 
@@ -109,6 +137,7 @@ final class AllExpensesViewModel {
             group.addTask {
                 for await _ in storeChanges {
                     await self.loadCategories()
+                    await self.loadMonths()
                     await self.reload()
                 }
             }
@@ -135,6 +164,11 @@ final class AllExpensesViewModel {
                 return
             }
         }
+        await reload()
+    }
+
+    func onUserDidSelectMonth(_ month: MonthChoice) async {
+        selectedMonth = month
         await reload()
     }
 
@@ -167,10 +201,16 @@ final class AllExpensesViewModel {
     // MARK: - Day changes
 
     private func dayChanged() async {
+        let wasOnThisMonth: Bool = selectedMonth == thisMonth
         dateRanges = DateRanges(
             now: .now,
             calendar: dateRanges.calendar
         )
+        // On the 1st, "this month" is a new month.
+        if wasOnThisMonth {
+            selectedMonth = thisMonth
+        }
+        await loadMonths()
         await reload()
     }
 
@@ -186,7 +226,22 @@ final class AllExpensesViewModel {
 
     /// What the user has picked and typed. The list catches up with it once `reload()` is done.
     private var chosenFilter: ExpenseFilter {
-        ExpenseFilter(searchQuery: searchQuery, categoryID: selectedCategoryID)
+        ExpenseFilter(
+            month: selectedMonth,
+            searchQuery: searchQuery,
+            categoryID: selectedCategoryID
+        )
+    }
+
+    private func loadMonths() async {
+        do {
+            monthsWithExpenses = try await repositories.expenses.monthsWithExpenses(
+                before: dateRanges.today.end,
+                calendar: dateRanges.calendar
+            )
+        } catch {
+            Self.logger.error("The months couldn't load: \(error)")
+        }
     }
 
     private func loadCategories() async {
@@ -231,17 +286,25 @@ final class AllExpensesViewModel {
         }
     }
 
-    /// This month's expenses and every later one, or the matches from all months while searching.
-    /// Only the filter's category, when it has one.
+    /// The picked month's expenses, plus every later one when it's this month. All of them for
+    /// All, and the matches from all months while searching. Only the filter's category, when
+    /// it has one.
     private func expensesToShow(
         matching filter: ExpenseFilter,
         dateRanges: DateRanges
     ) async throws -> [Expense] {
         let expenses: any ExpenseRepository = repositories.expenses
-        guard filter.searchQuery.isEmpty else {
+        guard filter.searchQuery.isEmpty, case .month(let month) = filter.month else {
             return try await expenses.search(
                 filter.searchQuery,
                 in: nil,
+                categoryID: filter.categoryID
+            )
+        }
+        guard month == dateRanges.thisMonth.start else {
+            return try await expenses.search(
+                "",
+                in: dateRanges.month(of: month),
                 categoryID: filter.categoryID
             )
         }
