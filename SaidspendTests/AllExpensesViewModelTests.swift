@@ -498,11 +498,10 @@ struct AllExpensesViewModelTests {
     // MARK: - Months
 
     @Test
-    func onViewAppear_listsMonthsWithExpensesAndThisMonth_newestFirst() async throws {
+    func onViewAppear_listsEveryMonthBackToTheOldestExpense_evenWithoutExpenses() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
-        try await save(5, on: try day(2026, 10, 3), in: repositories)
-        try await save(6, on: try day(2025, 11, 3), in: repositories)
+        try await save(5, on: try day(2026, 8, 5), in: repositories)
         try await save(7, on: try day(2026, 12, 5), in: repositories)
         let sut: AllExpensesViewModel = makeSUT(
             repositories: repositories,
@@ -516,10 +515,32 @@ struct AllExpensesViewModelTests {
         let expected: [Date] = [
             try day(2026, 11, 1, hour: 0),
             try day(2026, 10, 1, hour: 0),
-            try day(2025, 11, 1, hour: 0),
+            try day(2026, 9, 1, hour: 0),
+            try day(2026, 8, 1, hour: 0),
         ]
         #expect(sut.months == expected)
         #expect(sut.selectedMonth == .month(expected[0]))
+    }
+
+    @Test
+    func onUserDidSelectMonth_showsNoDays_whenTheMonthHasNone() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(5, on: try day(2026, 8, 5), in: repositories)
+        let october: Date = try day(2026, 10, 1, hour: 0)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+
+        // When
+        await sut.onUserDidSelectMonth(.month(october))
+
+        // Then
+        #expect(sut.days.isEmpty)
+        #expect(sut.total == 0)
+        #expect(sut.shownFilter.month == .month(october))
     }
 
     @Test

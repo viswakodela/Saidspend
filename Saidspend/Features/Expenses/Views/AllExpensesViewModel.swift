@@ -27,17 +27,17 @@ final class AllExpensesViewModel {
     /// says "No Results" while they load.
     private(set) var shownFilter: ExpenseFilter
 
-    private var monthsWithExpenses: [Date] = []
+    private var oldestExpenseDate: Date?
 
-    /// The months to pick from, newest first: those with expenses, this month, and the picked
-    /// one, so deleting its last expense doesn't take its pill away before Undo.
+    /// The months to pick from, newest first: every month from this one back to the oldest
+    /// expense, or to the picked month. So deleting its last expense doesn't take its pill
+    /// away before Undo.
     var months: [Date] {
-        var months: Set<Date> = Set(monthsWithExpenses)
-        months.insert(dateRanges.thisMonth.start)
+        var oldest: Date = oldestExpenseDate ?? dateRanges.now
         if case .month(let month) = selectedMonth {
-            months.insert(month)
+            oldest = min(oldest, month)
         }
-        return months.sorted(by: >)
+        return dateRanges.months(backTo: oldest)
     }
 
     /// Whether the list shows the month that today is in.
@@ -124,7 +124,7 @@ final class AllExpensesViewModel {
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await loadCategories()
-        await loadMonths()
+        await loadOldestExpenseDate()
         await reload()
     }
 
@@ -137,7 +137,7 @@ final class AllExpensesViewModel {
             group.addTask {
                 for await _ in storeChanges {
                     await self.loadCategories()
-                    await self.loadMonths()
+                    await self.loadOldestExpenseDate()
                     await self.reload()
                 }
             }
@@ -210,7 +210,6 @@ final class AllExpensesViewModel {
         if wasOnThisMonth {
             selectedMonth = thisMonth
         }
-        await loadMonths()
         await reload()
     }
 
@@ -233,14 +232,11 @@ final class AllExpensesViewModel {
         )
     }
 
-    private func loadMonths() async {
+    private func loadOldestExpenseDate() async {
         do {
-            monthsWithExpenses = try await repositories.expenses.monthsWithExpenses(
-                before: dateRanges.today.end,
-                calendar: dateRanges.calendar
-            )
+            oldestExpenseDate = try await repositories.expenses.oldestExpenseDate()
         } catch {
-            Self.logger.error("The months couldn't load: \(error)")
+            Self.logger.error("The oldest expense's date couldn't load: \(error)")
         }
     }
 

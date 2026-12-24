@@ -1,7 +1,8 @@
 import MobileDesignSystem
 import SwiftUI
 
-/// The row of months on All expenses: All, then each month, newest first. It scrolls sideways.
+/// The row of months on All expenses: All, then every month back to the oldest
+/// expense, newest first. It scrolls sideways.
 struct MonthPillsView: View {
     let viewModel: AllExpensesViewModel
 
