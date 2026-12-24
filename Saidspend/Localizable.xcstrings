@@ -1024,6 +1024,18 @@
         }
       }
     },
+    "voice.confirm.saidAs": {
+      "comment": "Put in Notes on the voice confirm card when the amount was said in another currency. The amount as it was said, such as thirty euros",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Said as %@"
+          }
+        }
+      }
+    },
     "voice.confirm.save": {
       "comment": "Button on the voice confirm card that saves the expense",
       "extractionState": "manual",
