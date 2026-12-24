@@ -85,6 +85,30 @@
         }
       }
     },
+    "expenses.delete": {
+      "extractionState": "manual",
+      "comment": "Button behind an expense row, shown by swiping left",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "expenses.deleteError.title": {
+      "extractionState": "manual",
+      "comment": "Alert when deleting an expense fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete the expense"
+          }
+        }
+      }
+    },
     "expenses.title": {
       "extractionState": "manual",
       "comment": "Heading of the All expenses screen",

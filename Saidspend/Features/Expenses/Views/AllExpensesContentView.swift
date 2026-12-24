@@ -29,6 +29,8 @@ struct AllExpensesContentView: View {
         .background(Color.systemBackground)
         .navigationTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide).year()))
         .navigationBarTitleDisplayMode(.inline)
+        // With no buttons of its own, an alert shows OK.
+        .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
         .task {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
@@ -109,6 +111,20 @@ struct AllExpensesContentView: View {
         .listRowBackground(Color.secondarySystemGroupedBackground)
         .listRowSeparatorTint(Color.separator)
         .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        .swipeActions(edge: .trailing) {
+            deleteButton(for: expense)
+        }
+    }
+
+    // Not the destructive role: that removes the row before the store has deleted it, so the
+    // row would jump back if deleting fails.
+    private func deleteButton(for expense: Expense) -> some View {
+        Button(String(localized: .expensesDelete), systemImage: "trash") {
+            Task {
+                await viewModel.onUserDidTapDelete(expense)
+            }
+        }
+        .tint(Color.systemRed)
     }
 
     // In a header, because the list rounds its rows and would cut off the card's corners.
