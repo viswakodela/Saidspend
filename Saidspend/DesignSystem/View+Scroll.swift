@@ -6,10 +6,10 @@ extension View {
     func onScrollDistanceChange(_ action: @escaping (ScrollDistance) -> Void) -> some View {
         if #available(iOS 18, *) {
             onScrollGeometryChange(for: ScrollDistance.self) { geometry in
-                let insets: EdgeInsets = geometry.contentInsets
-                return ScrollDistance(
-                    current: geometry.contentOffset.y + insets.top,
-                    end: geometry.contentSize.height + insets.top + insets.bottom - geometry.containerSize.height
+                // `containerSize` already leaves out the insets.
+                ScrollDistance(
+                    current: geometry.contentOffset.y + geometry.contentInsets.top,
+                    end: geometry.contentSize.height - geometry.containerSize.height
                 )
             } action: { _, distance in
                 action(distance)
