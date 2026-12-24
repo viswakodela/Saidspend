@@ -167,7 +167,7 @@ Work happens in several apps (Claude, VS Code, Xcode), and none of them can see 
 
 ## Git worktrees
 
-Viswa works in the main checkout at `/Users/viswakodela/Documents/apps/Saidspend`. Agent sessions usually run in their own git worktree under `.claude/worktrees/<name>/`, each on its own `claude/<name>` branch. That name is only for local work: rename the branch to match [Working agreements](#working-agreements) before pushing it. Worktree folders are excluded from git (`.git/info/exclude`). Only commits made inside them reach the repository, on the worktree's branch.
+Viswa works in the main checkout, the first entry in `git worktree list`. Agent sessions usually run in their own git worktree under `.claude/worktrees/<name>/`, each on its own `claude/<name>` branch. That name is only for local work: rename the branch to match [Working agreements](#working-agreements) before pushing it. Worktree folders are excluded from git (`.git/info/exclude`). Only commits made inside them reach the repository, on the worktree's branch.
 
 - Edit files only in your own worktree. Never touch the main checkout unless Viswa asks.
 - When work is done, stage it (`git add`) and give the full worktree path (e.g. `<worktree>/Saidspend.xcworkspace`) so Viswa can open and try it in Xcode. Changes in a worktree don't show up in the main checkout.
