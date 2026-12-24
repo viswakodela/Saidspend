@@ -106,6 +106,8 @@ extension HeardExpense {
     /// from it, and it's the date when none was said. A date that can't be read leaves `date` nil.
     /// The category is the one the model chose from `categories`; when it gave a word that
     /// isn't one of the user's categories, it's Other and that word goes into Notes.
+    /// An amount in another currency isn't converted: it's saved in `currencyCode`, and the
+    /// words go into Notes ("Said as thirty euros").
     /// For example, what "dinner", amount "forty-two fifty", date "on Tuesday", place
     /// "Sakura Sushi" and category "Food & Dining" give title "Dinner", amount 42.50,
     /// that Tuesday, place "Sakura Sushi" and Food & Dining.
@@ -114,6 +116,7 @@ extension HeardExpense {
         spokenText: String,
         now: Date,
         categories: [ExpenseCategory] = [],
+        currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         calendar: Calendar = .current
     ) {
         let trimmedDate: String = spokenExpense.date?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
@@ -156,13 +159,24 @@ extension HeardExpense {
             named: spokenCategory,
             in: categories
         )
+        let foreignAmount: String? = amountPhrase.flatMap { phrase in
+            SpokenCurrency.foreignAmount(
+                in: phrase,
+                spokenText: spokenText,
+                currencyCode: currencyCode
+            )
+        }
         self.init(
             draft: ExpenseDraft(
                 title: Self.capitalizingFirstLetter(of: what),
                 amount: amount,
+                currencyCode: currencyCode,
                 place: place,
                 date: date ?? now,
-                notes: category == nil && !Self.isOther(spokenCategory, in: categories) ? spokenCategory : "",
+                notes: Self.notes(
+                    unknownCategory: category == nil && !Self.isOther(spokenCategory, in: categories) ? spokenCategory : "",
+                    foreignAmount: foreignAmount
+                ),
                 categoryID: (category ?? categories.first(where: \.isOther))?.id,
                 source: .voice,
                 spokenText: spokenText
@@ -173,6 +187,18 @@ extension HeardExpense {
     }
 
     // MARK: - Helpers
+
+    // What the other fields can't hold: "Pets. Said as thirty euros".
+    private static func notes(
+        unknownCategory: String,
+        foreignAmount: String?
+    ) -> String {
+        guard let foreignAmount else {
+            return unknownCategory
+        }
+        let saidAs: String = String(localized: .voiceConfirmSaidAs(foreignAmount))
+        return unknownCategory.isEmpty ? saidAs : unknownCategory + ". " + saidAs
+    }
 
     // "other" is the Other category itself, not a word to keep in Notes.
     private static func isOther(

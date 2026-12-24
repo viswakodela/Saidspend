@@ -496,6 +496,30 @@ struct HeardExpenseTests {
         #expect(sut.draft.notes.isEmpty)
     }
 
+    // MARK: - Foreign currency
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_keepsTheAmountAndNotesTheWords_whenTheCurrencyIsForeign() {
+        // When
+        let sut: HeardExpense = makeSUT(foreignAmount: "thirty euros", category: "Food & Dining")
+
+        // Then
+        #expect(sut.draft.amount == 30)
+        #expect(sut.draft.currencyCode == "CAD")
+        #expect(sut.draft.notes == "Said as thirty euros")
+    }
+
+    @available(iOS 26, *)
+    @Test
+    func initSpokenExpense_notesBothTheCategoryAndTheCurrency_whenNeitherIsTheUsers() {
+        // When
+        let sut: HeardExpense = makeSUT(foreignAmount: "thirty euros", category: "pets")
+
+        // Then
+        #expect(sut.draft.notes == "pets. Said as thirty euros")
+    }
+
     // MARK: - Helpers
 
     private static let foodAndDining: ExpenseCategory = ExpenseCategory(
@@ -542,6 +566,24 @@ struct HeardExpenseTests {
             date: date,
             category: category,
             place: place
+        )
+    }
+
+    @available(iOS 26, *)
+    private func makeSUT(
+        foreignAmount: String,
+        category: String
+    ) -> HeardExpense {
+        HeardExpense(
+            spokenExpense: dinner(
+                place: nil,
+                amount: foreignAmount,
+                category: category
+            ),
+            spokenText: "Spent \(foreignAmount) on dinner at home",
+            now: Self.now,
+            categories: [Self.foodAndDining, Self.other],
+            currencyCode: "CAD"
         )
     }
 
