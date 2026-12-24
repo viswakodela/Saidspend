@@ -36,7 +36,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | # | Question | Suggestion |
 | --- | --- | --- |
 | 15 | The category filter button has no picker designed. | A native menu of categories with checkmarks. |
-| 16 | Search with no results isn't designed. | The standard iOS "No Results" view. |
 
 ## Confirm card, Manual entry, Edit
 
