@@ -17,6 +17,8 @@ extension SwiftDataStore {
     public enum Storage: Sendable {
         case local
         case inMemory
+        // Its own database file, so fake expenses never mix with the real ones.
+        case fakeExpenses
     }
 
     public static func make(_ storage: Storage) throws -> SwiftDataStore {
@@ -25,6 +27,12 @@ extension SwiftDataStore {
         case .local:
             ModelConfiguration(
                 "Saidspend",
+                schema: schema,
+                cloudKitDatabase: .none
+            )
+        case .fakeExpenses:
+            ModelConfiguration(
+                "SaidspendFakeExpenses",
                 schema: schema,
                 cloudKitDatabase: .none
             )

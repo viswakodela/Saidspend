@@ -15,6 +15,7 @@ import SwiftUI
 struct SaidspendApp: App {
     private let repositories: Repositories
     private let seedsSampleData: Bool
+    private let store: SwiftDataStore
 
     init() {
         DesignSystem.registerFonts()
@@ -25,7 +26,7 @@ struct SaidspendApp: App {
         seedsSampleData = false
         #endif
         do {
-            let store: SwiftDataStore = try SwiftDataStore.make(seedsSampleData ? .inMemory : .local)
+            store = try SwiftDataStore.make(seedsSampleData ? .inMemory : .fakeExpenses)
             repositories = Repositories(store)
             #if DEBUG
             print("SwiftData store: \(store.storeURL?.path(percentEncoded: false) ?? "in memory")")
@@ -43,6 +44,11 @@ struct SaidspendApp: App {
                 .task {
                     do {
                         try await repositories.categories.seedDefaults()
+                        let store: SwiftDataStore = store
+                        let currencyCode: String = Locale.current.currency?.identifier ?? "USD"
+                        // `async let` keeps the screen responsive while they're added.
+                        async let filled: Void = store.addFakeExpenses(count: 20_000, currencyCode: currencyCode)
+                        try await filled
                         #if DEBUG
                         if seedsSampleData {
                             try await SampleData.seed(into: repositories)
