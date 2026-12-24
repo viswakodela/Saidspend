@@ -37,7 +37,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- |
 | 15 | The category filter button has no picker designed. | A native menu of categories with checkmarks. |
 | 16 | Search with no results isn't designed. | The standard iOS "No Results" view. |
-| 22 | The Undo toast for deletes isn't designed. | A small glass toast at the bottom ("Expense deleted · Undo") for about 5 seconds. |
 
 ## Confirm card, Manual entry, Edit
 

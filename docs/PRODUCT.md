@@ -61,7 +61,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Didn't catch that:** sheet after about 5 seconds of silence, with Try again and Type instead.
 - **Confirm:** bottom sheet over Home showing what the user said on a glass card above it, including a version with the amount missing.
 - **Manual entry** form.
-- **All expenses:** grouped by day, with search, a month strip under the search bar (All, then each month, newest first) and a category filter. Opens on the current month, with Upcoming at the top, showing every future-dated expense. Opens from "See all expenses" on Home. Day headings read "Today · Sat, Nov 28", then "Fri, Nov 27", each with that day's total. A month with no expenses shows the same dashed card as Home, without the hint about adding one.
+- **All expenses:** grouped by day, with search, a month strip under the search bar (All, then each month, newest first) and a category filter. Opens on the current month, with Upcoming at the top, showing every future-dated expense. Opens from "See all expenses" on Home. Day headings read "Today · Sat, Nov 28", then "Fri, Nov 27", each with that day's total. A month with no expenses shows the same dashed card as Home, without the hint about adding one. Swipe a row left to delete it.
 - **Expense detail and edit:** shows the original spoken words when added by voice.
 - **Categories:** built-in and custom, with monthly totals.
 - **Settings** and **Developer options** (debug builds only).
@@ -108,7 +108,7 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 
 - iCloud sync through SwiftData with CloudKit, using the user's own iCloud. No server or account.
 - Export to CSV from Settings.
-- Deleting an expense shows an Undo toast instead of a confirm dialog.
+- Deleting an expense shows "Expense deleted" with Undo for 5 seconds instead of a confirm dialog. Undo brings back only the last one deleted. With VoiceOver on, the message stays until it's used or dismissed.
 - Deleting a category moves its expenses to Other.
 - Currency code stored on every expense so old totals stay correct if the region changes.
 
