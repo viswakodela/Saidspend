@@ -133,6 +133,37 @@ struct DateRangesTests {
         #expect(lastYear.end == (try day(2026, 1, 1, hour: 0)))
     }
 
+    // MARK: - Months back
+
+    @Test
+    func monthsBackTo_crossesTheYear_newestFirst() throws {
+        // Given
+        let sut: DateRanges = try makeSUT(now: day(2026, 1, 31))
+
+        // When
+        let months: [Date] = try sut.months(backTo: day(2025, 11, 5))
+
+        // Then
+        let expected: [Date] = [
+            try day(2026, 1, 1, hour: 0),
+            try day(2025, 12, 1, hour: 0),
+            try day(2025, 11, 1, hour: 0),
+        ]
+        #expect(months == expected)
+    }
+
+    @Test
+    func monthsBackTo_isJustThisMonth_whenTheDateIsLater() throws {
+        // Given
+        let sut: DateRanges = try makeSUT(now: day(2026, 11, 28))
+
+        // When
+        let months: [Date] = try sut.months(backTo: day(2026, 12, 5))
+
+        // Then
+        #expect(months == [try day(2026, 11, 1, hour: 0)])
+    }
+
     // MARK: - Dates as text
 
     @Test

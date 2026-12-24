@@ -303,6 +303,35 @@ struct ExpenseStoreTests {
         #expect(hasExpenses == expected)
     }
 
+    // MARK: - Oldest expense
+
+    @Test
+    func oldestExpenseDate_isTheEarliestDate_notTheFirstSaved() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await sut.save(ExpenseDraft(title: "Test", amount: 5, date: try day(2026, 11, 28)))
+        try await sut.save(ExpenseDraft(title: "Test", amount: 5, date: try day(2025, 3, 5)))
+        try await sut.save(ExpenseDraft(title: "Test", amount: 5, date: try day(2026, 12, 15)))
+
+        // When
+        let date: Date? = try await sut.oldestExpenseDate()
+
+        // Then
+        #expect(date == (try day(2025, 3, 5, hour: 0)))
+    }
+
+    @Test
+    func oldestExpenseDate_isNil_whenNothingIsSaved() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+
+        // When
+        let date: Date? = try await sut.oldestExpenseDate()
+
+        // Then
+        #expect(date == nil)
+    }
+
     // MARK: - Updating, deleting, undo
 
     @Test

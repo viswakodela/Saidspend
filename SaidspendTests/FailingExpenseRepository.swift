@@ -60,6 +60,10 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
         try await store.hasExpenses(onMoreThan: dayCount, daysBefore: end)
     }
 
+    func oldestExpenseDate() async throws -> Date? {
+        try await store.oldestExpenseDate()
+    }
+
     func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
         try await store.dailyTotals(in: interval, currencyCode: currencyCode)
     }

@@ -56,6 +56,12 @@ extension SwiftDataStore: ExpenseRepository {
         return true
     }
 
+    public func oldestExpenseDate() async throws -> Date? {
+        var descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>(sortBy: [SortDescriptor(\ExpenseEntity.date)])
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first?.date
+    }
+
     public func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
         let calendar: Calendar = Calendar.current
         let expenses: [ExpenseEntity] = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }

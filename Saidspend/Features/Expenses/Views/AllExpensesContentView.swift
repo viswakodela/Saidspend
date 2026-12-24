@@ -12,6 +12,9 @@ struct AllExpensesContentView: View {
     var body: some View {
         List {
             heading
+            if !viewModel.isShowingSearchResults {
+                monthPills
+            }
             if !viewModel.upcoming.isEmpty {
                 upcomingSection
             }
@@ -79,7 +82,20 @@ struct AllExpensesContentView: View {
         guard !viewModel.isShowingSearchResults else {
             return String(localized: .expensesTitle)
         }
-        return viewModel.dateRanges.now.formatted(.dateTime.month(.wide).year())
+        guard case .month(let month) = viewModel.shownFilter.month else {
+            return String(localized: .expensesMonthAllTime)
+        }
+        return month.formatted(.dateTime.month(.wide).year())
+    }
+
+    // In a header, because the list rounds its rows and would cut off the pills at the sides.
+    private var monthPills: some View {
+        Section {
+        } header: {
+            MonthPillsView(viewModel: viewModel)
+                .textCase(nil)
+                .listRowInsets(EdgeInsets())
+        }
     }
 
     private var filterMenu: some View {
@@ -214,11 +230,26 @@ struct AllExpensesContentView: View {
             .listRowSeparator(.hidden)
     }
 
-    private var emptyMessageText: String {
-        guard let category = viewModel.shownCategory else {
-            return String(localized: .expensesEmptyMessage)
+    private var emptyMessageTitle: String {
+        guard case .month(let month) = viewModel.shownFilter.month else {
+            return String(localized: .expensesEmptyAllTitle)
         }
-        return String(localized: .expensesEmptyCategoryMessage(category.name))
+        guard viewModel.isShowingThisMonth else {
+            return String(localized: .expensesEmptyPastMonthTitle(month.formatted(.dateTime.month(.wide).year())))
+        }
+        return String(localized: .homeRecentEmptyTitle(month.formatted(.dateTime.month(.wide))))
+    }
+
+    private var emptyMessageText: String {
+        if let category = viewModel.shownCategory {
+            return String(localized: .expensesEmptyCategoryMessage(category.name))
+        }
+        guard case .month = viewModel.shownFilter.month else {
+            return String(localized: .expensesEmptyAllMessage)
+        }
+        return viewModel.isShowingThisMonth
+            ? String(localized: .expensesEmptyMessage)
+            : String(localized: .expensesEmptyPastMonthMessage)
     }
 
     // In a header, because the list rounds its rows and would cut off the card's corners.
@@ -226,7 +257,7 @@ struct AllExpensesContentView: View {
         Section {
         } header: {
             EmptyMessageCard(
-                title: String(localized: .homeRecentEmptyTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide)))),
+                title: emptyMessageTitle,
                 message: emptyMessageText
             )
             .foregroundStyle(.label)

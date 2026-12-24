@@ -31,6 +31,8 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-24 | **Every month has a pill on All expenses, even with no expenses in it,** back to the month of the oldest expense. Picking an empty one says there are none. | A missing month looks like a mistake. |
+| 2026-12-24 | **Upcoming on All expenses shows only on this month and All.** Picking a past month hides it. Months in other years show the year on their pill ("Dec 2025"). | What's coming up has nothing to do with October, and two pills that both say "Dec" can't be told apart. |
 | 2026-12-24 | **The category filter on All expenses is a native menu, one category at a time** (settles open question 15). It applies to the list, the totals and the search, and its button stays on screen while searching. | Picking one is a single tap and answers "what did I spend on groceries?". |
 | 2026-12-23 | **Search on All expenses covers all months** (settles open question 16). It uses the system search bar, which sits above the "Expenses" heading, not below it as on the canvas. Nothing found shows the standard "No Results" view. | Someone searching rarely knows which month it was. The system bar can't go below a heading that scrolls with the list. |
 | 2026-12-23 | **"See all expenses" under Home's list is the only way into All expenses.** It shows only when more than 3 days, up to today, have expenses, and has no count. The list button at the top of Home is gone. | The button was easy to miss and did the same job. Months are picked on All expenses, so the row isn't tied to this month. Home already lists 3 days, so with fewer there is nothing more to see. |

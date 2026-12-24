@@ -15,6 +15,8 @@ public protocol ExpenseRepository: Sendable {
     func hasExpenses() async throws -> Bool
     // Whether more than `dayCount` different days before `end` have expenses.
     func hasExpenses(onMoreThan dayCount: Int, daysBefore end: Date) async throws -> Bool
+    // The date of the oldest expense, or nil when there are none.
+    func oldestExpenseDate() async throws -> Date?
 
     // MARK: Totals (calculated in the store)
 

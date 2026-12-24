@@ -169,14 +169,86 @@
         }
       }
     },
-    "expenses.empty.category.message": {
+    "expenses.month.all": {
       "extractionState": "manual",
-      "comment": "All expenses, when a category is picked and this month has none in it. The argument is the category, like Groceries",
+      "comment": "The first month pill on All expenses, which shows every month",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No expenses in %@ this month."
+            "value": "All"
+          }
+        }
+      }
+    },
+    "expenses.month.allTime": {
+      "extractionState": "manual",
+      "comment": "Title of All expenses when it shows every month, and the VoiceOver label of the All pill",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All time"
+          }
+        }
+      }
+    },
+    "expenses.empty.all.title": {
+      "extractionState": "manual",
+      "comment": "All expenses with every month picked, when there are none",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing here yet"
+          }
+        }
+      }
+    },
+    "expenses.empty.all.message": {
+      "extractionState": "manual",
+      "comment": "All expenses with every month picked, when there are none. Under the title Nothing here yet",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses you add show up here."
+          }
+        }
+      }
+    },
+    "expenses.empty.pastMonth.title": {
+      "extractionState": "manual",
+      "comment": "All expenses, when a past month has none. The argument is the month, like November 2026",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing in %@"
+          }
+        }
+      }
+    },
+    "expenses.empty.pastMonth.message": {
+      "extractionState": "manual",
+      "comment": "All expenses, when a past month has none. Under a title like Nothing in November 2026",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month has no expenses."
+          }
+        }
+      }
+    },
+    "expenses.empty.category.message": {
+      "extractionState": "manual",
+      "comment": "All expenses, when a category is picked and there are none in it. The argument is the category, like Groceries",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No expenses in %@."
           }
         }
       }
