@@ -29,8 +29,25 @@ struct AllExpensesContentView: View {
         .background(Color.systemBackground)
         .navigationTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide).year()))
         .navigationBarTitleDisplayMode(.inline)
+        .glassMessage(
+            item: $viewModel.deletedExpense,
+            message: String(localized: .expensesDeletedMessage),
+            actionTitle: String(localized: .expensesDeletedUndo)
+        ) { expense in
+            undoDelete(of: expense)
+        }
         // With no buttons of its own, an alert shows OK.
         .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
+        .alert(
+            String(localized: .expensesUndoErrorTitle),
+            isPresented: $viewModel.isShowingUndoError,
+            presenting: viewModel.expenseNotRestored
+        ) { expense in
+            Button(String(localized: .expensesUndoErrorCancel), role: .cancel) {}
+            Button(String(localized: .expensesUndoErrorTryAgain)) {
+                undoDelete(of: expense)
+            }
+        }
         .task {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
@@ -137,6 +154,14 @@ struct AllExpensesContentView: View {
             )
             .foregroundStyle(.label)
             .listRowInsets(EdgeInsets())
+        }
+    }
+
+    // MARK: - Undo
+
+    private func undoDelete(of expense: Expense) {
+        Task {
+            await viewModel.onUserDidTapUndo(expense)
         }
     }
 }
