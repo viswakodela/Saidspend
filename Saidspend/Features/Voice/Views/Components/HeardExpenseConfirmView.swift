@@ -21,6 +21,9 @@ struct HeardExpenseConfirmView: View {
         .task {
             await viewModel.onViewAppear()
         }
+        .task(id: viewModel.heardExpenses) {
+            await viewModel.onHeardExpensesChange()
+        }
     }
 
     // MARK: - Pieces
@@ -117,7 +120,8 @@ struct HeardExpenseConfirmView: View {
     }
 
     // A red line for each field still needed under the fields, or where the date came from.
-    // Each line goes once its field is filled in.
+    // Each line goes once its field is filled in. A grey line also says when it looks like an
+    // expense that was just saved.
     private func fieldNotes(for heardExpense: HeardExpense) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if heardExpense.isTitleMissing {
@@ -130,6 +134,10 @@ struct HeardExpenseConfirmView: View {
                     Text(.voiceConfirmDateFrom(datePhrase))
                         .textStyle(.footnote(color: .secondaryLabel))
                 }
+            }
+            if viewModel.possibleDuplicateIDs.contains(heardExpense.id) {
+                Text(.voiceConfirmPossibleDuplicate)
+                    .textStyle(.footnote(color: .secondaryLabel))
             }
         }
     }

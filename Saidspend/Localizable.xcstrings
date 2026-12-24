@@ -1012,6 +1012,18 @@
         }
       }
     },
+    "voice.confirm.possibleDuplicate": {
+      "comment": "Small line under the fields when an expense with the same amount and place was saved in the last 5 minutes. Saving still works",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This looks like an expense you just saved. You can still save it."
+          }
+        }
+      }
+    },
     "voice.confirm.quote": {
       "comment": "What the user said, in quotes, on the voice confirm card",
       "extractionState": "manual",
