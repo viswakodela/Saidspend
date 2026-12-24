@@ -436,6 +436,54 @@ struct ExpenseStoreTests {
     // MARK: - Totals
 
     @Test
+    func totalsByCurrency_addsUpEveryMonthBeforeTheEnd() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await save(10, on: try day(2024, 2, 1), in: sut)
+        try await save(5, on: try day(2026, 11, 28), in: sut)
+        try await save(99, on: try day(2026, 11, 29), in: sut)
+        try await save(
+            12,
+            on: try day(2025, 3, 2),
+            currencyCode: "EUR",
+            in: sut
+        )
+
+        // When
+        let totals: [String: Decimal] = try await sut.totalsByCurrency(
+            before: try day(2026, 11, 29, hour: 0),
+            categoryID: nil
+        )
+
+        // Then
+        #expect(totals == ["USD": 15, "EUR": 12])
+    }
+
+    @Test
+    func totalsByCurrency_addsUpOnlyTheCategory() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let groceries: ExpenseCategory = try await sut.category(.groceries)
+        let other: ExpenseCategory = try await sut.category(.other)
+        try await save(
+            10,
+            on: try day(2026, 11, 3),
+            categoryID: groceries.id,
+            in: sut
+        )
+        try await save(5, on: try day(2026, 11, 3), in: sut)
+        let end: Date = try day(2026, 11, 29)
+
+        // When
+        let groceriesTotals: [String: Decimal] = try await sut.totalsByCurrency(before: end, categoryID: groceries.id)
+        let otherTotals: [String: Decimal] = try await sut.totalsByCurrency(before: end, categoryID: other.id)
+
+        // Then
+        #expect(groceriesTotals == ["USD": 10])
+        #expect(otherTotals == ["USD": 5])
+    }
+
+    @Test
     func dailyTotals_addUpEachDayInOneCurrencyOldestFirst() async throws {
         // Given
         let sut: SwiftDataStore = try await makeSUT()
@@ -656,6 +704,24 @@ struct ExpenseStoreTests {
     }
 
     // MARK: - Helpers
+
+    private func save(
+        _ amount: Decimal,
+        on date: Date,
+        currencyCode: String = "USD",
+        categoryID: ExpenseCategory.ID? = nil,
+        in store: SwiftDataStore
+    ) async throws {
+        try await store.save(
+            ExpenseDraft(
+                title: "Test",
+                amount: amount,
+                currencyCode: currencyCode,
+                date: date,
+                categoryID: categoryID
+            )
+        )
+    }
 
     @discardableResult
     private func saveDinner(in store: SwiftDataStore) async throws -> Expense {
