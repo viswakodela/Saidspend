@@ -653,6 +653,18 @@
         }
       }
     },
+    "manualEntry.futureDate": {
+      "comment": "Small line under the fields when the chosen date is after today. Saving still works",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This date is in the future. You can still save it."
+          }
+        }
+      }
+    },
     "manualEntry.notes": {
       "extractionState": "manual",
       "localizations": {
