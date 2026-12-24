@@ -1,6 +1,7 @@
 import SwiftUI
 
 /// A glass bar that says what just happened, with one button, such as "Expense deleted" and Undo.
+/// Show it with `.glassMessage(item:…)`, which also hides it again.
 public struct GlassMessage: View {
     private let message: String
     private let actionTitle: String
