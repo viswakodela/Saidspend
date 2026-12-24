@@ -210,6 +210,7 @@ struct HeardExpenseConfirmView: View {
             if !heardExpense.isDateMissing, heardExpense.draft.isInFuture() {
                 Text(.manualEntryFutureDate)
                     .textStyle(.footnote(color: .secondaryLabel))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
