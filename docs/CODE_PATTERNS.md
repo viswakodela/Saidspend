@@ -12,7 +12,7 @@ How screens, view models and their pieces are put together. Follow these for eve
 
 ## View models
 
-A view model is an `@Observable final class`. It holds the screen's state and talks to the store. It never imports SwiftUI types it doesn't need, and it never reads `@Environment`.
+A view model is an `@Observable final class`. It holds the screen's state and talks to the store. It never imports SwiftUI, and it never reads `@Environment`. Animations belong in the view: no `withAnimation` in a view model. When only some changes should animate, the view model keeps a plain value that changes with them, and the view uses `.animation(_:value:)` on it, like `listUpdateCount` on All expenses.
 
 ### Dependency injection through `init`
 
