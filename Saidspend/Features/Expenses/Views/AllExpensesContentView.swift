@@ -2,6 +2,7 @@ import MobileDesignSystem
 import SaidspendRepository
 import SwiftUI
 
+// A LazyVStack and not a List, which freezes with years of expenses.
 struct AllExpensesContentView: View {
     @State private var viewModel: AllExpensesViewModel
 
@@ -10,30 +11,31 @@ struct AllExpensesContentView: View {
     }
 
     var body: some View {
-        List {
-            heading
-            if !viewModel.isShowingSearchResults {
-                monthPills
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                heading
+                if !viewModel.isShowingSearchResults {
+                    MonthPillsView(viewModel: viewModel)
+                        .padding(.top, 16)
+                }
+                if !viewModel.upcoming.isEmpty {
+                    upcomingSection
+                }
+                ForEach(viewModel.days) { day in
+                    section(for: day)
+                }
+                if let loadedMonths = viewModel.loadedMonths, loadedMonths.hasMore {
+                    endOfLoadedMonths(loadedMonths)
+                }
+                if viewModel.hasNoSearchResults {
+                    ContentUnavailableView.search(text: viewModel.shownSearchQuery)
+                } else if viewModel.hasLoaded, viewModel.days.isEmpty, !viewModel.isShowingSearchResults {
+                    emptyMessage
+                }
             }
-            if !viewModel.upcoming.isEmpty {
-                upcomingSection
-            }
-            ForEach(viewModel.days) { day in
-                section(for: day)
-            }
-            if let loadedMonths = viewModel.loadedMonths, loadedMonths.hasMore {
-                endOfLoadedMonths(loadedMonths)
-            }
-            if viewModel.hasNoSearchResults {
-                noSearchResults
-            } else if viewModel.hasLoaded, viewModel.days.isEmpty, !viewModel.isShowingSearchResults {
-                emptyMessage
-            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
-        .listStyle(.insetGrouped)
-        .listSectionSpacing(.compact)
-        .contentMargins(.top, 8, for: .scrollContent)
-        .scrollContentBackground(.hidden)
         .background(Color.systemBackground)
         .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -91,16 +93,6 @@ struct AllExpensesContentView: View {
         return month.formatted(.dateTime.month(.wide).year())
     }
 
-    // In a header, because the list rounds its rows and would cut off the pills at the sides.
-    private var monthPills: some View {
-        Section {
-        } header: {
-            MonthPillsView(viewModel: viewModel)
-                .textCase(nil)
-                .listRowInsets(EdgeInsets())
-        }
-    }
-
     private var filterMenu: some View {
         Menu {
             Picker(String(localized: .expensesFilterTitle), selection: categorySelection) {
@@ -150,9 +142,6 @@ struct AllExpensesContentView: View {
                 total
             }
         }
-        .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
     }
 
     private var title: some View {
@@ -171,47 +160,60 @@ struct AllExpensesContentView: View {
         }
     }
 
+    @ViewBuilder
     private var upcomingSection: some View {
-        Section {
-            ForEach(viewModel.upcoming.expenses) { expense in
-                row(for: expense, isUpcoming: true)
-            }
-        } header: {
-            GroupedSectionHeader(
-                title: String(localized: .homeUpcomingTitle),
-                detail: viewModel.upcoming.total.currency(viewModel.currencyCode, others: viewModel.upcoming.otherCurrencies)
-            )
-        }
+        sectionHeader(
+            title: String(localized: .homeUpcomingTitle),
+            detail: viewModel.upcoming.total.currency(viewModel.currencyCode, others: viewModel.upcoming.otherCurrencies)
+        )
+        rows(for: viewModel.upcoming.expenses, isUpcoming: true)
     }
 
+    // The header and the rows go straight into the LazyVStack, so it creates each one only when needed.
+    @ViewBuilder
     private func section(for day: ExpenseDay) -> some View {
-        Section {
-            ForEach(day.expenses) { expense in
-                row(for: expense, isUpcoming: false)
-            }
-        } header: {
-            GroupedSectionHeader(
-                title: day.titleWithDate(dateRanges: viewModel.dateRanges),
-                detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
-            )
-        }
+        sectionHeader(
+            title: day.titleWithDate(dateRanges: viewModel.dateRanges),
+            detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
+        )
+        rows(for: day.expenses, isUpcoming: false)
+    }
+
+    private func sectionHeader(title: String, detail: String) -> some View {
+        GroupedSectionHeader(title: title, detail: detail)
+            .padding(.horizontal, 16)
+            .padding(.top, 20)
+            .padding(.bottom, 8)
     }
 
     // An empty row that loads the next month when it scrolls into view. Its `id` changes with
     // every month added, so it goes on while it's still in view.
     private func endOfLoadedMonths(_ loadedMonths: LoadedMonths) -> some View {
         Color.clear
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+            .frame(height: 44)
             .accessibilityHidden(true)
             .task(id: loadedMonths) {
                 await viewModel.onUserDidScrollToEnd()
             }
     }
 
+    private func rows(for expenses: [Expense], isUpcoming: Bool) -> some View {
+        ForEach(expenses) { expense in
+            row(
+                for: expense,
+                isUpcoming: isUpcoming,
+                isFirst: expense.id == expenses.first?.id,
+                isLast: expense.id == expenses.last?.id
+            )
+        }
+    }
+
+    // The card is drawn row by row: only the first and last rows of a day have round corners.
     private func row(
         for expense: Expense,
-        isUpcoming: Bool
+        isUpcoming: Bool,
+        isFirst: Bool,
+        isLast: Bool
     ) -> some View {
         ExpenseRowView(
             expense: expense,
@@ -219,30 +221,35 @@ struct AllExpensesContentView: View {
             dateRanges: viewModel.dateRanges,
             isInGroupedList: true
         )
-        .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-        .listRowBackground(Color.secondarySystemGroupedBackground)
-        .listRowSeparatorTint(Color.separator)
-        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-        .swipeActions(edge: .trailing) {
-            deleteButton(for: expense)
-        }
-    }
-
-    // Not the destructive role: that removes the row before the store has deleted it, so the
-    // row would jump back if deleting fails.
-    private func deleteButton(for expense: Expense) -> some View {
-        Button(String(localized: .expensesDelete), systemImage: "trash") {
-            Task {
-                await viewModel.onUserDidTapDelete(expense)
+        .padding(.horizontal, 16)
+        .background(
+            Color.secondarySystemGroupedBackground,
+            in: UnevenRoundedRectangle(
+                topLeadingRadius: isFirst ? 24 : 0,
+                bottomLeadingRadius: isLast ? 24 : 0,
+                bottomTrailingRadius: isLast ? 24 : 0,
+                topTrailingRadius: isFirst ? 24 : 0
+            )
+        )
+        .overlay(alignment: .bottom) {
+            if !isLast {
+                Divider()
+                    .overlay(Color.separator)
+                    .padding(.horizontal, 16)
             }
         }
-        .tint(Color.systemRed)
-    }
-
-    private var noSearchResults: some View {
-        ContentUnavailableView.search(text: viewModel.shownSearchQuery)
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+        // A long press deletes. Swiping outside a List needs iOS 27.
+        .contextMenu {
+            Button(
+                String(localized: .expensesDelete),
+                systemImage: "trash",
+                role: .destructive
+            ) {
+                Task {
+                    await viewModel.onUserDidTapDelete(expense)
+                }
+            }
+        }
     }
 
     private var emptyMessageTitle: String {
@@ -267,17 +274,13 @@ struct AllExpensesContentView: View {
             : String(localized: .expensesEmptyPastMonthMessage)
     }
 
-    // In a header, because the list rounds its rows and would cut off the card's corners.
     private var emptyMessage: some View {
-        Section {
-        } header: {
-            EmptyMessageCard(
-                title: emptyMessageTitle,
-                message: emptyMessageText
-            )
-            .foregroundStyle(.label)
-            .listRowInsets(EdgeInsets())
-        }
+        EmptyMessageCard(
+            title: emptyMessageTitle,
+            message: emptyMessageText
+        )
+        .foregroundStyle(.label)
+        .padding(.top, 20)
     }
 }
 
