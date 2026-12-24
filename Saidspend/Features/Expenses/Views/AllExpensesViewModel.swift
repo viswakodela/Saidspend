@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SaidspendRepository
+import SwiftUI
 
 // This month's expenses by day, and every expense dated after today.
 @Observable
@@ -96,14 +97,17 @@ final class AllExpensesViewModel {
             let thisMonth: [Expense] = try await thisMonthFetch
             let laterExpenses: [Expense] = try await upcomingFetch
 
-            days = thisMonth.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
-            (total, otherCurrencies) = thisMonth.totals(currencyCode: currencyCode)
-            upcoming = UpcomingExpenses.make(
-                from: laterExpenses,
-                datedIn: datesAfterToday,
-                currencyCode: currencyCode
-            )
-            hasLoaded = true
+            // The first load just appears. Later changes animate, such as a deleted row closing up.
+            withAnimation(hasLoaded ? .default : nil) {
+                days = thisMonth.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
+                (total, otherCurrencies) = thisMonth.totals(currencyCode: currencyCode)
+                upcoming = UpcomingExpenses.make(
+                    from: laterExpenses,
+                    datedIn: datesAfterToday,
+                    currencyCode: currencyCode
+                )
+                hasLoaded = true
+            }
         } catch {
             Self.logger.error("All expenses couldn't load: \(error)")
         }
