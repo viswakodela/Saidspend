@@ -194,9 +194,9 @@ struct HeardExpenseConfirmView: View {
         }
     }
 
-    // A red line for each field still needed under the fields, or where the date came from.
-    // Each line goes once its field is filled in. A grey line also says when it looks like an
-    // expense that was just saved.
+    // A red line for each field still needed under the fields, or grey ones: where the date came
+    // from, that it's in the future, and that it looks like an expense that was just saved.
+    // Each red line goes once its field is filled in.
     private func fieldNotes(for heardExpense: HeardExpense) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if heardExpense.isTitleMissing {
@@ -209,6 +209,11 @@ struct HeardExpenseConfirmView: View {
                     Text(.voiceConfirmDateFrom(datePhrase))
                         .textStyle(.footnote(color: .secondaryLabel))
                 }
+            }
+            if !heardExpense.isDateMissing, heardExpense.draft.isInFuture() {
+                Text(.manualEntryFutureDate)
+                    .textStyle(.footnote(color: .secondaryLabel))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if viewModel.possibleDuplicateIDs.contains(heardExpense.id) {
                 Text(.voiceConfirmPossibleDuplicate)
