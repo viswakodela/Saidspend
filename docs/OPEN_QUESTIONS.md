@@ -31,12 +31,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | 14 | Tapping a category row does nothing. | Open All expenses filtered to that category. |
 | 34 | Where do category symbols show? The designs have a grey dot on Categories and merchant initials ("CC") on expense rows. | Show the symbol in the category picker, on the Categories list (replacing the grey dot) and in the donut legend. Try symbol vs initials for expense rows on the canvas. |
 
-## All expenses
-
-| # | Question | Suggestion |
-| --- | --- | --- |
-| 15 | The category filter button has no picker designed. | A native menu of categories with checkmarks. |
-
 ## Confirm card, Manual entry, Edit
 
 | # | Question | Suggestion |

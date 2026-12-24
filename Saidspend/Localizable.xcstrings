@@ -169,6 +169,42 @@
         }
       }
     },
+    "expenses.empty.category.message": {
+      "extractionState": "manual",
+      "comment": "All expenses, when a category is picked and this month has none in it. The argument is the category, like Groceries",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No expenses in %@ this month."
+          }
+        }
+      }
+    },
+    "expenses.filter.title": {
+      "extractionState": "manual",
+      "comment": "VoiceOver label of the filter button on All expenses, and the title of its menu",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter by category"
+          }
+        }
+      }
+    },
+    "expenses.filter.all": {
+      "extractionState": "manual",
+      "comment": "First choice in the category filter menu, which turns the filter off",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All categories"
+          }
+        }
+      }
+    },
     "expenses.title": {
       "extractionState": "manual",
       "comment": "Heading of the All expenses screen",

@@ -4,7 +4,7 @@ import SaidspendRepository
 import SwiftUI
 
 // This month's expenses by day, and every expense dated after today.
-// While searching, the matches from all months.
+// While searching, the matches from all months. A category filter narrows down both.
 @Observable
 final class AllExpensesViewModel {
     // MARK: - State
@@ -18,9 +18,24 @@ final class AllExpensesViewModel {
 
     /// What's typed in the search bar.
     var searchText: String = ""
-    /// The search the list shows results for, empty when it shows the month. It changes only
-    /// once the results are in, so the screen never says "No Results" while they load.
-    private(set) var shownSearchQuery: String = ""
+    private(set) var categories: [ExpenseCategory] = []
+    /// The category picked in the filter menu, or nil for all of them.
+    private(set) var selectedCategoryID: ExpenseCategory.ID?
+    /// What the list shows now. It changes only once the results are in, so the screen never
+    /// says "No Results" while they load.
+    private(set) var shownFilter: ExpenseFilter = ExpenseFilter()
+
+    var shownSearchQuery: String {
+        shownFilter.searchQuery
+    }
+
+    var selectedCategory: ExpenseCategory? {
+        category(id: selectedCategoryID)
+    }
+
+    var shownCategory: ExpenseCategory? {
+        category(id: shownFilter.categoryID)
+    }
 
     var isShowingSearchResults: Bool {
         !shownSearchQuery.isEmpty
@@ -81,6 +96,7 @@ final class AllExpensesViewModel {
     func onViewAppear() async {
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
+        await loadCategories()
         await reload()
     }
 
@@ -92,6 +108,7 @@ final class AllExpensesViewModel {
         await withDiscardingTaskGroup { group in
             group.addTask {
                 for await _ in storeChanges {
+                    await self.loadCategories()
                     await self.reload()
                 }
             }
@@ -118,6 +135,12 @@ final class AllExpensesViewModel {
                 return
             }
         }
+        await reload()
+    }
+
+    /// Pass nil to show all categories.
+    func onUserDidSelectCategory(_ categoryID: ExpenseCategory.ID?) async {
+        selectedCategoryID = categoryID
         await reload()
     }
 
@@ -153,25 +176,46 @@ final class AllExpensesViewModel {
 
     // MARK: - Loading
 
+    private func category(id: ExpenseCategory.ID?) -> ExpenseCategory? {
+        categories.first { $0.id == id }
+    }
+
     private var searchQuery: String {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// What the user has picked and typed. The list catches up with it once `reload()` is done.
+    private var chosenFilter: ExpenseFilter {
+        ExpenseFilter(searchQuery: searchQuery, categoryID: selectedCategoryID)
+    }
+
+    private func loadCategories() async {
+        do {
+            categories = try await repositories.categories.categories()
+            // A deleted category can't be shown, so the filter goes back to all of them.
+            if selectedCategory == nil {
+                selectedCategoryID = nil
+            }
+        } catch {
+            Self.logger.error("The categories couldn't load: \(error)")
+        }
+    }
+
     private func reload() async {
         let dateRanges: DateRanges = dateRanges
-        let query: String = searchQuery
+        let filter: ExpenseFilter = chosenFilter
         do {
-            let expenses: [Expense] = try await expensesToShow(matching: query, dateRanges: dateRanges)
-            // Skips results for a search that was typed over while they loaded.
-            guard query == searchQuery || query == shownSearchQuery else {
+            let expenses: [Expense] = try await expensesToShow(matching: filter, dateRanges: dateRanges)
+            // Skips results for a search or category that was changed while they loaded.
+            guard filter == chosenFilter || filter == shownFilter else {
                 return
             }
             let datesAfterToday: DateInterval = UpcomingExpenses.datesAfterToday(for: dateRanges)
             let upToToday: [Expense] = expenses.filter { $0.date < datesAfterToday.start }
 
-            // The first load and new search results just appear. Later changes animate, such as
+            // The first load and new results just appear. Later changes animate, such as
             // a deleted row closing up.
-            withAnimation(hasLoaded && query == shownSearchQuery ? .default : nil) {
+            withAnimation(hasLoaded && filter == shownFilter ? .default : nil) {
                 days = upToToday.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
                 (total, otherCurrencies) = upToToday.totals(currencyCode: currencyCode)
                 upcoming = UpcomingExpenses.make(
@@ -179,7 +223,7 @@ final class AllExpensesViewModel {
                     datedIn: datesAfterToday,
                     currencyCode: currencyCode
                 )
-                shownSearchQuery = query
+                shownFilter = filter
                 hasLoaded = true
             }
         } catch {
@@ -188,20 +232,29 @@ final class AllExpensesViewModel {
     }
 
     /// This month's expenses and every later one, or the matches from all months while searching.
+    /// Only the filter's category, when it has one.
     private func expensesToShow(
-        matching query: String,
+        matching filter: ExpenseFilter,
         dateRanges: DateRanges
     ) async throws -> [Expense] {
         let expenses: any ExpenseRepository = repositories.expenses
-        guard query.isEmpty else {
+        guard filter.searchQuery.isEmpty else {
             return try await expenses.search(
-                query,
+                filter.searchQuery,
                 in: nil,
-                categoryID: nil
+                categoryID: filter.categoryID
             )
         }
-        async let thisMonth: [Expense] = expenses.expenses(in: dateRanges.soFar(dateRanges.thisMonth))
-        async let later: [Expense] = expenses.expenses(in: UpcomingExpenses.datesAfterToday(for: dateRanges))
+        async let thisMonth: [Expense] = expenses.search(
+            "",
+            in: dateRanges.soFar(dateRanges.thisMonth),
+            categoryID: filter.categoryID
+        )
+        async let later: [Expense] = expenses.search(
+            "",
+            in: UpcomingExpenses.datesAfterToday(for: dateRanges),
+            categoryID: filter.categoryID
+        )
         return try await thisMonth + later
     }
 }
