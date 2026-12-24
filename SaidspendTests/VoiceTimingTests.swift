@@ -113,6 +113,30 @@ struct VoiceTimingTests {
     }
 
     @Test
+    func noiseWithoutWords_doesntStartTheSilenceLimitOver() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let listening: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            listening.cancel()
+        }
+        speechListener.send(.started)
+        await clock.waitForSleeps(2)
+        clock.advance(by: .seconds(4))
+        speechListener.send(.level(0.8))
+        await waitForChange { sut.audioLevels == [0.8] }
+
+        // When
+        clock.advance(by: .seconds(1))
+        await waitForChange { sut.step != .listening }
+
+        // Then
+        #expect(sut.step == .notUnderstood)
+    }
+
+    @Test
     func timeLimits_dontStart_beforeTheMicIsOn() async throws {
         // Given
         let sut: VoiceViewModel = try await makeSUT()
@@ -124,6 +148,30 @@ struct VoiceTimingTests {
         // Then
         #expect(clock.pendingDeadlines.isEmpty)
         #expect(sut.step == .error(.microphoneOff))
+    }
+
+    // MARK: - Waveform
+
+    @Test
+    func levels_keepOnlyTheLatest_whenThereAreMoreThanBars() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let levels: [Double] = (1...50).map { Double($0) / 50 }
+        let listening: Task<Void, Never> = Task {
+            await sut.onStepAppear()
+        }
+        defer {
+            listening.cancel()
+        }
+
+        // When
+        for level in levels {
+            speechListener.send(.level(level))
+        }
+        await waitForChange { sut.audioLevels.last == levels.last }
+
+        // Then
+        #expect(sut.audioLevels == Array(levels.suffix(40)))
     }
 
     // MARK: - Listening limit

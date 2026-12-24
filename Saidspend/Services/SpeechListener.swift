@@ -23,7 +23,8 @@ final class SpeechListener: SpeechListening {
 
     /// For example, while the user says "Lunch twelve dollars", the stream sends `started`,
     /// then `heard` with ("", "Lunch"), ("", "Lunch twelve") and ("Lunch twelve dollars", ""):
-    /// words start in progress, and move to settled once the model is sure of them.
+    /// words start in progress, and move to settled once the model is sure of them. In between,
+    /// it sends a `level` for each chunk of sound.
     func events() -> AsyncThrowingStream<ListeningEvent, any Error> {
         // `AsyncThrowingStream { continuation in … }` makes a stream and hands over its
         // sending end: `yield(_:)` sends an event to the reader, `finish()` ends the
@@ -114,7 +115,11 @@ final class SpeechListener: SpeechListening {
                 onBus: Self.micBus,
                 bufferSize: Self.samplesPerChunk,
                 format: inputFormat,
-                block: Self.sendChunks(through: converter, to: audioContinuation)
+                block: Self.sendChunks(
+                    through: converter,
+                    to: audioContinuation,
+                    sendingLevelsTo: continuation
+                )
             )
             engine.prepare()
             try engine.start()
@@ -255,9 +260,11 @@ final class SpeechListener: SpeechListening {
     @available(iOS 26, *)
     private nonisolated static func sendChunks(
         through converter: AudioChunkConverter,
-        to audioContinuation: AsyncStream<AnalyzerInput>.Continuation
+        to audioContinuation: AsyncStream<AnalyzerInput>.Continuation,
+        sendingLevelsTo continuation: AsyncThrowingStream<ListeningEvent, any Error>.Continuation
     ) -> AVAudioNodeTapBlock {
         { buffer, _ in
+            continuation.yield(.level(SoundLevel.level(of: buffer)))
             guard let converted = converter.convert(buffer) else {
                 return
             }

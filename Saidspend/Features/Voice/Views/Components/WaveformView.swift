@@ -4,9 +4,15 @@ import SwiftUI
 struct WaveformView: View {
     let levels: [Double]
 
-    private static let barCount: Int = 40
+    static let barCount: Int = 40
+
     private static let height: CGFloat = 48
     private static let silentBarHeight: CGFloat = 5
+
+    // About as long as one chunk of sound, so a bar arrives as the next level does.
+    private static let animationDuration: Double = 0.08
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 4) {
@@ -15,6 +21,7 @@ struct WaveformView: View {
             }
         }
         .frame(height: Self.height)
+        .animation(reduceMotion ? nil : .linear(duration: Self.animationDuration), value: levels)
         .accessibilityHidden(true)
     }
 
@@ -25,21 +32,14 @@ struct WaveformView: View {
         return latest + silence
     }
 
-    @ViewBuilder
+    // One shape for both looks, so a bar grows and shrinks instead of being swapped for another.
     private func bar(level: Double) -> some View {
         let barHeight: CGFloat = max(Self.silentBarHeight, Self.height * min(level, 1))
-        let shape: RoundedRectangle = RoundedRectangle(cornerRadius: 3)
-        if barHeight > Self.silentBarHeight {
-            shape
-                .fill(.accentGradient)
-                .frame(maxWidth: .infinity)
-                .frame(height: barHeight)
-        } else {
-            shape
-                .fill(.waveformInactive)
-                .frame(maxWidth: .infinity)
-                .frame(height: barHeight)
-        }
+        let isSilent: Bool = barHeight <= Self.silentBarHeight
+        return RoundedRectangle(cornerRadius: 3)
+            .fill(isSilent ? AnyShapeStyle(.waveformInactive) : AnyShapeStyle(.accentGradient))
+            .frame(maxWidth: .infinity)
+            .frame(height: barHeight)
     }
 }
 
