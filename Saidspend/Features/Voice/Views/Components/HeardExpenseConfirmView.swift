@@ -8,22 +8,71 @@ struct HeardExpenseConfirmView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            youSaidCard
-            header
-                .padding(.top, 20)
-            // One card for now; how several look is still open (open question 25).
-            if let index = viewModel.heardExpenses.indices.first {
-                card(for: $viewModel.heardExpenses[index])
+            if viewModel.hasSeveralExpenses {
+                scrollingCards
+            } else {
+                singleCard
             }
-            Spacer(minLength: 24)
             buttons
         }
+        .fillsBottomSheet(viewModel.hasSeveralExpenses)
+        .animation(.default, value: viewModel.heardExpenses.count)
         .task {
             await viewModel.onViewAppear()
         }
         .task(id: viewModel.heardExpenses) {
             await viewModel.onHeardExpensesChange()
         }
+        .bottomSheet(item: $viewModel.heardExpenseChoosingDate, height: .content) { choosing in
+            DateChooserView(date: choosing.draft.date) { date in
+                viewModel.onUserDidChooseDate(date, for: choosing.id)
+            }
+        }
+    }
+
+    // MARK: - Layouts
+
+    @ViewBuilder
+    private var singleCard: some View {
+        youSaidCard
+        header
+            .padding(.top, 20)
+        if let heardExpense = viewModel.heardExpenses.first {
+            card(for: binding(for: heardExpense))
+                .padding(.top, 14)
+        }
+        Spacer(minLength: 24)
+    }
+
+    // The heading stays at the top while the cards scroll, and what was said scrolls away, so
+    // there's room for a card above the keyboard.
+    private var scrollingCards: some View {
+        ScrollView {
+            LazyVStack(
+                alignment: .leading,
+                spacing: 0,
+                pinnedViews: .sectionHeaders
+            ) {
+                youSaidCard
+                Section {
+                    VStack(alignment: .leading, spacing: 28) {
+                        ForEach(Array(viewModel.heardExpenses.enumerated()), id: \.element.id) { index, heardExpense in
+                            VStack(alignment: .leading, spacing: 4) {
+                                countRow(number: index + 1, for: heardExpense.id)
+                                card(for: binding(for: heardExpense))
+                            }
+                        }
+                    }
+                    .padding(.bottom, 20)
+                } header: {
+                    header
+                        .padding(.top, 20)
+                        .padding(.bottom, 12)
+                        .background(.elevatedBackground)
+                }
+            }
+        }
+        .scrollDismissesKeyboard(.interactively)
     }
 
     // MARK: - Pieces
@@ -88,10 +137,41 @@ struct HeardExpenseConfirmView: View {
         }
     }
 
+    // "Expense 1 of 2" and a button to remove it.
+    private func countRow(
+        number: Int,
+        for id: HeardExpense.ID
+    ) -> some View {
+        HStack {
+            Text(.voiceConfirmExpenseCount(number, viewModel.heardExpenses.count))
+                .textStyle(.caption2(color: .secondaryLabel))
+            Spacer()
+            GlassIconButton(
+                systemName: "trash",
+                accessibilityLabel: String(localized: .voiceConfirmRemove(number)),
+                size: 44
+            ) {
+                viewModel.onUserDidTapRemove(id)
+            }
+        }
+        .padding(.leading, 4)
+    }
+
+    // Finds the expense by its id, not its place in the list: a field that's still being edited
+    // when its card is removed would otherwise read past the end of the list.
+    private func binding(for heardExpense: HeardExpense) -> Binding<HeardExpense> {
+        Binding {
+            viewModel.heardExpenses.first { $0.id == heardExpense.id } ?? heardExpense
+        } set: { newValue in
+            if let index = viewModel.heardExpenses.firstIndex(where: { $0.id == heardExpense.id }) {
+                viewModel.heardExpenses[index] = newValue
+            }
+        }
+    }
+
     private func card(for heardExpense: Binding<HeardExpense>) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             amountField(for: heardExpense)
-                .padding(.top, 14)
             ExpenseFieldsCardView(
                 draft: heardExpense.draft,
                 categories: viewModel.categories,
@@ -101,11 +181,6 @@ struct HeardExpenseConfirmView: View {
             fieldNotes(for: heardExpense.wrappedValue)
                 .padding(.top, 6)
                 .padding(.horizontal, 16)
-        }
-        .bottomSheet(item: $viewModel.heardExpenseChoosingDate, height: .content) { choosing in
-            DateChooserView(date: choosing.draft.date) { date in
-                viewModel.onUserDidChooseDate(date, for: choosing.id)
-            }
         }
     }
 
@@ -173,12 +248,20 @@ struct HeardExpenseConfirmView: View {
             GlassButton(String(localized: .voiceConfirmDiscard), size: .large) {
                 dismiss()
             }
-            PrimaryButton(String(localized: .voiceConfirmSave)) {
+            PrimaryButton(saveTitle) {
                 save()
             }
             .disabled(!viewModel.canSave)
         }
+        .padding(.top, viewModel.hasSeveralExpenses ? 12 : 0)
         .padding(.bottom, 8)
+    }
+
+    private var saveTitle: String {
+        guard viewModel.hasSeveralExpenses else {
+            return String(localized: .voiceConfirmSave)
+        }
+        return String(localized: .voiceConfirmSaveSeveral(viewModel.heardExpenses.count))
     }
 
     private func save() {
@@ -211,6 +294,22 @@ extension HeardExpense {
         datePhrase: "on Tuesday"
     )
 
+    static let previewLunch: HeardExpense = HeardExpense(
+        draft: ExpenseDraft(
+            title: "Lunch",
+            amount: 12,
+            source: .voice
+        )
+    )
+
+    static let previewGas: HeardExpense = HeardExpense(
+        draft: ExpenseDraft(
+            title: "Gas",
+            amount: 30,
+            source: .voice
+        )
+    )
+
     static let previewFurnaceWithUnreadDate: HeardExpense = HeardExpense(
         draft: ExpenseDraft(
             title: "Furnace",
@@ -239,6 +338,37 @@ extension HeardExpense {
         VoiceViewModelPreviewView(
             step: .confirm,
             heardExpenses: [.previewDinner]
+        ) { viewModel in
+            HeardExpenseConfirmView(viewModel: viewModel)
+        }
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Two expenses, light") {
+    PreviewStoreView {
+        VoiceViewModelPreviewView(
+            step: .confirm,
+            transcript: Transcript(
+                settledText: "Twelve dollars for lunch and thirty for gas",
+                inProgressText: ""
+            ),
+            heardExpenses: [.previewLunch, .previewGas]
+        ) { viewModel in
+            HeardExpenseConfirmView(viewModel: viewModel)
+        }
+    }
+}
+
+#Preview("Two expenses, dark") {
+    PreviewStoreView {
+        VoiceViewModelPreviewView(
+            step: .confirm,
+            transcript: Transcript(
+                settledText: "Twelve dollars for lunch and thirty for gas",
+                inProgressText: ""
+            ),
+            heardExpenses: [.previewLunch, .previewGas]
         ) { viewModel in
             HeardExpenseConfirmView(viewModel: viewModel)
         }

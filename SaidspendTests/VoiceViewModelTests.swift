@@ -174,7 +174,7 @@ struct VoiceViewModelTests {
     }
 
     @Test
-    func onUserDidTapSave_storesOnlyTheExpenseShown_whenSeveralWereHeard() async throws {
+    func onUserDidTapSave_storesEveryExpense_whenSeveralWereHeard() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expenseParser: FakeExpenseParser = FakeExpenseParser()
@@ -192,11 +192,53 @@ struct VoiceViewModelTests {
         // Then
         let saved: [Expense] = try await repositories.expenses.allExpenses()
         #expect(didSave)
-        #expect(saved.map(\.title) == ["Dinner"])
+        #expect(Set(saved.map(\.title)) == ["Dinner", "Gas"])
     }
 
     @Test
-    func canSave_isTrue_whenOnlyAnExpenseNotShownIsIncomplete() async throws {
+    func onUserDidTapRemove_removesOnlyThatExpense() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5)
+        let gas: HeardExpense = gas(amount: 30)
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner, gas])
+
+        // When
+        sut.onUserDidTapRemove(dinner.id)
+
+        // Then
+        #expect(sut.heardExpenses.map(\.id) == [gas.id])
+        #expect(!sut.hasSeveralExpenses)
+        #expect(sut.hasChanges)
+    }
+
+    @Test
+    func onUserDidTapRemove_keepsTheLastExpense() async throws {
+        // Given
+        let dinner: HeardExpense = dinner(amount: 42.5)
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner])
+
+        // When
+        sut.onUserDidTapRemove(dinner.id)
+
+        // Then
+        #expect(sut.heardExpenses.map(\.id) == [dinner.id])
+    }
+
+    @Test
+    func canSave_isTrue_onceTheIncompleteExpenseIsRemoved() async throws {
+        // Given
+        let gas: HeardExpense = gas(amount: nil)
+        let sut: VoiceViewModel = try await makeSUT(heardExpenses: [dinner(amount: 42.5), gas])
+
+        // When
+        sut.onUserDidTapRemove(gas.id)
+
+        // Then
+        #expect(sut.canSave)
+    }
+
+    @Test
+    func canSave_isFalse_whenOneOfSeveralIsIncomplete() async throws {
         // Given
         let expenseParser: FakeExpenseParser = FakeExpenseParser()
         let sut: VoiceViewModel = try await makeSUT(
@@ -209,7 +251,7 @@ struct VoiceViewModelTests {
         await sut.onStepAppear()
 
         // Then
-        #expect(sut.canSave)
+        #expect(!sut.canSave)
     }
 
     @Test
