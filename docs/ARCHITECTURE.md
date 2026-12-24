@@ -72,7 +72,7 @@ Turning on sync changes only `SaidspendStoreSwiftData` and the app's capabilitie
 - The app target gets the iCloud (CloudKit) capability and Background Modes ▸ Remote notifications.
 - The store listens for remote-change notifications, merges duplicate built-ins, and sends `.expenses` / `.categories` down the same change stream. Screens need no changes.
 
-CloudKit container IDs can never be deleted, so name the container to match the bundle ID (`com.viswakodela.saidspend.Saidspend`). CloudKit's production schema can only grow, so entity changes need care. The structs in `SaidspendRepository` aren't stored, so they can change freely.
+CloudKit container IDs can never be deleted, so check the name before creating one. CloudKit's production schema can only grow, so entity changes need care. The structs in `SaidspendRepository` aren't stored, so they can change freely.
 
 ## Tests
 
