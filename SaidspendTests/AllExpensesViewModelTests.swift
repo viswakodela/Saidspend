@@ -183,7 +183,7 @@ struct AllExpensesViewModelTests {
         #expect(sut.days.map(\.total) == [18])
     }
 
-    // MARK: - Deleting
+    // MARK: - Deleting and Undo
 
     @Test
     func onUserDidTapDelete_deletesTheExpenseAndOffersUndo() async throws {
@@ -242,6 +242,44 @@ struct AllExpensesViewModelTests {
         #expect(try await repositories.expenses.allExpenses() == [coffee])
     }
 
+    @Test
+    func onUserDidTapUndo_putsTheExpenseBackAndHidesTheMessage() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onUserDidTapDelete(coffee)
+
+        // When
+        await sut.onUserDidTapUndo(coffee)
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+        #expect(try await repositories.expenses.allExpenses() == [coffee])
+    }
+
+    @Test
+    func onUserDidTapUndo_keepsTheExpenseForTryingAgain_whenRestoringFails() async throws {
+        // Given
+        let repositories: Repositories = try await makeFailingRepositories(failsToRestore: true)
+        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onUserDidTapDelete(coffee)
+
+        // When
+        await sut.onUserDidTapUndo(coffee)
+
+        // Then
+        #expect(sut.isShowingUndoError)
+        #expect(sut.expenseNotRestored == coffee)
+    }
+
     // MARK: - Helpers
 
     private let notificationCenter: NotificationCenter = NotificationCenter()
@@ -258,15 +296,17 @@ struct AllExpensesViewModelTests {
         )
     }
 
-    // The real store in memory, except that deleting throws.
+    // The real store in memory, except that deleting or restoring throws.
     private func makeFailingRepositories(
-        failsToDelete: Bool = false
+        failsToDelete: Bool = false,
+        failsToRestore: Bool = false
     ) async throws -> Repositories {
         let repositories: Repositories = try await Repositories.inMemory()
         return Repositories(
             expenses: FailingExpenseRepository(
                 store: repositories.expenses,
-                failsToDelete: failsToDelete
+                failsToDelete: failsToDelete,
+                failsToRestore: failsToRestore
             ),
             categories: repositories.categories,
             changes: repositories.changes

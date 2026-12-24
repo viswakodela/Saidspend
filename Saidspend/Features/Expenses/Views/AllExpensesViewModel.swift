@@ -18,6 +18,9 @@ final class AllExpensesViewModel {
     /// The last deleted expense, while the message offers to undo it.
     var deletedExpense: Expense?
     var isShowingDeleteError: Bool = false
+    var isShowingUndoError: Bool = false
+    /// The expense Undo couldn't bring back, for trying again.
+    private(set) var expenseNotRestored: Expense?
 
     let currencyCode: String
 
@@ -87,6 +90,17 @@ final class AllExpensesViewModel {
         } catch {
             Self.logger.error("The expense couldn't be deleted: \(error)")
             isShowingDeleteError = true
+        }
+    }
+
+    func onUserDidTapUndo(_ expense: Expense) async {
+        deletedExpense = nil
+        do {
+            try await repositories.expenses.restore(expense)
+        } catch {
+            Self.logger.error("The deleted expense couldn't be restored: \(error)")
+            expenseNotRestored = expense
+            isShowingUndoError = true
         }
     }
 
