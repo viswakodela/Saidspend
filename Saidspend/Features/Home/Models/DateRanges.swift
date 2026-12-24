@@ -74,6 +74,15 @@ struct DateRanges: Hashable {
         calendar.range(of: .day, in: .month, for: now)?.count ?? 30
     }
 
+    /// A date as "Fri, Nov 27", with the year only when it isn't this year: "Wed, Dec 15, 2027".
+    func shortText(for date: Date) -> String {
+        let weekdayMonthAndDay: Date.FormatStyle = .dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        guard calendar.isDate(date, equalTo: now, toGranularity: .year) else {
+            return date.formatted(weekdayMonthAndDay.year())
+        }
+        return date.formatted(weekdayMonthAndDay)
+    }
+
     /// The whole day, week, month or year that `now` falls in.
     /// If the calendar can't work it out, it falls back to just today.
     private func interval(of component: Calendar.Component) -> DateInterval {

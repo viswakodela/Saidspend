@@ -17,7 +17,11 @@ struct UpcomingExpensesSectionView: View {
             )
             VStack(spacing: 0) {
                 ForEach(upcoming.expenses) { expense in
-                    ExpenseRowView(expense: expense, isUpcoming: true)
+                    ExpenseRowView(
+                        expense: expense,
+                        isUpcoming: true,
+                        dateRanges: viewModel.dateRanges
+                    )
                 }
             }
         }
