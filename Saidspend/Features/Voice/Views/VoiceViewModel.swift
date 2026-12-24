@@ -15,6 +15,9 @@ final class VoiceViewModel {
     /// The expense whose date the user is choosing, while the calendar is open.
     var heardExpenseChoosingDate: HeardExpense?
 
+    /// The expenses that look like one saved in the last few minutes, so their cards say so.
+    private(set) var possibleDuplicateIDs: Set<HeardExpense.ID> = []
+
     /// True while the "Discard this expense?" alert is showing.
     var isConfirmingDiscard: Bool = false
 
@@ -99,6 +102,26 @@ final class VoiceViewModel {
         } catch {
             assertionFailure("Couldn't load categories: \(error)")
         }
+    }
+
+    // Runs when Confirm opens and after each edit, since the amount or place may have changed.
+    func onHeardExpensesChange() async {
+        var duplicateIDs: Set<HeardExpense.ID> = []
+        do {
+            for heardExpense in heardExpenses {
+                let duplicates: [Expense] = try await repositories.expenses.possibleDuplicates(of: heardExpense.draft)
+                if !duplicates.isEmpty {
+                    duplicateIDs.insert(heardExpense.id)
+                }
+            }
+        } catch {
+            assertionFailure("Couldn't look for duplicates: \(error)")
+        }
+        // A newer edit cancels this check and starts its own.
+        guard !Task.isCancelled else {
+            return
+        }
+        possibleDuplicateIDs = duplicateIDs
     }
 
     // Runs the current step's work. The view calls it from `.task(id: stepToRun)`, so

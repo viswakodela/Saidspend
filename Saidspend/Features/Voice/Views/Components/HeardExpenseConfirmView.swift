@@ -20,6 +20,9 @@ struct HeardExpenseConfirmView: View {
         .task {
             await viewModel.onViewAppear()
         }
+        .task(id: viewModel.heardExpenses) {
+            await viewModel.onHeardExpensesChange()
+        }
         .bottomSheet(item: $viewModel.heardExpenseChoosingDate, height: .content) { choosing in
             DateChooserView(date: choosing.draft.date) { date in
                 viewModel.onUserDidChooseDate(date, for: choosing.id)
@@ -191,9 +194,9 @@ struct HeardExpenseConfirmView: View {
         }
     }
 
-    // A red line for each field still needed under the fields, or grey ones about the date:
-    // where it came from, and that it's in the future.
-    // Each line goes once its field is filled in.
+    // A red line for each field still needed under the fields, or grey ones: where the date came
+    // from, that it's in the future, and that it looks like an expense that was just saved.
+    // Each red line goes once its field is filled in.
     private func fieldNotes(for heardExpense: HeardExpense) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if heardExpense.isTitleMissing {
@@ -209,6 +212,11 @@ struct HeardExpenseConfirmView: View {
             }
             if !heardExpense.isDateMissing, heardExpense.draft.isInFuture() {
                 Text(.manualEntryFutureDate)
+                    .textStyle(.footnote(color: .secondaryLabel))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if viewModel.possibleDuplicateIDs.contains(heardExpense.id) {
+                Text(.voiceConfirmPossibleDuplicate)
                     .textStyle(.footnote(color: .secondaryLabel))
                     .fixedSize(horizontal: false, vertical: true)
             }
