@@ -33,6 +33,13 @@ struct AllExpensesContentView: View {
         .navigationBarTitleDisplayMode(.inline)
         // Without a placement, iOS 26 puts the search bar at the bottom of the screen.
         .searchable(text: $viewModel.searchText, placement: .navigationBarDrawer(displayMode: .always))
+        // Keeps the filter button on screen while searching, because it narrows down the search too.
+        .searchPresentationToolbarBehavior(.avoidHidingContent)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                filterMenu
+            }
+        }
         .glassMessage(
             item: $viewModel.deletedExpense,
             message: String(localized: .expensesDeletedMessage),
@@ -73,6 +80,43 @@ struct AllExpensesContentView: View {
             return String(localized: .expensesTitle)
         }
         return viewModel.dateRanges.now.formatted(.dateTime.month(.wide).year())
+    }
+
+    private var filterMenu: some View {
+        Menu {
+            Picker(String(localized: .expensesFilterTitle), selection: categorySelection) {
+                Text(.expensesFilterAll)
+                    .tag(ExpenseCategory.ID?.none)
+                ForEach(viewModel.categories) { category in
+                    Label(category.name, systemImage: category.symbolName)
+                        .tag(Optional(category.id))
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Label(
+                String(localized: .expensesFilterTitle),
+                systemImage: viewModel.selectedCategory == nil
+                    ? "line.3.horizontal.decrease"
+                    : "line.3.horizontal.decrease.circle.fill"
+            )
+        }
+        .tint(Color.label)
+        .accessibilityValue(viewModel.selectedCategory?.name ?? String(localized: .expensesFilterAll))
+    }
+
+    private var categorySelection: Binding<ExpenseCategory.ID?> {
+        Binding(
+            get: {
+                viewModel.selectedCategoryID
+            },
+            set: { categoryID in
+                Task {
+                    await viewModel.onUserDidSelectCategory(categoryID)
+                }
+            }
+        )
     }
 
     private var heading: some View {
@@ -169,13 +213,20 @@ struct AllExpensesContentView: View {
             .listRowSeparator(.hidden)
     }
 
+    private var emptyMessageText: String {
+        guard let category = viewModel.shownCategory else {
+            return String(localized: .expensesEmptyMessage)
+        }
+        return String(localized: .expensesEmptyCategoryMessage(category.name))
+    }
+
     // In a header, because the list rounds its rows and would cut off the card's corners.
     private var emptyMessage: some View {
         Section {
         } header: {
             EmptyMessageCard(
                 title: String(localized: .homeRecentEmptyTitle(viewModel.dateRanges.now.formatted(.dateTime.month(.wide)))),
-                message: String(localized: .expensesEmptyMessage)
+                message: emptyMessageText
             )
             .foregroundStyle(.label)
             .listRowInsets(EdgeInsets())
