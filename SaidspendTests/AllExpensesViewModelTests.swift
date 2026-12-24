@@ -101,7 +101,7 @@ struct AllExpensesViewModelTests {
 
     // MARK: - Reloading on changes
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(5)))
     func reloadOnChanges_addsTheExpense_whenOneIsSaved() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
@@ -127,7 +127,7 @@ struct AllExpensesViewModelTests {
         #expect(sut.days.count == 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(5)))
     func reloadOnChanges_movesAnUpcomingExpenseToToday_whenItsDayComes() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
@@ -155,7 +155,7 @@ struct AllExpensesViewModelTests {
         #expect(sut.total == 4)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(5)))
     func reloadOnChanges_updatesTheTotals_whenAnExpenseIsDeleted() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()

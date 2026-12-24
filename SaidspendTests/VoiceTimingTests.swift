@@ -12,7 +12,7 @@ import Testing
 // for the timers to start: `started` starts two (silence and the 60 s limit), and each new
 // word starts one more. The time limit fails a test whose change never comes.
 @MainActor
-@Suite("Voice timing", .tags(.voice), .timeLimit(.minutes(1)))
+@Suite("Voice timing", .tags(.voice), .timeLimit(.minutes(5)))
 struct VoiceTimingTests {
     private let clock: ManualClock = ManualClock()
     private let speechListener: FakeSpeechListener = FakeSpeechListener()

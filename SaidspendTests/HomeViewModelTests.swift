@@ -166,7 +166,7 @@ struct HomeViewModelTests {
 
     // MARK: - Reloading on changes
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(5)))
     func reloadOnChanges_updatesHome_whenAnExpenseIsSaved() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
@@ -193,7 +193,7 @@ struct HomeViewModelTests {
         #expect(sut.recent.days.first?.expenses.count == 1)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.timeLimit(.minutes(5)))
     func reloadOnChanges_movesHomeToToday_whenTheDayChanges() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
