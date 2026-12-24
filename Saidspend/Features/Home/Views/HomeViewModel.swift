@@ -29,6 +29,7 @@ final class HomeViewModel {
     private(set) var hasLoaded: Bool = false
     private(set) var hasAnyExpenses: Bool = false
     private(set) var showsSeeAllExpenses: Bool = false
+    private(set) var areBarsHidden: Bool = false
     var addExpenseSheet: AddExpenseSheet?
 
     let currencyCode: String
@@ -40,6 +41,8 @@ final class HomeViewModel {
 
     @ObservationIgnored private var storeChanges: AsyncStream<Set<StoreChange>>?
     @ObservationIgnored private var dayChanges: NotificationCenter.Notifications?
+    // Not observed: it changes on every frame of a scroll, and Home only redraws for `areBarsHidden`.
+    @ObservationIgnored private var scrollAwayBars: ScrollAwayBars = ScrollAwayBars()
 
     private static let rangeKey: String = "home.chartRange"
     private static let chartTypeKey: String = "home.chartType"
@@ -78,6 +81,14 @@ final class HomeViewModel {
 
     func onUserDidSelectRange(_ range: ChartRange) {
         self.range = range
+    }
+
+    func onUserDidScroll(to distance: ScrollDistance) {
+        scrollAwayBars.scroll(to: distance)
+        guard areBarsHidden != scrollAwayBars.areHidden else {
+            return
+        }
+        areBarsHidden = scrollAwayBars.areHidden
     }
 
     func onUserDidTapAddManually() {
