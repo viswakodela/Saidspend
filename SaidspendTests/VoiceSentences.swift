@@ -494,6 +494,18 @@ nonisolated let tuningSentences: [VoiceSentence] = [
             ),
         ]
     ),
+    VoiceSentence(
+        text: "Spent thirty euros on lunch yesterday",
+        expenses: [
+            ExpectedExpense(
+                amount: 30,
+                whats: ["lunch"],
+                places: [""],
+                categories: ["Food & Dining"],
+                day: Day(2026, 12, 12)
+            ),
+        ]
+    ),
 ]
 
 /// Only for judging a finished change. Never adjust the instructions to fix one of these: they

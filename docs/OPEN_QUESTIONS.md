@@ -47,7 +47,7 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | 34 | Save is disabled until amount and What are filled in, but nothing points at the empty field apart from What's "Required" placeholder. | Leave it; or tint the empty field's label when the disabled Save is tapped. |
 | 35 | With the keyboard up, the sheet moves up and "New Expense" slides under the drag indicator. The first swipe down then closes the keyboard instead of asking to discard. | Give the heading more top space, and dismiss the keyboard on scroll. |
 | 23 | Feedback after Save expense? | Close the sheet with a light haptic. The new row in "Today" is the confirmation. |
-| 24 | Duplicate, future-date and foreign-currency warnings aren't designed. | One small warning line on the card, styled like "Date from 'on Tuesday'". |
+| 24 | Duplicate and future-date warnings aren't designed. | One small warning line on the card, styled like "Date from 'on Tuesday'". |
 | 26 | "Save failed" (in Dev mode's error list) has no screen. | An alert that keeps the data on the card. |
 | 29 | Expense detail for a typed expense: the voice quote has nothing to replace it. | "ADDED · NOV 28" with no quote. |
 

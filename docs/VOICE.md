@@ -48,6 +48,7 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-23 | **An amount said in another currency isn't converted.** It's saved in the user's currency, and the words go into Notes: "Said as thirty euros". "Dollars" or "pesos" counts as the user's own when their currency has that name. | Converting needs exchange rates, and the app works offline. The note shows what was really said. |
 | 2026-12-22 | **A place that only fills the field is dropped:** "N/A", the date again, or the What again ("Brunch"), unless it was said as a place ("Flight to Chicago"). Other places nobody said are still accepted, as decided on 2026-12-06. | On the real model, 9 of 48 test sentences came back with a made-up place like these. |
 | 2026-12-22 | **With no What and no place, the category is Other**, unless the category itself was said. | There's nothing to judge it from. The model answered Food & Dining for "Spent $75 yesterday". |
 | 2026-12-22 | **Named days such as "Black Friday" or "Cyber Monday"** can't be read, so the card asks for a date. | Reading only the weekday would silently save the wrong day. |

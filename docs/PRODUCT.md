@@ -98,7 +98,7 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 - **Model refuses (guardrail), times out or can't parse:** never a dead end. Open the confirm card with the raw transcript in What and other fields empty.
 - **Two expenses in one sentence:** two confirm cards in one scrolling sheet. Each can be edited or removed, and "Save 2 expenses" saves them all.
 - **Expenses only in v1:** no refunds or income.
-- **Foreign currency spoken:** save in local currency and add a note with the spoken amount and currency.
+- **Foreign currency spoken:** save in local currency without converting, and add a note with the spoken amount and currency.
 - **Future dates:** allowed with a warning. "Last Friday" means the most recent Friday.
 - **Phone call or leaving the app while listening:** keep the transcript and go to the confirm card.
 - **English only** in v1.
