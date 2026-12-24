@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SaidspendRepository
+import SwiftUI
 
 // This month's expenses by day, and every expense dated after today.
 @Observable
@@ -13,6 +14,13 @@ final class AllExpensesViewModel {
     private(set) var otherCurrencies: [String: Decimal] = [:]
     private(set) var upcoming: UpcomingExpenses = UpcomingExpenses.empty
     private(set) var hasLoaded: Bool = false
+
+    /// The last deleted expense, while the message offers to undo it.
+    var deletedExpense: Expense?
+    var isShowingDeleteError: Bool = false
+    var isShowingUndoError: Bool = false
+    /// The expense Undo couldn't bring back, for trying again.
+    private(set) var expenseNotRestored: Expense?
 
     let currencyCode: String
 
@@ -74,6 +82,28 @@ final class AllExpensesViewModel {
         }
     }
 
+    // MARK: - User actions
+
+    func onUserDidTapDelete(_ expense: Expense) async {
+        do {
+            deletedExpense = try await repositories.expenses.delete(expense.id)
+        } catch {
+            Self.logger.error("The expense couldn't be deleted: \(error)")
+            isShowingDeleteError = true
+        }
+    }
+
+    func onUserDidUndoDelete(_ expense: Expense) async {
+        deletedExpense = nil
+        do {
+            try await repositories.expenses.restore(expense)
+        } catch {
+            Self.logger.error("The deleted expense couldn't be restored: \(error)")
+            expenseNotRestored = expense
+            isShowingUndoError = true
+        }
+    }
+
     // MARK: - Day changes
 
     private func dayChanged() async {
@@ -96,14 +126,17 @@ final class AllExpensesViewModel {
             let thisMonth: [Expense] = try await thisMonthFetch
             let laterExpenses: [Expense] = try await upcomingFetch
 
-            days = thisMonth.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
-            (total, otherCurrencies) = thisMonth.totals(currencyCode: currencyCode)
-            upcoming = UpcomingExpenses.make(
-                from: laterExpenses,
-                datedIn: datesAfterToday,
-                currencyCode: currencyCode
-            )
-            hasLoaded = true
+            // The first load just appears. Later changes animate, such as a deleted row closing up.
+            withAnimation(hasLoaded ? .default : nil) {
+                days = thisMonth.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
+                (total, otherCurrencies) = thisMonth.totals(currencyCode: currencyCode)
+                upcoming = UpcomingExpenses.make(
+                    from: laterExpenses,
+                    datedIn: datesAfterToday,
+                    currencyCode: currencyCode
+                )
+                hasLoaded = true
+            }
         } catch {
             Self.logger.error("All expenses couldn't load: \(error)")
         }
