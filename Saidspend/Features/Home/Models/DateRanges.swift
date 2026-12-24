@@ -83,6 +83,21 @@ struct DateRanges: Hashable {
         DateRanges(now: date, calendar: calendar).thisMonth
     }
 
+    /// The start of every month from this one back to the month `date` falls in, newest first.
+    /// Just this month when `date` is later.
+    ///
+    /// On November 28, `months(backTo:)` with September 5 gives November 1, October 1 and
+    /// September 1.
+    func months(backTo date: Date) -> [Date] {
+        var month: Date = thisMonth.start
+        var months: [Date] = [month]
+        while month > date, let previousMonth = calendar.date(byAdding: .month, value: -1, to: month) {
+            month = previousMonth
+            months.append(month)
+        }
+        return months
+    }
+
     /// A date as "Fri, Nov 27", with the year only when it isn't this year: "Wed, Dec 15, 2027".
     func shortText(for date: Date) -> String {
         let weekdayMonthAndDay: Date.FormatStyle = .dateTime.weekday(.abbreviated).month(.abbreviated).day()
