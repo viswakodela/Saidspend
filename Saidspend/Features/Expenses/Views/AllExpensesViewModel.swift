@@ -1,9 +1,8 @@
 import Foundation
 import OSLog
 import SaidspendRepository
-import SwiftUI
 
-// One month's expenses by day, or those of all months. This month and All also show every
+// One month's expenses by day, or those of all months, loaded a month at a time. This month and All also show every
 // expense dated after today. While searching, the matches from all months. A category filter
 // narrows down any of them.
 @Observable
@@ -16,6 +15,9 @@ final class AllExpensesViewModel {
     private(set) var otherCurrencies: [String: Decimal] = [:]
     private(set) var upcoming: UpcomingExpenses = UpcomingExpenses.empty
     private(set) var hasLoaded: Bool = false
+    /// Goes up when the list already on screen changes, such as after a delete. Not for the first
+    /// load, a new month, search or category, or a month added at the end.
+    private(set) var listUpdateCount: Int = 0
 
     /// What's typed in the search bar.
     var searchText: String = ""
@@ -26,6 +28,9 @@ final class AllExpensesViewModel {
     /// What the list shows now. It changes only once the results are in, so the screen never
     /// says "No Results" while they load.
     private(set) var shownFilter: ExpenseFilter
+
+    /// How far back the list goes for All, or nil when it shows a month or a search.
+    private(set) var loadedMonths: LoadedMonths?
 
     private var oldestExpenseDate: Date?
 
@@ -178,6 +183,28 @@ final class AllExpensesViewModel {
         await reload()
     }
 
+    /// Adds the next month with expenses to the end of the list.
+    func onUserDidScrollToEnd() async {
+        guard let loadedMonths, loadedMonths.hasMore else {
+            return
+        }
+        do {
+            let page: ExpenseMonthPager.Page = try await pager(for: loadedMonths.filter).page(before: loadedMonths.start)
+            // Skips a month for a list that was replaced while it loaded.
+            guard loadedMonths == self.loadedMonths else {
+                return
+            }
+            days += page.expenses.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
+            self.loadedMonths = LoadedMonths(
+                filter: loadedMonths.filter,
+                start: page.start,
+                hasMore: page.hasMore
+            )
+        } catch {
+            Self.logger.error("The next month couldn't load: \(error)")
+        }
+    }
+
     func onUserDidTapDelete(_ expense: Expense) async {
         do {
             deletedExpense = try await repositories.expenses.delete(expense.id)
@@ -253,6 +280,14 @@ final class AllExpensesViewModel {
     }
 
     private func reload() async {
+        guard chosenFilter.showsAllMonths else {
+            await reloadMonthOrSearch()
+            return
+        }
+        await reloadAllMonths()
+    }
+
+    private func reloadMonthOrSearch() async {
         let dateRanges: DateRanges = dateRanges
         let filter: ExpenseFilter = chosenFilter
         do {
@@ -261,30 +296,102 @@ final class AllExpensesViewModel {
             guard filter == chosenFilter || filter == shownFilter else {
                 return
             }
-            let datesAfterToday: DateInterval = UpcomingExpenses.datesAfterToday(for: dateRanges)
-            let upToToday: [Expense] = expenses.filter { $0.date < datesAfterToday.start }
-
-            // The first load and new results just appear. Later changes animate, such as
-            // a deleted row closing up.
-            withAnimation(hasLoaded && filter == shownFilter ? .default : nil) {
-                days = upToToday.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
-                (total, otherCurrencies) = upToToday.totals(currencyCode: currencyCode)
-                upcoming = UpcomingExpenses.make(
-                    from: expenses,
-                    datedIn: datesAfterToday,
-                    currencyCode: currencyCode
-                )
-                shownFilter = filter
-                hasLoaded = true
-            }
+            let upToToday: [Expense] = expenses.filter { $0.date < dateRanges.today.end }
+            show(
+                upToToday,
+                totals: upToToday.totals(currencyCode: currencyCode),
+                later: expenses,
+                filter: filter,
+                dateRanges: dateRanges
+            )
         } catch {
             Self.logger.error("All expenses couldn't load: \(error)")
         }
     }
 
-    /// The picked month's expenses, plus every later one when it's this month. All of them for
-    /// All, and the matches from all months while searching. Only the filter's category, when
-    /// it has one.
+    /// Loads as far back as the list already goes, or just the newest month for a new filter.
+    private func reloadAllMonths() async {
+        let dateRanges: DateRanges = dateRanges
+        let filter: ExpenseFilter = chosenFilter
+        let monthsBefore: LoadedMonths? = loadedMonths
+        var start: Date = dateRanges.thisMonth.start
+        if let monthsBefore, monthsBefore.filter == filter {
+            start = min(start, monthsBefore.start)
+        }
+        let expenses: any ExpenseRepository = repositories.expenses
+        let endOfToday: Date = dateRanges.today.end
+        // Reading every amount takes a moment. A SwiftData store called directly from here would
+        // do that on the main thread, but `async let` runs it in the background.
+        async let everyTotal: [String: Decimal] = expenses.totalsByCurrency(before: endOfToday, categoryID: filter.categoryID)
+        async let later: [Expense] = expenses.search(
+            "",
+            in: UpcomingExpenses.datesAfterToday(for: dateRanges),
+            categoryID: filter.categoryID
+        )
+        do {
+            let page: ExpenseMonthPager.Page = try await pager(for: filter).page(from: start, to: endOfToday)
+            var otherCurrencies: [String: Decimal] = try await everyTotal
+            let total: Decimal = otherCurrencies.removeValue(forKey: currencyCode) ?? 0
+            let laterExpenses: [Expense] = try await later
+            // Skips results for a filter that was changed while they loaded.
+            guard filter == chosenFilter || filter == shownFilter else {
+                return
+            }
+            // A month was added at the end meanwhile, so these results would take it away.
+            guard loadedMonths == monthsBefore else {
+                await reload()
+                return
+            }
+            show(
+                page.expenses,
+                totals: (total, otherCurrencies),
+                later: laterExpenses,
+                filter: filter,
+                dateRanges: dateRanges,
+                loadedMonths: LoadedMonths(
+                    filter: filter,
+                    start: page.start,
+                    hasMore: page.hasMore
+                )
+            )
+        } catch {
+            Self.logger.error("All expenses couldn't load: \(error)")
+        }
+    }
+
+    private func pager(for filter: ExpenseFilter) -> ExpenseMonthPager {
+        ExpenseMonthPager(
+            expenses: repositories.expenses,
+            calendar: dateRanges.calendar,
+            categoryID: filter.categoryID
+        )
+    }
+
+    private func show(
+        _ upToToday: [Expense],
+        totals: (Decimal, [String: Decimal]),
+        later: [Expense],
+        filter: ExpenseFilter,
+        dateRanges: DateRanges,
+        loadedMonths: LoadedMonths? = nil
+    ) {
+        if hasLoaded, filter == shownFilter {
+            listUpdateCount += 1
+        }
+        days = upToToday.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
+        (total, otherCurrencies) = totals
+        upcoming = UpcomingExpenses.make(
+            from: later,
+            datedIn: UpcomingExpenses.datesAfterToday(for: dateRanges),
+            currencyCode: currencyCode
+        )
+        self.loadedMonths = loadedMonths
+        shownFilter = filter
+        hasLoaded = true
+    }
+
+    /// The picked month's expenses, plus every later one when it's this month. The matches from
+    /// all months while searching. Only the filter's category, when it has one.
     private func expensesToShow(
         matching filter: ExpenseFilter,
         dateRanges: DateRanges

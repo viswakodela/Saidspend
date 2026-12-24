@@ -39,7 +39,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 
 Protocols:
 
-- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency, possible duplicates for a draft, and save / update / delete / restore (Undo) / delete all.
+- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, and save / update / delete / restore (Undo) / delete all.
 - **`CategoryRepository`**: list, create, rename, delete (moves expenses to Other), and seed the defaults.
 - **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`). Every listener gets every change.
 
@@ -49,7 +49,7 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 
 - `ExpenseEntity` and `CategoryEntity` are the `@Model` classes. They're `internal` and never leave the module. They follow CloudKit's rules: defaults or optionals everywhere, optional relationships, no `.unique`.
 - `SchemaV1` and `SaidspendMigrationPlan` version the stored data. A change to an entity means adding `SchemaV2` and a migration stage.
-- `SwiftDataStore` is a `@ModelActor` that implements all three protocols. It runs off the main thread and only returns structs. It owns the business rules: unique category names (ignoring case), fixed built-ins, moving expenses to Other, merging duplicate built-ins, and the duplicate-expense check.
+- `SwiftDataStore` is a `@ModelActor` that implements all three protocols. It only returns structs. Called directly from a view model, it can run on the main thread, so start slow calls with `async let`. It owns the business rules: unique category names (ignoring case), fixed built-ins, moving expenses to Other, merging duplicate built-ins, and the duplicate-expense check.
 - Expenses are saved with the day only: the store sets the date to the start of the day, so no time of day is kept.
 - `SwiftDataStore.make(.local)` opens `Saidspend.store` on disk; `.inMemory` is for tests and previews.
 - It keeps the list of listeners itself. After every successful save, it sends one `Set<StoreChange>` to all of them.

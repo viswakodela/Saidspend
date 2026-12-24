@@ -62,6 +62,19 @@ extension SwiftDataStore: ExpenseRepository {
         return try modelContext.fetch(descriptor).first?.date
     }
 
+    public func totalsByCurrency(before end: Date, categoryID: ExpenseCategory.ID?) async throws -> [String: Decimal] {
+        let otherID: UUID = try otherEntity().id
+        let descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>(predicate: #Predicate { $0.date < end })
+        var totals: [String: Decimal] = [:]
+        for expense in try modelContext.fetch(descriptor) {
+            if let categoryID, (expense.category?.id ?? otherID) != categoryID {
+                continue
+            }
+            totals[expense.currencyCode, default: 0] += expense.amount
+        }
+        return totals
+    }
+
     public func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal] {
         let calendar: Calendar = Calendar.current
         let expenses: [ExpenseEntity] = try expenseEntities(in: interval).filter { $0.currencyCode == currencyCode }

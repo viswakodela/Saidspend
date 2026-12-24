@@ -20,6 +20,9 @@ public protocol ExpenseRepository: Sendable {
 
     // MARK: Totals (calculated in the store)
 
+    // Every expense dated before `end`, added up by currency code, such as ["USD": 74, "EUR": 12].
+    // Only one category's when `categoryID` is set.
+    func totalsByCurrency(before end: Date, categoryID: ExpenseCategory.ID?) async throws -> [String: Decimal]
     func dailyTotals(in interval: DateInterval, currencyCode: String) async throws -> [DailyTotal]
     func categoryTotals(in interval: DateInterval, currencyCode: String) async throws -> [CategoryTotal]
 
