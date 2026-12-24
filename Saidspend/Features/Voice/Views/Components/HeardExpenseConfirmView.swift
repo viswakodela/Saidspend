@@ -116,7 +116,8 @@ struct HeardExpenseConfirmView: View {
         }
     }
 
-    // A red line for each field still needed under the fields, or where the date came from.
+    // A red line for each field still needed under the fields, or grey ones about the date:
+    // where it came from, and that it's in the future.
     // Each line goes once its field is filled in.
     private func fieldNotes(for heardExpense: HeardExpense) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -130,6 +131,10 @@ struct HeardExpenseConfirmView: View {
                     Text(.voiceConfirmDateFrom(datePhrase))
                         .textStyle(.footnote(color: .secondaryLabel))
                 }
+            }
+            if !heardExpense.isDateMissing, heardExpense.draft.isInFuture() {
+                Text(.manualEntryFutureDate)
+                    .textStyle(.footnote(color: .secondaryLabel))
             }
         }
     }
