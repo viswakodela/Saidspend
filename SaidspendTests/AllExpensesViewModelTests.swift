@@ -312,6 +312,189 @@ struct AllExpensesViewModelTests {
         #expect(!sut.isShowingSearchResults)
     }
 
+    // MARK: - Category filter
+
+    @Test
+    func onViewAppear_loadsEveryCategory_withNoneSelected() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let allCategories: [ExpenseCategory] = try await repositories.categories.categories()
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.categories == allCategories)
+        #expect(sut.selectedCategory == nil)
+    }
+
+    @Test
+    func onUserDidSelectCategory_showsOnlyThatCategory_inTheMonthAndUpcoming() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let groceries: ExpenseCategory = try await category(.groceries, in: repositories)
+        let transport: ExpenseCategory = try await category(.transport, in: repositories)
+        try await save(
+            64,
+            on: try day(2026, 11, 28),
+            title: "Market",
+            categoryID: groceries.id,
+            in: repositories
+        )
+        try await save(
+            18,
+            on: try day(2026, 11, 28),
+            title: "Taxi",
+            categoryID: transport.id,
+            in: repositories
+        )
+        try await save(
+            50,
+            on: try day(2026, 10, 3),
+            title: "Market",
+            categoryID: groceries.id,
+            in: repositories
+        )
+        try await save(
+            70,
+            on: try day(2026, 12, 5),
+            title: "Market",
+            categoryID: groceries.id,
+            in: repositories
+        )
+        try await save(
+            90,
+            on: try day(2026, 12, 6),
+            title: "Train",
+            categoryID: transport.id,
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+
+        // When
+        await sut.onUserDidSelectCategory(groceries.id)
+
+        // Then
+        #expect(sut.total == 64)
+        #expect(sut.days.map(\.total) == [64])
+        #expect(sut.upcoming.expenses.map(\.amount) == [70])
+        #expect(sut.shownCategory == groceries)
+    }
+
+    @Test
+    func onUserDidSelectCategory_narrowsDownTheSearch() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let groceries: ExpenseCategory = try await category(.groceries, in: repositories)
+        let transport: ExpenseCategory = try await category(.transport, in: repositories)
+        try await save(
+            64,
+            on: try day(2026, 11, 28),
+            title: "Airport snacks",
+            categoryID: groceries.id,
+            in: repositories
+        )
+        try await save(
+            18,
+            on: try day(2026, 11, 28),
+            title: "Airport taxi",
+            categoryID: transport.id,
+            in: repositories
+        )
+        try await save(
+            9,
+            on: try day(2026, 10, 3),
+            title: "Airport water",
+            categoryID: groceries.id,
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        await search(for: "airport", in: sut)
+
+        // When
+        await sut.onUserDidSelectCategory(groceries.id)
+
+        // Then
+        #expect(sut.days.map(\.total) == [64, 9])
+        #expect(sut.isShowingSearchResults)
+    }
+
+    @Test
+    func onUserDidSelectCategory_showsNoDays_whenTheCategoryHasNone() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let groceries: ExpenseCategory = try await category(.groceries, in: repositories)
+        let transport: ExpenseCategory = try await category(.transport, in: repositories)
+        try await save(
+            18,
+            on: try day(2026, 11, 28),
+            title: "Taxi",
+            categoryID: transport.id,
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+
+        // When
+        await sut.onUserDidSelectCategory(groceries.id)
+
+        // Then
+        #expect(sut.days.isEmpty)
+        #expect(sut.shownCategory == groceries)
+        #expect(!sut.hasNoSearchResults)
+    }
+
+    @Test
+    func onUserDidSelectCategory_showsEverythingAgain_whenAllIsPicked() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let groceries: ExpenseCategory = try await category(.groceries, in: repositories)
+        let transport: ExpenseCategory = try await category(.transport, in: repositories)
+        try await save(
+            64,
+            on: try day(2026, 11, 28),
+            title: "Market",
+            categoryID: groceries.id,
+            in: repositories
+        )
+        try await save(
+            18,
+            on: try day(2026, 11, 28),
+            title: "Taxi",
+            categoryID: transport.id,
+            in: repositories
+        )
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday()
+        )
+        await sut.onViewAppear()
+        await sut.onUserDidSelectCategory(groceries.id)
+        try #require(sut.total == 64)
+
+        // When
+        await sut.onUserDidSelectCategory(nil)
+
+        // Then
+        #expect(sut.total == 82)
+        #expect(sut.shownCategory == nil)
+    }
+
     // MARK: - Reloading on changes
 
     @Test(.timeLimit(.minutes(1)))
@@ -439,6 +622,41 @@ struct AllExpensesViewModelTests {
         // Then
         await waitForChange { sut.total == 3 }
         #expect(sut.isShowingSearchResults)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_showsAllCategories_whenTheSelectedOneIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let gifts: ExpenseCategory = try await repositories.categories.createCategory(name: "Gifts", symbolName: "gift")
+        try await save(
+            30,
+            on: .now,
+            categoryID: gifts.id,
+            in: repositories
+        )
+        try await save(18, on: .now, in: repositories)
+        let sut: AllExpensesViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: DateRanges()
+        )
+        await sut.onViewAppear()
+        await sut.onUserDidSelectCategory(gifts.id)
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.total == 30)
+
+        // When
+        try await repositories.categories.deleteCategory(gifts.id)
+
+        // Then
+        await waitForChange { sut.total == 48 }
+        #expect(sut.selectedCategoryID == nil)
     }
 
     // MARK: - Deleting and Undo
@@ -595,19 +813,29 @@ struct AllExpensesViewModelTests {
         )
     }
 
+    private func category(
+        _ builtIn: BuiltInCategory,
+        in repositories: Repositories
+    ) async throws -> ExpenseCategory {
+        let categories: [ExpenseCategory] = try await repositories.categories.categories()
+        return try #require(categories.first { $0.builtIn == builtIn })
+    }
+
     @discardableResult
     private func save(
         _ amount: Decimal,
         on date: Date,
         title: String = "Test",
         currencyCode: String = "USD",
+        categoryID: ExpenseCategory.ID? = nil,
         in repositories: Repositories
     ) async throws -> Expense {
         let draft: ExpenseDraft = ExpenseDraft(
             title: title,
             amount: amount,
             currencyCode: currencyCode,
-            date: date
+            date: date,
+            categoryID: categoryID
         )
         return try await repositories.expenses.save(draft)
     }
