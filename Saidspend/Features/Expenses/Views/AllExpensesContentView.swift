@@ -36,7 +36,7 @@ struct AllExpensesContentView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
-        .swipeActionsInStack()
+        .swipeToDeleteContainer()
         .background(Color.systemBackground)
         .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -239,7 +239,7 @@ struct AllExpensesContentView: View {
                     .padding(.horizontal, 16)
             }
         }
-        .deleteAction {
+        .swipeToDelete(String(localized: .expensesDelete)) {
             Task {
                 await viewModel.onUserDidTapDelete(expense)
             }
@@ -275,41 +275,6 @@ struct AllExpensesContentView: View {
         )
         .foregroundStyle(.label)
         .padding(.top, 20)
-    }
-}
-
-// Swipe actions outside a List need iOS 27. Older versions delete with a long press.
-private extension View {
-    @ViewBuilder
-    func swipeActionsInStack() -> some View {
-        if #available(iOS 27, *) {
-            swipeActionsContainer()
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
-    func deleteAction(_ delete: @escaping () -> Void) -> some View {
-        if #available(iOS 27, *) {
-            swipeActions(edge: .trailing) {
-                Button(
-                    String(localized: .expensesDelete),
-                    systemImage: "trash",
-                    action: delete
-                )
-                .tint(Color.systemRed)
-            }
-        } else {
-            contextMenu {
-                Button(
-                    String(localized: .expensesDelete),
-                    systemImage: "trash",
-                    role: .destructive,
-                    action: delete
-                )
-            }
-        }
     }
 }
 
