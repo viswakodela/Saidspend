@@ -11,6 +11,7 @@ struct HomeContentView: View {
     @State private var viewModel: HomeViewModel
     @State private var addExpenseBarHeight: CGFloat = 0
     @State private var bottomSafeArea: CGFloat = 0
+    @State private var tallestBottomSafeArea: CGFloat = 0
 
     init(repositories: Repositories) {
         _viewModel = State(initialValue: HomeViewModel(repositories: repositories))
@@ -38,7 +39,7 @@ struct HomeContentView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24 + addExpenseBarHeight + bottomSafeArea)
+            .padding(.bottom, 24 + addExpenseBarHeight + tallestBottomSafeArea)
         }
         .onScrollDistanceChange { distance in
             viewModel.onUserDidScroll(to: distance)
@@ -65,16 +66,18 @@ struct HomeContentView: View {
                 } action: { newHeight in
                     addExpenseBarHeight = newHeight
                 }
+                // The safe area changes at once when the tab bar hides. Its own padding lets the bar glide.
+                .padding(.bottom, bottomSafeArea)
+                .ignoresSafeArea(.container, edges: .bottom)
         }
-        // Keeps the size it has with the tab bar showing, so the space under the list never changes.
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom
         } action: { newBottomSafeArea in
-            bottomSafeArea = max(bottomSafeArea, newBottomSafeArea)
+            onBottomSafeAreaChange(newBottomSafeArea)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .toolbar(hidesBars ? .hidden : .automatic, for: .tabBar)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: hidesBars)
+        .animation(barsAnimation, value: hidesBars)
         .bottomSheet(
             item: $viewModel.addExpenseSheet,
             height: sheetHeight
@@ -99,9 +102,26 @@ struct HomeContentView: View {
     }
 
     // Only on iPhone-width screens: a wide iPad has its tab bar at the top and room to spare.
-    // With VoiceOver on, the bars stay where they can be found.
+    // With VoiceOver on, the bars stay where they can be found. A screen opened from Home
+    // needs the tab bar back, because it would stay hidden there too.
     private var hidesBars: Bool {
-        viewModel.areBarsHidden && horizontalSizeClass == .compact && !isVoiceOverOn
+        viewModel.areBarsHidden
+            && horizontalSizeClass == .compact
+            && !isVoiceOverOn
+            && router.path.isEmpty
+    }
+
+    private var barsAnimation: Animation? {
+        reduceMotion ? nil : .smooth(duration: 0.35)
+    }
+
+    // The first size sets the layout, so only later ones animate. The space under the list
+    // keeps the tallest size, the one with the tab bar showing, so it never changes.
+    private func onBottomSafeAreaChange(_ newBottomSafeArea: CGFloat) {
+        withAnimation(tallestBottomSafeArea == 0 ? nil : barsAnimation) {
+            bottomSafeArea = newBottomSafeArea
+        }
+        tallestBottomSafeArea = max(tallestBottomSafeArea, newBottomSafeArea)
     }
 
     // Voice starts small while listening and grows to fit each step.
