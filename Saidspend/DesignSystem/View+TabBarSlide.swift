@@ -39,6 +39,8 @@ private final class TabBarSliderViewController: UIViewController {
         }
     }
 
+    private var isScreenTurning: Bool = false
+
     // The thin outline around the tab bar reaches a little past its own height.
     private static let outlineSpace: CGFloat = 8
 
@@ -52,16 +54,19 @@ private final class TabBarSliderViewController: UIViewController {
         guard isAway, let tabBar = tabBarController?.tabBar else {
             return
         }
-        tabBar.alpha = 0
+        isScreenTurning = true
         tabBar.transform = .identity
+        // An empty mask hides all of it. UIKit sets `alpha` back to 1 during the turn.
+        tabBar.layer.mask = CALayer()
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.isScreenTurning = false
             self?.moveTabBar()
-            tabBar.alpha = 1
+            tabBar.layer.mask = nil
         }
     }
 
     private func moveTabBar() {
-        guard let tabBar = tabBarController?.tabBar else {
+        guard !isScreenTurning, let tabBar = tabBarController?.tabBar else {
             return
         }
         tabBar.transform = isAway
