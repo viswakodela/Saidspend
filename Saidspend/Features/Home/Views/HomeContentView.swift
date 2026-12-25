@@ -57,6 +57,8 @@ struct HomeContentView: View {
             addExpenseBar
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
+                // Keeps the mic label in place inside the bar while the bar moves.
+                .geometryGroup()
                 .offset(y: hidesBars ? tabBarSpace : 0)
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
