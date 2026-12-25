@@ -8,10 +8,9 @@ struct HomeContentView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.screenBottomSafeArea) private var screenBottomSafeArea
     @State private var viewModel: HomeViewModel
-    @State private var addExpenseBarHeight: CGFloat = 0
     @State private var bottomSafeArea: CGFloat = 0
-    @State private var tallestBottomSafeArea: CGFloat = 0
 
     init(repositories: Repositories) {
         _viewModel = State(initialValue: HomeViewModel(repositories: repositories))
@@ -39,15 +38,12 @@ struct HomeContentView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24 + addExpenseBarHeight + tallestBottomSafeArea)
+            .padding(.bottom, 24)
         }
         .onScrollDistanceChange { distance in
             viewModel.onUserDidScroll(to: distance)
         }
         .softTopScrollEdge()
-        // The list ignores the bottom safe area and leaves its own space there. The safe area
-        // shrinks when the tab bar hides, which would make the list jump.
-        .ignoresSafeArea(.container, edges: .bottom)
         .background {
             ZStack(alignment: .top) {
                 Color.systemBackground
@@ -57,27 +53,19 @@ struct HomeContentView: View {
             }
             .ignoresSafeArea()
         }
-        .overlay(alignment: .bottom) {
+        .safeAreaInset(edge: .bottom) {
             addExpenseBar
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
-                .onGeometryChange(for: CGFloat.self) { proxy in
-                    proxy.size.height
-                } action: { newHeight in
-                    addExpenseBarHeight = newHeight
-                }
-                // The safe area changes at once when the tab bar hides. Its own padding lets the bar glide.
-                .padding(.bottom, bottomSafeArea)
-                .ignoresSafeArea(.container, edges: .bottom)
+                .offset(y: hidesBars ? tabBarSpace : 0)
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom
         } action: { newBottomSafeArea in
-            onBottomSafeAreaChange(newBottomSafeArea)
+            bottomSafeArea = newBottomSafeArea
         }
-        .ignoresSafeArea(.keyboard, edges: .bottom)
-        .toolbar(hidesBars ? .hidden : .automatic, for: .tabBar)
-        .animation(barsAnimation, value: hidesBars)
+        .slidesTabBarAway(hidesBars)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: hidesBars)
         .bottomSheet(
             item: $viewModel.addExpenseSheet,
             height: sheetHeight
@@ -111,17 +99,9 @@ struct HomeContentView: View {
             && router.path.isEmpty
     }
 
-    private var barsAnimation: Animation? {
-        reduceMotion ? nil : .smooth(duration: 0.35)
-    }
-
-    // The first size sets the layout, so only later ones animate. The space under the list
-    // keeps the tallest size, the one with the tab bar showing, so it never changes.
-    private func onBottomSafeAreaChange(_ newBottomSafeArea: CGFloat) {
-        withAnimation(tallestBottomSafeArea == 0 ? nil : barsAnimation) {
-            bottomSafeArea = newBottomSafeArea
-        }
-        tallestBottomSafeArea = max(tallestBottomSafeArea, newBottomSafeArea)
+    // How far the add buttons move down to take the tab bar's place.
+    private var tabBarSpace: CGFloat {
+        max(bottomSafeArea - screenBottomSafeArea, 0)
     }
 
     // Voice starts small while listening and grows to fit each step.
