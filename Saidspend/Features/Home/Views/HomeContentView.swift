@@ -67,7 +67,7 @@ struct HomeContentView: View {
             bottomSafeArea = newBottomSafeArea
         }
         .slidesTabBarAway(hidesBars)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: hidesBars)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: hidesBars)
         .bottomSheet(
             item: $viewModel.addExpenseSheet,
             height: sheetHeight
