@@ -14,9 +14,11 @@ struct AllExpensesContentView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 heading
+                    .padding(.top, 6)
+                    .padding(.bottom, viewModel.isShowingSearchResults ? 6 : 0)
                 if !viewModel.isShowingSearchResults {
                     MonthPillsView(viewModel: viewModel)
-                        .padding(.top, 16)
+                        .padding(.top, 12)
                 }
                 if !viewModel.upcoming.isEmpty {
                     upcomingSection
@@ -29,6 +31,7 @@ struct AllExpensesContentView: View {
                 }
                 if viewModel.hasNoSearchResults {
                     ContentUnavailableView.search(text: viewModel.shownSearchQuery)
+                        .padding(.top, 14)
                 } else if viewModel.hasLoaded, viewModel.days.isEmpty, !viewModel.isShowingSearchResults {
                     emptyMessage
                 }
@@ -184,9 +187,9 @@ struct AllExpensesContentView: View {
 
     private func sectionHeader(title: String, detail: String) -> some View {
         GroupedSectionHeader(title: title, detail: detail)
-            .padding(.horizontal, 16)
-            .padding(.top, 20)
-            .padding(.bottom, 8)
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 10)
     }
 
     // An empty row that loads the next month when it scrolls into view. Its `id` changes with
@@ -236,9 +239,10 @@ struct AllExpensesContentView: View {
         )
         .overlay(alignment: .bottom) {
             if !isLast {
-                Divider()
-                    .overlay(Color.separator)
-                    .padding(.horizontal, 16)
+                Color.separator
+                    .frame(height: 1)
+                    .padding(.leading, 16)
+                    .padding(.trailing, 20)
             }
         }
         .swipeToDelete(String(localized: .expensesDelete)) {
@@ -276,7 +280,7 @@ struct AllExpensesContentView: View {
             message: emptyMessageText
         )
         .foregroundStyle(.label)
-        .padding(.top, 20)
+        .padding(.top, 6)
     }
 }
 
