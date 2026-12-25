@@ -14,26 +14,58 @@ extension View {
     }
 }
 
-// An invisible view controller, there only to find the tab bar SwiftUI made and move it.
 private struct TabBarSlider: UIViewControllerRepresentable {
     let isAway: Bool
 
-    func makeUIViewController(context: Context) -> UIViewController {
-        UIViewController()
+    func makeUIViewController(context: Context) -> TabBarSliderViewController {
+        TabBarSliderViewController()
     }
 
-    func updateUIViewController(_ controller: UIViewController, context: Context) {
-        guard #available(iOS 18, *), let tabBar = controller.tabBarController?.tabBar else {
-            return
-        }
-        let transform: CGAffineTransform = isAway
-            ? CGAffineTransform(translationX: 0, y: tabBar.bounds.height)
-            : .identity
-        guard tabBar.transform != transform else {
+    func updateUIViewController(_ controller: TabBarSliderViewController, context: Context) {
+        guard #available(iOS 18, *), controller.isAway != isAway else {
             return
         }
         context.animate {
-            tabBar.transform = transform
+            controller.isAway = isAway
         }
+    }
+}
+
+// An invisible view controller, there only to find the tab bar SwiftUI made and move it.
+private final class TabBarSliderViewController: UIViewController {
+    var isAway: Bool = false {
+        didSet {
+            moveTabBar()
+        }
+    }
+
+    // The thin outline around the tab bar reaches a little past its own height.
+    private static let outlineSpace: CGFloat = 8
+
+    // UIKit places the tab bar again when the screen turns, and gets it wrong while the bar is
+    // moved. So the bar goes back first, unseen, and moves away again once the turn is done.
+    override func viewWillTransition(
+        to size: CGSize,
+        with coordinator: any UIViewControllerTransitionCoordinator
+    ) {
+        super.viewWillTransition(to: size, with: coordinator)
+        guard isAway, let tabBar = tabBarController?.tabBar else {
+            return
+        }
+        tabBar.alpha = 0
+        tabBar.transform = .identity
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.moveTabBar()
+            tabBar.alpha = 1
+        }
+    }
+
+    private func moveTabBar() {
+        guard let tabBar = tabBarController?.tabBar else {
+            return
+        }
+        tabBar.transform = isAway
+            ? CGAffineTransform(translationX: 0, y: tabBar.bounds.height + Self.outlineSpace)
+            : .identity
     }
 }
