@@ -45,7 +45,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 
 ## Screens
 
-- **Home:** month summary tiles, a spending chart with an in-card chart switcher, a recent expenses list, a manual-add button, and the mic button where supported. Settings sits in a Liquid Glass toolbar above the large month title. Moving down the list hides the tab bar and shrinks the mic button to a circle at the right edge; moving back up brings both back. This needs iOS 18, and the bars stay put on a wide iPad and with VoiceOver on.
+- **Home:** month summary tiles, a spending chart with an in-card chart switcher, a recent expenses list, a manual-add button, and the mic button where supported. Settings sits in a Liquid Glass toolbar above the large month title. Moving down the list slides the tab bar away and shrinks the mic button to a circle at the right edge; moving back up brings both back. This needs iOS 18, and the bars stay put on a wide iPad and with VoiceOver on.
 - **Home's recent expenses** list the 3 most recent days that have expenses, newest first, so the list is rarely empty:
   - Days come from this month, plus any days of this week that fall in last month. Future-dated expenses show in Upcoming until their day.
   - **Upcoming** sits above the list when there are expenses due in the rest of this month, or in the next 7 days if that reaches further: soonest first, each with its date (and the year when it isn't this year), and with its own total. They count in no other total or chart until their day.
