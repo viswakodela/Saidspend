@@ -5,7 +5,12 @@ import SwiftUI
 // HomeView passes in (see HomeView for why it's split this way).
 struct HomeContentView: View {
     @Environment(Router.self) private var router
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverOn
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.screenBottomSafeArea) private var screenBottomSafeArea
     @State private var viewModel: HomeViewModel
+    @State private var bottomSafeArea: CGFloat = 0
 
     init(repositories: Repositories) {
         _viewModel = State(initialValue: HomeViewModel(repositories: repositories))
@@ -35,6 +40,10 @@ struct HomeContentView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .onScrollDistanceChange { distance in
+            viewModel.onUserDidScroll(to: distance)
+        }
+        .softTopScrollEdge()
         .background {
             ZStack(alignment: .top) {
                 Color.systemBackground
@@ -48,7 +57,17 @@ struct HomeContentView: View {
             addExpenseBar
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
+                // Keeps the mic label in place inside the bar while the bar moves.
+                .geometryGroup()
+                .offset(y: hidesBars ? tabBarSpace : 0)
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.safeAreaInsets.bottom
+        } action: { newBottomSafeArea in
+            bottomSafeArea = newBottomSafeArea
+        }
+        .slidesTabBarAway(hidesBars)
+        .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: hidesBars)
         .bottomSheet(
             item: $viewModel.addExpenseSheet,
             height: sheetHeight
@@ -72,6 +91,21 @@ struct HomeContentView: View {
         }
     }
 
+    // Only on iPhone-width screens: a wide iPad has its tab bar at the top and room to spare.
+    // With VoiceOver on, the bars stay where they can be found. A screen opened from Home
+    // needs the tab bar back, because it would stay hidden there too.
+    private var hidesBars: Bool {
+        viewModel.areBarsHidden
+            && horizontalSizeClass == .compact
+            && !isVoiceOverOn
+            && router.path.isEmpty
+    }
+
+    // How far the add buttons move down to take the tab bar's place.
+    private var tabBarSpace: CGFloat {
+        max(bottomSafeArea - screenBottomSafeArea, 0)
+    }
+
     // Voice starts small while listening and grows to fit each step.
     private func sheetHeight(for sheet: AddExpenseSheet) -> BottomSheetHeight {
         switch sheet {
@@ -93,9 +127,13 @@ struct HomeContentView: View {
                 ) {
                     viewModel.onUserDidTapAddManually()
                 }
-                VoiceEntryBarView(isReady: viewModel.voiceAvailability == .available) {
+                VoiceEntryBarView(
+                    isReady: viewModel.voiceAvailability == .available,
+                    isCollapsed: hidesBars
+                ) {
                     viewModel.onUserDidTapSayExpense()
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
         case .unavailable:
             PrimaryButton(String(localized: .homeAddExpense), systemName: "plus") {

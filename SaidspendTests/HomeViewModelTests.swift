@@ -373,6 +373,24 @@ struct HomeViewModelTests {
         #expect(sut.trend.lastWeekMonthOrYear.last?.runningTotal == 12)
     }
 
+    // MARK: - Scrolling
+
+    @Test
+    func onUserDidScroll_hidesTheBars_whenMovingDownTheList() async throws {
+        // Given
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await Repositories.inMemory(),
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        sut.onUserDidScroll(to: ScrollDistance(current: 100, end: 500))
+
+        // Then
+        #expect(sut.areBarsHidden)
+    }
+
     // MARK: - Helpers
 
     private let notificationCenter: NotificationCenter = NotificationCenter()

@@ -3,6 +3,7 @@ import SwiftUI
 struct RootTabView: View {
     @State private var selection: AppTab = .home
     @State private var homeRouter: Router = Router()
+    @State private var screenBottomSafeArea: CGFloat = 0
 
     var body: some View {
         TabView(selection: $selection) {
@@ -11,6 +12,12 @@ struct RootTabView: View {
                     Label(String(localized: .tabHome), systemImage: "house")
                 }
                 .tag(AppTab.home)
+        }
+        .environment(\.screenBottomSafeArea, screenBottomSafeArea)
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.safeAreaInsets.bottom
+        } action: { newBottomSafeArea in
+            screenBottomSafeArea = newBottomSafeArea
         }
     }
 }
