@@ -1588,6 +1588,18 @@
         }
       }
     },
+    "expenseDetail.delete": {
+      "comment": "VoiceOver label for the trash button on an expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete expense"
+          }
+        }
+      }
+    },
     "expenseDetail.discardTitle": {
       "comment": "Alert when going back from an expense with unsaved changes",
       "extractionState": "manual",

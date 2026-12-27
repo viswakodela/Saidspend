@@ -62,6 +62,9 @@ struct ExpenseDetailContentView: View {
                     backButton
                 }
             }
+            ToolbarItem(placement: .topBarTrailing) {
+                deleteButton
+            }
         }
         .alert(
             String(localized: .expenseDetailDiscardTitle),
@@ -162,6 +165,17 @@ struct ExpenseDetailContentView: View {
         .tint(Color.label)
     }
 
+    private var deleteButton: some View {
+        Button(
+            String(localized: .expenseDetailDelete),
+            systemImage: "trash"
+        ) {
+            delete()
+        }
+        .tint(Color.systemRed)
+        .disabled(!viewModel.canDelete)
+    }
+
     private var saveButton: some View {
         PrimaryButton(String(localized: .expenseDetailSave)) {
             save()
@@ -169,6 +183,14 @@ struct ExpenseDetailContentView: View {
         .disabled(!viewModel.canSave)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+    }
+
+    // Goes back first, so the list is there to show the message or the error.
+    private func delete() {
+        dismiss()
+        Task {
+            await viewModel.onUserDidTapDelete()
+        }
     }
 
     private func save() {
