@@ -58,6 +58,8 @@ struct ExpenseFieldsCardView: View {
                 .pickerStyle(.menu)
                 .labelsHidden()
                 .tint(.secondaryLabel)
+                // A long name would wrap over the rows around it at the accessibility sizes.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             row(divider: true) {
                 if let onUserDidTapChooseDate {
