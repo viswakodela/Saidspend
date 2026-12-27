@@ -7,8 +7,18 @@ struct ExpenseDetailContentView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ExpenseDetailViewModel
 
-    init(repositories: Repositories, expense: Expense) {
-        _viewModel = State(initialValue: ExpenseDetailViewModel(repositories: repositories, expense: expense))
+    init(
+        repositories: Repositories,
+        expense: Expense,
+        deletion: ExpenseDeletion
+    ) {
+        _viewModel = State(
+            initialValue: ExpenseDetailViewModel(
+                repositories: repositories,
+                expense: expense,
+                deletion: deletion
+            )
+        )
     }
 
     var body: some View {
