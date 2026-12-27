@@ -8,11 +8,19 @@ Most people stop tracking expenses because typing each one in is a chore. Saying
 
 ## 🔒 It never leaves your device
 
-**Your voice and your expenses stay on your device.** Apple's on-device model does the understanding, right there.
+**Your voice and your expenses stay on your device.**
 
 - No server
 - No account
 - No analytics
+
+## 🧠 Powered by Apple's on-device model
+
+**The AI runs on your device, not in the cloud.** It's the model behind Apple Intelligence.
+
+1. Apple's speech recognition turns your voice into text, on the device.
+2. The on-device model picks out the amount, what, where, date and category.
+3. You check it and tap Save.
 
 ## Screenshots
 
