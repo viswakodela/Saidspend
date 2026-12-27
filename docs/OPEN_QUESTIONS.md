@@ -40,7 +40,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | 35 | With the keyboard up, the sheet moves up and "New Expense" slides under the drag indicator. The first swipe down then closes the keyboard instead of asking to discard. | Give the heading more top space, and dismiss the keyboard on scroll. |
 | 23 | Feedback after Save expense? | Close the sheet with a light haptic. The new row in "Today" is the confirmation. |
 | 26 | "Save failed" (in Dev mode's error list) has no screen. | An alert that keeps the data on the card. |
-| 29 | Expense detail for a typed expense: the voice quote has nothing to replace it. | "ADDED · NOV 28" with no quote. |
 
 ## Voice
 
@@ -78,6 +77,5 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 19 | Edit can be opened from Home or All expenses; Back should return to where you came from. | Implementation detail, nothing to decide. |
 | 32 | What does tapping a notification open? | The daily reminder opens Home with the Listening sheet up (Manual entry without voice). The weekly and month-end ones open Home. |
 | 33 | No launch screen design. | Design it on the canvas. |

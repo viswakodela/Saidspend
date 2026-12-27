@@ -31,6 +31,7 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-26 | **An expense opens on one screen that's both detail and edit,** with no separate Edit button. A typed expense shows "Added · Nov 28" where a spoken one shows its quote (settles open question 29). The system back button and swipe are replaced only while there are unsaved changes, so going back can ask first. | Fixing a mistake takes fewer taps, and nothing typed is lost by accident. |
 | 2026-12-24 | **All expenses is a `LazyVStack`, not a `List`.** It draws its own white cards and dividers. Swipe to delete works on iOS 27 and later (`swipeActionsContainer()`); older versions press and hold a row. | With 20,000 expenses, `List` froze for up to 0.7 seconds each time a month was added, and used 425 MB against 238 MB. Outside a `List`, Apple's swipe actions need iOS 27. |
 | 2026-12-24 | **All loads one month at a time as you scroll** (replaces "All fetches every expense at once"). Empty months are skipped. The store adds up the total over every month, so it's right before the rest has loaded. Search still loads every match at once. | With 20,000 expenses, All froze the app for about 2 seconds in the simulator, mostly because the list (a `List` then) got about 1,800 days at once. |
 | 2026-12-24 | **Every month has a pill on All expenses, even with no expenses in it,** back to the month of the oldest expense. Picking an empty one says there are none. | A missing month looks like a mistake. |
