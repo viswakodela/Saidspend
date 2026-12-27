@@ -65,6 +65,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Expense detail and edit:** opens from a row on Home or All expenses, and Back returns there. The name, category and amount sit above the fields, and every field can be changed in place.
   - "Save changes" saves and goes back. It stays above the keyboard.
   - Going back with unsaved changes asks "Discard changes?" with Discard and Keep Editing.
+  - The trash button at the top right goes back and deletes the expense, and the list shows "Expense deleted" with Undo. Unsaved changes are dropped.
   - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.
 - **Categories:** built-in and custom, with monthly totals.
 - **Settings** and **Developer options** (debug builds only).
