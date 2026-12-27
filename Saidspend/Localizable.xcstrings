@@ -1551,6 +1551,114 @@
           }
         }
       }
+    },
+    "expenseDetail.title": {
+      "comment": "Title of the screen that shows one saved expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense"
+          }
+        }
+      }
+    },
+    "expenseDetail.save": {
+      "comment": "Button that saves the edited expense",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save changes"
+          }
+        }
+      }
+    },
+    "expenseDetail.back": {
+      "comment": "VoiceOver label for the back button while there are unsaved changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "expenseDetail.discardTitle": {
+      "comment": "Alert when going back from an expense with unsaved changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
+    "expenseDetail.discardMessage": {
+      "comment": "Under Discard changes?",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes won’t be saved."
+          }
+        }
+      }
+    },
+    "expenseDetail.saveErrorTitle": {
+      "comment": "Alert when saving an edited expense fails. The changes stay on the screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your changes"
+          }
+        }
+      }
+    },
+    "expenseDetail.saveErrorMessage": {
+      "comment": "Under Couldn’t save your changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please try again."
+          }
+        }
+      }
+    },
+    "expenseDetail.added": {
+      "comment": "Under a typed expense. The argument is a date like Nov 28",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added · %@"
+          }
+        }
+      }
+    },
+    "expenseDetail.addedByVoice": {
+      "comment": "Above what the user said. 1: date like Nov 28. 2: time like 6:41 PM",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added by voice · %1$@, %2$@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
