@@ -54,29 +54,7 @@ struct AllExpensesContentView: View {
                 filterMenu
             }
         }
-        .glassMessage(
-            item: $viewModel.deletedExpense,
-            message: String(localized: .expensesDeletedMessage),
-            actionTitle: String(localized: .expensesDeletedUndo)
-        ) { expense in
-            Task {
-                await viewModel.onUserDidUndoDelete(expense)
-            }
-        }
-        // With no buttons of its own, an alert shows OK.
-        .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
-        .alert(
-            String(localized: .expensesUndoErrorTitle),
-            isPresented: $viewModel.isShowingUndoError,
-            presenting: viewModel.expenseNotRestored
-        ) { expense in
-            Button(String(localized: .expensesUndoErrorCancel), role: .cancel) {}
-            Button(String(localized: .expensesUndoErrorTryAgain)) {
-                Task {
-                    await viewModel.onUserDidUndoDelete(expense)
-                }
-            }
-        }
+        .expenseDeletionMessages(for: viewModel.deletion)
         .task {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
@@ -245,11 +223,7 @@ struct AllExpensesContentView: View {
                     .padding(.trailing, 20)
             }
         }
-        .swipeToDelete(String(localized: .expensesDelete)) {
-            Task {
-                await viewModel.onUserDidTapDelete(expense)
-            }
-        }
+        .swipeToDelete(expense, with: viewModel.deletion)
     }
 
     private var emptyMessageTitle: String {

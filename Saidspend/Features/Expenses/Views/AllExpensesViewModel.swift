@@ -74,13 +74,7 @@ final class AllExpensesViewModel {
         isShowingSearchResults && days.isEmpty && upcoming.isEmpty
     }
 
-    /// The last deleted expense, while the message offers to undo it.
-    var deletedExpense: Expense?
-    var isShowingDeleteError: Bool = false
-    var isShowingUndoError: Bool = false
-    /// The expense Undo couldn't bring back, for trying again.
-    private(set) var expenseNotRestored: Expense?
-
+    let deletion: ExpenseDeletion
     let currencyCode: String
 
     // MARK: - Dependencies
@@ -112,6 +106,7 @@ final class AllExpensesViewModel {
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
+        deletion = ExpenseDeletion(expenses: repositories.expenses)
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
         self.notificationCenter = notificationCenter
@@ -202,26 +197,6 @@ final class AllExpensesViewModel {
             )
         } catch {
             Self.logger.error("The next month couldn't load: \(error)")
-        }
-    }
-
-    func onUserDidTapDelete(_ expense: Expense) async {
-        do {
-            deletedExpense = try await repositories.expenses.delete(expense.id)
-        } catch {
-            Self.logger.error("The expense couldn't be deleted: \(error)")
-            isShowingDeleteError = true
-        }
-    }
-
-    func onUserDidUndoDelete(_ expense: Expense) async {
-        deletedExpense = nil
-        do {
-            try await repositories.expenses.restore(expense)
-        } catch {
-            Self.logger.error("The deleted expense couldn't be restored: \(error)")
-            expenseNotRestored = expense
-            isShowingUndoError = true
         }
     }
 
