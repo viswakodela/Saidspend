@@ -1,0 +1,57 @@
+<img src="docs/images/app-icon.png" alt="Saidspend app icon" width="96">
+
+# Saidspend
+
+An iPhone and iPad app for tracking what you spend. Say "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday", check what it understood, and save.
+
+Most people stop tracking expenses because typing each one in is a chore. Saying it takes a few seconds. You can always type one instead.
+
+Your words are understood on the phone by Apple's on-device model. There is no account and no server, and your expenses and voice never leave the device.
+
+| Say it | Check it | See it |
+| --- | --- | --- |
+| <img src="docs/images/listening.png" alt="Listening sheet showing the words as they are heard" width="250"> | <img src="docs/images/confirm.png" alt="Confirm card with amount, what, where, category and date filled in" width="250"> | <img src="docs/images/home.png" alt="Home with totals, a spending chart and recent expenses" width="250"> |
+
+| Type it | Look back | Dark mode |
+| --- | --- | --- |
+| <img src="docs/images/manual-entry.png" alt="New Expense form" width="250"> | <img src="docs/images/all-expenses.png" alt="All expenses for December, grouped by day" width="250"> | <img src="docs/images/home-dark.png" alt="Home in dark mode with the category chart" width="250"> |
+
+_Simulator screenshots with sample data. For the voice ones, the sentence was fed in as text instead of through the mic._
+
+## What works today
+
+- **Voice:** say one expense or several at once. The app fills in the amount, what, where, category and date. Nothing is saved until you tap Save.
+- **Typing:** a short form for any expense.
+- **Home:** totals for today, this week and this month, three charts, upcoming expenses and recent ones.
+- **All expenses:** browse by month, search, filter by category, and delete with Undo.
+
+## Planned
+
+- Expense details and editing
+- Repeating expenses
+- Your own categories
+- Settings, reminders and a first-launch guide
+- iCloud sync and CSV export
+
+## What you need
+
+- **To use the app:** iOS 17.6 or later.
+- **To use voice:** iOS 26 or later, a device with Apple Intelligence turned on, and English as its first language. On devices that can't run it, the mic is hidden and typing still works.
+
+## Run it
+
+1. Open `Saidspend.xcworkspace` in Xcode 27, not the `.xcodeproj`.
+2. Run the **Saidspend** scheme on a simulator.
+3. To fill it with sample expenses, add `-sampleData` to the scheme's launch arguments.
+
+Press ⌘U to run all the tests.
+
+## How it's built
+
+Swift 6, SwiftUI, SwiftData, Swift Charts, Speech and Foundation Models. No third-party packages.
+
+- [Product spec](docs/PRODUCT.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Design system](docs/DESIGN_SYSTEM.md)
+- [Voice decisions](docs/VOICE.md)
+- [Other decisions](docs/DECISIONS.md)
