@@ -4,6 +4,7 @@ import SwiftUI
 
 struct UpcomingExpensesSectionView: View {
     let viewModel: HomeViewModel
+    let onUserDidTapExpense: (Expense) -> Void
 
     private var upcoming: UpcomingExpenses {
         viewModel.upcoming
@@ -21,7 +22,9 @@ struct UpcomingExpensesSectionView: View {
                         expense: expense,
                         isUpcoming: true,
                         dateRanges: viewModel.dateRanges
-                    )
+                    ) {
+                        onUserDidTapExpense(expense)
+                    }
                     .swipeToDelete(expense, with: viewModel.deletion)
                 }
             }
@@ -42,7 +45,7 @@ struct UpcomingExpensesSectionView: View {
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView { viewModel in
-            UpcomingExpensesSectionView(viewModel: viewModel)
+            UpcomingExpensesSectionView(viewModel: viewModel) { _ in }
                 .padding()
         }
     }
@@ -51,7 +54,7 @@ struct UpcomingExpensesSectionView: View {
 #Preview("Dark") {
     PreviewStoreView {
         HomeViewModelPreviewView { viewModel in
-            UpcomingExpensesSectionView(viewModel: viewModel)
+            UpcomingExpensesSectionView(viewModel: viewModel) { _ in }
                 .padding()
         }
     }

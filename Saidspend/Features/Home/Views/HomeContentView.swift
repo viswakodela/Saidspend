@@ -1,4 +1,5 @@
 import MobileDesignSystem
+import SaidspendRepository
 import SwiftUI
 
 // The Home screen itself. It owns the view model, built once from what
@@ -25,10 +26,10 @@ struct HomeContentView: View {
                 SpendingChartCardView(viewModel: viewModel)
                     .padding(.top, 14)
                 if !viewModel.upcoming.isEmpty {
-                    UpcomingExpensesSectionView(viewModel: viewModel)
+                    UpcomingExpensesSectionView(viewModel: viewModel, onUserDidTapExpense: open)
                         .padding(.top, 18)
                 }
-                RecentExpensesSectionView(viewModel: viewModel)
+                RecentExpensesSectionView(viewModel: viewModel, onUserDidTapExpense: open)
                     .padding(.top, 18)
                 if viewModel.showsSeeAllExpenses {
                     DisclosureButton(String(localized: .homeSeeAllExpenses)) {
@@ -95,6 +96,11 @@ struct HomeContentView: View {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
         }
+    }
+
+    private func open(_ expense: Expense) {
+        viewModel.onUserDidTapExpense()
+        router.path.append(HomeRoute.expense(expense))
     }
 
     // Only on iPhone-width screens: a wide iPad has its tab bar at the top and room to spare.

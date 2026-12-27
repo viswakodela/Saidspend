@@ -114,6 +114,11 @@ final class HomeViewModel {
         deletion.deletedExpense = nil
     }
 
+    // Leaves the Undo message behind, so it isn't back on Home after the expense.
+    func onUserDidTapExpense() {
+        deletion.deletedExpense = nil
+    }
+
     /// Loads Home once, then returns. Called first from `.task(id: viewModel.range)`.
     ///
     /// It starts listening for store and day changes before loading, so a change

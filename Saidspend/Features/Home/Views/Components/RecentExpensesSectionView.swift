@@ -4,6 +4,7 @@ import SwiftUI
 
 struct RecentExpensesSectionView: View {
     let viewModel: HomeViewModel
+    let onUserDidTapExpense: (Expense) -> Void
 
     private var recent: RecentExpenses {
         viewModel.recent
@@ -27,8 +28,10 @@ struct RecentExpensesSectionView: View {
                             detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
                         )
                         ForEach(day.expenses) { expense in
-                            ExpenseRowView(expense: expense)
-                                .swipeToDelete(expense, with: viewModel.deletion)
+                            ExpenseRowView(expense: expense) {
+                                onUserDidTapExpense(expense)
+                            }
+                            .swipeToDelete(expense, with: viewModel.deletion)
                         }
                     }
                 }
@@ -65,7 +68,7 @@ struct RecentExpensesSectionView: View {
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView { viewModel in
-            RecentExpensesSectionView(viewModel: viewModel)
+            RecentExpensesSectionView(viewModel: viewModel) { _ in }
                 .padding()
         }
     }
@@ -74,7 +77,7 @@ struct RecentExpensesSectionView: View {
 #Preview("Empty") {
     PreviewStoreView(sampleData: false) {
         HomeViewModelPreviewView { viewModel in
-            RecentExpensesSectionView(viewModel: viewModel)
+            RecentExpensesSectionView(viewModel: viewModel) { _ in }
                 .padding()
         }
     }
