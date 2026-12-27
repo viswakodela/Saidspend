@@ -6,6 +6,9 @@ struct ExpenseFieldsCardView: View {
     @Binding var draft: ExpenseDraft
     let categories: [ExpenseCategory]
 
+    /// Adds an Amount row. Leave it out when the amount has its own field outside the card.
+    var amountText: Binding<String>? = nil
+
     /// Set when the date has to be chosen, such as a spoken one that couldn't be read. The Date
     /// row then shows a Choose button that calls it, in place of the date picker.
     var onUserDidTapChooseDate: (() -> Void)? = nil
@@ -20,6 +23,19 @@ struct ExpenseFieldsCardView: View {
                     ),
                     text: $draft.title
                 )
+            }
+            if let amountText {
+                row(divider: true) {
+                    InputField(
+                        style: .amountRow(
+                            label: String(localized: .manualEntryAmount),
+                            currencySymbol: draft.currencySymbol,
+                            placeholder: String(localized: .manualEntryAmountPlaceholder)
+                        ),
+                        formatter: AmountInputFormatter(fractionDigits: draft.currencyFractionDigits),
+                        text: amountText
+                    )
+                }
             }
             row(divider: true) {
                 InputField(
