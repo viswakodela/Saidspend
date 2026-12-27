@@ -27,11 +27,15 @@ final class HomeViewModel {
     private(set) var recent: RecentExpenses = RecentExpenses.empty
     private(set) var upcoming: UpcomingExpenses = UpcomingExpenses.empty
     private(set) var hasLoaded: Bool = false
+    /// Goes up when the lists already on screen change, such as after a delete. Not for the first
+    /// load or a new chart range.
+    private(set) var listUpdateCount: Int = 0
     private(set) var hasAnyExpenses: Bool = false
     private(set) var showsSeeAllExpenses: Bool = false
     private(set) var areBarsHidden: Bool = false
     var addExpenseSheet: AddExpenseSheet?
 
+    let deletion: ExpenseDeletion
     let currencyCode: String
 
     private let repositories: Repositories
@@ -56,6 +60,7 @@ final class HomeViewModel {
         modelAvailability: any LanguageModelAvailability = SystemLanguageModelAvailability()
     ) {
         self.repositories = repositories
+        deletion = ExpenseDeletion(expenses: repositories.expenses)
         self.modelAvailability = modelAvailability
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
@@ -102,6 +107,11 @@ final class HomeViewModel {
     // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).
     func onUserDidTapTypeInstead() {
         addExpenseSheet = .manualEntry
+    }
+
+    // Leaves the Undo message behind, so it isn't back on Home after All expenses.
+    func onUserDidTapSeeAllExpenses() {
+        deletion.deletedExpense = nil
     }
 
     /// Loads Home once, then returns. Called first from `.task(id: viewModel.range)`.
@@ -177,18 +187,24 @@ final class HomeViewModel {
             let lastWeekMonthOrYearDailyTotals: [DailyTotal] = try await lastWeekMonthOrYearDailyTotalsFetch
             let thisWeekMonthOrYearCategoryTotals: [CategoryTotal] = try await thisWeekMonthOrYearCategoryTotalsFetch
 
-            self.hasAnyExpenses = hasAnyExpenses
-            self.showsSeeAllExpenses = showsSeeAllExpenses
-            recent = RecentExpenses.make(
+            let recent: RecentExpenses = RecentExpenses.make(
                 from: recentExpenses,
                 dateRanges: dateRanges,
                 currencyCode: currencyCode
             )
-            upcoming = UpcomingExpenses.make(
+            let upcoming: UpcomingExpenses = UpcomingExpenses.make(
                 from: upcomingExpenses,
                 dateRanges: dateRanges,
                 currencyCode: currencyCode
             )
+            if hasLoaded, recent != self.recent || upcoming != self.upcoming {
+                listUpdateCount += 1
+            }
+
+            self.hasAnyExpenses = hasAnyExpenses
+            self.showsSeeAllExpenses = showsSeeAllExpenses
+            self.recent = recent
+            self.upcoming = upcoming
             todayTotal = recentExpenses
                 .filter { $0.currencyCode == currencyCode && dateRanges.today.contains($0.date) }
                 .reduce(Decimal.zero) { $0 + $1.amount }
