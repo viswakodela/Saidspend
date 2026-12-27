@@ -16,20 +16,26 @@ extension View {
     }
 
     /// Shows "Expense deleted" with Undo at the bottom, and an alert when deleting or Undo fails.
-    func expenseDeletionMessages(for deletion: ExpenseDeletion) -> some View {
-        modifier(ExpenseDeletionMessagesModifier(deletion: deletion))
+    /// `offset` moves the message down.
+    func expenseDeletionMessages(
+        for deletion: ExpenseDeletion,
+        offset: CGFloat = 0
+    ) -> some View {
+        modifier(ExpenseDeletionMessagesModifier(deletion: deletion, offset: offset))
     }
 }
 
 private struct ExpenseDeletionMessagesModifier: ViewModifier {
     @Bindable var deletion: ExpenseDeletion
+    let offset: CGFloat
 
     func body(content: Content) -> some View {
         content
             .glassMessage(
                 item: $deletion.deletedExpense,
                 message: String(localized: .expensesDeletedMessage),
-                actionTitle: String(localized: .expensesDeletedUndo)
+                actionTitle: String(localized: .expensesDeletedUndo),
+                offset: offset
             ) { expense in
                 undoDelete(expense)
             }
