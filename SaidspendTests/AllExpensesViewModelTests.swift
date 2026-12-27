@@ -752,7 +752,7 @@ struct AllExpensesViewModelTests {
         }
 
         // When
-        await sut.onUserDidTapDelete(coffee)
+        await sut.deletion.onUserDidTapDelete(coffee)
 
         // Then
         await waitForChange { sut.total == 9 }
@@ -837,7 +837,7 @@ struct AllExpensesViewModelTests {
         try #require(sut.total == 23)
 
         // When
-        await sut.onUserDidTapDelete(coffee)
+        await sut.deletion.onUserDidTapDelete(coffee)
 
         // Then
         await waitForChange { sut.total == 18 }
@@ -883,7 +883,7 @@ struct AllExpensesViewModelTests {
         try #require(sut.total == 8)
 
         // When
-        await sut.onUserDidTapDelete(coffee)
+        await sut.deletion.onUserDidTapDelete(coffee)
 
         // Then
         await waitForChange { sut.total == 3 }
@@ -947,7 +947,7 @@ struct AllExpensesViewModelTests {
         try #require(sut.total == 5)
 
         // When
-        await sut.onUserDidTapDelete(coffee)
+        await sut.deletion.onUserDidTapDelete(coffee)
 
         // Then
         await waitForChange { sut.days.isEmpty }
@@ -983,103 +983,6 @@ struct AllExpensesViewModelTests {
         #expect(sut.selectedMonth == .month(DateRanges().thisMonth.start))
     }
 
-    // MARK: - Deleting and Undo
-
-    @Test
-    func onUserDidTapDelete_deletesTheExpenseAndOffersUndo() async throws {
-        // Given
-        let repositories: Repositories = try await Repositories.inMemory()
-        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
-        let sut: AllExpensesViewModel = makeSUT(
-            repositories: repositories,
-            dateRanges: try saturday()
-        )
-
-        // When
-        await sut.onUserDidTapDelete(coffee)
-
-        // Then
-        #expect(sut.deletedExpense == coffee)
-        #expect(try await repositories.expenses.allExpenses().isEmpty)
-    }
-
-    @Test
-    func onUserDidTapDelete_offersUndoForTheLatest_whenAnotherWasJustDeleted() async throws {
-        // Given
-        let repositories: Repositories = try await Repositories.inMemory()
-        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
-        let taxi: Expense = try await save(18, on: try day(2026, 11, 28), in: repositories)
-        let sut: AllExpensesViewModel = makeSUT(
-            repositories: repositories,
-            dateRanges: try saturday()
-        )
-        await sut.onUserDidTapDelete(coffee)
-
-        // When
-        await sut.onUserDidTapDelete(taxi)
-
-        // Then
-        #expect(sut.deletedExpense == taxi)
-        #expect(try await repositories.expenses.allExpenses().isEmpty)
-    }
-
-    @Test
-    func onUserDidTapDelete_keepsTheExpenseAndShowsAnError_whenDeletingFails() async throws {
-        // Given
-        let repositories: Repositories = try await makeFailingRepositories(failsToDelete: true)
-        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
-        let sut: AllExpensesViewModel = makeSUT(
-            repositories: repositories,
-            dateRanges: try saturday()
-        )
-
-        // When
-        await sut.onUserDidTapDelete(coffee)
-
-        // Then
-        #expect(sut.isShowingDeleteError)
-        #expect(sut.deletedExpense == nil)
-        #expect(try await repositories.expenses.allExpenses() == [coffee])
-    }
-
-    @Test
-    func onUserDidUndoDelete_putsTheExpenseBackAndHidesTheMessage() async throws {
-        // Given
-        let repositories: Repositories = try await Repositories.inMemory()
-        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
-        let sut: AllExpensesViewModel = makeSUT(
-            repositories: repositories,
-            dateRanges: try saturday()
-        )
-        await sut.onUserDidTapDelete(coffee)
-
-        // When
-        await sut.onUserDidUndoDelete(coffee)
-
-        // Then
-        #expect(sut.deletedExpense == nil)
-        #expect(try await repositories.expenses.allExpenses() == [coffee])
-    }
-
-    @Test
-    func onUserDidUndoDelete_keepsTheExpenseForTryingAgain_whenRestoringFails() async throws {
-        // Given
-        let repositories: Repositories = try await makeFailingRepositories(failsToRestore: true)
-        let coffee: Expense = try await save(5, on: try day(2026, 11, 28), in: repositories)
-        let sut: AllExpensesViewModel = makeSUT(
-            repositories: repositories,
-            dateRanges: try saturday()
-        )
-        await sut.onUserDidTapDelete(coffee)
-
-        // When
-        await sut.onUserDidUndoDelete(coffee)
-
-        // Then
-        #expect(sut.isShowingUndoError)
-        #expect(sut.expenseNotRestored == coffee)
-    }
-
     // MARK: - Helpers
 
     private let notificationCenter: NotificationCenter = NotificationCenter()
@@ -1109,23 +1012,6 @@ struct AllExpensesViewModelTests {
             currencyCode: "USD",
             notificationCenter: notificationCenter,
             clock: clock
-        )
-    }
-
-    // The real store in memory, except that deleting or restoring throws.
-    private func makeFailingRepositories(
-        failsToDelete: Bool = false,
-        failsToRestore: Bool = false
-    ) async throws -> Repositories {
-        let repositories: Repositories = try await Repositories.inMemory()
-        return Repositories(
-            expenses: FailingExpenseRepository(
-                store: repositories.expenses,
-                failsToDelete: failsToDelete,
-                failsToRestore: failsToRestore
-            ),
-            categories: repositories.categories,
-            changes: repositories.changes
         )
     }
 

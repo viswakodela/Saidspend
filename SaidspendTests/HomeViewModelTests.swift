@@ -223,6 +223,120 @@ struct HomeViewModelTests {
         #expect(Calendar.current.isDateInToday(sut.dateRanges.now))
     }
 
+    // MARK: - Deleting and Undo
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_updatesHomeAndFillsTheListUp_whenADaysOnlyExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(10, on: try day(2026, 11, 28), in: repositories)
+        try await save(5, on: try day(2026, 11, 27), in: repositories)
+        try await save(6, on: try day(2026, 11, 26), in: repositories)
+        try await save(7, on: try day(2026, 11, 25), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.recent.days.map(\.total) == [10, 5, 6])
+
+        // When
+        await sut.deletion.onUserDidTapDelete(coffee)
+
+        // Then
+        await waitForChange { sut.monthTotal == 18 }
+        #expect(sut.recent.days.map(\.total) == [5, 6, 7])
+        #expect(sut.todayTotal == 0)
+        #expect(sut.currentBarTotal == 0)
+        #expect(sut.showsSeeAllExpenses == false)
+        #expect(sut.listUpdateCount == 1)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_emptiesUpcoming_whenItsOnlyExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: Expense = try await save(1200, on: try day(2026, 11, 30), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.upcoming.total == 1200)
+
+        // When
+        await sut.deletion.onUserDidTapDelete(rent)
+
+        // Then
+        await waitForChange { sut.upcoming.isEmpty }
+        #expect(sut.listUpdateCount == 1)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadOnChanges_putsTheExpenseBack_whenDeletingIsUndone() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(10, on: try day(2026, 11, 28), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+        await sut.deletion.onUserDidTapDelete(coffee)
+        await sut.onViewAppear()
+        // reloadOnChanges() runs until cancelled, so it runs in a Task that the test cancels.
+        let listening: Task<Void, Never> = Task {
+            await sut.reloadOnChanges()
+        }
+        defer {
+            listening.cancel()
+        }
+        try #require(sut.recent.isEmpty)
+
+        // When
+        await sut.deletion.onUserDidUndoDelete(coffee)
+
+        // Then
+        await waitForChange { sut.todayTotal == 10 }
+        #expect(sut.recent.days.first?.expenses == [coffee])
+    }
+
+    @Test
+    func onUserDidTapSeeAllExpenses_hidesTheUndoMessage() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(10, on: try day(2026, 11, 28), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+        await sut.deletion.onUserDidTapDelete(coffee)
+        try #require(sut.deletion.deletedExpense == coffee)
+
+        // When
+        sut.onUserDidTapSeeAllExpenses()
+
+        // Then
+        #expect(sut.deletion.deletedExpense == nil)
+    }
+
     // MARK: - Range
 
     @Test
@@ -430,17 +544,18 @@ struct HomeViewModelTests {
         try #require(UserDefaults(suiteName: UUID().uuidString))
     }
 
+    @discardableResult
     private func save(
         _ amount: Decimal,
         on date: Date,
         in repositories: Repositories
-    ) async throws {
+    ) async throws -> Expense {
         let draft: ExpenseDraft = ExpenseDraft(
             title: "Test",
             amount: amount,
             currencyCode: "USD",
             date: date
         )
-        try await repositories.expenses.save(draft)
+        return try await repositories.expenses.save(draft)
     }
 }

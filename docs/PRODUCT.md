@@ -53,7 +53,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
   - Day headings read "TODAY", "YESTERDAY", then "THU, NOV 26", each with that day's total.
   - The heading names the period the shown days reach: TODAY if only today shows, THIS WEEK if every day is in this week, otherwise THIS MONTH. Its detail is the count and total of what's shown ("THIS WEEK · 5 EXPENSES · $133.48").
   - Rows show their own currency. Totals count only the device currency, like the tiles, with a "+ €12.00" note when other currencies are left out.
-  - Tap a row to open expense detail. Swipe left to delete, with the Undo toast; if that empties a day, the list refills from older days.
+  - Tap a row to open expense detail. Swipe a row left to delete it, in Upcoming too, with the Undo message above the add buttons. On iOS 26 and older, press and hold it instead. If that empties a day, the list refills from older days.
   - The chart's Week / Month / Year picker changes only the chart, never the list.
   - Nothing this month (future-dated ones don't count): "THIS MONTH · 0 EXPENSES" and a dashed card: "Nothing in November yet. Expenses you add this month show up here. Say one, or tap + to type it." The chart shows empty bars, with no message of its own.
 - **Home variants:** no Apple Intelligence (manual only) and first launch (empty).

@@ -3,11 +3,13 @@ import SwiftUI
 public extension View {
     /// Shows a `GlassMessage` at the bottom while `item` has a value, and sets it back to nil after
     /// 5 seconds. A new item restarts the 5 seconds. With VoiceOver on it stays until the button or
-    /// the escape gesture is used, because 5 seconds is too short to reach it.
+    /// the escape gesture is used, because 5 seconds is too short to reach it. `offset` moves it down,
+    /// for a screen whose bottom buttons move too.
     func glassMessage<Item: Identifiable & Sendable>(
         item: Binding<Item?>,
         message: String,
         actionTitle: String,
+        offset: CGFloat = 0,
         action: @escaping (Item) -> Void
     ) -> some View {
         modifier(
@@ -15,6 +17,7 @@ public extension View {
                 item: item,
                 message: message,
                 actionTitle: actionTitle,
+                offset: offset,
                 action: action
             )
         )
@@ -28,6 +31,7 @@ private struct GlassMessageModifier<Item: Identifiable & Sendable>: ViewModifier
     @Binding var item: Item?
     let message: String
     let actionTitle: String
+    let offset: CGFloat
     let action: (Item) -> Void
 
     func body(content: Content) -> some View {
@@ -39,6 +43,7 @@ private struct GlassMessageModifier<Item: Identifiable & Sendable>: ViewModifier
                     }
                 }
                 .animation(.default, value: item?.id)
+                .offset(y: offset)
             }
     }
 
