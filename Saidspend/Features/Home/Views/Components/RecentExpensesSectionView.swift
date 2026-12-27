@@ -28,6 +28,7 @@ struct RecentExpensesSectionView: View {
                         )
                         ForEach(day.expenses) { expense in
                             ExpenseRowView(expense: expense)
+                                .swipeToDelete(expense, with: viewModel.deletion)
                         }
                     }
                 }

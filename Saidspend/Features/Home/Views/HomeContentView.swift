@@ -32,6 +32,7 @@ struct HomeContentView: View {
                     .padding(.top, 18)
                 if viewModel.showsSeeAllExpenses {
                     DisclosureButton(String(localized: .homeSeeAllExpenses)) {
+                        viewModel.onUserDidTapSeeAllExpenses()
                         router.path.append(HomeRoute.allExpenses)
                     }
                     .padding(.top, 4)
@@ -39,7 +40,10 @@ struct HomeContentView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+            // Animates changes such as a deleted row closing up. The first load just appears.
+            .animation(.default, value: viewModel.listUpdateCount)
         }
+        .swipeToDeleteContainer()
         .onScrollDistanceChange { distance in
             viewModel.onUserDidScroll(to: distance)
         }
@@ -53,13 +57,15 @@ struct HomeContentView: View {
             }
             .ignoresSafeArea()
         }
+        // Before the add buttons, so the message sits above them, and moves down with them.
+        .expenseDeletionMessages(for: viewModel.deletion, offset: addExpenseBarOffset)
         .safeAreaInset(edge: .bottom) {
             addExpenseBar
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)
                 // Keeps the mic label in place inside the bar while the bar moves.
                 .geometryGroup()
-                .offset(y: hidesBars ? tabBarSpace : 0)
+                .offset(y: addExpenseBarOffset)
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom
@@ -101,9 +107,12 @@ struct HomeContentView: View {
             && router.path.isEmpty
     }
 
-    // How far the add buttons move down to take the tab bar's place.
-    private var tabBarSpace: CGFloat {
-        max(bottomSafeArea - screenBottomSafeArea, 0)
+    // The add buttons move down to take the tab bar's place.
+    private var addExpenseBarOffset: CGFloat {
+        guard hidesBars else {
+            return 0
+        }
+        return max(bottomSafeArea - screenBottomSafeArea, 0)
     }
 
     // Voice starts small while listening and grows to fit each step.

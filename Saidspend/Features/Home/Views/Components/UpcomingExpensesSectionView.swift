@@ -22,6 +22,7 @@ struct UpcomingExpensesSectionView: View {
                         isUpcoming: true,
                         dateRanges: viewModel.dateRanges
                     )
+                    .swipeToDelete(expense, with: viewModel.deletion)
                 }
             }
         }
