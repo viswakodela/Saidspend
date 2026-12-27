@@ -6,7 +6,15 @@ An iPhone and iPad app for tracking what you spend. Say "Spent forty-two fifty o
 
 Most people stop tracking expenses because typing each one in is a chore. Saying it takes a few seconds. You can always type one instead.
 
-Your words are understood on the phone by Apple's on-device model. There is no account and no server, and your expenses and voice never leave the device.
+## 🔒 It never leaves your device
+
+**Your voice and your expenses stay on your device.** Apple's on-device model does the understanding, right there.
+
+- No server
+- No account
+- No analytics
+
+## Screenshots
 
 | Say it | Check it | See it |
 | --- | --- | --- |
