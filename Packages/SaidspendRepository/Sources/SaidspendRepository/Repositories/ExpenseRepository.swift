@@ -18,6 +18,9 @@ public protocol ExpenseRepository: Sendable {
     // The date of the oldest expense, or nil when there are none.
     func oldestExpenseDate() async throws -> Date?
 
+    /// How and how often an expense repeats, from its `repeatingExpenseID`.
+    func repeatingExpense(id: RepeatingExpense.ID) async throws -> RepeatingExpense?
+
     // MARK: Totals (calculated in the store)
 
     // Every expense dated before `end`, added up by currency code, such as ["USD": 74, "EUR": 12].
@@ -39,6 +42,25 @@ public protocol ExpenseRepository: Sendable {
     @discardableResult
     func delete(_ id: Expense.ID) async throws -> Expense
     func restore(_ expense: Expense) async throws
+
+    // MARK: Changing this and all later ones
+
+    /// Changes this expense and every later one it repeats as, saved or still to come. Earlier
+    /// ones stay as they are.
+    ///
+    /// The draft's `repeatSchedule` is the new schedule. With none, the expense stops
+    /// repeating: this one is changed, and the later ones already saved stay as they are.
+    @discardableResult
+    func updateThisAndLater(_ id: Expense.ID, with draft: ExpenseDraft) async throws -> Expense
+    /// Deletes this expense and every later one, and stops it repeating. Earlier ones stay.
+    @discardableResult
+    func deleteThisAndLater(_ id: Expense.ID) async throws -> DeletedRepeatingExpense
+    func restore(_ deleted: DeletedRepeatingExpense) async throws
+    /// Adds no more, and removes the one in Upcoming. Expenses up to today stay.
+    func stopRepeating(_ id: RepeatingExpense.ID) async throws
+
+    // MARK: Writing to the whole store
+
     // Adds the repeating expenses due by `date`, including any missed, and the next one of each.
     // Call it on launch and when the day changes. It saves nothing when nothing is due.
     func addDueRepeatingExpenses(asOf date: Date) async throws

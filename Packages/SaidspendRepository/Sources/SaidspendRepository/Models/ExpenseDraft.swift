@@ -28,8 +28,8 @@ public struct ExpenseDraft: Sendable, Hashable {
     public var categoryID: ExpenseCategory.ID?
     public var source: ExpenseSource
     public var spokenText: String?
-    /// Set to make a new expense repeat. Only `save(_:)` reads it; `update(_:with:)` changes
-    /// one expense and leaves its schedule alone.
+    /// How often the expense repeats, for `save(_:)` and `updateThisAndLater(_:with:)`.
+    /// `update(_:with:)` ignores it: it changes one expense and leaves its schedule alone.
     public var repeatSchedule: RepeatSchedule?
 
     public init(

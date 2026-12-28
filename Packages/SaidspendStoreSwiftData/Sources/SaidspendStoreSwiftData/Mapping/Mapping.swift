@@ -31,3 +31,25 @@ extension Expense {
         )
     }
 }
+
+extension RepeatingExpense {
+    // Nil when a newer app version saved a frequency this one doesn't know.
+    init?(_ entity: RepeatingExpenseEntity, other: ExpenseCategory) {
+        guard let frequency = entity.frequency else {
+            return nil
+        }
+        self.init(
+            id: entity.id,
+            title: entity.title,
+            amount: entity.amount,
+            currencyCode: entity.currencyCode,
+            place: entity.place,
+            notes: entity.notes,
+            category: entity.category.map(ExpenseCategory.init) ?? other,
+            schedule: RepeatSchedule(frequency: frequency, endDate: entity.endDate),
+            firstDate: entity.firstDate,
+            addedCount: entity.addedCount,
+            createdAt: entity.createdAt
+        )
+    }
+}

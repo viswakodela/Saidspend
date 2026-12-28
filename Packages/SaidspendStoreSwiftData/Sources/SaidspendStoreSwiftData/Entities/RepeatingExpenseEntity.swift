@@ -16,8 +16,8 @@ final class RepeatingExpenseEntity {
     var frequencyRawValue: String = ""
     var firstDate: Date = Date.now
     var endDate: Date?
-    // How many expenses it has added, including any deleted since. It only goes
-    // up, so a deleted expense never comes back.
+    // How many expenses it has added, including any the user deleted since, so a
+    // deleted expense never comes back.
     var addedCount: Int = 0
     var createdAt: Date = Date.now
     var category: CategoryEntity?
@@ -37,6 +37,31 @@ final class RepeatingExpenseEntity {
         self.addedCount = 1
     }
 
+    // Puts back one that was deleted, for Undo.
+    init(restoring repeating: RepeatingExpense) {
+        self.id = repeating.id
+        self.title = repeating.title
+        self.amount = repeating.amount
+        self.currencyCode = repeating.currencyCode
+        self.place = repeating.place
+        self.notes = repeating.notes
+        self.frequencyRawValue = repeating.schedule.frequency.rawValue
+        self.firstDate = repeating.firstDate
+        self.endDate = repeating.schedule.endDate
+        self.addedCount = repeating.addedCount
+        self.createdAt = repeating.createdAt
+    }
+
+    // What later ones copy from now on. Its dates don't change.
+    func copyDetails(from expense: ExpenseEntity) {
+        title = expense.title
+        amount = expense.amount
+        currencyCode = expense.currencyCode
+        place = expense.place
+        notes = expense.notes
+        category = expense.category
+    }
+
     var frequency: RepeatFrequency? {
         RepeatFrequency(rawValue: frequencyRawValue)
     }
@@ -48,5 +73,17 @@ final class RepeatingExpenseEntity {
             afterRepeating: index,
             calendar: calendar
         )
+    }
+
+    // Which one was due closest to `date`. An expense's own date can differ from the day it was
+    // due, because the user can move only that one.
+    func index(closestTo date: Date, calendar: Calendar) -> Int {
+        let daysAway: (Int) -> TimeInterval = { index in
+            guard let dueDate = self.date(at: index, calendar: calendar) else {
+                return .infinity
+            }
+            return abs(dueDate.timeIntervalSince(date))
+        }
+        return (0..<max(addedCount, 1)).min { daysAway($0) < daysAway($1) } ?? 0
     }
 }

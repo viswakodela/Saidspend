@@ -1,0 +1,336 @@
+import Foundation
+import Testing
+import SaidspendRepository
+@testable import SaidspendStoreSwiftData
+
+// Rent repeats every week and started 14 days ago, so each test starts with four expenses:
+// 14 days ago, 7 days ago, today, and the one in Upcoming, 7 days from now.
+@Suite("Changing repeating expenses")
+struct ChangingRepeatingExpenseStoreTests {
+    // MARK: - Reading
+
+    @Test
+    func repeatingExpense_hasTheSchedule() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: 0, in: sut)
+
+        // When
+        let repeating: RepeatingExpense? = try await sut.repeatingExpense(id: #require(rent.repeatingExpenseID))
+
+        // Then
+        #expect(repeating?.title == "Rent")
+        #expect(repeating?.schedule == RepeatSchedule(frequency: .everyWeek))
+    }
+
+    // MARK: - Deleting only the one in Upcoming
+
+    @Test
+    func delete_showsTheOneAfterIt_whenItWasInUpcoming() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+
+        // When
+        try await sut.delete(expense(daysFromToday: 7, in: sut).id)
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 14])
+    }
+
+    @Test
+    func delete_addsNothing_whenItIsNotInUpcoming() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+
+        // When
+        try await sut.delete(expense(daysFromToday: -7, in: sut).id)
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, 0, 7])
+    }
+
+    @Test
+    func restore_putsUpcomingBackAsItWas() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let before: [Expense] = try await sut.allExpenses()
+        let deleted: Expense = try await sut.delete(expense(daysFromToday: 7, in: sut).id)
+
+        // When
+        try await sut.restore(deleted)
+
+        // Then
+        #expect(try await sut.allExpenses() == before)
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 7))
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7, 14])
+    }
+
+    // MARK: - Changing this and all later ones
+
+    @Test
+    func updateThisAndLater_changesLaterOnes_andLeavesEarlierOnes() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: -7, in: sut)
+        let groceries: ExpenseCategory = try await sut.category(.groceries)
+
+        // When
+        try await sut.updateThisAndLater(
+            rent.id,
+            with: draft(
+                changing: rent,
+                amount: 1300,
+                categoryID: groceries.id
+            )
+        )
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 7))
+
+        // Then
+        let expenses: [Expense] = try await oldestFirst(in: sut)
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7, 14])
+        #expect(expenses.map(\.amount) == [1200, 1300, 1300, 1300, 1300])
+        #expect(expenses.map(\.category.builtIn) == [.billsAndUtilities, .groceries, .groceries, .groceries, .groceries])
+    }
+
+    @Test
+    func updateThisAndLater_neverBringsBackADeletedOne() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        try await sut.delete(expense(daysFromToday: 0, in: sut).id)
+        let rent: Expense = try await expense(daysFromToday: -7, in: sut)
+
+        // When
+        try await sut.updateThisAndLater(rent.id, with: draft(changing: rent, amount: 1300))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 7])
+    }
+
+    @Test
+    func updateThisAndLater_movesLaterOnes_whenTheDateMoves() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: -7, in: sut)
+
+        // When
+        try await sut.updateThisAndLater(
+            rent.id,
+            with: draft(changing: rent, date: date(daysFromToday: -9))
+        )
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 5))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -9, -2, 5, 12])
+    }
+
+    @Test
+    func updateThisAndLater_changesHowOften_andKeepsTheDatesOfPastOnes() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: -14, in: sut)
+
+        // When
+        try await sut.updateThisAndLater(
+            rent.id,
+            with: draft(changing: rent, schedule: RepeatSchedule(frequency: .everyTwoWeeks))
+        )
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 14])
+    }
+
+    @Test
+    func updateThisAndLater_emptiesUpcoming_whenItEndsBeforeTheNextOne() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: 0, in: sut)
+        let endingToday: RepeatSchedule = try RepeatSchedule(frequency: .everyWeek, endDate: date(daysFromToday: 0))
+
+        // When
+        try await sut.updateThisAndLater(rent.id, with: draft(changing: rent, schedule: endingToday))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0])
+    }
+
+    @Test
+    func updateThisAndLater_fillsUpcomingAgain_whenItNoLongerEnds() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: 0, in: sut)
+        let endingToday: RepeatSchedule = try RepeatSchedule(frequency: .everyWeek, endDate: date(daysFromToday: 0))
+        try await sut.updateThisAndLater(rent.id, with: draft(changing: rent, schedule: endingToday))
+
+        // When
+        try await sut.updateThisAndLater(rent.id, with: draft(changing: rent))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7])
+    }
+
+    @Test
+    func updateThisAndLater_stopsRepeating_whenDraftHasNoSchedule() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: -7, in: sut)
+
+        // When
+        try await sut.updateThisAndLater(
+            rent.id,
+            with: draft(
+                changing: rent,
+                amount: 1300,
+                schedule: nil
+            )
+        )
+
+        // Then
+        let expenses: [Expense] = try await oldestFirst(in: sut)
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0])
+        #expect(expenses.map(\.amount) == [1200, 1300, 1200])
+        #expect(expenses.allSatisfy { $0.repeatingExpenseID == nil })
+    }
+
+    @Test
+    func updateThisAndLater_keepsTheOneInUpcoming_whenItIsTheOneThatStops() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: 7, in: sut)
+
+        // When
+        try await sut.updateThisAndLater(rent.id, with: draft(changing: rent, schedule: nil))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7])
+    }
+
+    // MARK: - Deleting this and all later ones
+
+    @Test
+    func deleteThisAndLater_keepsEarlierOnes_andStopsRepeating() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+
+        // When
+        try await sut.deleteThisAndLater(expense(daysFromToday: -7, in: sut).id)
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 30))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14])
+        #expect(try await expense(daysFromToday: -14, in: sut).repeatingExpenseID == nil)
+    }
+
+    @Test
+    func deleteThisAndLater_throws_whenTheExpenseDoesNotRepeat() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let coffee: Expense = try await sut.save(ExpenseDraft(title: "Coffee", amount: 4))
+
+        // Then
+        await #expect(throws: RepositoryError.notFound) {
+            try await sut.deleteThisAndLater(coffee.id)
+        }
+    }
+
+    @Test
+    func restoreThisAndLater_putsEverythingBack_andKeepsRepeating() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let before: [Expense] = try await sut.allExpenses()
+        let deleted: DeletedRepeatingExpense = try await sut.deleteThisAndLater(
+            expense(daysFromToday: -7, in: sut).id
+        )
+
+        // When
+        try await sut.restore(deleted)
+
+        // Then
+        #expect(try await sut.allExpenses() == before)
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 7))
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7, 14])
+    }
+
+    // MARK: - Stopping
+
+    @Test
+    func stopRepeating_removesUpcoming_andKeepsTheRest() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let id: RepeatingExpense.ID = try #require(try await expense(daysFromToday: 0, in: sut).repeatingExpenseID)
+
+        // When
+        try await sut.stopRepeating(id)
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 30))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0])
+        #expect(try await sut.repeatingExpense(id: id) == nil)
+    }
+
+    // MARK: - Helpers
+
+    private func saveWeeklyRent(in store: SwiftDataStore) async throws {
+        let bills: ExpenseCategory = try await store.category(.billsAndUtilities)
+        try await store.save(
+            ExpenseDraft(
+                title: "Rent",
+                amount: 1200,
+                date: date(daysFromToday: -14),
+                categoryID: bills.id,
+                repeatSchedule: RepeatSchedule(frequency: .everyWeek)
+            )
+        )
+    }
+
+    private func draft(
+        changing expense: Expense,
+        amount: Decimal? = nil,
+        date: Date? = nil,
+        categoryID: ExpenseCategory.ID? = nil,
+        schedule: RepeatSchedule? = RepeatSchedule(frequency: .everyWeek)
+    ) -> ExpenseDraft {
+        var draft: ExpenseDraft = ExpenseDraft(editing: expense)
+        draft.amount = amount ?? expense.amount
+        draft.date = date ?? expense.date
+        draft.categoryID = categoryID ?? expense.category.id
+        draft.repeatSchedule = schedule
+        return draft
+    }
+
+    private func oldestFirst(in store: SwiftDataStore) async throws -> [Expense] {
+        try await store.allExpenses().sorted { $0.date < $1.date }
+    }
+
+    private func expense(daysFromToday count: Int, in store: SwiftDataStore) async throws -> Expense {
+        let wantedDate: Date = try date(daysFromToday: count)
+        return try #require(try await store.allExpenses().first { $0.date == wantedDate })
+    }
+
+    // Each saved date as days from today, such as -7 for a week ago.
+    private func daysWithRent(in store: SwiftDataStore) async throws -> [Int] {
+        let today: Date = try date(daysFromToday: 0)
+        return try await oldestFirst(in: store).map { expense in
+            try #require(Calendar.current.dateComponents([.day], from: today, to: expense.date).day)
+        }
+    }
+
+    private func date(daysFromToday count: Int) throws -> Date {
+        let today: Date = Calendar.current.startOfDay(for: .now)
+        return try #require(Calendar.current.date(byAdding: .day, value: count, to: today))
+    }
+}
