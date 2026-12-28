@@ -24,6 +24,12 @@ final class ExpenseDetailViewModel {
     var isAskingWhichToChange: Bool = false
     /// True while asking whether to delete only this one, or this and all later ones.
     var isAskingWhichToDelete: Bool = false
+    /// True while asking before changing how often it repeats or when it ends.
+    var isConfirmingSchedule: Bool = false
+    /// True while asking before Repeat set to Never stops it.
+    var isConfirmingStop: Bool = false
+    /// How it will repeat, for under the schedule question.
+    private(set) var scheduleMessage: String = ""
     /// What changing all later ones would do, for under that question.
     private(set) var changeMessage: String = ""
     /// How often the expense repeats, for under the delete question.
@@ -32,6 +38,8 @@ final class ExpenseDetailViewModel {
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
     private(set) var isDeleting: Bool = false
+    /// False until the screen knows how the expense repeats, so Repeat never shows a wrong choice.
+    private(set) var showsRepeat: Bool = false
     /// Set when there's nothing left to do on the screen. The view then goes back.
     private(set) var shouldDismiss: Bool = false
 
@@ -52,9 +60,30 @@ final class ExpenseDetailViewModel {
         categories.first { $0.id == draft.categoryID } ?? expense.category
     }
 
+    /// Says when the next one is after turning Repeat on for an old expense. Nil otherwise.
+    var nextDateMessage: String? {
+        guard showsRepeat,
+              repeatingExpense == nil,
+              let frequency = draft.repeatFrequency,
+              let nextDate = draft.nextDateAfterSkipping() else {
+            return nil
+        }
+        let date: String = DateRanges().monthAndDay(for: nextDate)
+        switch frequency {
+        case .everyWeek, .everyTwoWeeks:
+            return String(localized: .repeatNextOneWeeks(date))
+        case .everyMonth, .everyThreeMonths:
+            return String(localized: .repeatNextOneMonths(date))
+        case .everyYear:
+            return String(localized: .repeatNextOneYears(date))
+        }
+    }
+
+    private var repeatingExpense: RepeatingExpense?
+
     // MARK: - Dependencies
 
-    private let originalDraft: ExpenseDraft
+    private var originalDraft: ExpenseDraft
     private let repositories: Repositories
     private let deletion: ExpenseDeletion
 
@@ -93,6 +122,11 @@ final class ExpenseDetailViewModel {
         } catch {
             Self.logger.error("The categories couldn't load: \(error)")
         }
+        do {
+            try await loadRepeatingExpense()
+        } catch {
+            Self.logger.error("The repeating expense couldn't load: \(error)")
+        }
     }
 
     // MARK: - User actions
@@ -114,8 +148,13 @@ final class ExpenseDetailViewModel {
             return
         }
         do {
-            guard let repeatingExpense = try await repositories.expenses.repeatingExpense(of: expense) else {
-                await onUserDidSaveOnlyThisOne()
+            try await loadRepeatingExpense()
+            guard let repeatingExpense else {
+                await saveNotRepeatingYet()
+                return
+            }
+            guard draft.repeatSchedule == repeatingExpense.schedule else {
+                confirmNewSchedule()
                 return
             }
             let change: RepeatingExpenseChange = RepeatingExpenseChange(
@@ -140,10 +179,6 @@ final class ExpenseDetailViewModel {
 
     func onUserDidSaveThisAndLater() async {
         await save {
-            // The store reads the draft's schedule as the new one, and nil would stop it repeating.
-            let repeatingExpense: RepeatingExpense? = try await repositories.expenses.repeatingExpense(of: expense)
-            var draft: ExpenseDraft = draft
-            draft.repeatSchedule = repeatingExpense?.schedule
             try await repositories.expenses.updateThisAndLater(expense.id, with: draft)
         }
     }
@@ -180,6 +215,42 @@ final class ExpenseDetailViewModel {
     }
 
     // MARK: - Helpers
+
+    // The draft opens without a schedule, because an `Expense` doesn't carry one. Loads it once.
+    private func loadRepeatingExpense() async throws {
+        guard !showsRepeat else {
+            return
+        }
+        repeatingExpense = try await repositories.expenses.repeatingExpense(of: expense)
+        draft.repeatSchedule = repeatingExpense?.schedule
+        originalDraft.repeatSchedule = repeatingExpense?.schedule
+        showsRepeat = true
+    }
+
+    private func saveNotRepeatingYet() async {
+        if draft.repeatSchedule == nil {
+            await onUserDidSaveOnlyThisOne()
+        } else {
+            await onUserDidSaveThisAndLater()
+        }
+    }
+
+    // A new schedule always applies to this one and all later ones.
+    private func confirmNewSchedule() {
+        guard let schedule = draft.repeatSchedule else {
+            isConfirmingStop = true
+            return
+        }
+        let name: String = expense.displayName
+        let howOften: String = schedule.frequency.name.lowercased()
+        if let endDate = schedule.endDate {
+            let endDay: String = DateRanges().monthAndDay(for: endDate)
+            scheduleMessage = String(localized: .repeatingWillRepeatUntil(name, howOften, endDay))
+        } else {
+            scheduleMessage = String(localized: .repeatingWillRepeat(name, howOften))
+        }
+        isConfirmingSchedule = true
+    }
 
     private func save(_ update: () async throws -> Void) async {
         isSaving = true
