@@ -104,6 +104,11 @@ final class VoiceViewModel {
         }
     }
 
+    /// Adds a category made from the Category menu, so the menu can show it as picked.
+    func onUserDidCreateCategory(_ category: ExpenseCategory) {
+        categories = categories.adding(category)
+    }
+
     // Runs when Confirm opens and after each edit, since the amount or place may have changed.
     func onHeardExpensesChange() async {
         var duplicateIDs: Set<HeardExpense.ID> = []

@@ -417,6 +417,26 @@ struct VoiceViewModelTests {
         #expect(sut.transcript.isEmpty)
     }
 
+    // MARK: - New category
+
+    @Test
+    func onUserDidCreateCategory_addsItBeforeOther() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        await sut.onViewAppear()
+        let gym: ExpenseCategory = ExpenseCategory(
+            name: "Gym",
+            symbolName: "dumbbell",
+            sortOrder: 8
+        )
+
+        // When
+        sut.onUserDidCreateCategory(gym)
+
+        // Then
+        #expect(sut.categories.map(\.name).suffix(2) == ["Gym", "Other"])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(

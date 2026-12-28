@@ -62,6 +62,11 @@ final class ManualEntryViewModel {
         }
     }
 
+    /// Adds a category made from the Category menu, so the menu can show it as picked.
+    func onUserDidCreateCategory(_ category: ExpenseCategory) {
+        categories = categories.adding(category)
+    }
+
     // Swiping the sheet down with unsaved edits asks before throwing them away.
     func onUserDidAttemptDismiss() {
         isConfirmingDiscard = true

@@ -131,6 +131,11 @@ final class ExpenseDetailViewModel {
 
     // MARK: - User actions
 
+    /// Adds a category made from the Category menu, so the menu can show it as picked.
+    func onUserDidCreateCategory(_ category: ExpenseCategory) {
+        categories = categories.adding(category)
+    }
+
     /// The screen's own back button, which shows only while there are changes.
     func onUserDidTapBack() {
         isConfirmingDiscard = true
