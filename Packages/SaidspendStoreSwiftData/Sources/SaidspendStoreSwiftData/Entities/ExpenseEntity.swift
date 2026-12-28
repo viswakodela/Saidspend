@@ -18,6 +18,8 @@ final class ExpenseEntity {
     var createdAt: Date = Date.now
     var updatedAt: Date?
     var category: CategoryEntity?
+    // Set when this expense was added by a repeating one.
+    var repeatingExpense: RepeatingExpenseEntity?
 
     init(
         id: UUID = UUID(),

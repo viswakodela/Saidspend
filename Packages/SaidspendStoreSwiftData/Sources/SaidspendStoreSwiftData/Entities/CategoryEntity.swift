@@ -20,6 +20,9 @@ final class CategoryEntity {
     @Relationship(deleteRule: .nullify, inverse: \ExpenseEntity.category)
     var expenses: [ExpenseEntity]? = []
 
+    @Relationship(deleteRule: .nullify, inverse: \RepeatingExpenseEntity.category)
+    var repeatingExpenses: [RepeatingExpenseEntity]? = []
+
     init(
         id: UUID = UUID(),
         name: String,
