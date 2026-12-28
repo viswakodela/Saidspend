@@ -296,7 +296,61 @@ struct ChangingRepeatingExpenseStoreTests {
         #expect(try await sut.repeatingExpense(id: id) == nil)
     }
 
+    // MARK: - Turning Repeat on for a saved expense
+
+    @Test
+    func updateThisAndLater_startsFromTheNextDate_whenASavedExpenseStartsRepeating() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let gym: Expense = try await saveOnce(daysFromToday: -10, in: sut)
+
+        // When
+        let updated: Expense = try await sut.updateThisAndLater(gym.id, with: draft(changing: gym))
+
+        // Then
+        #expect(updated.repeatingExpenseID != nil)
+        #expect(try await daysWithRent(in: sut) == [-10, 4])
+    }
+
+    @Test
+    func addDueRepeatingExpenses_neverAddsTheSkippedDates() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let gym: Expense = try await saveOnce(daysFromToday: -10, in: sut)
+        try await sut.updateThisAndLater(gym.id, with: draft(changing: gym))
+
+        // When
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 5))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-10, 4, 11])
+    }
+
+    @Test
+    func updateThisAndLater_addsNothing_whenItEndsBeforeTheNextDate() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let gym: Expense = try await saveOnce(daysFromToday: 0, in: sut)
+        let schedule: RepeatSchedule = RepeatSchedule(frequency: .everyWeek, endDate: try date(daysFromToday: 3))
+
+        // When
+        try await sut.updateThisAndLater(gym.id, with: draft(changing: gym, schedule: schedule))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [0])
+    }
+
     // MARK: - Helpers
+
+    private func saveOnce(daysFromToday count: Int, in store: SwiftDataStore) async throws -> Expense {
+        try await store.save(
+            ExpenseDraft(
+                title: "Gym",
+                amount: 45,
+                date: date(daysFromToday: count)
+            )
+        )
+    }
 
     private func saveWeeklyRent(in store: SwiftDataStore) async throws {
         let bills: ExpenseCategory = try await store.category(.billsAndUtilities)
