@@ -10,6 +10,13 @@ extension SwiftDataStore {
         try commit(.expenses, .repeatingExpenses)
     }
 
+    public func repeatingExpense(id: RepeatingExpense.ID) async throws -> RepeatingExpense? {
+        guard let repeating = try repeatingExpenseEntity(id: id) else {
+            return nil
+        }
+        return RepeatingExpense(repeating, other: try otherCategory())
+    }
+
     /// Adds every expense that's due, then the next one after that, so Upcoming can show it.
     ///
     /// For example, a $45 phone bill repeats on the 28th, and the app was last opened in

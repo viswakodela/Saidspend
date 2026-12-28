@@ -18,6 +18,9 @@ public protocol ExpenseRepository: Sendable {
     // The date of the oldest expense, or nil when there are none.
     func oldestExpenseDate() async throws -> Date?
 
+    /// How and how often an expense repeats, from its `repeatingExpenseID`.
+    func repeatingExpense(id: RepeatingExpense.ID) async throws -> RepeatingExpense?
+
     // MARK: Totals (calculated in the store)
 
     // Every expense dated before `end`, added up by currency code, such as ["USD": 74, "EUR": 12].

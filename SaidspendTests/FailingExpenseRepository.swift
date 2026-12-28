@@ -36,6 +36,10 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
 
     // MARK: - Passed on to the store
 
+    func repeatingExpense(id: RepeatingExpense.ID) async throws -> RepeatingExpense? {
+        try await store.repeatingExpense(id: id)
+    }
+
     func expense(id: Expense.ID) async throws -> Expense? {
         try await store.expense(id: id)
     }
