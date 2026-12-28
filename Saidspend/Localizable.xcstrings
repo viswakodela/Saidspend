@@ -2511,6 +2511,294 @@
           }
         }
       }
+    },
+    "settings.title": {
+      "comment": "Title of the Settings screen, and the button on Home that opens it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        }
+      }
+    },
+    "settings.voice.title": {
+      "comment": "Heading above the voice settings",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice"
+          }
+        }
+      }
+    },
+    "settings.voice.ready": {
+      "comment": "Settings: Apple Intelligence is on and can be used",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready"
+          }
+        }
+      }
+    },
+    "settings.voice.notReady": {
+      "comment": "Settings: Apple Intelligence is turned off or still downloading",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not ready yet"
+          }
+        }
+      }
+    },
+    "settings.voice.notReadyHint": {
+      "comment": "Under the voice settings when Apple Intelligence is turned off or still downloading",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turned off? Turn it on in Settings › Apple Intelligence & Siri. The mic turns on once it’s ready."
+          }
+        }
+      }
+    },
+    "settings.voice.unavailable": {
+      "comment": "Settings: voice can’t be used on this iPhone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available"
+          }
+        }
+      }
+    },
+    "settings.voice.unavailableHint": {
+      "comment": "Under the voice settings when voice can’t be used on this iPhone",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice needs Apple Intelligence, iOS 26 or later, and English as the iPhone’s first language. You can add every expense by typing."
+          }
+        }
+      }
+    },
+    "settings.voiceInput": {
+      "comment": "Switch that shows or hides the mic on Home",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voice input"
+          }
+        }
+      }
+    },
+    "settings.voiceInput.detail": {
+      "comment": "Under the Voice input switch",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows the mic on Home"
+          }
+        }
+      }
+    },
+    "settings.language": {
+      "comment": "The language expenses can be said in",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        }
+      }
+    },
+    "settings.language.english": {
+      "comment": "The only language expenses can be said in",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "English"
+          }
+        }
+      }
+    },
+    "settings.currency": {
+      "comment": "Settings: the currency used for new expenses. Also the heading above it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Currency"
+          }
+        }
+      }
+    },
+    "settings.currency.automatic": {
+      "comment": "The currency comes from the phone’s region. 1: currency code, such as CAD",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic (%@)"
+          }
+        }
+      }
+    },
+    "settings.about": {
+      "comment": "Heading above the app’s version and privacy",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About"
+          }
+        }
+      }
+    },
+    "settings.version": {
+      "comment": "Settings: the app’s version",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        }
+      }
+    },
+    "privacy.title": {
+      "comment": "Title of the Privacy screen, and the row in Settings that opens it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        }
+      }
+    },
+    "privacy.expenses.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your expenses stay on this iPhone"
+          }
+        }
+      }
+    },
+    "privacy.expenses.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no account and no Saidspend server. If you back up your iPhone, your expenses are part of that backup."
+          }
+        }
+      }
+    },
+    "privacy.voice.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your voice isn’t recorded"
+          }
+        }
+      }
+    },
+    "privacy.voice.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mic listens only while the voice sheet is open. This iPhone turns your voice into text, and only the words are saved with the expense."
+          }
+        }
+      }
+    },
+    "privacy.model.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence works offline"
+          }
+        }
+      }
+    },
+    "privacy.model.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model that reads your words runs on this iPhone. They aren’t sent anywhere."
+          }
+        }
+      }
+    },
+    "privacy.tracking.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads and no tracking"
+          }
+        }
+      }
+    },
+    "privacy.tracking.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saidspend doesn’t collect anything about you or how you use the app."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
