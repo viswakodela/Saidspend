@@ -101,8 +101,20 @@ struct CategoryStoreTests {
         }
     }
 
-    @Test(arguments: ["Groceries", "groceries", " FOOD & DINING ", "other"])
-    func createCategory_throws_whenNameIsInUseIgnoringCaseAndSpaces(name: String) async throws {
+    @Test
+    func createCategory_throws_whenNameIsTooLong() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let name: String = String(repeating: "a", count: CategoryName.maximumLength + 1)
+
+        // When / Then
+        await #expect(throws: RepositoryError.categoryNameTooLong) {
+            try await sut.createCategory(name: name, symbolName: "tag")
+        }
+    }
+
+    @Test(arguments: ["Groceries", "groceries", " FOOD & DINING ", "Food and Dining", "other"])
+    func createCategory_throws_whenNameCountsAsOneInUse(name: String) async throws {
         // Given
         let sut: SwiftDataStore = try await makeSUT()
 

@@ -42,7 +42,7 @@ Use the user's local currency and number formatting from the device locale. Spok
 
 ## Categories
 
-Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, Entertainment, Health, Travel, Other. Users can create, rename and delete their own. The model picks from the full list (custom ones included), and the user can change it on the confirm card. Deleting a category moves its expenses to Other.
+Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, Entertainment, Health, Travel, Other. Users can create, rename and delete their own. No two categories can have the same name ([rules](DECISIONS.md)). The model picks from the full list (custom ones included), and the user can change it on the confirm card. Deleting a category moves its expenses to Other.
 
 ## Screens
 
