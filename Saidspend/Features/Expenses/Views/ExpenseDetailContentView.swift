@@ -72,6 +72,9 @@ struct ExpenseDetailContentView: View {
         ) {} message: {
             Text(.expenseDetailSaveErrorMessage)
         }
+        .onChange(of: viewModel.shouldDismiss) {
+            dismiss()
+        }
         .task {
             await viewModel.onViewAppear()
         }
@@ -163,9 +166,7 @@ struct ExpenseDetailContentView: View {
 
     private func save() {
         Task {
-            if await viewModel.onUserDidTapSave() {
-                dismiss()
-            }
+            await viewModel.onUserDidTapSave()
         }
     }
 }

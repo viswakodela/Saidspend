@@ -108,7 +108,7 @@ struct ExpenseDetailViewModelTests {
     // MARK: - Saving
 
     @Test
-    func onUserDidTapSave_storesTheChanges() async throws {
+    func onUserDidTapSave_storesTheChangesAndCloses() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
@@ -117,11 +117,11 @@ struct ExpenseDetailViewModelTests {
         sut.amountText = "18" + separator + "75"
 
         // When
-        let isSaved: Bool = await sut.onUserDidTapSave()
+        await sut.onUserDidTapSave()
 
         // Then
         let stored: Expense = try #require(try await repositories.expenses.expense(id: expense.id))
-        #expect(isSaved)
+        #expect(sut.shouldDismiss)
         #expect(stored.title == "Lunch")
         #expect(stored.amount == Decimal(string: "18.75"))
         #expect(stored.spokenText == expense.spokenText)
@@ -129,23 +129,23 @@ struct ExpenseDetailViewModelTests {
     }
 
     @Test
-    func onUserDidTapSave_writesNothing_whenNothingChanged() async throws {
+    func onUserDidTapSave_onlyCloses_whenNothingChanged() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
         let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: expense)
 
         // When
-        let isDone: Bool = await sut.onUserDidTapSave()
+        await sut.onUserDidTapSave()
 
         // Then
         let stored: Expense = try #require(try await repositories.expenses.expense(id: expense.id))
-        #expect(isDone)
+        #expect(sut.shouldDismiss)
         #expect(stored.updatedAt == nil)
     }
 
     @Test
-    func onUserDidTapSave_keepsTheChangesAndShowsAnError_whenSavingFails() async throws {
+    func onUserDidTapSave_staysOpenAndShowsAnError_whenSavingFails() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
@@ -158,10 +158,10 @@ struct ExpenseDetailViewModelTests {
         sut.draft.title = "Lunch"
 
         // When
-        let isSaved: Bool = await sut.onUserDidTapSave()
+        await sut.onUserDidTapSave()
 
         // Then
-        #expect(!isSaved)
+        #expect(!sut.shouldDismiss)
         #expect(sut.isShowingSaveError)
         #expect(sut.draft.title == "Lunch")
         #expect(sut.canSave)
