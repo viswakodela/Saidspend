@@ -39,6 +39,8 @@ struct RepeatingExpenseChange {
         let calendar: Calendar = dateRanges.calendar
         let frequency: RepeatFrequency = repeatingExpense.schedule.frequency
         let endDate: Date = repeatingExpense.schedule.endDate ?? .distantFuture
+        // Expenses are saved at the start of their day, so times don't count.
+        let newDate: Date = calendar.startOfDay(for: newDate)
         guard !calendar.isDate(newDate, inSameDayAs: expense.date),
               let nextDate = frequency.date(startingOn: newDate, afterRepeating: 1, calendar: calendar),
               nextDate <= endDate else {
