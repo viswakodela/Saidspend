@@ -22,13 +22,22 @@ struct ExpenseRowView: View {
         .buttonStyle(.plain)
     }
 
+    // Marks an expense that repeats.
+    private var repeatMark: RowItem.TitleSymbol? {
+        guard expense.repeatingExpenseID != nil else {
+            return nil
+        }
+        return RowItem.TitleSymbol(systemName: "repeat", accessibilityLabel: String(localized: .expenseRepeats))
+    }
+
     private var style: RowItem.Style {
         let amount: String = String(localized: .expenseAmountSpent(expense.amount.currency(expense.currencyCode)))
         let amountColor: Color? = isUpcoming ? Color.secondaryLabel : nil
         if isInGroupedList {
             return .grouped(
                 systemName: expense.category.symbolName,
-                title: title,
+                title: expense.displayName,
+                titleSymbol: repeatMark,
                 subtitle: details,
                 value: amount,
                 valueColor: amountColor
@@ -36,23 +45,12 @@ struct ExpenseRowView: View {
         }
         return .standard(
             systemName: expense.category.symbolName,
-            title: title,
+            title: expense.displayName,
+            titleSymbol: repeatMark,
             subtitle: details,
             value: amount,
             valueColor: amountColor
         )
-    }
-
-    // What, then Where, then the category, so an expense saved without a
-    // name still reads as something specific.
-    private var title: String {
-        if !expense.title.isEmpty {
-            return expense.title
-        }
-        if !expense.place.isEmpty {
-            return expense.place
-        }
-        return expense.category.name
     }
 
     private var details: String {
@@ -100,7 +98,8 @@ struct ExpenseRowView: View {
                 amount: 1200,
                 currencyCode: "USD",
                 date: .now,
-                category: category
+                category: category,
+                repeatingExpenseID: UUID()
             ),
             isUpcoming: true
         ) {}

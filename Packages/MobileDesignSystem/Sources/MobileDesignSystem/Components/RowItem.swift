@@ -8,6 +8,7 @@ public struct RowItem: View {
         case standard(
             systemName: String,
             title: String,
+            titleSymbol: TitleSymbol? = nil,
             subtitle: String,
             value: String,
             valueColor: Color? = nil
@@ -17,10 +18,22 @@ public struct RowItem: View {
         case grouped(
             systemName: String,
             title: String,
+            titleSymbol: TitleSymbol? = nil,
             subtitle: String,
             value: String,
             valueColor: Color? = nil
         )
+    }
+
+    /// A small grey symbol right after the title, such as a repeat mark.
+    public struct TitleSymbol: Sendable, Hashable {
+        let systemName: String
+        let accessibilityLabel: String
+
+        public init(systemName: String, accessibilityLabel: String) {
+            self.systemName = systemName
+            self.accessibilityLabel = accessibilityLabel
+        }
     }
 
     private let style: Style
@@ -52,30 +65,48 @@ public struct RowItem: View {
     @ViewBuilder
     private var content: some View {
         switch style {
-        case let .standard(systemName, title, subtitle, value, valueColor):
+        case let .standard(systemName, title, titleSymbol, subtitle, value, valueColor):
             HStack(spacing: 12) {
                 IconTile(systemName: systemName)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .textCase(.uppercase)
-                        .textStyle(.subheadline(lineLimit: 1))
+                    titleLine(symbol: titleSymbol) {
+                        Text(title)
+                            .textCase(.uppercase)
+                            .textStyle(.subheadline(lineLimit: 1))
+                    }
                     Text(subtitle)
                         .textStyle(.caption2(color: .secondaryLabel, lineLimit: 1))
                 }
                 Spacer(minLength: 8)
                 trailingValue(value, color: valueColor)
             }
-        case let .grouped(systemName, title, subtitle, value, valueColor):
+        case let .grouped(systemName, title, titleSymbol, subtitle, value, valueColor):
             HStack(spacing: 12) {
                 IconTile(systemName: systemName)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .textStyle(.subheadline(lineLimit: 1))
+                    titleLine(symbol: titleSymbol) {
+                        Text(title)
+                            .textStyle(.subheadline(lineLimit: 1))
+                    }
                     Text(subtitle)
                         .textStyle(.footnote(color: .secondaryLabel, lineLimit: 1))
                 }
                 Spacer(minLength: 8)
                 trailingValue(value, color: valueColor)
+            }
+        }
+    }
+
+    private func titleLine(
+        symbol: TitleSymbol?,
+        @ViewBuilder title: () -> some View
+    ) -> some View {
+        HStack(spacing: 6) {
+            title()
+            if let symbol {
+                Image(systemName: symbol.systemName)
+                    .textStyle(.caption1(color: .secondaryLabel))
+                    .accessibilityLabel(symbol.accessibilityLabel)
             }
         }
     }
@@ -113,6 +144,7 @@ public struct RowItem: View {
             style: .standard(
                 systemName: "doc.text",
                 title: "Rent",
+                titleSymbol: RowItem.TitleSymbol(systemName: "repeat", accessibilityLabel: "Repeats"),
                 subtitle: "Wed, Dec 30 · Bills & Utilities",
                 value: "−$1,200.00",
                 valueColor: .secondaryLabel
@@ -137,6 +169,7 @@ public struct RowItem: View {
             style: .grouped(
                 systemName: "doc.text",
                 title: "Rent",
+                titleSymbol: RowItem.TitleSymbol(systemName: "repeat", accessibilityLabel: "Repeats"),
                 subtitle: "Wed, Dec 30 · Bills & Utilities",
                 value: "−$1,200.00",
                 valueColor: .secondaryLabel

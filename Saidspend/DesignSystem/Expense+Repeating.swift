@@ -1,0 +1,44 @@
+import Foundation
+import SaidspendRepository
+
+extension Expense {
+    // What, then Where, then the category, so an expense saved without a
+    // name still reads as something specific.
+    var displayName: String {
+        if !title.isEmpty {
+            return title
+        }
+        if !place.isEmpty {
+            return place
+        }
+        return category.name
+    }
+}
+
+extension RepeatFrequency {
+    /// "Rent repeats every month."
+    func sentence(for name: String) -> String {
+        switch self {
+        case .everyWeek:
+            String(localized: .repeatingEveryWeek(name))
+        case .everyTwoWeeks:
+            String(localized: .repeatingEveryTwoWeeks(name))
+        case .everyMonth:
+            String(localized: .repeatingEveryMonth(name))
+        case .everyThreeMonths:
+            String(localized: .repeatingEveryThreeMonths(name))
+        case .everyYear:
+            String(localized: .repeatingEveryYear(name))
+        }
+    }
+}
+
+extension ExpenseRepository {
+    /// What this expense repeats as, or nil when it doesn't repeat.
+    func repeatingExpense(of expense: Expense) async throws -> RepeatingExpense? {
+        guard let id = expense.repeatingExpenseID else {
+            return nil
+        }
+        return try await repeatingExpense(id: id)
+    }
+}

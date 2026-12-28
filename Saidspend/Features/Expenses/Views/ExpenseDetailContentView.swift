@@ -78,6 +78,21 @@ struct ExpenseDetailContentView: View {
         } message: {
             Text(.expenseDetailDiscardMessage)
         }
+        .repeatingExpenseAlert(
+            String(localized: .repeatingChangeTitle),
+            message: viewModel.changeMessage,
+            isPresented: $viewModel.isAskingWhichToChange,
+            onlyThisOne: saveOnlyThisOne,
+            thisAndLater: saveThisAndLater
+        )
+        .repeatingExpenseAlert(
+            String(localized: .repeatingDeleteTitle),
+            message: viewModel.repeatsMessage,
+            role: .destructive,
+            isPresented: $viewModel.isAskingWhichToDelete,
+            onlyThisOne: deleteOnlyThisOne,
+            thisAndLater: deleteThisAndLater
+        )
         // With no buttons of its own, an alert shows OK.
         .alert(
             String(localized: .expenseDetailSaveErrorTitle),
@@ -149,9 +164,7 @@ struct ExpenseDetailContentView: View {
     }
 
     private var addedDate: String {
-        let createdAt: Date = viewModel.expense.createdAt
-        let monthAndDay: Date.FormatStyle = .dateTime.month(.abbreviated).day()
-        return createdAt.formatted(DateRanges().isThisYear(createdAt) ? monthAndDay : monthAndDay.year())
+        DateRanges().monthAndDay(for: viewModel.expense.createdAt)
     }
 
     private var addedTime: String {
@@ -194,9 +207,33 @@ struct ExpenseDetailContentView: View {
         }
     }
 
+    private func deleteOnlyThisOne() {
+        Task {
+            await viewModel.onUserDidDeleteOnlyThisOne()
+        }
+    }
+
+    private func deleteThisAndLater() {
+        Task {
+            await viewModel.onUserDidDeleteThisAndLater()
+        }
+    }
+
     private func save() {
         Task {
             await viewModel.onUserDidTapSave()
+        }
+    }
+
+    private func saveOnlyThisOne() {
+        Task {
+            await viewModel.onUserDidSaveOnlyThisOne()
+        }
+    }
+
+    private func saveThisAndLater() {
+        Task {
+            await viewModel.onUserDidSaveThisAndLater()
         }
     }
 }

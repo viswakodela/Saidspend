@@ -66,6 +66,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
   - "Save changes" saves and goes back. It stays above the keyboard.
   - Going back with unsaved changes asks "Discard changes?" with Discard and Keep Editing.
   - The trash button at the top right goes back and deletes the expense, and the list shows "Expense deleted" with Undo. Unsaved changes are dropped.
+  - An expense that repeats asks before saving a change or deleting: only this one, or this and all later ones. Before saving, the message lists the later ones that would change, or says where they move when the date moved.
   - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.
 - **Categories:** built-in and custom, with monthly totals.
 - **Settings** and **Developer options** (debug builds only).
@@ -112,7 +113,7 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 
 - iCloud sync through SwiftData with CloudKit, using the user's own iCloud. No server or account.
 - Export to CSV from Settings.
-- Deleting an expense shows "Expense deleted" with Undo for 5 seconds instead of a confirm dialog. Undo brings back only the last one deleted. With VoiceOver on, the message stays until it's used or dismissed.
+- Deleting an expense shows "Expense deleted" with Undo for 5 seconds instead of a confirm dialog. An expense that repeats asks first, and Undo then brings back everything that delete removed. Undo brings back only the last delete. With VoiceOver on, the message stays until it's used or dismissed.
 - Deleting a category moves its expenses to Other.
 - Currency code stored on every expense so old totals stay correct if the region changes.
 

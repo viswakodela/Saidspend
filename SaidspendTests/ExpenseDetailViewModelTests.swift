@@ -186,7 +186,7 @@ struct ExpenseDetailViewModelTests {
 
         // Then
         #expect(sut.shouldDismiss)
-        #expect(deletion.deletedExpense == expense)
+        #expect(deletion.deletedExpense == .one(expense))
         #expect(try await repositories.expenses.allExpenses().isEmpty)
     }
 
@@ -203,7 +203,7 @@ struct ExpenseDetailViewModelTests {
         )
         sut.draft.title = "Lunch"
         await sut.onUserDidTapDelete()
-        let deleted: Expense = try #require(deletion.deletedExpense)
+        let deleted: DeletedExpense = try #require(deletion.deletedExpense)
 
         // When
         await deletion.onUserDidUndoDelete(deleted)
@@ -212,7 +212,108 @@ struct ExpenseDetailViewModelTests {
         #expect(try await repositories.expenses.allExpenses() == [expense])
     }
 
+    // MARK: - Repeating expenses
+
+    @Test
+    func onUserDidTapSave_asksWhichOnes_whenTheExpenseRepeats() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[1])
+        sut.amountText = "1300"
+
+        // When
+        await sut.onUserDidTapSave()
+
+        // Then
+        #expect(sut.isAskingWhichToChange)
+        #expect(!sut.changeMessage.isEmpty)
+        #expect(!sut.shouldDismiss)
+        #expect(try await repositories.expenses.allExpenses().allSatisfy { $0.amount == 1200 })
+    }
+
+    @Test
+    func onUserDidSaveOnlyThisOne_keepsTheOthers() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[1])
+        sut.amountText = "1300"
+
+        // When
+        await sut.onUserDidSaveOnlyThisOne()
+
+        // Then
+        #expect(sut.shouldDismiss)
+        #expect(try await amounts(in: repositories) == [1200, 1300, 1200, 1200])
+    }
+
+    @Test
+    func onUserDidSaveThisAndLater_changesThemAndKeepsRepeating() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[1])
+        sut.amountText = "1300"
+
+        // When
+        await sut.onUserDidSaveThisAndLater()
+
+        // Then
+        let repeatingExpense: RepeatingExpense = try #require(
+            try await repositories.expenses.repeatingExpense(of: rent[1])
+        )
+        #expect(sut.shouldDismiss)
+        #expect(repeatingExpense.amount == 1300)
+        #expect(try await amounts(in: repositories) == [1200, 1300, 1300, 1300])
+    }
+
+    @Test
+    func onUserDidTapDelete_staysOpenAndAsksWhichOnes_whenTheExpenseRepeats() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[1])
+
+        // When
+        await sut.onUserDidTapDelete()
+
+        // Then
+        #expect(sut.isAskingWhichToDelete)
+        #expect(sut.repeatsMessage == "Rent repeats every week.")
+        #expect(!sut.shouldDismiss)
+        #expect(try await repositories.expenses.allExpenses().count == 4)
+    }
+
+    @Test
+    func onUserDidDeleteThisAndLater_closesAndOffersUndoOnTheList() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
+        let sut: ExpenseDetailViewModel = makeSUT(
+            repositories: repositories,
+            expense: rent[1],
+            deletion: deletion
+        )
+
+        // When
+        await sut.onUserDidDeleteThisAndLater()
+
+        // Then
+        #expect(sut.shouldDismiss)
+        #expect(deletion.deletedExpense != nil)
+        #expect(try await repositories.expenses.allExpenses().map(\.id) == [rent[0].id])
+    }
+
     // MARK: - Helpers
+
+    // Oldest first.
+    private func amounts(in repositories: Repositories) async throws -> [Decimal] {
+        try await repositories.expenses.allExpenses()
+            .sorted { $0.date < $1.date }
+            .map(\.amount)
+    }
 
     private func makeSUT() async throws -> ExpenseDetailViewModel {
         let repositories: Repositories = try await Repositories.inMemory()
@@ -243,5 +344,20 @@ struct ExpenseDetailViewModelTests {
             spokenText: "Dinner at Sakura Sushi"
         )
         return try await repositories.expenses.save(draft)
+    }
+
+    // Rent that started 14 days ago and repeats every week, so there are 4: 14 and 7 days ago,
+    // today, and the next one in 7 days. Returns them oldest first.
+    private func saveWeeklyRent(in repositories: Repositories) async throws -> [Expense] {
+        let start: Date = try #require(Calendar.current.date(byAdding: .day, value: -14, to: .now))
+        let draft: ExpenseDraft = ExpenseDraft(
+            title: "Rent",
+            amount: 1200,
+            currencyCode: "USD",
+            date: start,
+            repeatSchedule: RepeatSchedule(frequency: .everyWeek)
+        )
+        try await repositories.expenses.save(draft)
+        return try await repositories.expenses.allExpenses().sorted { $0.date < $1.date }
     }
 }

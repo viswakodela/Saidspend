@@ -20,6 +20,9 @@ public protocol ExpenseRepository: Sendable {
 
     /// How and how often an expense repeats, from its `repeatingExpenseID`.
     func repeatingExpense(id: RepeatingExpense.ID) async throws -> RepeatingExpense?
+    /// The saved ones after this expense that it repeats as, oldest first, with the one in
+    /// Upcoming last. Empty when it doesn't repeat.
+    func laterExpenses(than id: Expense.ID) async throws -> [Expense]
 
     // MARK: Totals (calculated in the store)
 

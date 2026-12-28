@@ -24,6 +24,20 @@ struct ChangingRepeatingExpenseStoreTests {
         #expect(repeating?.schedule == RepeatSchedule(frequency: .everyWeek))
     }
 
+    @Test
+    func laterExpenses_hasOnlyTheOnesAfterIt_oldestFirst() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let rent: Expense = try await expense(daysFromToday: -7, in: sut)
+
+        // When
+        let later: [Expense] = try await sut.laterExpenses(than: rent.id)
+
+        // Then
+        #expect(try later.map(\.date) == [date(daysFromToday: 0), date(daysFromToday: 7)])
+    }
+
     // MARK: - Deleting only the one in Upcoming
 
     @Test

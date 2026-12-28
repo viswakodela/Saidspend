@@ -1671,6 +1671,198 @@
           }
         }
       }
+    },
+    "repeating.deleteTitle": {
+      "comment": "Alert when deleting an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete repeating expense?"
+          }
+        }
+      }
+    },
+    "repeating.changeTitle": {
+      "comment": "Alert when saving a change to an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change repeating expense?"
+          }
+        }
+      }
+    },
+    "repeating.onlyThisOne": {
+      "comment": "Button in the alerts about an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only this one"
+          }
+        }
+      }
+    },
+    "repeating.thisAndLater": {
+      "comment": "Button in the alerts about an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This and all later ones"
+          }
+        }
+      }
+    },
+    "repeating.cancel": {
+      "comment": "Button in the alerts about an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "repeating.everyWeek": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every week."
+          }
+        }
+      }
+    },
+    "repeating.everyTwoWeeks": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every 2 weeks."
+          }
+        }
+      }
+    },
+    "repeating.everyMonth": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every month."
+          }
+        }
+      }
+    },
+    "repeating.everyThreeMonths": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every 3 months."
+          }
+        }
+      }
+    },
+    "repeating.everyYear": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every year."
+          }
+        }
+      }
+    },
+    "repeating.alsoChanges": {
+      "comment": "Under Change repeating expense? The argument lists dates, like Oct 28, Nov 28 and the upcoming Dec 28",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“This and all later ones” also changes %@."
+          }
+        }
+      }
+    },
+    "repeating.alsoChangesCount": {
+      "comment": "Under Change repeating expense? when there are many. 1: how many. 2: the first date. 3: the last date, like the upcoming Dec 28",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“This and all later ones” also changes %1$lld more, from %2$@ to %3$@."
+          }
+        }
+      }
+    },
+    "repeating.upcomingDate": {
+      "comment": "A date in a list of dates, when its expense is still to come. The argument is a date like Dec 28",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the upcoming %@"
+          }
+        }
+      }
+    },
+    "repeating.moved": {
+      "comment": "Under Change repeating expense? when the date moved. 1: old date. 2: new date. 3: the next date after it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You moved this one from %1$@ to %2$@. All later ones move too, starting with %3$@."
+          }
+        }
+      }
+    },
+    "repeating.movedToDay": {
+      "comment": "Under Change repeating expense? when the date moved and it repeats on a day of the month. 1: old date. 2: new date. 3: the new day, like 25th. 4: the next date after it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You moved this one from %1$@ to %2$@. All later ones move to the %3$@ too, starting with %4$@."
+          }
+        }
+      }
+    },
+    "expense.repeats": {
+      "comment": "VoiceOver label for the repeat mark beside an expense’s name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
