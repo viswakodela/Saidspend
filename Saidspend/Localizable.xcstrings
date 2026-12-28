@@ -1863,6 +1863,246 @@
           }
         }
       }
+    },
+    "repeat.title": {
+      "comment": "On the expense form. The row for how often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat"
+          }
+        }
+      }
+    },
+    "repeat.never": {
+      "comment": "On the expense form. The expense doesn’t repeat",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
+          }
+        }
+      }
+    },
+    "repeat.everyWeek": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every week"
+          }
+        }
+      }
+    },
+    "repeat.everyTwoWeeks": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 2 weeks"
+          }
+        }
+      }
+    },
+    "repeat.everyMonth": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        }
+      }
+    },
+    "repeat.everyThreeMonths": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 3 months"
+          }
+        }
+      }
+    },
+    "repeat.everyYear": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        }
+      }
+    },
+    "repeat.ends": {
+      "comment": "On the expense form. The row for when a repeating expense ends",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends"
+          }
+        }
+      }
+    },
+    "repeat.endsNever": {
+      "comment": "On the expense form. The expense repeats forever",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
+          }
+        }
+      }
+    },
+    "repeat.endsOnADate": {
+      "comment": "On the expense form. The expense repeats until a date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a date"
+          }
+        }
+      }
+    },
+    "repeat.endDate": {
+      "comment": "On the expense form. The row for the last day it can repeat on",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End date"
+          }
+        }
+      }
+    },
+    "repeat.nextOneWeeks": {
+      "comment": "Under the form when Repeat is turned on for an old expense, every week or two. The argument is a date like Dec 15",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next one is %@. Past weeks aren’t added."
+          }
+        }
+      }
+    },
+    "repeat.nextOneMonths": {
+      "comment": "Under the form when Repeat is turned on for an old expense, every month or three. The argument is a date like Dec 15",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next one is %@. Past months aren’t added."
+          }
+        }
+      }
+    },
+    "repeat.nextOneYears": {
+      "comment": "Under the form when Repeat is turned on for an old expense, every year. The argument is a date like Dec 15",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next one is %@. Past years aren’t added."
+          }
+        }
+      }
+    },
+    "repeating.willRepeat": {
+      "comment": "Under Change repeating expense? 1: its name. 2: how often, like every 3 months",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ will repeat %2$@. This changes this one and all later ones."
+          }
+        }
+      }
+    },
+    "repeating.willRepeatUntil": {
+      "comment": "Under Change repeating expense? 1: its name. 2: how often, like every 3 months. 3: the end date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ will repeat %2$@ until %3$@. This changes this one and all later ones."
+          }
+        }
+      }
+    },
+    "repeating.change": {
+      "comment": "Button that changes how often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change"
+          }
+        }
+      }
+    },
+    "repeating.stopTitle": {
+      "comment": "Alert when Repeat is set to Never. The argument is the expense’s name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop repeating %@?"
+          }
+        }
+      }
+    },
+    "repeating.stopMessage": {
+      "comment": "Under Stop repeating …?",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No more will be added. Expenses already saved stay."
+          }
+        }
+      }
+    },
+    "repeating.stop": {
+      "comment": "Button that stops an expense from repeating",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
