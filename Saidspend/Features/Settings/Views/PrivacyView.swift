@@ -14,6 +14,7 @@ struct PrivacyView: View {
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
+        .softTopScrollEdge()
         .background(Color.systemBackground)
         .navigationTitle(String(localized: .privacyTitle))
         .navigationBarTitleDisplayMode(.large)
