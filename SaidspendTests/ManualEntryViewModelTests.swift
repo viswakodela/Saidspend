@@ -163,6 +163,26 @@ struct ManualEntryViewModelTests {
         #expect(!sut.canSave)
     }
 
+    // MARK: - New category
+
+    @Test
+    func onUserDidCreateCategory_addsItBeforeOther() async throws {
+        // Given
+        let sut: ManualEntryViewModel = try await makeSUT()
+        await sut.onViewAppear()
+        let gym: ExpenseCategory = ExpenseCategory(
+            name: "Gym",
+            symbolName: "dumbbell",
+            sortOrder: 8
+        )
+
+        // When
+        sut.onUserDidCreateCategory(gym)
+
+        // Then
+        #expect(sut.categories.map(\.name).suffix(2) == ["Gym", "Other"])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() async throws -> ManualEntryViewModel {

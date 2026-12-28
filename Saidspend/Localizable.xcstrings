@@ -2104,6 +2104,18 @@
         }
       }
     },
+    "manualEntry.newCategory": {
+      "comment": "Last item in the Category menu on the expense form. Opens the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Category…"
+          }
+        }
+      }
+    },
     "newCategory.title": {
       "comment": "Heading of the sheet for making your own category",
       "extractionState": "manual",

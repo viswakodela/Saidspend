@@ -6,6 +6,10 @@ struct ExpenseFieldsCardView: View {
     @Binding var draft: ExpenseDraft
     let categories: [ExpenseCategory]
 
+    /// Called with a category made from the Category menu, to add to `categories`. The card
+    /// picks it on the draft itself.
+    let onUserDidCreateCategory: (ExpenseCategory) -> Void
+
     /// Adds an Amount row. Leave it out when the amount has its own field outside the card.
     var amountText: Binding<String>? = nil
 
@@ -15,6 +19,8 @@ struct ExpenseFieldsCardView: View {
 
     /// Adds the Repeat row, and Ends and End date once it repeats.
     var showsRepeat: Bool = false
+
+    @State private var isCreatingCategory: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -52,13 +58,7 @@ struct ExpenseFieldsCardView: View {
             row(divider: true) {
                 Text(.manualEntryCategory)
                 Spacer()
-                Picker(String(localized: .manualEntryCategory), selection: $draft.categoryID) {
-                    ForEach(categories) { category in
-                        Text(verbatim: category.name)
-                            .tag(Optional(category.id))
-                    }
-                }
-                .modifier(RowMenuStyle())
+                categoryMenu
             }
             row(divider: true) {
                 if let onUserDidTapChooseDate {
@@ -90,9 +90,58 @@ struct ExpenseFieldsCardView: View {
         .onChange(of: draft.date) {
             draft.keepEndDateAfterDate()
         }
+        .bottomSheet(isPresented: $isCreatingCategory, height: .content) {
+            NewCategoryView { category in
+                onUserDidCreateCategory(category)
+                draft.categoryID = category.id
+            }
+        }
     }
 
     // MARK: - Pieces
+
+    // A menu around a picker, because a picker alone can't hold the New Category… button.
+    private var categoryMenu: some View {
+        Menu {
+            Picker(String(localized: .manualEntryCategory), selection: $draft.categoryID) {
+                ForEach(categories) { category in
+                    Label(category.name, systemImage: category.symbolName)
+                        .tag(Optional(category.id))
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            Divider()
+            Button(
+                String(localized: .manualEntryNewCategory),
+                systemImage: "plus"
+            ) {
+                isCreatingCategory = true
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(verbatim: selectedCategoryName)
+                    .textStyle(.body(color: .secondaryLabel, lineLimit: 1))
+                Image(systemName: "chevron.up.chevron.down")
+                    .textStyle(.footnote(color: .secondaryLabel))
+                    .accessibilityHidden(true)
+            }
+            // Lines up with the Repeat and Ends pickers below, which have this inset built in.
+            .padding(.trailing, 12)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .tint(Color.label)
+        // Keeps New Category… at the bottom when the menu opens upwards.
+        .menuOrder(.fixed)
+        .accessibilityLabel(String(localized: .manualEntryCategory))
+        .accessibilityValue(selectedCategoryName)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var selectedCategoryName: String {
+        categories.first { $0.id == draft.categoryID }?.name ?? ""
+    }
 
     @ViewBuilder
     private var repeatRows: some View {
@@ -196,6 +245,7 @@ private struct RowMenuStyle: ViewModifier {
     ExpenseFieldsCardView(
         draft: $draft,
         categories: [],
+        onUserDidCreateCategory: { _ in },
         showsRepeat: true
     )
     .padding()
@@ -204,14 +254,14 @@ private struct RowMenuStyle: ViewModifier {
 
 #Preview("Light") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(title: "Dinner", place: "Sakura Sushi")
-    ExpenseFieldsCardView(draft: $draft, categories: [])
+    ExpenseFieldsCardView(draft: $draft, categories: []) { _ in }
         .padding()
         .background(Color.elevatedBackground)
 }
 
 #Preview("Dark") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(title: "Dinner", place: "Sakura Sushi")
-    ExpenseFieldsCardView(draft: $draft, categories: [])
+    ExpenseFieldsCardView(draft: $draft, categories: []) { _ in }
         .padding()
         .background(Color.elevatedBackground)
         .preferredColorScheme(.dark)

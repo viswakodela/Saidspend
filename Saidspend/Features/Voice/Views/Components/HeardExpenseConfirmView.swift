@@ -175,6 +175,7 @@ struct HeardExpenseConfirmView: View {
             ExpenseFieldsCardView(
                 draft: heardExpense.draft,
                 categories: viewModel.categories,
+                onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
                 onUserDidTapChooseDate: chooseDateAction(for: heardExpense.wrappedValue)
             )
             .padding(.top, 16)
