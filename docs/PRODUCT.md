@@ -70,7 +70,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
   - Repeat and Ends can be changed here too. That asks first and always applies to this one and all later ones. Setting Repeat to Never asks "Stop repeating Rent?" and keeps what's already saved. Turning Repeat on for an old expense starts from the next date, and a note under the fields says so.
   - An expense that repeats asks before saving a change or deleting: only this one, or this and all later ones. Before saving, the message lists the later ones that would change, or says where they move when the date moved.
   - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.
-- **Categories:** built-in and custom, with monthly totals.
+- **Categories:** opens from Settings. The built-in ones come first, then "Yours", each with its symbol and its total this month, up to today and in the device currency. One with nothing spent shows zero. New Category… under "Yours" opens the same sheet as the form's Category menu. Tapping a row does nothing. Where voice is on and ready, a line says the on-device model sorts into your own categories too.
 - **Settings** and **Developer options** (debug builds only).
 - **Error screens:** microphone or speech permission off; Apple Intelligence off or still downloading.
 - **Onboarding:** three screens.
@@ -121,14 +121,15 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 
 ## Settings
 
-Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Currency and About.
+Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Categories, Currency and About.
 
 - **Voice:** whether Apple Intelligence is ready, a Voice input switch and the language. Turning the switch off replaces Home's mic with the wide "Add expense" button.
   - Apple Intelligence off or downloading: "Not ready yet", with a line saying where to turn it on. The switch stays.
   - Voice can't work on this phone: "Not available", no switch, and a line saying what voice needs.
+- **Categories:** Manage Categories, with how many there are, opens the Categories screen.
 - **Currency:** automatic from the region, as plain text.
 - **About:** the version, and a Privacy page in the app.
-- **Later:** reminders, categories, repeating expenses and data (iCloud sync, export, delete all).
+- **Later:** reminders, repeating expenses and data (iCloud sync, export, delete all).
 
 ## Developer mode (debug builds only)
 
