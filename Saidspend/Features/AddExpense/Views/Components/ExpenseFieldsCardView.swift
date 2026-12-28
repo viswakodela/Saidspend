@@ -108,6 +108,8 @@ struct ExpenseFieldsCardView: View {
                 }
             }
             .modifier(RowMenuStyle())
+            // Without this, a longer choice wraps after the menu changes, though it has room.
+            .fixedSize()
         }
         if draft.repeatSchedule != nil {
             row(divider: true) {
@@ -120,6 +122,7 @@ struct ExpenseFieldsCardView: View {
                         .tag(true)
                 }
                 .modifier(RowMenuStyle())
+                .fixedSize()
             }
         }
         if draft.hasEndDate {
