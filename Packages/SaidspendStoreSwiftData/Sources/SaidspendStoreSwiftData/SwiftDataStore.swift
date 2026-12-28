@@ -20,7 +20,7 @@ extension SwiftDataStore {
     }
 
     public static func make(_ storage: Storage) throws -> SwiftDataStore {
-        let schema: Schema = Schema(versionedSchema: SchemaV1.self)
+        let schema: Schema = Schema(versionedSchema: SchemaV2.self)
         let configuration: ModelConfiguration = switch storage {
         case .local:
             ModelConfiguration(

@@ -33,6 +33,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 | `Expense` | A saved expense. Always complete: it has an amount and a category (Other if nothing else), and carries a copy of that category for list rows. |
 | `ExpenseCategory` | A category. `builtIn` is set for the nine defaults and `nil` for custom ones. (Not `Category`: that name clashes with an Objective-C runtime type.) |
 | `ExpenseDraft` | An expense being filled in or checked: the voice confirm card, manual entry, or the edit screen. Fields can be empty; `missingFields` says what the confirm card should highlight. Only the amount is required. |
+| `RepeatSchedule` | How often an expense repeats, and the last day it can. `RepeatFrequency` works out the dates. |
 | `BuiltInCategory` | The nine defaults, with their names, SF Symbols and order. |
 | `DailyTotal`, `CategoryTotal` | Totals calculated in the store for the charts and Categories screen. |
 | `RepositoryError` | `incompleteDraft(missing:)`, `notFound`, and the category name rules. |
@@ -47,8 +48,8 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 
 ## SaidspendStoreSwiftData
 
-- `ExpenseEntity` and `CategoryEntity` are the `@Model` classes. They're `internal` and never leave the module. They follow CloudKit's rules: defaults or optionals everywhere, optional relationships, no `.unique`.
-- `SchemaV1` and `SaidspendMigrationPlan` version the stored data. A change to an entity means adding `SchemaV2` and a migration stage.
+- `ExpenseEntity`, `CategoryEntity` and `RepeatingExpenseEntity` are the `@Model` classes. They're `internal` and never leave the module. They follow CloudKit's rules: defaults or optionals everywhere, optional relationships, no `.unique`.
+- `SchemaV2` is the current version of the stored data. `SchemaV1.swift` keeps a frozen copy of the first models, so `SaidspendMigrationPlan` can upgrade a database made with them. A change to an entity means freezing the current models the same way, then adding the next version and a migration stage.
 - `SwiftDataStore` is a `@ModelActor` that implements all three protocols. It only returns structs. Called directly from a view model, it can run on the main thread, so start slow calls with `async let`. It owns the business rules: unique category names (ignoring case), fixed built-ins, moving expenses to Other, merging duplicate built-ins, and the duplicate-expense check.
 - Expenses are saved with the day only: the store sets the date to the start of the day, so no time of day is kept.
 - `SwiftDataStore.make(.local)` opens `Saidspend.store` on disk; `.inMemory` is for tests and previews.
@@ -78,7 +79,7 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 
 | Target | Covers |
 | --- | --- |
-| `SaidspendRepositoryTests` | `ExpenseDraft` rules and the built-in category list |
+| `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates and the built-in category list |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
