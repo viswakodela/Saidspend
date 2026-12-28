@@ -22,6 +22,8 @@ public struct InputField: View {
         /// A `row` for an amount: the currency symbol sits right before it, with the decimal
         /// keypad. Pair it with `AmountInputFormatter`.
         case amountRow(label: String, currencySymbol: String, placeholder: String = "0")
+        /// A `body` field on its own card, 56 pt tall, for a value with no label beside it.
+        case card(placeholder: String)
     }
 
     private let style: Style
@@ -97,6 +99,13 @@ public struct InputField: View {
             .onTapGesture {
                 isFocused = true
             }
+        case let .card(placeholder):
+            TextField(placeholder, text: $text)
+                .textStyle(.body())
+                .accessibilityLabel(placeholder)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 56)
+                .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
         }
     }
 }
@@ -113,6 +122,7 @@ public struct InputField: View {
         InputField(style: .row(label: "What", placeholder: "Optional"), text: $title)
             .padding()
             .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
+        InputField(style: .card(placeholder: "Name"), text: $title)
     }
     .padding()
     .background(Color.systemBackground)
@@ -130,6 +140,7 @@ public struct InputField: View {
         InputField(style: .row(label: "What", placeholder: "Optional"), text: $title)
             .padding()
             .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
+        InputField(style: .card(placeholder: "Name"), text: $title)
     }
     .padding()
     .background(Color.systemBackground)
