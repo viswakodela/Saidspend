@@ -38,13 +38,13 @@ _Simulator screenshots with sample data. For the voice ones, the sentence was fe
 
 - **Voice:** say one expense or several at once. The app fills in the amount, what, where, category and date. Nothing is saved until you tap Save.
 - **Typing:** a short form for any expense.
+- **Repeating expenses:** set one, such as rent, to repeat from every week to every year on the typed form. You can change or stop it later.
 - **Home:** totals for today, this week and this month, three charts, upcoming expenses and recent ones.
 - **All expenses:** browse by month, search, filter by category, and delete with Undo.
 - **Expense details:** tap an expense to see it, change it or delete it.
 
 ## Planned
 
-- Repeating expenses
 - Your own categories
 - Settings, reminders and a first-launch guide
 - iCloud sync and CSV export
