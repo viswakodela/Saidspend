@@ -19,7 +19,7 @@ struct ExpenseDeletionTests {
         await sut.onUserDidTapDelete(coffee)
 
         // Then
-        #expect(sut.deletedExpense == coffee)
+        #expect(sut.deletedExpense == .one(coffee))
         #expect(try await repositories.expenses.allExpenses().isEmpty)
     }
 
@@ -36,7 +36,7 @@ struct ExpenseDeletionTests {
         await sut.onUserDidTapDelete(taxi)
 
         // Then
-        #expect(sut.deletedExpense == taxi)
+        #expect(sut.deletedExpense == .one(taxi))
         #expect(try await repositories.expenses.allExpenses().isEmpty)
     }
 
@@ -67,7 +67,7 @@ struct ExpenseDeletionTests {
         await sut.onUserDidTapDelete(coffee)
 
         // When
-        await sut.onUserDidUndoDelete(coffee)
+        await sut.onUserDidUndoDelete(.one(coffee))
 
         // Then
         #expect(sut.deletedExpense == nil)
@@ -83,11 +83,77 @@ struct ExpenseDeletionTests {
         await sut.onUserDidTapDelete(coffee)
 
         // When
-        await sut.onUserDidUndoDelete(coffee)
+        await sut.onUserDidUndoDelete(.one(coffee))
 
         // Then
         #expect(sut.isShowingUndoError)
-        #expect(sut.expenseNotRestored == coffee)
+        #expect(sut.expenseNotRestored == .one(coffee))
+    }
+
+    // MARK: - Repeating expenses
+
+    @Test
+    func onUserDidTapDelete_asksWhichOnes_whenTheExpenseRepeats() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+
+        // When
+        await sut.onUserDidTapDelete(rent[1])
+
+        // Then
+        #expect(sut.isAskingWhichToDelete)
+        #expect(sut.expenseToDelete == rent[1])
+        #expect(sut.repeatsMessage == "Rent repeats every week.")
+        #expect(sut.deletedExpense == nil)
+        #expect(try await repositories.expenses.allExpenses().count == 4)
+    }
+
+    @Test
+    func onUserDidDeleteOnlyThisOne_keepsTheOthers() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+
+        // When
+        await sut.onUserDidDeleteOnlyThisOne(rent[1])
+
+        // Then
+        let left: [Expense] = try await repositories.expenses.allExpenses()
+        #expect(Set(left.map(\.id)) == [rent[0].id, rent[2].id, rent[3].id])
+    }
+
+    @Test
+    func onUserDidDeleteThisAndLater_keepsOnlyTheEarlierOnes() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+
+        // When
+        await sut.onUserDidDeleteThisAndLater(rent[1])
+
+        // Then
+        #expect(try await repositories.expenses.allExpenses().map(\.id) == [rent[0].id])
+    }
+
+    @Test
+    func onUserDidUndoDelete_putsAllLaterOnesBack() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        await sut.onUserDidDeleteThisAndLater(rent[1])
+        let deleted: DeletedExpense = try #require(sut.deletedExpense)
+
+        // When
+        await sut.onUserDidUndoDelete(deleted)
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+        #expect(try await Set(repositories.expenses.allExpenses()) == Set(rent))
     }
 
     // MARK: - Helpers
@@ -124,5 +190,20 @@ struct ExpenseDeletionTests {
             date: .now
         )
         return try await repositories.expenses.save(draft)
+    }
+
+    // Rent that started 14 days ago and repeats every week, so there are 4: 14 and 7 days ago,
+    // today, and the next one in 7 days. Returns them oldest first.
+    private func saveWeeklyRent(in repositories: Repositories) async throws -> [Expense] {
+        let start: Date = try #require(Calendar.current.date(byAdding: .day, value: -14, to: .now))
+        let draft: ExpenseDraft = ExpenseDraft(
+            title: "Rent",
+            amount: 1200,
+            currencyCode: "USD",
+            date: start,
+            repeatSchedule: RepeatSchedule(frequency: .everyWeek)
+        )
+        try await repositories.expenses.save(draft)
+        return try await repositories.expenses.allExpenses().sorted { $0.date < $1.date }
     }
 }

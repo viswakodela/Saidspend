@@ -15,7 +15,8 @@ extension View {
         }
     }
 
-    /// Shows "Expense deleted" with Undo at the bottom, and an alert when deleting or Undo fails.
+    /// Shows "Expense deleted" with Undo at the bottom, an alert when deleting or Undo fails, and
+    /// the question about which ones to delete when an expense repeats.
     /// `offset` moves the message down.
     func expenseDeletionMessages(
         for deletion: ExpenseDeletion,
@@ -36,26 +37,52 @@ private struct ExpenseDeletionMessagesModifier: ViewModifier {
                 message: String(localized: .expensesDeletedMessage),
                 actionTitle: String(localized: .expensesDeletedUndo),
                 offset: offset
-            ) { expense in
-                undoDelete(expense)
+            ) { deleted in
+                undoDelete(deleted)
             }
+            .repeatingExpenseAlert(
+                String(localized: .repeatingDeleteTitle),
+                message: deletion.repeatsMessage,
+                role: .destructive,
+                isPresented: $deletion.isAskingWhichToDelete,
+                onlyThisOne: deleteOnlyThisOne,
+                thisAndLater: deleteThisAndLater
+            )
             // With no buttons of its own, an alert shows OK.
             .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $deletion.isShowingDeleteError) {}
             .alert(
                 String(localized: .expensesUndoErrorTitle),
                 isPresented: $deletion.isShowingUndoError,
                 presenting: deletion.expenseNotRestored
-            ) { expense in
+            ) { deleted in
                 Button(String(localized: .expensesUndoErrorCancel), role: .cancel) {}
                 Button(String(localized: .expensesUndoErrorTryAgain)) {
-                    undoDelete(expense)
+                    undoDelete(deleted)
                 }
             }
     }
 
-    private func undoDelete(_ expense: Expense) {
+    private func deleteOnlyThisOne() {
+        guard let expense = deletion.expenseToDelete else {
+            return
+        }
         Task {
-            await deletion.onUserDidUndoDelete(expense)
+            await deletion.onUserDidDeleteOnlyThisOne(expense)
+        }
+    }
+
+    private func deleteThisAndLater() {
+        guard let expense = deletion.expenseToDelete else {
+            return
+        }
+        Task {
+            await deletion.onUserDidDeleteThisAndLater(expense)
+        }
+    }
+
+    private func undoDelete(_ deleted: DeletedExpense) {
+        Task {
+            await deletion.onUserDidUndoDelete(deleted)
         }
     }
 }

@@ -310,7 +310,7 @@ struct HomeViewModelTests {
         try #require(sut.recent.isEmpty)
 
         // When
-        await sut.deletion.onUserDidUndoDelete(coffee)
+        await sut.deletion.onUserDidUndoDelete(.one(coffee))
 
         // Then
         await waitForChange { sut.todayTotal == 10 }
@@ -328,7 +328,7 @@ struct HomeViewModelTests {
             defaults: try freshDefaults()
         )
         await sut.deletion.onUserDidTapDelete(coffee)
-        try #require(sut.deletion.deletedExpense == coffee)
+        try #require(sut.deletion.deletedExpense == .one(coffee))
 
         // When
         sut.onUserDidTapSeeAllExpenses()
