@@ -1,0 +1,51 @@
+import Foundation
+
+@Observable
+final class SettingsViewModel {
+    // MARK: - State
+    private(set) var isVoiceInputOn: Bool {
+        didSet {
+            voiceInputSetting.isOn = isVoiceInputOn
+        }
+    }
+
+    let currencyCode: String
+    let version: String
+
+    var voiceAvailability: VoiceAvailability {
+        modelAvailability.current
+    }
+
+    // MARK: - Dependencies
+    private let voiceInputSetting: VoiceInputSetting
+    private let modelAvailability: any LanguageModelAvailability
+
+    // MARK: - Init
+    init(
+        currencyCode: String = Locale.current.currency?.identifier ?? "USD",
+        bundle: Bundle = .main,
+        defaults: UserDefaults = .standard,
+        modelAvailability: any LanguageModelAvailability = SystemLanguageModelAvailability()
+    ) {
+        let voiceInputSetting: VoiceInputSetting = VoiceInputSetting(defaults: defaults)
+        self.voiceInputSetting = voiceInputSetting
+        self.currencyCode = currencyCode
+        self.modelAvailability = modelAvailability
+        isVoiceInputOn = voiceInputSetting.isOn
+        version = Self.version(of: bundle)
+    }
+
+    // MARK: - User actions
+    func onUserDidTurnVoiceInput(on isOn: Bool) {
+        isVoiceInputOn = isOn
+    }
+
+    // MARK: - Version
+
+    // The version and the build number, such as "1.0 (1)".
+    private static func version(of bundle: Bundle) -> String {
+        let version: String = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
+        let build: String = bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–"
+        return "\(version) (\(build))"
+    }
+}
