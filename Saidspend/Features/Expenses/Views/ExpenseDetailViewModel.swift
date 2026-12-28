@@ -24,6 +24,8 @@ final class ExpenseDetailViewModel {
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
     private(set) var isDeleting: Bool = false
+    /// Set when there's nothing left to do on the screen. The view then goes back.
+    private(set) var shouldDismiss: Bool = false
 
     var hasChanges: Bool {
         draft != originalDraft
@@ -92,14 +94,15 @@ final class ExpenseDetailViewModel {
         isConfirmingDiscard = true
     }
 
-    /// Returns true once the changes are stored, so the view can go back. With nothing changed
-    /// it writes nothing, because `updatedAt` says whether the user has edited the expense.
-    func onUserDidTapSave() async -> Bool {
+    /// Stores the changes, then closes the screen. With nothing changed it only closes,
+    /// because `updatedAt` says whether the user has edited the expense.
+    func onUserDidTapSave() async {
         guard canSave else {
-            return false
+            return
         }
         guard hasChanges else {
-            return true
+            shouldDismiss = true
+            return
         }
         isSaving = true
         defer {
@@ -107,13 +110,13 @@ final class ExpenseDetailViewModel {
         }
         do {
             try await repositories.expenses.update(expense.id, with: draft)
-            return true
+            shouldDismiss = true
         } catch {
             Self.logger.error("The expense couldn't be updated: \(error)")
             isShowingSaveError = true
-            return false
         }
     }
+
     /// Deletes the saved expense. Changes that weren't saved are dropped, so Undo brings back
     /// the expense as it was.
     func onUserDidTapDelete() async {
