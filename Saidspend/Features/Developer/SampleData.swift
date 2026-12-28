@@ -139,6 +139,18 @@ enum SampleData {
             }
         }
 
+        // One added by voice, for the detail screen.
+        let spokenDraft: ExpenseDraft = ExpenseDraft(
+            title: "Dinner",
+            amount: 42.50,
+            place: "Sakura Sushi",
+            date: today,
+            categoryID: categories.first { $0.builtIn == .foodAndDining }?.id,
+            source: .voice,
+            spokenText: "Spent forty-two fifty on dinner at Sakura Sushi"
+        )
+        try await repositories.expenses.save(spokenDraft)
+
         for upcoming: UpcomingExpense in upcomingExpenses {
             let draft: ExpenseDraft = ExpenseDraft(
                 title: upcoming.title,

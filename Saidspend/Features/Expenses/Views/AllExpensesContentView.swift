@@ -4,6 +4,7 @@ import SwiftUI
 
 // A LazyVStack and not a List, which freezes with years of expenses.
 struct AllExpensesContentView: View {
+    @Environment(Router.self) private var router
     @State private var viewModel: AllExpensesViewModel
 
     init(repositories: Repositories) {
@@ -204,7 +205,10 @@ struct AllExpensesContentView: View {
             isUpcoming: isUpcoming,
             dateRanges: viewModel.dateRanges,
             isInGroupedList: true
-        )
+        ) {
+            viewModel.onUserDidTapExpense()
+            router.path.append(HomeRoute.expense(expense))
+        }
         .padding(.horizontal, 16)
         .background(
             Color.secondarySystemGroupedBackground,
@@ -264,6 +268,7 @@ struct AllExpensesContentView: View {
         NavigationStack {
             AllExpensesView()
         }
+        .environment(Router())
     }
 }
 
@@ -272,6 +277,7 @@ struct AllExpensesContentView: View {
         NavigationStack {
             AllExpensesView()
         }
+        .environment(Router())
     }
     .preferredColorScheme(.dark)
 }
@@ -281,6 +287,7 @@ struct AllExpensesContentView: View {
         NavigationStack {
             AllExpensesView()
         }
+        .environment(Router())
     }
 }
 #endif

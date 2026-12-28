@@ -62,7 +62,10 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Confirm:** bottom sheet over Home showing what the user said on a glass card above it, including a version with the amount missing.
 - **Manual entry** form.
 - **All expenses:** grouped by day, with search, a row of month pills under the "Expenses" heading and a category filter. The pills are All, then every month from this one back to the oldest expense, newest first. A month with no expenses still has a pill, and picking it says there are none. A month in another year shows the year ("Dec 2025"). Picking one changes the list, the total and the title at the top. The pills hide while searching. Opens on the current month. This month and All have Upcoming at the top, showing every future-dated expense; past months don't. All loads one month at a time as you scroll, and its total covers every month. Opens from "See all expenses" on Home. Day headings read "Today · Sat, Nov 28", then "Fri, Nov 27", each with that day's total. A month with no expenses shows the same dashed card as Home, without the hint about adding one. Swipe a row left to delete it on iOS 27 and later; on older versions, press and hold it. The system search bar is at the top, above the "Expenses" heading. The filter button at the top right opens a menu of categories. Picking one shows only that category in the list, the totals and the search, and fills in the button. Search looks through all months, by what was bought, the place and the notes. Days from another year show the year.
-- **Expense detail and edit:** shows the original spoken words when added by voice.
+- **Expense detail and edit:** opens from a row on Home or All expenses, and Back returns there. The name, category and amount sit above the fields, and every field can be changed in place.
+  - "Save changes" saves and goes back. It stays above the keyboard.
+  - Going back with unsaved changes asks "Discard changes?" with Discard and Keep Editing.
+  - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.
 - **Categories:** built-in and custom, with monthly totals.
 - **Settings** and **Developer options** (debug builds only).
 - **Error screens:** microphone or speech permission off; Apple Intelligence off or still downloading.

@@ -178,6 +178,11 @@ final class AllExpensesViewModel {
         await reload()
     }
 
+    // Leaves the Undo message behind, so it isn't back on the list after the expense.
+    func onUserDidTapExpense() {
+        deletion.deletedExpense = nil
+    }
+
     /// Adds the next month with expenses to the end of the list.
     func onUserDidScrollToEnd() async {
         guard let loadedMonths, loadedMonths.hasMore else {

@@ -19,11 +19,15 @@ public struct InputField: View {
         case amount(currencySymbol: String, placeholder: String = "0", isHighlighted: Bool = false)
         /// A `body` label on the left and the value on the right, as in a form card row.
         case row(label: String, placeholder: String)
+        /// A `row` for an amount: the currency symbol sits right before it, with the decimal
+        /// keypad. Pair it with `AmountInputFormatter`.
+        case amountRow(label: String, currencySymbol: String, placeholder: String = "0")
     }
 
     private let style: Style
     private let formatter: (any TextInputFormatter)?
     @Binding private var text: String
+    @FocusState private var isFocused: Bool
 
     public init(
         style: Style,
@@ -74,6 +78,24 @@ public struct InputField: View {
                     .textStyle(.body())
                     .multilineTextAlignment(.trailing)
                     .accessibilityLabel(label)
+            }
+        case let .amountRow(label, currencySymbol, placeholder):
+            HStack(spacing: 0) {
+                Text(verbatim: label)
+                Spacer(minLength: 12)
+                Text(verbatim: currencySymbol)
+                    .accessibilityHidden(true)
+                // Only as wide as the amount, so the symbol stays right beside it.
+                TextField(placeholder, text: $text)
+                    .keyboardType(.decimalPad)
+                    .fixedSize()
+                    .focused($isFocused)
+                    .accessibilityLabel(label)
+            }
+            .textStyle(.body())
+            .contentShape(.rect)
+            .onTapGesture {
+                isFocused = true
             }
         }
     }

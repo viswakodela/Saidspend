@@ -14,6 +14,7 @@ struct AllExpensesView: View {
         NavigationStack {
             AllExpensesView()
         }
+        .environment(Router())
     }
 }
 #endif

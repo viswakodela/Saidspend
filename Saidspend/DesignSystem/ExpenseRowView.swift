@@ -5,15 +5,21 @@ import SwiftUI
 // An expense shown as the design system's standard RowItem. An upcoming one shows
 // its date in place of the place, and a grey amount because it isn't spent yet.
 // `isInGroupedList` switches to the plain iOS look for white cards in a grouped list.
+// Tapping it calls `action`.
 struct ExpenseRowView: View {
     let expense: Expense
     var isUpcoming: Bool = false
     /// Tells whether an upcoming date is in another year, and so shows its year.
     var dateRanges: DateRanges = DateRanges()
     var isInGroupedList: Bool = false
+    let action: () -> Void
 
     var body: some View {
-        RowItem(style: style)
+        Button(action: action) {
+            RowItem(style: style)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
     }
 
     private var style: RowItem.Style {
@@ -78,7 +84,7 @@ struct ExpenseRowView: View {
                 date: .now,
                 category: category
             )
-        )
+        ) {}
         ExpenseRowView(
             expense: Expense(
                 title: "",
@@ -87,7 +93,7 @@ struct ExpenseRowView: View {
                 date: .now,
                 category: category
             )
-        )
+        ) {}
         ExpenseRowView(
             expense: Expense(
                 title: "Rent",
@@ -97,7 +103,7 @@ struct ExpenseRowView: View {
                 category: category
             ),
             isUpcoming: true
-        )
+        ) {}
     }
     .padding()
 }
