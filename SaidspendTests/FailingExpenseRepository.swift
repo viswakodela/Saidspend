@@ -92,6 +92,10 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
         try await store.save(draft)
     }
 
+    func addDueRepeatingExpenses(asOf date: Date) async throws {
+        try await store.addDueRepeatingExpenses(asOf: date)
+    }
+
     func deleteAll() async throws {
         try await store.deleteAll()
     }
