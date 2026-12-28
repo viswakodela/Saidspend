@@ -10,4 +10,5 @@ public protocol StoreChanges: Sendable {
 public enum StoreChange: Sendable, Hashable {
     case expenses
     case categories
+    case repeatingExpenses
 }

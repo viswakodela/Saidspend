@@ -122,7 +122,16 @@ extension SwiftDataStore: ExpenseRepository {
         let entity: ExpenseEntity = ExpenseEntity(category: nil)
         entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
         modelContext.insert(entity)
-        try commit(.expenses)
+        if let schedule = draft.repeatSchedule {
+            let repeating: RepeatingExpenseEntity = RepeatingExpenseEntity(repeating: entity, schedule: schedule)
+            modelContext.insert(repeating)
+            repeating.category = entity.category
+            entity.repeatingExpense = repeating
+            addDueExpenses(for: repeating, asOf: .now)
+            try commit(.expenses, .repeatingExpenses)
+        } else {
+            try commit(.expenses)
+        }
         return Expense(entity, other: try otherCategory())
     }
 
@@ -165,6 +174,9 @@ extension SwiftDataStore: ExpenseRepository {
         entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
         entity.updatedAt = expense.updatedAt
         modelContext.insert(entity)
+        if let repeatingExpenseID = expense.repeatingExpenseID {
+            entity.repeatingExpense = try repeatingExpenseEntity(id: repeatingExpenseID)
+        }
         try commit(.expenses)
     }
 
@@ -172,9 +184,12 @@ extension SwiftDataStore: ExpenseRepository {
         for expense in try allExpenseEntities() {
             modelContext.delete(expense)
         }
+        for repeating in try modelContext.fetch(FetchDescriptor<RepeatingExpenseEntity>()) {
+            modelContext.delete(repeating)
+        }
         for category in try allCategoryEntities() where !category.isBuiltIn {
             modelContext.delete(category)
         }
-        try commit(.expenses, .categories)
+        try commit(.expenses, .categories, .repeatingExpenses)
     }
 }

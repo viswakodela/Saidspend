@@ -52,4 +52,13 @@ final class ExpenseEntity {
         spokenText = draft.spokenText
         self.category = category
     }
+
+    func apply(_ repeating: RepeatingExpenseEntity, on date: Date) {
+        title = repeating.title
+        amount = repeating.amount
+        currencyCode = repeating.currencyCode
+        place = repeating.place
+        self.date = Calendar.current.startOfDay(for: date)
+        notes = repeating.notes
+    }
 }

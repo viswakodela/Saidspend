@@ -11,6 +11,8 @@ public struct Expense: Identifiable, Sendable, Hashable {
     public var category: ExpenseCategory
     public var source: ExpenseSource
     public var spokenText: String?
+    /// The repeating expense that added this one, or nil when it doesn't repeat.
+    public var repeatingExpenseID: UUID?
     public let createdAt: Date
     public var updatedAt: Date?
 
@@ -25,6 +27,7 @@ public struct Expense: Identifiable, Sendable, Hashable {
         category: ExpenseCategory,
         source: ExpenseSource = .manual,
         spokenText: String? = nil,
+        repeatingExpenseID: UUID? = nil,
         createdAt: Date = .now,
         updatedAt: Date? = nil
     ) {
@@ -38,6 +41,7 @@ public struct Expense: Identifiable, Sendable, Hashable {
         self.category = category
         self.source = source
         self.spokenText = spokenText
+        self.repeatingExpenseID = repeatingExpenseID
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

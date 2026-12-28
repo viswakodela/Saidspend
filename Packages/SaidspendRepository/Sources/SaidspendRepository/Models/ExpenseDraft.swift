@@ -28,6 +28,9 @@ public struct ExpenseDraft: Sendable, Hashable {
     public var categoryID: ExpenseCategory.ID?
     public var source: ExpenseSource
     public var spokenText: String?
+    /// Set to make a new expense repeat. Only `save(_:)` reads it; `update(_:with:)` changes
+    /// one expense and leaves its schedule alone.
+    public var repeatSchedule: RepeatSchedule?
 
     public init(
         title: String = "",
@@ -38,7 +41,8 @@ public struct ExpenseDraft: Sendable, Hashable {
         notes: String = "",
         categoryID: ExpenseCategory.ID? = nil,
         source: ExpenseSource = .manual,
-        spokenText: String? = nil
+        spokenText: String? = nil,
+        repeatSchedule: RepeatSchedule? = nil
     ) {
         self.title = title
         self.amount = amount
@@ -49,6 +53,7 @@ public struct ExpenseDraft: Sendable, Hashable {
         self.categoryID = categoryID
         self.source = source
         self.spokenText = spokenText
+        self.repeatSchedule = repeatSchedule
     }
 
     public init(editing expense: Expense) {

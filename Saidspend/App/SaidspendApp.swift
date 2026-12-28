@@ -51,7 +51,21 @@ struct SaidspendApp: App {
                     } catch {
                         assertionFailure("Couldn't seed the store: \(error)")
                     }
+                    await addDueRepeatingExpenses()
                 }
+                .task {
+                    for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
+                        await addDueRepeatingExpenses()
+                    }
+                }
+        }
+    }
+
+    private func addDueRepeatingExpenses() async {
+        do {
+            try await repositories.expenses.addDueRepeatingExpenses(asOf: .now)
+        } catch {
+            assertionFailure("Couldn't add the repeating expenses: \(error)")
         }
     }
 }

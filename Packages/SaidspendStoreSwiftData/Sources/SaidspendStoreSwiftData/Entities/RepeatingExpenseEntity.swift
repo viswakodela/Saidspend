@@ -40,4 +40,13 @@ final class RepeatingExpenseEntity {
     var frequency: RepeatFrequency? {
         RepeatFrequency(rawValue: frequencyRawValue)
     }
+
+    // Index 0 is the first expense, 1 the next one, and so on.
+    func date(at index: Int, calendar: Calendar) -> Date? {
+        frequency?.date(
+            startingOn: firstDate,
+            afterRepeating: index,
+            calendar: calendar
+        )
+    }
 }
