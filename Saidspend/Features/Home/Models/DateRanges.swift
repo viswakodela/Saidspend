@@ -109,7 +109,8 @@ struct DateRanges: Hashable {
 
     /// A date as "Nov 28", with the year only when it isn't this year: "Jan 28, 2027".
     func monthAndDay(for date: Date) -> String {
-        let monthAndDay: Date.FormatStyle = .dateTime.month(.abbreviated).day()
+        var monthAndDay: Date.FormatStyle = .dateTime.month(.abbreviated).day()
+        monthAndDay.timeZone = calendar.timeZone
         return date.formatted(isThisYear(date) ? monthAndDay : monthAndDay.year())
     }
 
