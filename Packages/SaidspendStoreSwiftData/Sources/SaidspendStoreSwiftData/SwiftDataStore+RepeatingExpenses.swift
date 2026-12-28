@@ -88,6 +88,46 @@ extension SwiftDataStore {
         return Expense(entity, other: try otherCategory())
     }
 
+    @discardableResult
+    public func deleteThisAndLater(_ id: Expense.ID) async throws -> DeletedRepeatingExpense {
+        let other: ExpenseCategory = try otherCategory()
+        guard let entity = try expenseEntity(id: id),
+              let repeating = entity.repeatingExpense,
+              let repeatingBefore = RepeatingExpense(repeating, other: other) else {
+            throw RepositoryError.notFound
+        }
+        let saved: [ExpenseEntity] = savedExpenses(of: repeating)
+        let thisAndLater: [ExpenseEntity] = saved.filter { $0.date >= entity.date }
+        let earlier: [ExpenseEntity] = saved.filter { $0.date < entity.date }
+        let deleted: DeletedRepeatingExpense = DeletedRepeatingExpense(
+            repeatingExpense: repeatingBefore,
+            expenses: thisAndLater.map { Expense($0, other: other) },
+            earlierExpenseIDs: earlier.map(\.id)
+        )
+        for expense in thisAndLater {
+            modelContext.delete(expense)
+        }
+        modelContext.delete(repeating)
+        try commit(.expenses, .repeatingExpenses)
+        return deleted
+    }
+
+    public func restore(_ deleted: DeletedRepeatingExpense) async throws {
+        guard try repeatingExpenseEntity(id: deleted.repeatingExpense.id) == nil else {
+            return
+        }
+        let repeating: RepeatingExpenseEntity = RepeatingExpenseEntity(restoring: deleted.repeatingExpense)
+        modelContext.insert(repeating)
+        repeating.category = try categoryEntity(forDraft: deleted.repeatingExpense.category.id)
+        for expense in deleted.expenses where try expenseEntity(id: expense.id) == nil {
+            try insertAgain(expense).repeatingExpense = repeating
+        }
+        for id in deleted.earlierExpenseIDs {
+            try expenseEntity(id: id)?.repeatingExpense = repeating
+        }
+        try commit(.expenses, .repeatingExpenses)
+    }
+
     public func stopRepeating(_ id: RepeatingExpense.ID) async throws {
         guard let repeating = try repeatingExpenseEntity(id: id) else {
             throw RepositoryError.notFound

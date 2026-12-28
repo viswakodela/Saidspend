@@ -37,6 +37,21 @@ final class RepeatingExpenseEntity {
         self.addedCount = 1
     }
 
+    // Puts back one that was deleted, for Undo.
+    init(restoring repeating: RepeatingExpense) {
+        self.id = repeating.id
+        self.title = repeating.title
+        self.amount = repeating.amount
+        self.currencyCode = repeating.currencyCode
+        self.place = repeating.place
+        self.notes = repeating.notes
+        self.frequencyRawValue = repeating.schedule.frequency.rawValue
+        self.firstDate = repeating.firstDate
+        self.endDate = repeating.schedule.endDate
+        self.addedCount = repeating.addedCount
+        self.createdAt = repeating.createdAt
+    }
+
     // What later ones copy from now on. Its dates don't change.
     func copyDetails(from expense: ExpenseEntity) {
         title = expense.title

@@ -44,6 +44,14 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
         try await store.updateThisAndLater(id, with: draft)
     }
 
+    func deleteThisAndLater(_ id: Expense.ID) async throws -> DeletedRepeatingExpense {
+        try await store.deleteThisAndLater(id)
+    }
+
+    func restore(_ deleted: DeletedRepeatingExpense) async throws {
+        try await store.restore(deleted)
+    }
+
     func stopRepeating(_ id: RepeatingExpense.ID) async throws {
         try await store.stopRepeating(id)
     }

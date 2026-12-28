@@ -216,6 +216,54 @@ struct ChangingRepeatingExpenseStoreTests {
         #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7])
     }
 
+    // MARK: - Deleting this and all later ones
+
+    @Test
+    func deleteThisAndLater_keepsEarlierOnes_andStopsRepeating() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+
+        // When
+        try await sut.deleteThisAndLater(expense(daysFromToday: -7, in: sut).id)
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 30))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14])
+        #expect(try await expense(daysFromToday: -14, in: sut).repeatingExpenseID == nil)
+    }
+
+    @Test
+    func deleteThisAndLater_throws_whenTheExpenseDoesNotRepeat() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let coffee: Expense = try await sut.save(ExpenseDraft(title: "Coffee", amount: 4))
+
+        // Then
+        await #expect(throws: RepositoryError.notFound) {
+            try await sut.deleteThisAndLater(coffee.id)
+        }
+    }
+
+    @Test
+    func restoreThisAndLater_putsEverythingBack_andKeepsRepeating() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let before: [Expense] = try await sut.allExpenses()
+        let deleted: DeletedRepeatingExpense = try await sut.deleteThisAndLater(
+            expense(daysFromToday: -7, in: sut).id
+        )
+
+        // When
+        try await sut.restore(deleted)
+
+        // Then
+        #expect(try await sut.allExpenses() == before)
+        try await sut.addDueRepeatingExpenses(asOf: date(daysFromToday: 7))
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7, 14])
+    }
+
     // MARK: - Stopping
 
     @Test

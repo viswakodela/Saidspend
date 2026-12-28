@@ -52,6 +52,10 @@ public protocol ExpenseRepository: Sendable {
     /// repeating: this one is changed, and the later ones already saved stay as they are.
     @discardableResult
     func updateThisAndLater(_ id: Expense.ID, with draft: ExpenseDraft) async throws -> Expense
+    /// Deletes this expense and every later one, and stops it repeating. Earlier ones stay.
+    @discardableResult
+    func deleteThisAndLater(_ id: Expense.ID) async throws -> DeletedRepeatingExpense
+    func restore(_ deleted: DeletedRepeatingExpense) async throws
     /// Adds no more, and removes the one in Upcoming. Expenses up to today stay.
     func stopRepeating(_ id: RepeatingExpense.ID) async throws
 
