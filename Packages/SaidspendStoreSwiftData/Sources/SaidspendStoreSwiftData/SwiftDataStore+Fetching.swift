@@ -83,17 +83,11 @@ extension SwiftDataStore {
     }
 
     func validatedCategoryName(_ name: String, excluding category: CategoryEntity?) throws -> String {
-        let trimmed: String = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else {
-            throw RepositoryError.emptyCategoryName
-        }
-        let taken: Bool = try allCategoryEntities().contains {
-            $0 !== category
-                && $0.name.compare(trimmed, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
-        }
-        guard !taken else {
-            throw RepositoryError.duplicateCategoryName
-        }
-        return trimmed
+        let categoryName: CategoryName = CategoryName(name)
+        let existingNames: [String] = try allCategoryEntities()
+            .filter { $0 !== category }
+            .map(\.name)
+        try categoryName.validate(against: existingNames)
+        return categoryName.text
     }
 }
