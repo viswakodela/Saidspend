@@ -40,6 +40,7 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
         try await store.repeatingExpense(id: id)
     }
 
+
     func expense(id: Expense.ID) async throws -> Expense? {
         try await store.expense(id: id)
     }

@@ -16,8 +16,8 @@ final class RepeatingExpenseEntity {
     var frequencyRawValue: String = ""
     var firstDate: Date = Date.now
     var endDate: Date?
-    // How many expenses it has added, including any deleted since. It only goes
-    // up, so a deleted expense never comes back.
+    // How many expenses it has added, including any the user deleted since, so a
+    // deleted expense never comes back.
     var addedCount: Int = 0
     var createdAt: Date = Date.now
     var category: CategoryEntity?

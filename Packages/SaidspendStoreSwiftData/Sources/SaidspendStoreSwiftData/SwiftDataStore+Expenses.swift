@@ -155,8 +155,15 @@ extension SwiftDataStore: ExpenseRepository {
             throw RepositoryError.notFound
         }
         let deleted: Expense = Expense(entity, other: try otherCategory())
+        let repeating: RepeatingExpenseEntity? = entity.repeatingExpense
         modelContext.delete(entity)
-        try commit(.expenses)
+        if let repeating {
+            // Deleting the one in Upcoming shows the one after it right away.
+            addDueExpenses(for: repeating, asOf: .now)
+            try commit(.expenses, .repeatingExpenses)
+        } else {
+            try commit(.expenses)
+        }
         return deleted
     }
 
@@ -164,20 +171,17 @@ extension SwiftDataStore: ExpenseRepository {
         guard try expenseEntity(id: expense.id) == nil else {
             return
         }
-        let entity: ExpenseEntity = ExpenseEntity(
-            id: expense.id,
-            category: nil,
-            createdAt: expense.createdAt
-        )
-        var draft: ExpenseDraft = ExpenseDraft(editing: expense)
-        draft.categoryID = expense.category.id
-        entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
-        entity.updatedAt = expense.updatedAt
-        modelContext.insert(entity)
-        if let repeatingExpenseID = expense.repeatingExpenseID {
-            entity.repeatingExpense = try repeatingExpenseEntity(id: repeatingExpenseID)
+        let entity: ExpenseEntity = try insertAgain(expense)
+        guard let repeatingExpenseID = expense.repeatingExpenseID,
+              let repeating = try repeatingExpenseEntity(id: repeatingExpenseID) else {
+            try commit(.expenses)
+            return
         }
-        try commit(.expenses)
+        entity.repeatingExpense = repeating
+        if entity.date > .now {
+            keepOnlyTheNextUpcoming(of: repeating, asOf: .now)
+        }
+        try commit(.expenses, .repeatingExpenses)
     }
 
     public func deleteAll() async throws {
@@ -191,5 +195,21 @@ extension SwiftDataStore: ExpenseRepository {
             modelContext.delete(category)
         }
         try commit(.expenses, .categories, .repeatingExpenses)
+    }
+
+    // Puts a deleted expense back exactly as it was. The caller links it to its repeating
+    // expense and saves.
+    func insertAgain(_ expense: Expense) throws -> ExpenseEntity {
+        let entity: ExpenseEntity = ExpenseEntity(
+            id: expense.id,
+            category: nil,
+            createdAt: expense.createdAt
+        )
+        var draft: ExpenseDraft = ExpenseDraft(editing: expense)
+        draft.categoryID = expense.category.id
+        entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
+        entity.updatedAt = expense.updatedAt
+        modelContext.insert(entity)
+        return entity
     }
 }
