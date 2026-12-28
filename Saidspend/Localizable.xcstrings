@@ -2692,6 +2692,30 @@
         }
       }
     },
+    "settings.categories": {
+      "comment": "Settings: heading above the row that opens Categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories"
+          }
+        }
+      }
+    },
+    "settings.categories.manage": {
+      "comment": "Settings: the row that opens Categories, with how many there are",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Categories"
+          }
+        }
+      }
+    },
     "settings.currency": {
       "comment": "Settings: the currency used for new expenses. Also the heading above it",
       "extractionState": "manual",

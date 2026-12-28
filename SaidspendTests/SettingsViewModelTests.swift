@@ -1,4 +1,5 @@
 import Foundation
+import SaidspendRepository
 import Testing
 @testable import Saidspend
 
@@ -57,6 +58,25 @@ struct SettingsViewModelTests {
 
         // Then
         #expect(sut.voiceAvailability == availability)
+    }
+
+    // MARK: - Categories
+
+    @Test
+    func onViewAppear_countsTheCategories() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await repositories.categories.createCategory(name: "Pets", symbolName: "pawprint")
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: repositories,
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.categoryCount == BuiltInCategory.allCases.count + 1)
     }
 
     // MARK: - Helpers

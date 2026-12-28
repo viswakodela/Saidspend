@@ -22,6 +22,7 @@ struct SettingsContentView: View {
         List {
             Group {
                 voiceSection
+                categoriesSection
                 currencySection
                 aboutSection
             }
@@ -34,6 +35,9 @@ struct SettingsContentView: View {
         .navigationTitle(String(localized: .settingsTitle))
         .navigationBarTitleDisplayMode(.large)
         .toolbar(.hidden, for: .tabBar)
+        .task {
+            await viewModel.onViewAppear()
+        }
     }
 
     // MARK: - Pieces
@@ -109,6 +113,18 @@ struct SettingsContentView: View {
         )
     }
 
+    private var categoriesSection: some View {
+        Section {
+            linkRow(
+                .settingsCategoriesManage,
+                value: viewModel.categoryCount?.formatted(),
+                route: .categories
+            )
+        } header: {
+            header(.settingsCategories)
+        }
+    }
+
     private var currencySection: some View {
         Section {
             valueRow(.settingsCurrency) {
@@ -124,19 +140,7 @@ struct SettingsContentView: View {
             valueRow(.settingsVersion) {
                 Text(verbatim: viewModel.version)
             }
-            Button {
-                router.path.append(HomeRoute.privacy)
-            } label: {
-                HStack {
-                    Text(.privacyTitle)
-                        .textStyle(.body(color: .label))
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .textStyle(.footnote(color: .tertiaryLabel))
-                        .accessibilityHidden(true)
-                }
-                .contentShape(.rect)
-            }
+            linkRow(.privacyTitle, route: .privacy)
         } header: {
             header(.settingsAbout)
         }
@@ -146,6 +150,30 @@ struct SettingsContentView: View {
         Text(title)
             .textCase(nil)
             .textStyle(.footnote(color: .secondaryLabel))
+    }
+
+    private func linkRow(
+        _ title: LocalizedStringResource,
+        value: String? = nil,
+        route: HomeRoute
+    ) -> some View {
+        Button {
+            router.path.append(route)
+        } label: {
+            HStack {
+                Text(title)
+                    .textStyle(.body(color: .label))
+                Spacer()
+                if let value {
+                    Text(value)
+                        .textStyle(.body(color: .secondaryLabel))
+                }
+                Image(systemName: "chevron.right")
+                    .textStyle(.footnote(color: .tertiaryLabel))
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
     }
 
     private func valueRow(
