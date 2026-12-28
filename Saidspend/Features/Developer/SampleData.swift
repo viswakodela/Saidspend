@@ -5,9 +5,10 @@ import SaidspendRepository
 // Fake expenses for previews and the -sampleData launch argument.
 //
 // Fills about 13 months up to today, so the week, month and year ranges all
-// have data, plus two upcoming expenses. A fixed-seed random generator keeps the numbers the same on
-// every run, so previews don't change between refreshes. It only goes through
-// the repository protocols, so any store works.
+// have data, plus two expenses that repeat every month. A fixed-seed random
+// generator keeps the numbers the same on every run, so previews don't change
+// between refreshes. It only goes through the repository protocols, so any
+// store works.
 enum SampleData {
     private struct Template {
         let title: String
@@ -16,19 +17,20 @@ enum SampleData {
         let amounts: ClosedRange<Double>
     }
 
-    private struct UpcomingExpense {
+    private struct MonthlyExpense {
         let title: String
         let amount: Decimal
+        /// How many days from now the next one is.
         let daysAhead: Int
     }
 
-    private static let upcomingExpenses: [UpcomingExpense] = [
-        UpcomingExpense(
+    private static let monthlyExpenses: [MonthlyExpense] = [
+        MonthlyExpense(
             title: "Gym membership",
             amount: 45,
             daysAhead: 2
         ),
-        UpcomingExpense(
+        MonthlyExpense(
             title: "Rent",
             amount: 1200,
             daysAhead: 7
@@ -151,12 +153,15 @@ enum SampleData {
         )
         try await repositories.expenses.save(spokenDraft)
 
-        for upcoming: UpcomingExpense in upcomingExpenses {
+        // Each started 3 months ago, so there are past ones and one in Upcoming.
+        for monthly: MonthlyExpense in monthlyExpenses {
+            let nextDate: Date = calendar.date(byAdding: .day, value: monthly.daysAhead, to: today) ?? today
             let draft: ExpenseDraft = ExpenseDraft(
-                title: upcoming.title,
-                amount: upcoming.amount,
-                date: calendar.date(byAdding: .day, value: upcoming.daysAhead, to: today) ?? today,
-                categoryID: categories.first { $0.builtIn == .billsAndUtilities }?.id
+                title: monthly.title,
+                amount: monthly.amount,
+                date: calendar.date(byAdding: .month, value: -3, to: nextDate) ?? today,
+                categoryID: categories.first { $0.builtIn == .billsAndUtilities }?.id,
+                repeatSchedule: RepeatSchedule(frequency: .everyMonth)
             )
             try await repositories.expenses.save(draft)
         }
