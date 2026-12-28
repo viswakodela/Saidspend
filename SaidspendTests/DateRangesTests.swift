@@ -192,6 +192,18 @@ struct DateRangesTests {
         #expect(text == date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day().year()))
     }
 
+    @Test
+    func monthAndDay_showsTheYear_onlyWhenItIsNotThisYear() throws {
+        // Given
+        let sut: DateRanges = try makeSUT(now: day(2026, 12, 24))
+        let thisYear: Date = try day(2026, 12, 31)
+        let nextYear: Date = try day(2027, 1, 28)
+
+        // Then
+        #expect(sut.monthAndDay(for: thisYear) == thisYear.formatted(.dateTime.month(.abbreviated).day()))
+        #expect(sut.monthAndDay(for: nextYear) == nextYear.formatted(.dateTime.month(.abbreviated).day().year()))
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(now: Date) -> DateRanges {
