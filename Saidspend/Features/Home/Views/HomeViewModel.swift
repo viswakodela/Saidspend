@@ -33,6 +33,7 @@ final class HomeViewModel {
     private(set) var hasAnyExpenses: Bool = false
     private(set) var showsSeeAllExpenses: Bool = false
     private(set) var areBarsHidden: Bool = false
+    private(set) var isVoiceInputOn: Bool
     var addExpenseSheet: AddExpenseSheet?
 
     let deletion: ExpenseDeletion
@@ -40,6 +41,7 @@ final class HomeViewModel {
 
     private let repositories: Repositories
     private let defaults: UserDefaults
+    private let voiceInputSetting: VoiceInputSetting
     private let notificationCenter: NotificationCenter
     private let modelAvailability: any LanguageModelAvailability
 
@@ -59,6 +61,9 @@ final class HomeViewModel {
         notificationCenter: NotificationCenter = .default,
         modelAvailability: any LanguageModelAvailability = SystemLanguageModelAvailability()
     ) {
+        let voiceInputSetting: VoiceInputSetting = VoiceInputSetting(defaults: defaults)
+        self.voiceInputSetting = voiceInputSetting
+        isVoiceInputOn = voiceInputSetting.isOn
         self.repositories = repositories
         deletion = ExpenseDeletion(expenses: repositories.expenses)
         self.modelAvailability = modelAvailability
@@ -75,9 +80,12 @@ final class HomeViewModel {
     }
 
     // Home shows the voice bar beside the manual "+", dimmed while voice isn't ready,
-    // and only the full-width "Add expense" button when voice can't work here.
+    // and only the full-width "Add expense" button when voice can't work here or is turned off.
     var voiceAvailability: VoiceAvailability {
-        modelAvailability.current
+        guard isVoiceInputOn else {
+            return .unavailable
+        }
+        return modelAvailability.current
     }
 
     func onUserDidSelectChartType(_ chartType: ChartType) {
@@ -114,6 +122,11 @@ final class HomeViewModel {
         deletion.deletedExpense = nil
     }
 
+    // Leaves the Undo message behind, so it isn't back on Home after Settings.
+    func onUserDidTapSettings() {
+        deletion.deletedExpense = nil
+    }
+
     // Leaves the Undo message behind, so it isn't back on Home after the expense.
     func onUserDidTapExpense() {
         deletion.deletedExpense = nil
@@ -124,7 +137,10 @@ final class HomeViewModel {
     /// It starts listening for store and day changes before loading, so a change
     /// made while (or right after) it loads isn't missed: it waits in line until
     /// `reloadOnChanges()` picks it up.
+    ///
+    /// It also runs when the user comes back from Settings, where voice can be turned off.
     func onViewAppear() async {
+        isVoiceInputOn = voiceInputSetting.isOn
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()

@@ -31,6 +31,10 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-28 | **Settings starts with Voice, Currency and About,** and each other part is added with its own feature. | A row that leads nowhere looks broken. |
+| 2026-12-28 | **Turning Voice input off gives Home the wide "Add expense" button,** the same as on a phone that can't use voice. | One layout without the mic, already designed. |
+| 2026-12-28 | **Currency and Language are plain text in Settings** (settles open questions 7 and 8). Neither can be changed in v1. | Totals count one currency, so older expenses would drop out of them after a change. Voice is only in English. |
+| 2026-12-28 | **Privacy is a short page in the app** (settles open question 11). "Your expenses stay on this iPhone" has to change when iCloud sync is built. | It works offline, and there is no website to host. |
 | 2026-12-26 | **An expense opens on one screen that's both detail and edit,** with no separate Edit button. A typed expense shows "Added · Nov 28" where a spoken one shows its quote (settles open question 29). The system back button and swipe are replaced only while there are unsaved changes, so going back can ask first. | Fixing a mistake takes fewer taps, and nothing typed is lost by accident. |
 | 2026-12-24 | **All expenses is a `LazyVStack`, not a `List`.** It draws its own white cards and dividers. Swipe to delete works on iOS 27 and later (`swipeActionsContainer()`); older versions press and hold a row. | With 20,000 expenses, `List` froze for up to 0.7 seconds each time a month was added, and used 425 MB against 238 MB. Outside a `List`, Apple's swipe actions need iOS 27. |
 | 2026-12-24 | **All loads one month at a time as you scroll** (replaces "All fetches every expense at once"). Empty months are skipped. The store adds up the total over every month, so it's right before the rest has loaded. Search still loads every match at once. | With 20,000 expenses, All froze the app for about 2 seconds in the simulator, mostly because the list (a `List` then) got about 1,800 days at once. |

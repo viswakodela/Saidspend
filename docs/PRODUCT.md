@@ -121,7 +121,14 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 
 ## Settings
 
-Reminders; voice (Apple Intelligence status, voice input toggle, language); categories; currency (automatic from region); data (iCloud sync, export, delete all); about.
+Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Currency and About.
+
+- **Voice:** whether Apple Intelligence is ready, a Voice input switch and the language. Turning the switch off replaces Home's mic with the wide "Add expense" button.
+  - Apple Intelligence off or downloading: "Not ready yet", with a line saying where to turn it on. The switch stays.
+  - Voice can't work on this phone: "Not available", no switch, and a line saying what voice needs.
+- **Currency:** automatic from the region, as plain text.
+- **About:** the version, and a Privacy page in the app.
+- **Later:** reminders, categories, repeating expenses and data (iCloud sync, export, delete all).
 
 ## Developer mode (debug builds only)
 

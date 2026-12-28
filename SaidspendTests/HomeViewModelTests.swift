@@ -505,6 +505,45 @@ struct HomeViewModelTests {
         #expect(sut.areBarsHidden)
     }
 
+    // MARK: - Voice input
+
+    @Test
+    func voiceAvailability_isUnavailable_whenVoiceInputIsOff() async throws {
+        // Given
+        let defaults: UserDefaults = try freshDefaults()
+        VoiceInputSetting(defaults: defaults).isOn = false
+
+        // When
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await Repositories.inMemory(),
+            dateRanges: try saturday(),
+            defaults: defaults
+        )
+
+        // Then
+        #expect(sut.voiceAvailability == .unavailable)
+    }
+
+    @Test(arguments: [true, false])
+    func onViewAppear_showsTheMicOnlyWhenVoiceInputIsOn_afterSettings(isOn: Bool) async throws {
+        // Given
+        let defaults: UserDefaults = try freshDefaults()
+        let voiceInputSetting: VoiceInputSetting = VoiceInputSetting(defaults: defaults)
+        voiceInputSetting.isOn = !isOn
+        let sut: HomeViewModel = makeSUT(
+            repositories: try await Repositories.inMemory(),
+            dateRanges: try saturday(),
+            defaults: defaults
+        )
+        voiceInputSetting.isOn = isOn
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.voiceAvailability == (isOn ? .available : .unavailable))
+    }
+
     // MARK: - Helpers
 
     private let notificationCenter: NotificationCenter = NotificationCenter()
@@ -519,7 +558,8 @@ struct HomeViewModelTests {
             dateRanges: dateRanges,
             currencyCode: "USD",
             defaults: defaults,
-            notificationCenter: notificationCenter
+            notificationCenter: notificationCenter,
+            modelAvailability: FixedAvailability(current: .available)
         )
     }
 
