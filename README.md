@@ -43,11 +43,12 @@ _Simulator screenshots with sample data. For the voice ones, the sentence was fe
 - **Home:** totals for today, this week and this month, three charts, upcoming expenses and recent ones.
 - **All expenses:** browse by month, search, filter by category, and delete with Undo.
 - **Expense details:** tap an expense to see it, change it or delete it.
+- **Settings:** turn voice off, and see your currency and the privacy page.
 
 ## Planned
 
 - Renaming and deleting your own categories
-- Settings, reminders and a first-launch guide
+- Reminders and a first-launch guide
 - iCloud sync and CSV export
 
 ## What you need
