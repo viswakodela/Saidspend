@@ -167,6 +167,51 @@ struct ExpenseDetailViewModelTests {
         #expect(sut.canSave)
     }
 
+    // MARK: - Deleting
+
+    @Test
+    func onUserDidTapDelete_closesAndOffersUndoOnTheList() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let expense: Expense = try await saveDinner(in: repositories)
+        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
+        let sut: ExpenseDetailViewModel = makeSUT(
+            repositories: repositories,
+            expense: expense,
+            deletion: deletion
+        )
+
+        // When
+        await sut.onUserDidTapDelete()
+
+        // Then
+        #expect(sut.shouldDismiss)
+        #expect(deletion.deletedExpense == expense)
+        #expect(try await repositories.expenses.allExpenses().isEmpty)
+    }
+
+    @Test
+    func onUserDidTapDelete_dropsUnsavedChanges_soUndoRestoresTheSavedExpense() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let expense: Expense = try await saveDinner(in: repositories)
+        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
+        let sut: ExpenseDetailViewModel = makeSUT(
+            repositories: repositories,
+            expense: expense,
+            deletion: deletion
+        )
+        sut.draft.title = "Lunch"
+        await sut.onUserDidTapDelete()
+        let deleted: Expense = try #require(deletion.deletedExpense)
+
+        // When
+        await deletion.onUserDidUndoDelete(deleted)
+
+        // Then
+        #expect(try await repositories.expenses.allExpenses() == [expense])
+    }
+
     // MARK: - Helpers
 
     private func makeSUT() async throws -> ExpenseDetailViewModel {
@@ -175,8 +220,16 @@ struct ExpenseDetailViewModelTests {
         return makeSUT(repositories: repositories, expense: expense)
     }
 
-    private func makeSUT(repositories: Repositories, expense: Expense) -> ExpenseDetailViewModel {
-        ExpenseDetailViewModel(repositories: repositories, expense: expense)
+    private func makeSUT(
+        repositories: Repositories,
+        expense: Expense,
+        deletion: ExpenseDeletion? = nil
+    ) -> ExpenseDetailViewModel {
+        ExpenseDetailViewModel(
+            repositories: repositories,
+            expense: expense,
+            deletion: deletion ?? ExpenseDeletion(expenses: repositories.expenses)
+        )
     }
 
     private func saveDinner(in repositories: Repositories) async throws -> Expense {

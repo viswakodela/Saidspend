@@ -100,7 +100,7 @@ struct HomeContentView: View {
 
     private func open(_ expense: Expense) {
         viewModel.onUserDidTapExpense()
-        router.path.append(HomeRoute.expense(expense))
+        router.path.append(HomeRoute.expense(expense, deletion: viewModel.deletion))
     }
 
     // Only on iPhone-width screens: a wide iPad has its tab bar at the top and room to spare.

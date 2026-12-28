@@ -23,6 +23,7 @@ final class ExpenseDetailViewModel {
 
     private(set) var categories: [ExpenseCategory] = []
     private(set) var isSaving: Bool = false
+    private(set) var isDeleting: Bool = false
     /// Set when there's nothing left to do on the screen. The view then goes back.
     private(set) var shouldDismiss: Bool = false
 
@@ -31,7 +32,11 @@ final class ExpenseDetailViewModel {
     }
 
     var canSave: Bool {
-        draft.isComplete && !isSaving
+        draft.isComplete && !isSaving && !isDeleting
+    }
+
+    var canDelete: Bool {
+        !isSaving && !isDeleting
     }
 
     /// The picked category, or the saved one until the list has loaded.
@@ -43,6 +48,7 @@ final class ExpenseDetailViewModel {
 
     private let originalDraft: ExpenseDraft
     private let repositories: Repositories
+    private let deletion: ExpenseDeletion
 
     // MARK: - Constants
 
@@ -53,9 +59,14 @@ final class ExpenseDetailViewModel {
 
     // MARK: - Init
 
-    init(repositories: Repositories, expense: Expense) {
+    init(
+        repositories: Repositories,
+        expense: Expense,
+        deletion: ExpenseDeletion
+    ) {
         let draft: ExpenseDraft = ExpenseDraft(editing: expense)
         self.repositories = repositories
+        self.deletion = deletion
         self.expense = expense
         self.draft = draft
         originalDraft = draft
@@ -104,5 +115,20 @@ final class ExpenseDetailViewModel {
             Self.logger.error("The expense couldn't be updated: \(error)")
             isShowingSaveError = true
         }
+    }
+
+    /// Deletes the saved expense. Changes that weren't saved are dropped, so Undo brings back
+    /// the expense as it was. Closes the screen first, so the list is there to show the message
+    /// or the error.
+    func onUserDidTapDelete() async {
+        guard canDelete else {
+            return
+        }
+        isDeleting = true
+        defer {
+            isDeleting = false
+        }
+        shouldDismiss = true
+        await deletion.onUserDidTapDelete(expense)
     }
 }

@@ -54,3 +54,14 @@ final class ExpenseDeletion {
         }
     }
 }
+
+// Compared by identity, so a route can carry the list's own one to the expense screen.
+extension ExpenseDeletion: Hashable {
+    nonisolated static func == (lhs: ExpenseDeletion, rhs: ExpenseDeletion) -> Bool {
+        lhs === rhs
+    }
+
+    nonisolated func hash(into hasher: inout Hasher) {
+        hasher.combine(ObjectIdentifier(self))
+    }
+}

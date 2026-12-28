@@ -207,7 +207,7 @@ struct AllExpensesContentView: View {
             isInGroupedList: true
         ) {
             viewModel.onUserDidTapExpense()
-            router.path.append(HomeRoute.expense(expense))
+            router.path.append(HomeRoute.expense(expense, deletion: viewModel.deletion))
         }
         .padding(.horizontal, 16)
         .background(

@@ -7,8 +7,18 @@ struct ExpenseDetailContentView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ExpenseDetailViewModel
 
-    init(repositories: Repositories, expense: Expense) {
-        _viewModel = State(initialValue: ExpenseDetailViewModel(repositories: repositories, expense: expense))
+    init(
+        repositories: Repositories,
+        expense: Expense,
+        deletion: ExpenseDeletion
+    ) {
+        _viewModel = State(
+            initialValue: ExpenseDetailViewModel(
+                repositories: repositories,
+                expense: expense,
+                deletion: deletion
+            )
+        )
     }
 
     var body: some View {
@@ -51,6 +61,9 @@ struct ExpenseDetailContentView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     backButton
                 }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                deleteButton
             }
         }
         .alert(
@@ -155,6 +168,17 @@ struct ExpenseDetailContentView: View {
         .tint(Color.label)
     }
 
+    private var deleteButton: some View {
+        Button(
+            String(localized: .expenseDetailDelete),
+            systemImage: "trash"
+        ) {
+            delete()
+        }
+        .tint(Color.systemRed)
+        .disabled(!viewModel.canDelete)
+    }
+
     private var saveButton: some View {
         PrimaryButton(String(localized: .expenseDetailSave)) {
             save()
@@ -162,6 +186,12 @@ struct ExpenseDetailContentView: View {
         .disabled(!viewModel.canSave)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
+    }
+
+    private func delete() {
+        Task {
+            await viewModel.onUserDidTapDelete()
+        }
     }
 
     private func save() {

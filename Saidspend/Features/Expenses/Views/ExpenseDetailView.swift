@@ -4,9 +4,15 @@ import SwiftUI
 struct ExpenseDetailView: View {
     @Environment(Repositories.self) private var repositories
     let expense: Expense
+    /// The list's own, so its message with Undo shows there after a delete.
+    let deletion: ExpenseDeletion
 
     var body: some View {
-        ExpenseDetailContentView(repositories: repositories, expense: expense)
+        ExpenseDetailContentView(
+            repositories: repositories,
+            expense: expense,
+            deletion: deletion
+        )
     }
 }
 
@@ -38,19 +44,26 @@ private let typedExpense: Expense = Expense(
     category: previewCategory
 )
 
+private struct ExpenseDetailPreviewView: View {
+    @Environment(Repositories.self) private var repositories
+    let expense: Expense
+
+    var body: some View {
+        NavigationStack {
+            ExpenseDetailView(expense: expense, deletion: ExpenseDeletion(expenses: repositories.expenses))
+        }
+    }
+}
+
 #Preview("Added by voice") {
     PreviewStoreView {
-        NavigationStack {
-            ExpenseDetailView(expense: spokenExpense)
-        }
+        ExpenseDetailPreviewView(expense: spokenExpense)
     }
 }
 
 #Preview("Typed, dark") {
     PreviewStoreView {
-        NavigationStack {
-            ExpenseDetailView(expense: typedExpense)
-        }
+        ExpenseDetailPreviewView(expense: typedExpense)
     }
     .preferredColorScheme(.dark)
 }
