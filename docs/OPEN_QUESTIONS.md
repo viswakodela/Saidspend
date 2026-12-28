@@ -26,7 +26,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 12 | New Category… (on Categories and in Manual entry's category menu) has no create screen. | A small sheet with a name field and a grid of SF Symbols to pick from. |
 | 13 | Rename (custom categories only) isn't designed. | The same sheet, pre-filled. |
 | 14 | Tapping a category row does nothing. | Open All expenses filtered to that category. |
 | 34 | Where do category symbols show? The designs have a grey dot on Categories and merchant initials ("CC") on expense rows. | Show the symbol in the category picker, on the Categories list (replacing the grey dot) and in the donut legend. Try symbol vs initials for expense rows on the canvas. |
