@@ -126,9 +126,12 @@ struct ExpenseFieldsCardView: View {
                     .textStyle(.footnote(color: .secondaryLabel))
                     .accessibilityHidden(true)
             }
+            // Lines up with the Repeat and Ends pickers below, which have this inset built in.
+            .padding(.trailing, 12)
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
+        .tint(Color.label)
         // Keeps New Category… at the bottom when the menu opens upwards.
         .menuOrder(.fixed)
         .accessibilityLabel(String(localized: .manualEntryCategory))
