@@ -70,7 +70,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 47 | Can it be said by voice ("every month")? | Not at first. Start with the form. |
 | 48 | With iCloud on, two phones could both add the same one. | The store checks for that before sync is turned on. |
 
 ## Outside the screens
