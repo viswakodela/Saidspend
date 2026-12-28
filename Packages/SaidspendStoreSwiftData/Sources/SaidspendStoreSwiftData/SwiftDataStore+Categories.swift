@@ -46,8 +46,11 @@ extension SwiftDataStore: CategoryRepository {
         for expense in category.expenses ?? [] {
             expense.category = other
         }
+        for repeating in category.repeatingExpenses ?? [] {
+            repeating.category = other
+        }
         modelContext.delete(category)
-        try commit(.categories, .expenses)
+        try commit(.categories, .expenses, .repeatingExpenses)
     }
 
     /// Makes sure every built-in category exists exactly once. Runs on every launch;
@@ -64,7 +67,7 @@ extension SwiftDataStore: CategoryRepository {
             modelContext.insert(CategoryEntity(builtIn))
         }
         try mergeDuplicateBuiltIns()
-        try commit(.categories, .expenses)
+        try commit(.categories, .expenses, .repeatingExpenses)
     }
 
     /// Leaves exactly one copy of each built-in category.
@@ -97,6 +100,9 @@ extension SwiftDataStore: CategoryRepository {
                 // Move the duplicate's expenses, such as "Coffee, $5", onto the kept copy.
                 for expense in duplicate.expenses ?? [] {
                     expense.category = sorted[0]
+                }
+                for repeating in duplicate.repeatingExpenses ?? [] {
+                    repeating.category = sorted[0]
                 }
                 // Now empty, the duplicate can go.
                 modelContext.delete(duplicate)

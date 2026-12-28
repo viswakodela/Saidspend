@@ -40,9 +40,9 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 
 Protocols:
 
-- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, and save / update / delete / restore (Undo) / delete all.
+- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, save / update / delete / restore (Undo) / delete all, and adding the repeating expenses that are due.
 - **`CategoryRepository`**: list, create, rename, delete (moves expenses to Other), and seed the defaults.
-- **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`). Every listener gets every change.
+- **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`, `.repeatingExpenses`). Every listener gets every change.
 
 Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). They never take SwiftData types such as `#Predicate`, `SortDescriptor` or `PersistentIdentifier`.
 
@@ -52,6 +52,7 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 - `SchemaV2` is the current version of the stored data. `SchemaV1.swift` keeps a frozen copy of the first models, so `SaidspendMigrationPlan` can upgrade a database made with them. A change to an entity means freezing the current models the same way, then adding the next version and a migration stage.
 - `SwiftDataStore` is a `@ModelActor` that implements all three protocols. It only returns structs. Called directly from a view model, it can run on the main thread, so start slow calls with `async let`. It owns the business rules: unique category names (ignoring case), fixed built-ins, moving expenses to Other, merging duplicate built-ins, and the duplicate-expense check.
 - Expenses are saved with the day only: the store sets the date to the start of the day, so no time of day is kept.
+- `addDueRepeatingExpenses(asOf:)` adds the repeating expenses that are due, any that were missed, and the next one of each for Upcoming. `SaidspendApp` calls it on launch and when the day changes. The store counts how many each one has added and only counts up, so a deleted expense never comes back.
 - `SwiftDataStore.make(.local)` opens `Saidspend.store` on disk; `.inMemory` is for tests and previews.
 - It keeps the list of listeners itself. After every successful save, it sends one `Set<StoreChange>` to all of them.
 

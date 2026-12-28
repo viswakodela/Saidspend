@@ -39,6 +39,9 @@ public protocol ExpenseRepository: Sendable {
     @discardableResult
     func delete(_ id: Expense.ID) async throws -> Expense
     func restore(_ expense: Expense) async throws
+    // Adds the repeating expenses due by `date`, including any missed, and the next one of each.
+    // Call it on launch and when the day changes. It saves nothing when nothing is due.
+    func addDueRepeatingExpenses(asOf date: Date) async throws
     // Deletes all expenses and custom categories. Built-ins stay.
     func deleteAll() async throws
 }

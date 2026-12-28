@@ -25,6 +25,7 @@ extension Expense {
             category: entity.category.map(ExpenseCategory.init) ?? other,
             source: entity.source,
             spokenText: entity.spokenText,
+            repeatingExpenseID: entity.repeatingExpense?.id,
             createdAt: entity.createdAt,
             updatedAt: entity.updatedAt
         )

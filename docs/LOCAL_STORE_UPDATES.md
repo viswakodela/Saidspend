@@ -4,7 +4,7 @@ How screens find out that data in the local SwiftData store changed, without `@Q
 
 | File | Role |
 | --- | --- |
-| `Packages/SaidspendRepository/…/Repositories/StoreChanges.swift` | `StoreChanges` protocol and the `StoreChange` cases (`.expenses`, `.categories`) |
+| `Packages/SaidspendRepository/…/Repositories/StoreChanges.swift` | `StoreChanges` protocol and the `StoreChange` cases (`.expenses`, `.categories`, `.repeatingExpenses`) |
 | `Packages/SaidspendStoreSwiftData/…/SwiftDataStore.swift` | Keeps the list of listeners. `changes()` hands each screen its own stream; `commit(_:)` saves, then sends one change to every listener |
 | `Saidspend/Features/Home/Views/HomeViewModel.swift` | Listens in `onViewAppear()` and reloads |
 
