@@ -56,14 +56,11 @@ struct AddExpenseSheetTests {
 
     // MARK: - Helpers
 
-    private struct FixedAvailability: LanguageModelAvailability {
-        let current: VoiceAvailability
-    }
-
     private func makeSUT(availability: VoiceAvailability) async throws -> HomeViewModel {
         let repositories: Repositories = try await Repositories.inMemory()
         return HomeViewModel(
             repositories: repositories,
+            defaults: try #require(UserDefaults(suiteName: UUID().uuidString)),
             notificationCenter: NotificationCenter(),
             modelAvailability: FixedAvailability(current: availability)
         )
