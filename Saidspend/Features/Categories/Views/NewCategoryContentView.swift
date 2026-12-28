@@ -7,6 +7,7 @@ struct NewCategoryContentView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var viewModel: NewCategoryViewModel
+    @State private var hasTappedName: Bool = false
     @FocusState private var isNameFocused: Bool
 
     private let onUserDidCreateCategory: (ExpenseCategory) -> Void
@@ -42,8 +43,12 @@ struct NewCategoryContentView: View {
             createButton
                 .padding(.top, 16)
         }
-        // Full height while typing, so Create stays above the keyboard and the symbols scroll.
-        .fillsBottomSheet(isNameFocused || dynamicTypeSize.isAccessibilitySize)
+        // Full height once typing starts, so Create stays above the keyboard and the symbols
+        // scroll. It stays that way: shrinking while the keyboard closes squeezes the symbols.
+        .fillsBottomSheet(hasTappedName || dynamicTypeSize.isAccessibilitySize)
+        .onChange(of: isNameFocused) {
+            hasTappedName = true
+        }
         .blocksDismiss(viewModel.hasChanges) {
             viewModel.onUserDidAttemptDismiss()
         }
