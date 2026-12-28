@@ -49,6 +49,54 @@ extension SwiftDataStore {
     }
 }
 
+// MARK: - Changing this and all later ones
+
+extension SwiftDataStore {
+    @discardableResult
+    public func updateThisAndLater(_ id: Expense.ID, with draft: ExpenseDraft) async throws -> Expense {
+        guard let entity = try expenseEntity(id: id) else {
+            throw RepositoryError.notFound
+        }
+        guard draft.isComplete else {
+            throw RepositoryError.incompleteDraft(missing: draft.missingFields)
+        }
+        guard let repeating = entity.repeatingExpense else {
+            return try await update(id, with: draft)
+        }
+        let oldDate: Date = entity.date
+        let later: [ExpenseEntity] = savedExpenses(of: repeating).filter { $0 !== entity && $0.date > oldDate }
+        entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
+        entity.updatedAt = .now
+        if let schedule = draft.repeatSchedule {
+            repeating.copyDetails(from: entity)
+            for expense in later {
+                expense.apply(repeating, on: expense.date)
+                expense.category = repeating.category
+                expense.updatedAt = .now
+            }
+            reschedule(
+                repeating,
+                from: entity,
+                oldDate: oldDate,
+                later: later,
+                to: schedule
+            )
+        } else {
+            stop(repeating, keeping: entity)
+        }
+        try commit(.expenses, .repeatingExpenses)
+        return Expense(entity, other: try otherCategory())
+    }
+
+    public func stopRepeating(_ id: RepeatingExpense.ID) async throws {
+        guard let repeating = try repeatingExpenseEntity(id: id) else {
+            throw RepositoryError.notFound
+        }
+        stop(repeating, keeping: nil)
+        try commit(.expenses, .repeatingExpenses)
+    }
+}
+
 // MARK: - Helpers
 
 extension SwiftDataStore {
@@ -74,5 +122,57 @@ extension SwiftDataStore {
             modelContext.delete(expense)
         }
         repeating.addedCount = max(repeating.addedCount - expenses.count, 1)
+    }
+
+    private func stop(_ repeating: RepeatingExpenseEntity, keeping kept: ExpenseEntity?) {
+        for expense in upcomingExpenses(of: repeating, asOf: .now) where expense !== kept {
+            modelContext.delete(expense)
+        }
+        modelContext.delete(repeating)
+    }
+
+    /// Makes `expense` the first one of the new schedule, and moves the later ones to match.
+    ///
+    /// - A new date moves every later one. Rent moved from Sep 28 to Sep 25 also moves Oct 28 to
+    ///   Oct 25, and so on.
+    /// - A new frequency leaves the later ones up to today on their dates, since they're already
+    ///   paid. Only the ones after today follow the new frequency.
+    private func reschedule(
+        _ repeating: RepeatingExpenseEntity,
+        from expense: ExpenseEntity,
+        oldDate: Date,
+        later: [ExpenseEntity],
+        to schedule: RepeatSchedule
+    ) {
+        let calendar: Calendar = Calendar.current
+        let now: Date = .now
+        if repeating.frequency != schedule.frequency {
+            for laterExpense in later where laterExpense.date > now {
+                modelContext.delete(laterExpense)
+            }
+            repeating.frequencyRawValue = schedule.frequency.rawValue
+            repeating.firstDate = expense.date
+            repeating.addedCount = 1
+            while let nextDate = repeating.date(at: repeating.addedCount, calendar: calendar), nextDate <= now {
+                repeating.addedCount += 1
+            }
+        } else if expense.date != oldDate {
+            let index: Int = repeating.index(closestTo: oldDate, calendar: calendar)
+            let laterIndexes: [Int] = later.map { repeating.index(closestTo: $0.date, calendar: calendar) }
+            repeating.firstDate = expense.date
+            repeating.addedCount = max(repeating.addedCount - index, 1)
+            for (laterExpense, laterIndex) in zip(later, laterIndexes) {
+                let newIndex: Int = max(laterIndex - index, 1)
+                laterExpense.date = repeating.date(at: newIndex, calendar: calendar) ?? laterExpense.date
+            }
+            keepOnlyTheNextUpcoming(of: repeating, asOf: now)
+        }
+        repeating.endDate = schedule.endDate.map { calendar.startOfDay(for: $0) }
+        let endDate: Date = repeating.endDate ?? .distantFuture
+        let afterTheEnd: [ExpenseEntity] = upcomingExpenses(of: repeating, asOf: now).filter { upcoming in
+            upcoming !== expense && upcoming.date > endDate
+        }
+        remove(afterTheEnd, from: repeating)
+        addDueExpenses(for: repeating, asOf: now)
     }
 }
