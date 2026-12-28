@@ -188,9 +188,7 @@ struct ExpenseDetailContentView: View {
         .padding(.vertical, 8)
     }
 
-    // Goes back first, so the list is there to show the message or the error.
     private func delete() {
-        dismiss()
         Task {
             await viewModel.onUserDidTapDelete()
         }

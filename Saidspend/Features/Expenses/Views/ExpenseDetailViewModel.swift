@@ -118,7 +118,8 @@ final class ExpenseDetailViewModel {
     }
 
     /// Deletes the saved expense. Changes that weren't saved are dropped, so Undo brings back
-    /// the expense as it was.
+    /// the expense as it was. Closes the screen first, so the list is there to show the message
+    /// or the error.
     func onUserDidTapDelete() async {
         guard canDelete else {
             return
@@ -127,6 +128,7 @@ final class ExpenseDetailViewModel {
         defer {
             isDeleting = false
         }
+        shouldDismiss = true
         await deletion.onUserDidTapDelete(expense)
     }
 }

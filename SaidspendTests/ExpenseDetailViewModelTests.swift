@@ -170,7 +170,7 @@ struct ExpenseDetailViewModelTests {
     // MARK: - Deleting
 
     @Test
-    func onUserDidTapDelete_deletesTheExpenseAndOffersUndoOnTheList() async throws {
+    func onUserDidTapDelete_closesAndOffersUndoOnTheList() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
@@ -185,6 +185,7 @@ struct ExpenseDetailViewModelTests {
         await sut.onUserDidTapDelete()
 
         // Then
+        #expect(sut.shouldDismiss)
         #expect(deletion.deletedExpense == expense)
         #expect(try await repositories.expenses.allExpenses().isEmpty)
     }
