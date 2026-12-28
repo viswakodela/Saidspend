@@ -17,17 +17,20 @@ final class SettingsViewModel {
     }
 
     // MARK: - Dependencies
+    private let repositories: Repositories
     private let voiceInputSetting: VoiceInputSetting
     private let modelAvailability: any LanguageModelAvailability
 
     // MARK: - Init
     init(
+        repositories: Repositories,
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         bundle: Bundle = .main,
         defaults: UserDefaults = .standard,
         modelAvailability: any LanguageModelAvailability = SystemLanguageModelAvailability()
     ) {
         let voiceInputSetting: VoiceInputSetting = VoiceInputSetting(defaults: defaults)
+        self.repositories = repositories
         self.voiceInputSetting = voiceInputSetting
         self.currencyCode = currencyCode
         self.modelAvailability = modelAvailability

@@ -8,18 +8,18 @@ struct SettingsViewModelTests {
     // MARK: - Voice input
 
     @Test
-    func voiceInput_isOn_byDefault() throws {
+    func voiceInput_isOn_byDefault() async throws {
         // When
-        let sut: SettingsViewModel = makeSUT(defaults: try freshDefaults())
+        let sut: SettingsViewModel = try await makeSUT(defaults: try freshDefaults())
 
         // Then
         #expect(sut.isVoiceInputOn)
     }
 
     @Test
-    func onUserDidTurnVoiceInput_turnsItOff() throws {
+    func onUserDidTurnVoiceInput_turnsItOff() async throws {
         // Given
-        let sut: SettingsViewModel = makeSUT(defaults: try freshDefaults())
+        let sut: SettingsViewModel = try await makeSUT(defaults: try freshDefaults())
 
         // When
         sut.onUserDidTurnVoiceInput(on: false)
@@ -29,14 +29,14 @@ struct SettingsViewModelTests {
     }
 
     @Test
-    func voiceInput_isRestoredFromDefaults() throws {
+    func voiceInput_isRestoredFromDefaults() async throws {
         // Given
         let defaults: UserDefaults = try freshDefaults()
-        let previous: SettingsViewModel = makeSUT(defaults: defaults)
+        let previous: SettingsViewModel = try await makeSUT(defaults: defaults)
         previous.onUserDidTurnVoiceInput(on: false)
 
         // When
-        let sut: SettingsViewModel = makeSUT(defaults: defaults)
+        let sut: SettingsViewModel = try await makeSUT(defaults: defaults)
 
         // Then
         #expect(!sut.isVoiceInputOn)
@@ -45,9 +45,9 @@ struct SettingsViewModelTests {
     // MARK: - Apple Intelligence
 
     @Test(arguments: [VoiceAvailability.available, .notReady, .unavailable])
-    func voiceAvailability_isTheModels_whenVoiceInputIsOff(availability: VoiceAvailability) throws {
+    func voiceAvailability_isTheModels_whenVoiceInputIsOff(availability: VoiceAvailability) async throws {
         // Given
-        let sut: SettingsViewModel = makeSUT(
+        let sut: SettingsViewModel = try await makeSUT(
             defaults: try freshDefaults(),
             availability: availability
         )
@@ -62,10 +62,13 @@ struct SettingsViewModelTests {
     // MARK: - Helpers
 
     private func makeSUT(
+        repositories: Repositories? = nil,
         defaults: UserDefaults,
         availability: VoiceAvailability = .available
-    ) -> SettingsViewModel {
-        SettingsViewModel(
+    ) async throws -> SettingsViewModel {
+        let emptyStore: Repositories = try await Repositories.inMemory()
+        return SettingsViewModel(
+            repositories: repositories ?? emptyStore,
             currencyCode: "CAD",
             defaults: defaults,
             modelAvailability: FixedAvailability(current: availability)
