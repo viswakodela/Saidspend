@@ -122,6 +122,11 @@ final class HomeViewModel {
         deletion.deletedExpense = nil
     }
 
+    // Leaves the Undo message behind, so it isn't back on Home after Settings.
+    func onUserDidTapSettings() {
+        deletion.deletedExpense = nil
+    }
+
     // Leaves the Undo message behind, so it isn't back on Home after the expense.
     func onUserDidTapExpense() {
         deletion.deletedExpense = nil

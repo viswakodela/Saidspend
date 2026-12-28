@@ -73,6 +73,12 @@ struct HomeContentView: View {
         } action: { newBottomSafeArea in
             bottomSafeArea = newBottomSafeArea
         }
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                settingsButton
+            }
+        }
         .slidesTabBarAway(hidesBars)
         .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: hidesBars)
         .bottomSheet(
@@ -129,6 +135,16 @@ struct HomeContentView: View {
         case .voice, .voiceNotReady:
             .content
         }
+    }
+
+    private var settingsButton: some View {
+        Button {
+            viewModel.onUserDidTapSettings()
+            router.path.append(HomeRoute.settings)
+        } label: {
+            Label(String(localized: .settingsTitle), systemImage: "gearshape")
+        }
+        .tint(Color.label)
     }
 
     @ViewBuilder
