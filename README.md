@@ -40,10 +40,10 @@ _Simulator screenshots with sample data. For the voice ones, the sentence was fe
 - **Typing:** a short form for any expense.
 - **Home:** totals for today, this week and this month, three charts, upcoming expenses and recent ones.
 - **All expenses:** browse by month, search, filter by category, and delete with Undo.
+- **Expense details:** tap an expense to see it, change it or delete it.
 
 ## Planned
 
-- Expense details and editing
 - Repeating expenses
 - Your own categories
 - Settings, reminders and a first-launch guide
