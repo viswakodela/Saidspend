@@ -13,6 +13,9 @@ struct ExpenseFieldsCardView: View {
     /// row then shows a Choose button that calls it, in place of the date picker.
     var onUserDidTapChooseDate: (() -> Void)? = nil
 
+    /// Adds the Repeat row, and Ends and End date once it repeats.
+    var showsRepeat: Bool = false
+
     var body: some View {
         VStack(spacing: 0) {
             row(divider: true) {
@@ -55,11 +58,7 @@ struct ExpenseFieldsCardView: View {
                             .tag(Optional(category.id))
                     }
                 }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .tint(.secondaryLabel)
-                // A long name would wrap over the rows around it at the accessibility sizes.
-                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .modifier(RowMenuStyle())
             }
             row(divider: true) {
                 if let onUserDidTapChooseDate {
@@ -73,6 +72,9 @@ struct ExpenseFieldsCardView: View {
                     .datePickerStyle(.compact)
                 }
             }
+            if showsRepeat {
+                repeatRows
+            }
             row(divider: false) {
                 InputField(
                     style: .row(
@@ -85,9 +87,56 @@ struct ExpenseFieldsCardView: View {
         }
         .textStyle(.body())
         .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
+        .onChange(of: draft.date) {
+            draft.keepEndDateAfterDate()
+        }
     }
 
     // MARK: - Pieces
+
+    @ViewBuilder
+    private var repeatRows: some View {
+        row(divider: true) {
+            Text(.repeatTitle)
+            Spacer()
+            Picker(String(localized: .repeatTitle), selection: $draft.repeatFrequency) {
+                Text(.repeatNever)
+                    .tag(RepeatFrequency?.none)
+                ForEach(RepeatFrequency.allCases, id: \.self) { frequency in
+                    Text(verbatim: frequency.name)
+                        .tag(Optional(frequency))
+                }
+            }
+            .modifier(RowMenuStyle())
+            // Without this, a longer choice wraps after the menu changes, though it has room.
+            .fixedSize()
+        }
+        if draft.repeatSchedule != nil {
+            row(divider: true) {
+                Text(.repeatEnds)
+                Spacer()
+                Picker(String(localized: .repeatEnds), selection: $draft.hasEndDate) {
+                    Text(.repeatEndsNever)
+                        .tag(false)
+                    Text(.repeatEndsOnADate)
+                        .tag(true)
+                }
+                .modifier(RowMenuStyle())
+                .fixedSize()
+            }
+        }
+        if draft.hasEndDate {
+            row(divider: true) {
+                DatePicker(
+                    String(localized: .repeatEndDate),
+                    selection: $draft.endDate,
+                    in: Calendar.current.startOfDay(for: draft.date)...,
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.compact)
+            }
+        }
+    }
 
     @ViewBuilder
     private func chooseDateRow(action: @escaping () -> Void) -> some View {
@@ -125,6 +174,32 @@ struct ExpenseFieldsCardView: View {
             }
         }
     }
+}
+
+// The menu at the end of a row.
+private struct RowMenuStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .tint(.secondaryLabel)
+            // A long name would wrap over the rows around it at the accessibility sizes.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+}
+
+#Preview("Repeats") {
+    @Previewable @State var draft: ExpenseDraft = ExpenseDraft(
+        title: "Rent",
+        repeatSchedule: RepeatSchedule(frequency: .everyMonth, endDate: .now)
+    )
+    ExpenseFieldsCardView(
+        draft: $draft,
+        categories: [],
+        showsRepeat: true
+    )
+    .padding()
+    .background(Color.elevatedBackground)
 }
 
 #Preview("Light") {

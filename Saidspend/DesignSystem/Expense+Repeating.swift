@@ -16,6 +16,22 @@ extension Expense {
 }
 
 extension RepeatFrequency {
+    /// "Every month"
+    var name: String {
+        switch self {
+        case .everyWeek:
+            String(localized: .repeatEveryWeek)
+        case .everyTwoWeeks:
+            String(localized: .repeatEveryTwoWeeks)
+        case .everyMonth:
+            String(localized: .repeatEveryMonth)
+        case .everyThreeMonths:
+            String(localized: .repeatEveryThreeMonths)
+        case .everyYear:
+            String(localized: .repeatEveryYear)
+        }
+    }
+
     /// "Rent repeats every month."
     func sentence(for name: String) -> String {
         switch self {

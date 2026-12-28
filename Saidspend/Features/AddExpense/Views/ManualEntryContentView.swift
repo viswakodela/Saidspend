@@ -13,19 +13,26 @@ struct ManualEntryContentView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(.manualEntryTitle)
-                .textStyle(.headline())
-                .frame(maxWidth: .infinity)
-                .accessibilityAddTraits(.isHeader)
-            amountField
-                .padding(.top, 26)
-            fieldsCard
-                .padding(.top, 24)
-            fieldNotes
-                .padding(.top, 6)
-                .padding(.horizontal, 16)
-            Spacer(minLength: 24)
+            // A repeating expense has more rows than a small iPhone can show at once.
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(.manualEntryTitle)
+                        .textStyle(.headline())
+                        .frame(maxWidth: .infinity)
+                        .accessibilityAddTraits(.isHeader)
+                    amountField
+                        .padding(.top, 26)
+                    fieldsCard
+                        .padding(.top, 24)
+                    fieldNotes
+                        .padding(.top, 6)
+                        .padding(.horizontal, 16)
+                }
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
             saveButton
+                .padding(.top, 8)
         }
         .blocksDismiss(viewModel.hasChanges) {
             viewModel.onUserDidAttemptDismiss()
@@ -68,7 +75,8 @@ struct ManualEntryContentView: View {
         @Bindable var viewModel: ManualEntryViewModel = viewModel
         return ExpenseFieldsCardView(
             draft: $viewModel.draft,
-            categories: viewModel.categories
+            categories: viewModel.categories,
+            showsRepeat: true
         )
     }
 

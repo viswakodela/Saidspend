@@ -53,6 +53,9 @@ public protocol ExpenseRepository: Sendable {
     ///
     /// The draft's `repeatSchedule` is the new schedule. With none, the expense stops
     /// repeating: this one is changed, and the later ones already saved stay as they are.
+    ///
+    /// An expense that doesn't repeat yet starts to, from its next date after today. Past dates
+    /// aren't added.
     @discardableResult
     func updateThisAndLater(_ id: Expense.ID, with draft: ExpenseDraft) async throws -> Expense
     /// Deletes this expense and every later one, and stops it repeating. Earlier ones stay.

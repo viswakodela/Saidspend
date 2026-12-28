@@ -71,7 +71,7 @@ extension SwiftDataStore {
             throw RepositoryError.incompleteDraft(missing: draft.missingFields)
         }
         guard let repeating = entity.repeatingExpense else {
-            return try await update(id, with: draft)
+            return try startRepeating(entity, with: draft)
         }
         let oldDate: Date = entity.date
         let later: [ExpenseEntity] = savedExpenses(of: repeating).filter { $0 !== entity && $0.date > oldDate }
@@ -166,6 +166,30 @@ extension SwiftDataStore {
         remove(Array(upcomingExpenses(of: repeating, asOf: date).dropFirst()), from: repeating)
     }
 
+    // Makes a saved expense repeat from its next date on. Past dates aren't added, because the
+    // user may have typed those expenses in already.
+    private func startRepeating(_ entity: ExpenseEntity, with draft: ExpenseDraft) throws -> Expense {
+        entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
+        entity.updatedAt = .now
+        if let schedule = draft.repeatSchedule {
+            let repeating: RepeatingExpenseEntity = RepeatingExpenseEntity(repeating: entity, schedule: schedule)
+            modelContext.insert(repeating)
+            repeating.category = entity.category
+            entity.repeatingExpense = repeating
+            skipPastDates(of: repeating, asOf: .now)
+            addDueExpenses(for: repeating, asOf: .now)
+        }
+        try commit(.expenses, .repeatingExpenses)
+        return Expense(entity, other: try otherCategory())
+    }
+
+    // Counts the dates up to today as added, so they never are.
+    private func skipPastDates(of repeating: RepeatingExpenseEntity, asOf date: Date) {
+        while let nextDate = repeating.date(at: repeating.addedCount, calendar: .current), nextDate <= date {
+            repeating.addedCount += 1
+        }
+    }
+
     // Takes back the last ones it added, as if it hadn't added them yet.
     private func remove(_ expenses: [ExpenseEntity], from repeating: RepeatingExpenseEntity) {
         for expense in expenses {
@@ -203,9 +227,7 @@ extension SwiftDataStore {
             repeating.frequencyRawValue = schedule.frequency.rawValue
             repeating.firstDate = expense.date
             repeating.addedCount = 1
-            while let nextDate = repeating.date(at: repeating.addedCount, calendar: calendar), nextDate <= now {
-                repeating.addedCount += 1
-            }
+            skipPastDates(of: repeating, asOf: now)
         } else if expense.date != oldDate {
             let index: Int = repeating.index(closestTo: oldDate, calendar: calendar)
             let laterIndexes: [Int] = later.map { repeating.index(closestTo: $0.date, calendar: calendar) }

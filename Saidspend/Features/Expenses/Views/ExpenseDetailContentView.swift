@@ -34,6 +34,12 @@ struct ExpenseDetailContentView: View {
                         .padding(.top, 6)
                         .padding(.horizontal, 16)
                 }
+                if let nextDateMessage = viewModel.nextDateMessage {
+                    Text(verbatim: nextDateMessage)
+                        .textStyle(.footnote(color: .secondaryLabel))
+                        .padding(.top, 6)
+                        .padding(.horizontal, 16)
+                }
                 added
                     .padding(.top, 14)
             }
@@ -85,6 +91,28 @@ struct ExpenseDetailContentView: View {
             onlyThisOne: saveOnlyThisOne,
             thisAndLater: saveThisAndLater
         )
+        .alert(
+            String(localized: .repeatingChangeTitle),
+            isPresented: $viewModel.isConfirmingSchedule
+        ) {
+            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: .repeatingChange)) {
+                saveThisAndLater()
+            }
+        } message: {
+            Text(verbatim: viewModel.scheduleMessage)
+        }
+        .alert(
+            String(localized: .repeatingStopTitle(viewModel.expense.displayName)),
+            isPresented: $viewModel.isConfirmingStop
+        ) {
+            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: .repeatingStop), role: .destructive) {
+                saveThisAndLater()
+            }
+        } message: {
+            Text(.repeatingStopMessage)
+        }
         .repeatingExpenseAlert(
             String(localized: .repeatingDeleteTitle),
             message: viewModel.repeatsMessage,
@@ -138,7 +166,8 @@ struct ExpenseDetailContentView: View {
         ExpenseFieldsCardView(
             draft: $viewModel.draft,
             categories: viewModel.categories,
-            amountText: $viewModel.amountText
+            amountText: $viewModel.amountText,
+            showsRepeat: viewModel.showsRepeat
         )
     }
 

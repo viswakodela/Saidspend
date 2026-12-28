@@ -120,6 +120,25 @@ struct ManualEntryViewModelTests {
     }
 
     @Test
+    func onUserDidTapSave_addsTheNextOne_whenItRepeats() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: ManualEntryViewModel = ManualEntryViewModel(repositories: repositories)
+        sut.draft.title = "Rent"
+        sut.amountText = "1200"
+        sut.draft.repeatFrequency = .everyMonth
+
+        // When
+        let isSaved: Bool = await sut.onUserDidTapSave()
+
+        // Then
+        let saved: [Expense] = try await repositories.expenses.allExpenses()
+        #expect(isSaved)
+        #expect(saved.count == 2)
+        #expect(saved.allSatisfy { $0.repeatingExpenseID != nil })
+    }
+
+    @Test
     func canSave_isFalse_whenTitleIsMissing() async throws {
         // Given
         let sut: ManualEntryViewModel = try await makeSUT()

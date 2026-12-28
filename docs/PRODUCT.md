@@ -22,6 +22,7 @@ Required fields, the same for manual entry, the voice confirm card and edit:
 - **Amount** (more than zero) and **what** are both required. One without the other can't be saved, so Save stays disabled until both are filled in. What's placeholder reads "Required".
 - **Date** and **category** are required but always have a value: date starts as today and category as Other.
 - **Where** and **notes** are optional. Their placeholders read "Optional".
+- **Repeat** starts as Never. The choices are every week, every 2 weeks, every month, every 3 months and every year. Picking one shows **Ends**: Never, or on a date, which starts a year after the expense and can't be before it. The voice confirm card doesn't have these rows.
 
 Leaving the sheet:
 
@@ -66,6 +67,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
   - "Save changes" saves and goes back. It stays above the keyboard.
   - Going back with unsaved changes asks "Discard changes?" with Discard and Keep Editing.
   - The trash button at the top right goes back and deletes the expense, and the list shows "Expense deleted" with Undo. Unsaved changes are dropped.
+  - Repeat and Ends can be changed here too. That asks first and always applies to this one and all later ones. Setting Repeat to Never asks "Stop repeating Rent?" and keeps what's already saved. Turning Repeat on for an old expense starts from the next date, and a note under the fields says so.
   - An expense that repeats asks before saving a change or deleting: only this one, or this and all later ones. Before saving, the message lists the later ones that would change, or says where they move when the date moved.
   - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.
 - **Categories:** built-in and custom, with monthly totals.

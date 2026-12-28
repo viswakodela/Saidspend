@@ -255,6 +255,7 @@ struct ExpenseDetailViewModelTests {
         let rent: [Expense] = try await saveWeeklyRent(in: repositories)
         let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[1])
         sut.amountText = "1300"
+        await sut.onUserDidTapSave()
 
         // When
         await sut.onUserDidSaveThisAndLater()
@@ -304,6 +305,126 @@ struct ExpenseDetailViewModelTests {
         #expect(sut.shouldDismiss)
         #expect(deletion.deletedExpense != nil)
         #expect(try await repositories.expenses.allExpenses().map(\.id) == [rent[0].id])
+    }
+
+    // MARK: - Repeat and Ends
+
+    @Test
+    func onViewAppear_fillsInHowItRepeats() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[1])
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.showsRepeat)
+        #expect(sut.draft.repeatFrequency == .everyWeek)
+        #expect(!sut.hasChanges)
+    }
+
+    @Test
+    func onUserDidTapSave_asksFirst_whenHowOftenChanges() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[2])
+        await sut.onViewAppear()
+        sut.draft.repeatFrequency = .everyThreeMonths
+
+        // When
+        await sut.onUserDidTapSave()
+
+        // Then
+        #expect(sut.isConfirmingSchedule)
+        #expect(!sut.isAskingWhichToChange)
+        #expect(
+            sut.scheduleMessage
+                == "Rent will repeat every 3 months. This changes this one and all later ones."
+        )
+    }
+
+    @Test
+    func onUserDidTapSave_asksToStop_whenRepeatIsSetToNever() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[2])
+        await sut.onViewAppear()
+        sut.draft.repeatFrequency = nil
+
+        // When
+        await sut.onUserDidTapSave()
+
+        // Then
+        #expect(sut.isConfirmingStop)
+        #expect(!sut.shouldDismiss)
+    }
+
+    @Test
+    func onUserDidSaveThisAndLater_stopsAndKeepsPastOnes_whenRepeatIsNever() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[2])
+        await sut.onViewAppear()
+        sut.draft.repeatFrequency = nil
+
+        // When
+        await sut.onUserDidSaveThisAndLater()
+
+        // Then
+        let left: [Expense] = try await repositories.expenses.allExpenses()
+        #expect(Set(left.map(\.id)) == [rent[0].id, rent[1].id, rent[2].id])
+        #expect(left.allSatisfy { $0.repeatingExpenseID == nil })
+    }
+
+    @Test
+    func onUserDidTapSave_startsRepeatingWithoutAsking_whenTheExpenseDidNotRepeat() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let dinner: Expense = try await saveDinner(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: dinner)
+        await sut.onViewAppear()
+        sut.draft.repeatFrequency = .everyMonth
+
+        // When
+        await sut.onUserDidTapSave()
+
+        // Then
+        let stored: Expense = try #require(try await repositories.expenses.expense(id: dinner.id))
+        #expect(sut.shouldDismiss)
+        #expect(stored.repeatingExpenseID != nil)
+        #expect(try await repositories.expenses.allExpenses().count == 2)
+    }
+
+    @Test
+    func nextDateMessage_isNil_whenNoDatesAreSkipped() async throws {
+        // Given
+        let sut: ExpenseDetailViewModel = try await makeSUT()
+        await sut.onViewAppear()
+
+        // When
+        sut.draft.repeatFrequency = .everyMonth
+
+        // Then
+        #expect(sut.nextDateMessage == nil)
+    }
+
+    @Test
+    func nextDateMessage_isNil_whenItAlreadyRepeats() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[0])
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.nextDateMessage == nil)
     }
 
     // MARK: - Helpers
