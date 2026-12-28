@@ -111,7 +111,10 @@ private struct BottomSheetContainer<Content: View>: View {
             .presentationDragIndicator(.visible)
             .presentationBackground(Color.elevatedBackground)
             .onPreferenceChange(FillsBottomSheetKey.self) { [$isFilled] newValue in
-                $isFilled.wrappedValue = newValue
+                // Without the animation, the sheet jumps to its new height.
+                withAnimation {
+                    $isFilled.wrappedValue = newValue
+                }
             }
     }
 

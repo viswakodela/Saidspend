@@ -102,6 +102,7 @@ public struct InputField: View {
         case let .card(placeholder):
             TextField(placeholder, text: $text)
                 .textStyle(.body())
+                .accessibilityLabel(placeholder)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 56)
                 .background(.secondarySystemGroupedBackground, in: .rect(cornerRadius: 26))
