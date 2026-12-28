@@ -2511,6 +2511,114 @@
           }
         }
       }
+    },
+    "privacy.title": {
+      "comment": "Title of the Privacy screen, and the row in Settings that opens it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy"
+          }
+        }
+      }
+    },
+    "privacy.expenses.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your expenses stay on this iPhone"
+          }
+        }
+      }
+    },
+    "privacy.expenses.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no account and no Saidspend server. If you back up your iPhone, your expenses are part of that backup."
+          }
+        }
+      }
+    },
+    "privacy.voice.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your voice isn’t recorded"
+          }
+        }
+      }
+    },
+    "privacy.voice.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mic listens only while the voice sheet is open. This iPhone turns your voice into text, and only the words are saved with the expense."
+          }
+        }
+      }
+    },
+    "privacy.model.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence works offline"
+          }
+        }
+      }
+    },
+    "privacy.model.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model that reads your words runs on this iPhone. They aren’t sent anywhere."
+          }
+        }
+      }
+    },
+    "privacy.tracking.title": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads and no tracking"
+          }
+        }
+      }
+    },
+    "privacy.tracking.message": {
+      "comment": "Privacy screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saidspend doesn’t collect anything about you or how you use the app."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
