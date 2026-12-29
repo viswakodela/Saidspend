@@ -1,11 +1,11 @@
 import Foundation
 import SaidspendRepository
 
-// The expenses Home lists under the chart: the most recent days that have
-// any, newest first, from this month plus any of this week's days that fall
-// in last month. Future-dated expenses are left out until their day. Totals
-// count only the home currency; other currencies are summed separately so
-// the screen can show "$64.18 + €12.00".
+// The expenses Home lists under the chart: every one from this month, newest
+// day first, plus any of this week's days that fall in last month.
+// Future-dated expenses are left out until their day. Totals count only the
+// home currency; other currencies are summed separately so the screen can
+// show "$64.18 + €12.00".
 struct RecentExpenses: Hashable {
     /// How far back the listed days reach. Picks the list's heading.
     enum Scope: Hashable {
@@ -21,29 +21,20 @@ struct RecentExpenses: Hashable {
     let days: [ExpenseDay]
     let total: Decimal
     let otherCurrencies: [String: Decimal]
-    let totalCount: Int
 
     var count: Int {
         days.reduce(0) { $0 + $1.expenses.count }
-    }
-
-    var hasMore: Bool {
-        totalCount > count
     }
 
     var isEmpty: Bool {
         days.isEmpty
     }
 
-    /// The most days Home lists. "See all expenses" shows once more days than this have expenses.
-    static let dayLimit: Int = 3
-
     static let empty: RecentExpenses = RecentExpenses(
         scope: .month,
         days: [],
         total: 0,
-        otherCurrencies: [:],
-        totalCount: 0
+        otherCurrencies: [:]
     )
 
     /// The dates the recent list can show: from the start of this week or this month, whichever
@@ -66,25 +57,19 @@ struct RecentExpenses: Hashable {
     static func make(
         from expenses: [Expense],
         dateRanges: DateRanges,
-        currencyCode: String,
-        dayLimit: Int = RecentExpenses.dayLimit
+        currencyCode: String
     ) -> RecentExpenses {
         let datesTheListCanShow: DateInterval = datesTheListCanShow(for: dateRanges)
         let showableExpenses: [Expense] = expenses.filter {
             $0.date >= datesTheListCanShow.start && $0.date < datesTheListCanShow.end
         }
-        let days: [ExpenseDay] = Array(
-            showableExpenses
-                .groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
-                .prefix(dayLimit)
-        )
-        let (total, others): (Decimal, [String: Decimal]) = days.flatMap(\.expenses).totals(currencyCode: currencyCode)
+        let days: [ExpenseDay] = showableExpenses.groupedByDay(calendar: dateRanges.calendar, currencyCode: currencyCode)
+        let (total, others): (Decimal, [String: Decimal]) = showableExpenses.totals(currencyCode: currencyCode)
         return RecentExpenses(
             scope: scope(of: days, dateRanges: dateRanges),
             days: days,
             total: total,
-            otherCurrencies: others,
-            totalCount: showableExpenses.count
+            otherCurrencies: others
         )
     }
 
