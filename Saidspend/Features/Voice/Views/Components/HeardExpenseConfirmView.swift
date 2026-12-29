@@ -6,7 +6,6 @@ struct HeardExpenseConfirmView: View {
     @Bindable var viewModel: VoiceViewModel
 
     @Environment(\.dismiss) private var dismiss
-    @FocusState private var isEditing: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -15,11 +14,12 @@ struct HeardExpenseConfirmView: View {
             } else {
                 singleCard
             }
+        }
+        // Pinned to the bottom, so they move up with the keyboard and are never covered.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             buttons
         }
-        .focused($isEditing)
-        // One card fits its sheet until the keyboard takes up half the screen.
-        .fillsBottomSheet(viewModel.hasSeveralExpenses || isEditing)
+        .fillsBottomSheet(viewModel.hasSeveralExpenses)
         .animation(.default, value: viewModel.heardExpenses.count)
         .task {
             await viewModel.onViewAppear()
@@ -272,6 +272,11 @@ struct HeardExpenseConfirmView: View {
         }
         .padding(.top, 12)
         .padding(.bottom, 8)
+        // Hides the card as it scrolls behind the buttons, and behind the keyboard's round corners.
+        .background {
+            Color.elevatedBackground
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     private var saveTitle: String {
