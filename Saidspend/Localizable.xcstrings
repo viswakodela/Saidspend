@@ -3195,6 +3195,342 @@
           }
         }
       }
+    },
+    "onboarding.skip": {
+      "extractionState": "manual",
+      "comment": "Button at the top right of the first onboarding screen. Closes onboarding",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        }
+      }
+    },
+    "onboarding.continue": {
+      "extractionState": "manual",
+      "comment": "Button that goes from the first onboarding screen to the second",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "onboarding.getStarted": {
+      "extractionState": "manual",
+      "comment": "Button on the last onboarding screen. Opens Home",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get started"
+          }
+        }
+      }
+    },
+    "onboarding.step": {
+      "extractionState": "manual",
+      "comment": "Read by VoiceOver for the dots at the top of onboarding. 1: this screen. 2: how many screens",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "onboarding.voice.title": {
+      "extractionState": "manual",
+      "comment": "Heading of the first onboarding screen. Keep the line break",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Say it.\nWe’ll sort it."
+          }
+        }
+      }
+    },
+    "onboarding.voice.message": {
+      "extractionState": "manual",
+      "comment": "First onboarding screen, under the heading",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap the mic and say what you spent, how much, and where. Add a day if it wasn’t today. You check it before it’s saved."
+          }
+        }
+      }
+    },
+    "onboarding.voice.notReady": {
+      "extractionState": "manual",
+      "comment": "First onboarding screen, when Apple Intelligence is turned off or still downloading. + is the button on Home",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The mic turns on once Apple Intelligence is ready. Until then, tap + to type."
+          }
+        }
+      }
+    },
+    "onboarding.typed.title": {
+      "extractionState": "manual",
+      "comment": "Heading of the first onboarding screen when voice can’t be used on this iPhone. Keep the line break",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type it.\nSee it add up."
+          }
+        }
+      }
+    },
+    "onboarding.typed.message": {
+      "extractionState": "manual",
+      "comment": "First onboarding screen when voice can’t be used on this iPhone. Add expense is the button on Home",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap Add expense and type what you spent, how much, and where. Add a day if it wasn’t today."
+          }
+        }
+      }
+    },
+    "onboarding.example.phrase": {
+      "extractionState": "manual",
+      "comment": "Example of saying an expense, on the first onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“12 bucks for lunch at Joe’s Deli”"
+          }
+        }
+      }
+    },
+    "onboarding.example.name": {
+      "extractionState": "manual",
+      "comment": "What the example expense was for, on the first onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunch"
+          }
+        }
+      }
+    },
+    "onboarding.example.amount": {
+      "extractionState": "manual",
+      "comment": "Amount of the example expense, on the first onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$12.00"
+          }
+        }
+      }
+    },
+    "onboarding.example.place": {
+      "extractionState": "manual",
+      "comment": "Place of the example expense, on the first onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joe’s Deli"
+          }
+        }
+      }
+    },
+    "onboarding.privacy.title": {
+      "extractionState": "manual",
+      "comment": "Heading of the second onboarding screen. Keep the line break",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stays on\nyour iPhone."
+          }
+        }
+      }
+    },
+    "onboarding.privacy.voiceMessage": {
+      "extractionState": "manual",
+      "comment": "Second onboarding screen, under the heading",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account and no Saidspend server. What you say is understood on this device, and your expenses are saved here."
+          }
+        }
+      }
+    },
+    "onboarding.privacy.typedMessage": {
+      "extractionState": "manual",
+      "comment": "Second onboarding screen, under the heading, when voice can’t be used on this iPhone",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No account and no Saidspend server. Your expenses are saved on this device."
+          }
+        }
+      }
+    },
+    "onboarding.onDevice.badge": {
+      "extractionState": "manual",
+      "comment": "Two letters on the tile beside Understood on-device",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI"
+          }
+        }
+      }
+    },
+    "onboarding.onDevice.title": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Understood on-device"
+          }
+        }
+      }
+    },
+    "onboarding.onDevice.message": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Intelligence reads what you say, even offline."
+          }
+        }
+      }
+    },
+    "onboarding.tracking.badge": {
+      "extractionState": "manual",
+      "comment": "Two letters on the tile beside No tracking",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO"
+          }
+        }
+      }
+    },
+    "onboarding.tracking.title": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen, when voice can’t be used on this iPhone",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No tracking"
+          }
+        }
+      }
+    },
+    "onboarding.tracking.message": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen, when voice can’t be used on this iPhone",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads, and nothing collected about how you use the app."
+          }
+        }
+      }
+    },
+    "onboarding.storage.badge": {
+      "extractionState": "manual",
+      "comment": "Two letters on the tile beside Saved only here",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DB"
+          }
+        }
+      }
+    },
+    "onboarding.storage.title": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved only here"
+          }
+        }
+      }
+    },
+    "onboarding.storage.message": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expenses live on this iPhone. No sign-up, no server."
+          }
+        }
+      }
+    },
+    "onboarding.currency.badge": {
+      "extractionState": "manual",
+      "comment": "Symbol on the tile beside Your currency",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "$"
+          }
+        }
+      }
+    },
+    "onboarding.currency.title": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your currency"
+          }
+        }
+      }
+    },
+    "onboarding.currency.message": {
+      "extractionState": "manual",
+      "comment": "Card on the second onboarding screen",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amounts follow your region’s currency automatically."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
