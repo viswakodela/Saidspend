@@ -58,6 +58,7 @@ Planned layout inside `Saidspend/` (create folders as features land):
 ```
 Saidspend/
   App/             SaidspendApp, Repositories (the injected store), root navigation
+  CoreNavigation/  Router, each tab's list of screens, the list of add-expense sheets. No views
   DesignSystem/    app-only brand views built on MobileDesignSystem (mic button, amount text…)
   Features/
     Home/          month tiles, chart card, today's list
