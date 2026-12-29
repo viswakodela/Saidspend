@@ -1,9 +1,9 @@
 import Foundation
 import SaidspendRepository
 import Testing
-@testable import Saidspend
+@testable import SaidspendShared
 
-@Suite("Expense draft repeat", .tags(.addExpense))
+@Suite("Expense draft repeat")
 struct ExpenseDraftRepeatTests {
     // MARK: - Repeat and Ends
 

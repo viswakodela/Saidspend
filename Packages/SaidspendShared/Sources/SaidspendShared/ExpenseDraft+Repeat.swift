@@ -4,7 +4,7 @@ import SaidspendRepository
 // What the Repeat, Ends and End date rows read and set.
 extension ExpenseDraft {
     /// Nil when it doesn't repeat. A new frequency keeps the end date.
-    var repeatFrequency: RepeatFrequency? {
+    public var repeatFrequency: RepeatFrequency? {
         get {
             repeatSchedule?.frequency
         }
@@ -18,7 +18,7 @@ extension ExpenseDraft {
     }
 
     /// Turning it on starts with a year after the expense.
-    var hasEndDate: Bool {
+    public var hasEndDate: Bool {
         get {
             repeatSchedule?.endDate != nil
         }
@@ -27,7 +27,7 @@ extension ExpenseDraft {
         }
     }
 
-    var endDate: Date {
+    public var endDate: Date {
         get {
             repeatSchedule?.endDate ?? date
         }
@@ -37,7 +37,7 @@ extension ExpenseDraft {
     }
 
     /// An expense can't end before its own date, so moving the date past the end moves the end too.
-    mutating func keepEndDateAfterDate() {
+    public mutating func keepEndDateAfterDate() {
         guard let endDate = repeatSchedule?.endDate, endDate < date else {
             return
         }
@@ -46,7 +46,7 @@ extension ExpenseDraft {
 
     /// When Repeat is turned on for an old expense, its first date after today. Nil when no dates
     /// are skipped, or when it ends before then.
-    func nextDateAfterSkipping(
+    public func nextDateAfterSkipping(
         now: Date = .now,
         calendar: Calendar = .current
     ) -> Date? {

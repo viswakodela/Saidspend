@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SaidspendRepository
+import SaidspendShared
 
 /// Deletes expenses and brings back the last one, for every screen that lists them. The screen's
 /// view model holds one, and `.expenseDeletionMessages(for:)` shows its messages.

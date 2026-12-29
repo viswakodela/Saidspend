@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 /// One expense picked out of what was said, as the confirm card shows and edits it.
 struct HeardExpense: Identifiable, Equatable {
