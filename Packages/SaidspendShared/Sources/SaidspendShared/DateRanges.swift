@@ -2,9 +2,9 @@ import Foundation
 
 // The date ranges screens ask the store about: today, this week, this month,
 // this year. Everything takes `now` and a calendar so tests can pin both.
-struct DateRanges: Hashable {
-    let now: Date
-    let calendar: Calendar
+public struct DateRanges: Hashable {
+    public let now: Date
+    public let calendar: Calendar
 
     // MARK: - Constants
 
@@ -13,7 +13,7 @@ struct DateRanges: Hashable {
     private static let hoursInADay: TimeInterval = 24
     private static let secondsInADay: TimeInterval = hoursInADay * minutesInAnHour * secondsInAMinute
 
-    init(
+    public init(
         now: Date = .now,
         calendar: Calendar = .current
     ) {
@@ -21,15 +21,15 @@ struct DateRanges: Hashable {
         self.calendar = calendar
     }
 
-    var today: DateInterval {
+    public var today: DateInterval {
         interval(of: .day)
     }
 
-    var thisWeek: DateInterval {
+    public var thisWeek: DateInterval {
         interval(of: .weekOfYear)
     }
 
-    var thisMonth: DateInterval {
+    public var thisMonth: DateInterval {
         interval(of: .month)
     }
 
@@ -38,24 +38,24 @@ struct DateRanges: Hashable {
     ///
     /// On Saturday, November 28, `soFar(thisMonth)` gives November 1 to November 28, so rent
     /// dated November 30 isn't counted yet.
-    func soFar(_ period: DateInterval) -> DateInterval {
+    public func soFar(_ period: DateInterval) -> DateInterval {
         DateInterval(start: period.start, end: min(period.end, today.end))
     }
 
-    var dayOfMonth: Int {
+    public var dayOfMonth: Int {
         calendar.component(.day, from: now)
     }
 
-    var daysInMonth: Int {
+    public var daysInMonth: Int {
         calendar.range(of: .day, in: .month, for: now)?.count ?? 30
     }
 
-    func isThisYear(_ date: Date) -> Bool {
+    public func isThisYear(_ date: Date) -> Bool {
         calendar.isDate(date, equalTo: now, toGranularity: .year)
     }
 
     /// The whole month that `date` falls in.
-    func month(of date: Date) -> DateInterval {
+    public func month(of date: Date) -> DateInterval {
         DateRanges(now: date, calendar: calendar).thisMonth
     }
 
@@ -64,7 +64,7 @@ struct DateRanges: Hashable {
     ///
     /// On November 28, `months(backTo:)` with September 5 gives November 1, October 1 and
     /// September 1.
-    func months(backTo date: Date) -> [Date] {
+    public func months(backTo date: Date) -> [Date] {
         var month: Date = thisMonth.start
         var months: [Date] = [month]
         while month > date, let previousMonth = calendar.date(byAdding: .month, value: -1, to: month) {
@@ -75,7 +75,7 @@ struct DateRanges: Hashable {
     }
 
     /// A date as "Fri, Nov 27", with the year only when it isn't this year: "Wed, Dec 15, 2027".
-    func shortText(for date: Date) -> String {
+    public func shortText(for date: Date) -> String {
         let weekdayMonthAndDay: Date.FormatStyle = .dateTime.weekday(.abbreviated).month(.abbreviated).day()
         guard isThisYear(date) else {
             return date.formatted(weekdayMonthAndDay.year())
@@ -84,7 +84,7 @@ struct DateRanges: Hashable {
     }
 
     /// A date as "Nov 28", with the year only when it isn't this year: "Jan 28, 2027".
-    func monthAndDay(for date: Date) -> String {
+    public func monthAndDay(for date: Date) -> String {
         var monthAndDay: Date.FormatStyle = .dateTime.month(.abbreviated).day()
         monthAndDay.timeZone = calendar.timeZone
         return date.formatted(isThisYear(date) ? monthAndDay : monthAndDay.year())
@@ -92,7 +92,7 @@ struct DateRanges: Hashable {
 
     /// The whole day, week, month or year that `now` falls in.
     /// If the calendar can't work it out, it falls back to just today.
-    func interval(of component: Calendar.Component) -> DateInterval {
+    public func interval(of component: Calendar.Component) -> DateInterval {
         if let interval = calendar.dateInterval(of: component, for: now) {
             return interval
         }

@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 // Home's state. Its dependencies come in through init; all but the store
 // default to the device's values, so tests only pass what they pin.
