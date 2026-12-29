@@ -23,7 +23,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 
 | # | Question | Suggestion |
 | --- | --- | --- |
-| 13 | Rename (custom categories only) isn't designed. | The same sheet, pre-filled. |
 | 34 | Where do category symbols show? Categories and the Category menu show them. The designs have merchant initials ("CC") on expense rows. | Show the symbol in the donut legend too. Try symbol vs initials for expense rows on the canvas. |
 
 ## Confirm card, Manual entry, Edit

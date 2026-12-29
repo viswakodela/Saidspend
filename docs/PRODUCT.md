@@ -42,7 +42,7 @@ Use the user's local currency and number formatting from the device locale. Spok
 
 ## Categories
 
-Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, Entertainment, Health, Travel, Other. Users can create, rename and delete their own. No two categories can have the same name ([rules](DECISIONS.md)). The model picks from the full list (custom ones included), and the user can change it on the confirm card. Deleting a category moves its expenses to Other.
+Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, Entertainment, Health, Travel, Other. Users can create, change (name and symbol) and delete their own. No two categories can have the same name ([rules](DECISIONS.md)). The model picks from the full list (custom ones included), and the user can change it on the confirm card. Deleting a category moves its expenses to Other.
 
 ## Screens
 
@@ -70,7 +70,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
   - Repeat and Ends can be changed here too. That asks first and always applies to this one and all later ones. Setting Repeat to Never asks "Stop repeating Rent?" and keeps what's already saved. Turning Repeat on for an old expense starts from the next date, and a note under the fields says so.
   - An expense that repeats asks before saving a change or deleting: only this one, or this and all later ones. Before saving, the message lists the later ones that would change, or says where they move when the date moved.
   - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.
-- **Categories:** opens from Settings. The built-in ones come first, then "Yours", each with its symbol and its total this month, up to today and in the device currency. One with nothing spent shows zero. New Category… under "Yours" opens the same sheet as the form's Category menu. Tapping a row does nothing. Where voice is on and ready, a line says the on-device model sorts into your own categories too.
+- **Categories:** opens from Settings. The built-in ones come first, then "Yours", each with its symbol and its total this month, up to today and in the device currency. One with nothing spent shows zero. New Category… under "Yours" opens the same sheet as the form's Category menu. Tapping one of your own opens the same sheet, filled in, to change its name or symbol; built-in rows do nothing and have no arrow. Swiping one of your own shows Delete, which asks first and says how many expenses will move to Other. A line under "Yours" says you can swipe. Where voice is on and ready, a line says the on-device model sorts into your own categories too.
 - **Settings** and **Developer options** (debug builds only).
 - **Error screens:** microphone or speech permission off; Apple Intelligence off or still downloading.
 - **Onboarding:** three screens.
@@ -116,7 +116,7 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 - iCloud sync through SwiftData with CloudKit, using the user's own iCloud. No server or account.
 - Export to CSV from Settings.
 - Deleting an expense shows "Expense deleted" with Undo for 5 seconds instead of a confirm dialog. An expense that repeats asks first, and Undo then brings back everything that delete removed. Undo brings back only the last delete. With VoiceOver on, the message stays until it's used or dismissed.
-- Deleting a category moves its expenses to Other.
+- Deleting a category asks first, then moves its expenses to Other, and the ones that repeat. There's no Undo.
 - Currency code stored on every expense so old totals stay correct if the region changes.
 
 ## Settings
