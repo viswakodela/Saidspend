@@ -2,7 +2,8 @@ import MobileDesignSystem
 import SaidspendRepository
 import SwiftUI
 
-// A name and a symbol for a category of your own, in a bottom sheet over the form.
+// A name and a symbol for a category of your own, in a bottom sheet. It makes a new
+// one, or changes one you have.
 struct CategoryFormContentView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -10,21 +11,22 @@ struct CategoryFormContentView: View {
     @State private var hasTappedName: Bool = false
     @FocusState private var isNameFocused: Bool
 
-    private let onUserDidCreateCategory: (ExpenseCategory) -> Void
+    private let onUserDidSaveCategory: (ExpenseCategory) -> Void
 
     init(
         repositories: Repositories,
-        onUserDidCreateCategory: @escaping (ExpenseCategory) -> Void
+        category: ExpenseCategory?,
+        onUserDidSaveCategory: @escaping (ExpenseCategory) -> Void
     ) {
-        _viewModel = State(initialValue: CategoryFormViewModel(repositories: repositories))
-        self.onUserDidCreateCategory = onUserDidCreateCategory
+        _viewModel = State(initialValue: CategoryFormViewModel(repositories: repositories, category: category))
+        self.onUserDidSaveCategory = onUserDidSaveCategory
     }
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(.newCategoryTitle)
+                    Text(viewModel.isEditing ? .editCategoryTitle : .newCategoryTitle)
                         .textStyle(.headline())
                         .frame(maxWidth: .infinity)
                         .accessibilityAddTraits(.isHeader)
@@ -40,10 +42,10 @@ struct CategoryFormContentView: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
-            createButton
+            saveButton
                 .padding(.top, 16)
         }
-        // Full height once typing starts, so Create stays above the keyboard and the symbols
+        // Full height once typing starts, so the button stays above the keyboard and the symbols
         // scroll. It stays that way: shrinking while the keyboard closes squeezes the symbols.
         .fillsBottomSheet(hasTappedName || dynamicTypeSize.isAccessibilitySize)
         .onChange(of: isNameFocused) {
@@ -53,7 +55,7 @@ struct CategoryFormContentView: View {
             viewModel.onUserDidAttemptDismiss()
         }
         .alert(
-            String(localized: .newCategoryDiscardTitle),
+            String(localized: viewModel.isEditing ? .expenseDetailDiscardTitle : .newCategoryDiscardTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
@@ -62,11 +64,11 @@ struct CategoryFormContentView: View {
                 dismiss()
             }
         } message: {
-            Text(.manualEntryDiscardMessage)
+            Text(viewModel.isEditing ? .expenseDetailDiscardMessage : .manualEntryDiscardMessage)
         }
         // With no buttons of its own, an alert shows OK.
         .alert(
-            String(localized: .newCategorySaveErrorTitle),
+            String(localized: viewModel.isEditing ? .expenseDetailSaveErrorTitle : .newCategorySaveErrorTitle),
             isPresented: $viewModel.isShowingSaveError
         ) {} message: {
             Text(.expenseDetailSaveErrorMessage)
@@ -119,18 +121,18 @@ struct CategoryFormContentView: View {
         }
     }
 
-    private var createButton: some View {
-        PrimaryButton(String(localized: .newCategoryCreate)) {
-            create()
+    private var saveButton: some View {
+        PrimaryButton(String(localized: viewModel.isEditing ? .editCategorySave : .newCategoryCreate)) {
+            save()
         }
-        .disabled(!viewModel.canCreate)
+        .disabled(!viewModel.canSave)
         .padding(.bottom, 8)
     }
 
-    private func create() {
+    private func save() {
         Task {
-            if let category = await viewModel.onUserDidTapCreate() {
-                onUserDidCreateCategory(category)
+            if let category = await viewModel.onUserDidTapSave() {
+                onUserDidSaveCategory(category)
                 dismiss()
             }
         }

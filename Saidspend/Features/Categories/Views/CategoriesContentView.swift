@@ -34,9 +34,12 @@ struct CategoriesContentView: View {
             }
         }
         .toolbar(.hidden, for: .tabBar)
-        // The new category shows up by itself, because the list reloads when the store changes.
+        // A new or changed category shows up by itself, because the list reloads when the store changes.
         .bottomSheet(isPresented: $viewModel.isCreatingCategory, height: .content) {
             CategoryFormView { _ in }
+        }
+        .bottomSheet(item: $viewModel.categoryToEdit, height: .content) { category in
+            CategoryFormView(category: category) { _ in }
         }
         .task {
             await viewModel.onViewAppear()
@@ -59,7 +62,7 @@ struct CategoriesContentView: View {
     private var yoursSection: some View {
         Section {
             ForEach(viewModel.yours, id: \.category.id) { categoryTotal in
-                row(for: categoryTotal)
+                yoursRow(for: categoryTotal)
             }
             newCategoryButton
         } header: {
@@ -79,6 +82,21 @@ struct CategoriesContentView: View {
             label(String(localized: .manualEntryNewCategory), systemName: "plus")
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
+        }
+    }
+
+    // A category of your own opens when it's tapped. The built-in ones can't be changed.
+    private func yoursRow(for categoryTotal: CategoryTotal) -> some View {
+        Button {
+            viewModel.onUserDidTapCategory(categoryTotal.category)
+        } label: {
+            HStack {
+                row(for: categoryTotal)
+                Image(systemName: "chevron.right")
+                    .textStyle(.footnote(color: .tertiaryLabel))
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
         }
     }
 

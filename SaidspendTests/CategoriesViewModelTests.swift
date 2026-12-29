@@ -138,6 +138,36 @@ struct CategoriesViewModelTests {
         #expect(sut.isCreatingCategory)
     }
 
+    // MARK: - Editing
+
+    @Test
+    func onUserDidTapCategory_opensYourOwn() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let pets: ExpenseCategory = try await repositories.categories.createCategory(name: "Pets", symbolName: "pawprint")
+        let sut: CategoriesViewModel = try makeSUT(repositories: repositories)
+
+        // When
+        sut.onUserDidTapCategory(pets)
+
+        // Then
+        #expect(sut.categoryToEdit == pets)
+    }
+
+    @Test
+    func onUserDidTapCategory_doesNothing_whenBuiltIn() async throws {
+        // Given
+        let sut: CategoriesViewModel = try makeSUT(repositories: try await Repositories.inMemory())
+        await sut.onViewAppear()
+        let travel: ExpenseCategory = try #require(sut.builtIn.first { $0.category.builtIn == .travel }?.category)
+
+        // When
+        sut.onUserDidTapCategory(travel)
+
+        // Then
+        #expect(sut.categoryToEdit == nil)
+    }
+
     // MARK: - Note about the model
 
     @Test(arguments: [

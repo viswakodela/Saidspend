@@ -2272,6 +2272,30 @@
         }
       }
     },
+    "editCategory.title": {
+      "comment": "Heading of the sheet for changing a category of your own",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Category"
+          }
+        }
+      }
+    },
+    "editCategory.save": {
+      "comment": "Button that saves the changed category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
     "category.symbol.tag": {
       "comment": "What VoiceOver says for a category symbol",
       "extractionState": "manual",

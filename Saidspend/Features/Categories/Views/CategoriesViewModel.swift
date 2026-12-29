@@ -13,6 +13,8 @@ final class CategoriesViewModel {
     private(set) var yours: [CategoryTotal] = []
     private(set) var hasLoaded: Bool = false
     var isCreatingCategory: Bool = false
+    /// The category open in the edit sheet.
+    var categoryToEdit: ExpenseCategory?
 
     let currencyCode: String
 
@@ -89,6 +91,13 @@ final class CategoriesViewModel {
 
     func onUserDidTapNewCategory() {
         isCreatingCategory = true
+    }
+
+    func onUserDidTapCategory(_ category: ExpenseCategory) {
+        guard !category.isBuiltIn else {
+            return
+        }
+        categoryToEdit = category
     }
 
     // MARK: - Day changes

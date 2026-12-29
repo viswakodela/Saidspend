@@ -6,12 +6,15 @@ import SwiftUI
 struct CategoryFormView: View {
     @Environment(Repositories.self) private var repositories
 
-    let onUserDidCreateCategory: (ExpenseCategory) -> Void
+    /// The category to change, or nil to make a new one.
+    var category: ExpenseCategory?
+    let onUserDidSaveCategory: (ExpenseCategory) -> Void
 
     var body: some View {
         CategoryFormContentView(
             repositories: repositories,
-            onUserDidCreateCategory: onUserDidCreateCategory
+            category: category,
+            onUserDidSaveCategory: onUserDidSaveCategory
         )
     }
 }
@@ -22,6 +25,21 @@ struct CategoryFormView: View {
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
                 CategoryFormView { _ in }
+            }
+    }
+}
+
+#Preview("Edit") {
+    PreviewStoreView {
+        Color.systemBackground
+            .bottomSheet(isPresented: .constant(true), height: .content) {
+                CategoryFormView(
+                    category: ExpenseCategory(
+                        name: "Pets",
+                        symbolName: CategorySymbol.pawPrint.systemName,
+                        sortOrder: 9
+                    )
+                ) { _ in }
             }
     }
 }

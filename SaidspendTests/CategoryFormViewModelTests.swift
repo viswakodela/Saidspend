@@ -18,7 +18,7 @@ struct CategoryFormViewModelTests {
 
         // Then
         #expect(sut.symbol == .tag)
-        #expect(!sut.canCreate)
+        #expect(!sut.canSave)
         #expect(sut.nameError == nil)
         #expect(!sut.hasChanges)
     }
@@ -35,7 +35,7 @@ struct CategoryFormViewModelTests {
         sut.name = "Gym"
 
         // Then
-        #expect(sut.canCreate)
+        #expect(sut.canSave)
         #expect(sut.nameError == nil)
         #expect(sut.hasChanges)
     }
@@ -50,7 +50,7 @@ struct CategoryFormViewModelTests {
         sut.name = "food and dining"
 
         // Then
-        #expect(!sut.canCreate)
+        #expect(!sut.canSave)
         #expect(sut.nameError == String(localized: .newCategoryNameInUse("Food & Dining")))
     }
 
@@ -64,7 +64,7 @@ struct CategoryFormViewModelTests {
         sut.name = "!!!"
 
         // Then
-        #expect(!sut.canCreate)
+        #expect(!sut.canSave)
         #expect(sut.nameError == String(localized: .newCategoryNameWithoutLetters))
     }
 
@@ -78,7 +78,7 @@ struct CategoryFormViewModelTests {
         sut.name = "   "
 
         // Then
-        #expect(!sut.canCreate)
+        #expect(!sut.canSave)
         #expect(sut.nameError == nil)
     }
 
@@ -100,7 +100,7 @@ struct CategoryFormViewModelTests {
     // MARK: - Create
 
     @Test
-    func onUserDidTapCreate_storesTheCategory() async throws {
+    func onUserDidTapSave_storesTheCategory() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let sut: CategoryFormViewModel = CategoryFormViewModel(repositories: repositories)
@@ -109,7 +109,7 @@ struct CategoryFormViewModelTests {
         sut.onUserDidSelectSymbol(CategorySymbol.dumbbell.systemName)
 
         // When
-        let created: ExpenseCategory? = await sut.onUserDidTapCreate()
+        let created: ExpenseCategory? = await sut.onUserDidTapSave()
 
         // Then
         let stored: [ExpenseCategory] = try await repositories.categories.categories()
@@ -119,7 +119,7 @@ struct CategoryFormViewModelTests {
     }
 
     @Test
-    func onUserDidTapCreate_storesNothing_whenNameIsInUse() async throws {
+    func onUserDidTapSave_storesNothing_whenNameIsInUse() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let sut: CategoryFormViewModel = CategoryFormViewModel(repositories: repositories)
@@ -127,7 +127,7 @@ struct CategoryFormViewModelTests {
         sut.name = "groceries"
 
         // When
-        let created: ExpenseCategory? = await sut.onUserDidTapCreate()
+        let created: ExpenseCategory? = await sut.onUserDidTapSave()
 
         // Then
         #expect(created == nil)
@@ -135,7 +135,7 @@ struct CategoryFormViewModelTests {
     }
 
     @Test
-    func onUserDidTapCreate_showsAnError_whenTheStoreRefuses() async throws {
+    func onUserDidTapSave_showsAnError_whenTheStoreRefuses() async throws {
         // Given: the name is taken after the sheet read the list.
         let repositories: Repositories = try await Repositories.inMemory()
         let sut: CategoryFormViewModel = CategoryFormViewModel(repositories: repositories)
@@ -144,11 +144,80 @@ struct CategoryFormViewModelTests {
         try await repositories.categories.createCategory(name: "Gym", symbolName: "tag")
 
         // When
-        let created: ExpenseCategory? = await sut.onUserDidTapCreate()
+        let created: ExpenseCategory? = await sut.onUserDidTapSave()
 
         // Then
         #expect(created == nil)
         #expect(sut.isShowingSaveError)
+    }
+
+    // MARK: - Editing
+
+    @Test
+    func onViewAppear_startsWithTheCategoryAndNothingToSave_whenEditing() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: CategoryFormViewModel = try await makeSUT(editing: "Pets", in: repositories)
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.isEditing)
+        #expect(sut.name == "Pets")
+        #expect(sut.symbol == .pawPrint)
+        #expect(sut.nameError == nil)
+        #expect(!sut.hasChanges)
+        #expect(!sut.canSave)
+    }
+
+    @Test
+    func name_canChangeItsCapitals_whenEditing() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: CategoryFormViewModel = try await makeSUT(editing: "Pets", in: repositories)
+        await sut.onViewAppear()
+
+        // When
+        sut.name = "PETS"
+
+        // Then
+        #expect(sut.canSave)
+        #expect(sut.nameError == nil)
+    }
+
+    @Test
+    func name_showsAnError_whenEditingToOneInUse() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: CategoryFormViewModel = try await makeSUT(editing: "Pets", in: repositories)
+        await sut.onViewAppear()
+
+        // When
+        sut.name = "travel"
+
+        // Then
+        #expect(!sut.canSave)
+        #expect(sut.nameError == String(localized: .newCategoryNameInUse("Travel")))
+    }
+
+    @Test
+    func onUserDidTapSave_changesTheNameAndSymbol_whenEditing() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: CategoryFormViewModel = try await makeSUT(editing: "Pets", in: repositories)
+        await sut.onViewAppear()
+        sut.name = "Garden"
+        sut.onUserDidSelectSymbol(CategorySymbol.leaf.systemName)
+
+        // When
+        let saved: ExpenseCategory? = await sut.onUserDidTapSave()
+
+        // Then
+        let yours: [ExpenseCategory] = try await repositories.categories.categories().filter { !$0.isBuiltIn }
+        #expect(yours.map(\.id) == [saved?.id])
+        #expect(yours.map(\.name) == ["Garden"])
+        #expect(yours.map(\.symbolName) == ["leaf"])
     }
 
     // MARK: - Closing
@@ -169,5 +238,13 @@ struct CategoryFormViewModelTests {
 
     private func makeSUT() async throws -> CategoryFormViewModel {
         CategoryFormViewModel(repositories: try await Repositories.inMemory())
+    }
+
+    private func makeSUT(editing name: String, in repositories: Repositories) async throws -> CategoryFormViewModel {
+        let category: ExpenseCategory = try await repositories.categories.createCategory(
+            name: name,
+            symbolName: CategorySymbol.pawPrint.systemName
+        )
+        return CategoryFormViewModel(repositories: repositories, category: category)
     }
 }
