@@ -65,6 +65,7 @@ Saidspend/
     Voice/         listening sheet, transcription, model parsing
     Expenses/      all expenses, detail and edit
     Categories/
+    Repeating/     every expense that repeats, and stopping one
     Settings/
     Onboarding/
     Developer/     debug-only screen (#if DEBUG)

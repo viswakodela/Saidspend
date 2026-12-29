@@ -23,6 +23,15 @@ public struct RowItem: View {
             value: String,
             valueColor: Color? = nil
         )
+        /// Like `grouped`, with several lines under the title and an optional one under the value.
+        /// At accessibility text sizes the value moves below the lines.
+        case groupedDetails(
+            systemName: String,
+            title: String,
+            details: [String],
+            value: String,
+            valueDetail: String? = nil
+        )
     }
 
     /// A small grey symbol right after the title, such as a repeat mark.
@@ -35,6 +44,8 @@ public struct RowItem: View {
             self.accessibilityLabel = accessibilityLabel
         }
     }
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let style: Style
 
@@ -58,7 +69,7 @@ public struct RowItem: View {
     private var hasDivider: Bool {
         switch style {
         case .standard: true
-        case .grouped: false
+        case .grouped, .groupedDetails: false
         }
     }
 
@@ -93,6 +104,48 @@ public struct RowItem: View {
                 }
                 Spacer(minLength: 8)
                 trailingValue(value, color: valueColor)
+            }
+        case let .groupedDetails(systemName, title, details, value, valueDetail):
+            HStack(spacing: 12) {
+                IconTile(systemName: systemName)
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
+                        titleAndDetails(title, details: details)
+                        valueAndDetail(value, detail: valueDetail, alignment: .leading)
+                    }
+                    Spacer(minLength: 0)
+                } else {
+                    titleAndDetails(title, details: details)
+                    Spacer(minLength: 8)
+                    valueAndDetail(value, detail: valueDetail, alignment: .trailing)
+                        .layoutPriority(1)
+                }
+            }
+        }
+    }
+
+    private func titleAndDetails(_ title: String, details: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .textStyle(.subheadline(lineLimit: dynamicTypeSize.isAccessibilitySize ? nil : 1))
+            ForEach(details, id: \.self) { detail in
+                Text(detail)
+                    .textStyle(.footnote(color: .secondaryLabel))
+            }
+        }
+    }
+
+    private func valueAndDetail(
+        _ value: String,
+        detail: String?,
+        alignment: HorizontalAlignment
+    ) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            trailingValue(value, color: nil)
+            if let detail {
+                Text(detail)
+                    .textStyle(.footnote(color: .secondaryLabel, lineLimit: 1))
+                    .monospacedDigit()
             }
         }
     }
@@ -173,6 +226,15 @@ public struct RowItem: View {
                 subtitle: "Wed, Dec 30 · Bills & Utilities",
                 value: "−$1,200.00",
                 valueColor: .secondaryLabel
+            )
+        )
+        RowItem(
+            style: .groupedDetails(
+                systemName: "doc.text",
+                title: "Phone bill",
+                details: ["Every month until Nov 2027", "Next: Mon, Dec 28"],
+                value: "−$60.00",
+                valueDetail: "Usually $45.00"
             )
         )
     }

@@ -42,6 +42,30 @@ public struct RepeatingExpense: Identifiable, Sendable, Hashable {
     }
 }
 
+/// One that still repeats, with the next expense it adds.
+public struct UpcomingRepeatingExpense: Identifiable, Sendable, Hashable {
+    public let repeatingExpense: RepeatingExpense
+    /// Its own amount can differ from the usual one, because the user can change only this one.
+    public let nextExpense: Expense
+
+    public var id: RepeatingExpense.ID {
+        repeatingExpense.id
+    }
+
+    public var hasUsualAmount: Bool {
+        nextExpense.amount == repeatingExpense.amount
+            && nextExpense.currencyCode == repeatingExpense.currencyCode
+    }
+
+    public init(
+        repeatingExpense: RepeatingExpense,
+        nextExpense: Expense
+    ) {
+        self.repeatingExpense = repeatingExpense
+        self.nextExpense = nextExpense
+    }
+}
+
 /// Everything that deleting an expense and all later ones removed, so Undo can bring it back.
 public struct DeletedRepeatingExpense: Sendable, Hashable {
     public let repeatingExpense: RepeatingExpense

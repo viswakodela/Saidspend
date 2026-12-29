@@ -5,6 +5,7 @@ extension Tag {
     @Tag static var addExpense: Self
     @Tag static var allExpenses: Self
     @Tag static var categories: Self
+    @Tag static var repeating: Self
     @Tag static var voice: Self
     @Tag static var settings: Self
     /// Tests that call the real on-device model. The Saidspend test plan leaves them out.

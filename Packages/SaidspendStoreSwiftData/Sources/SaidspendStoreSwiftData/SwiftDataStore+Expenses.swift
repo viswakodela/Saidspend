@@ -145,7 +145,13 @@ extension SwiftDataStore: ExpenseRepository {
         }
         entity.apply(draft, category: try categoryEntity(forDraft: draft.categoryID))
         entity.updatedAt = .now
-        try commit(.expenses)
+        if let repeating = entity.repeatingExpense {
+            // Moving the one in Upcoming to today or earlier shows the one after it right away.
+            addDueExpenses(for: repeating, asOf: .now)
+            try commit(.expenses, .repeatingExpenses)
+        } else {
+            try commit(.expenses)
+        }
         return Expense(entity, other: try otherCategory())
     }
 

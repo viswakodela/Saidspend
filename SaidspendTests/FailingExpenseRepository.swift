@@ -10,6 +10,7 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
     var failsToDelete: Bool = false
     var failsToRestore: Bool = false
     var failsToUpdate: Bool = false
+    var failsToStopRepeating: Bool = false
     var failsToDeleteAll: Bool = false
 
     // MARK: - Failing
@@ -35,6 +36,13 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
         return try await store.update(id, with: draft)
     }
 
+    func stopRepeating(_ id: RepeatingExpense.ID) async throws {
+        guard !failsToStopRepeating else {
+            throw Failure()
+        }
+        try await store.stopRepeating(id)
+    }
+
     func deleteAll() async throws {
         guard !failsToDeleteAll else {
             throw Failure()
@@ -43,6 +51,10 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
     }
 
     // MARK: - Passed on to the store
+
+    func repeatingExpenses(asOf date: Date) async throws -> [UpcomingRepeatingExpense] {
+        try await store.repeatingExpenses(asOf: date)
+    }
 
     func repeatingExpense(id: RepeatingExpense.ID) async throws -> RepeatingExpense? {
         try await store.repeatingExpense(id: id)
@@ -62,10 +74,6 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
 
     func restore(_ deleted: DeletedRepeatingExpense) async throws {
         try await store.restore(deleted)
-    }
-
-    func stopRepeating(_ id: RepeatingExpense.ID) async throws {
-        try await store.stopRepeating(id)
     }
 
     func expense(id: Expense.ID) async throws -> Expense? {

@@ -79,6 +79,59 @@ struct SettingsViewModelTests {
         #expect(sut.categoryCount == BuiltInCategory.allCases.count + 1)
     }
 
+    // MARK: - Repeating
+
+    @Test
+    func onViewAppear_countsTheExpensesThatRepeat() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        for schedule: RepeatSchedule? in [RepeatSchedule(frequency: .everyMonth), nil] {
+            try await repositories.expenses.save(
+                ExpenseDraft(
+                    title: "Rent",
+                    amount: 1200,
+                    date: .now,
+                    repeatSchedule: schedule
+                )
+            )
+        }
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: repositories,
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.repeatingExpenseCount == 1)
+    }
+
+    @Test
+    func onUserDidConfirmDeleteAll_refreshesTheRepeatingCount() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await repositories.expenses.save(
+            ExpenseDraft(
+                title: "Rent",
+                amount: 1200,
+                date: .now,
+                repeatSchedule: RepeatSchedule(frequency: .everyMonth)
+            )
+        )
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: repositories,
+            defaults: try freshDefaults()
+        )
+        await sut.onViewAppear()
+
+        // When
+        await sut.onUserDidConfirmDeleteAll()
+
+        // Then
+        #expect(sut.repeatingExpenseCount == 0)
+    }
+
     // MARK: - Delete all data
 
     @Test
