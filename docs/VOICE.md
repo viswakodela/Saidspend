@@ -21,6 +21,7 @@ How the voice flow is built. These are expensive to change once it exists.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | **Voice asks only for the microphone**, not for speech recognition. | Apple's speech permission applies only to `SFSpeechRecognizer`, and the app uses `SpeechAnalyzer`. |
 | 2026-12-23 | **Voice is on in every build.** The mic shows normally when the model is ready, dimmed to 50% while Apple Intelligence is off or downloading, and not at all on phones that can't run the model. Home updates by itself when that changes. | The voice flow is built. Ends the "forced off" decisions in [DECISIONS.md](DECISIONS.md). |
 | 2026-12-23 | **The mic shows only when English is the phone's first language.** Narrows the 2026-12-06 decision on languages below. | Apple's model supports more languages, but spoken dates and amounts are only read in English until [#63](https://github.com/viswakodela/Saidspend/issues/63). |
 | 2026-12-23 | **A missing speech model shows "Voice is getting ready" at once** and downloads in the background, also after the sheet closes. | The sheet used to say "Listening" during the download, while nothing was listening. |
