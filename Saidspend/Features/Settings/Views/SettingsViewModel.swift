@@ -14,6 +14,10 @@ final class SettingsViewModel {
     /// How many categories there are, or nil until they're read.
     private(set) var categoryCount: Int?
 
+    /// True while the alert that asks before deleting everything is showing.
+    var isConfirmingDeleteAll: Bool = false
+    var isShowingDeleteAllError: Bool = false
+
     let currencyCode: String
     let version: String
 
@@ -53,17 +57,38 @@ final class SettingsViewModel {
 
     /// Runs again when the user comes back from Categories, where they can add one.
     func onViewAppear() async {
+        await loadCategoryCount()
+    }
+
+    // MARK: - User actions
+    func onUserDidTurnVoiceInput(on isOn: Bool) {
+        isVoiceInputOn = isOn
+    }
+
+    func onUserDidTapDeleteAll() {
+        isConfirmingDeleteAll = true
+    }
+
+    /// The built-in categories and the settings stay.
+    func onUserDidConfirmDeleteAll() async {
+        do {
+            try await repositories.expenses.deleteAll()
+            await loadCategoryCount()
+        } catch {
+            Self.logger.error("The data couldn't be deleted: \(error)")
+            isShowingDeleteAllError = true
+        }
+    }
+
+    // MARK: - Loading
+
+    private func loadCategoryCount() async {
         do {
             let categories: [ExpenseCategory] = try await repositories.categories.categories()
             categoryCount = categories.count
         } catch {
             Self.logger.error("The categories couldn't load: \(error)")
         }
-    }
-
-    // MARK: - User actions
-    func onUserDidTurnVoiceInput(on isOn: Bool) {
-        isVoiceInputOn = isOn
     }
 
     // MARK: - Version

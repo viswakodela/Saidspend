@@ -16,7 +16,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- |
 | 6 | Daily reminder and weekly summary show a time and day, but nothing changes them. | Tapping the row opens a time picker (plus a day picker for weekly). |
 | 9 | Export as CSV: everything, or a date range first? | Everything, straight to the share sheet. |
-| 10 | Delete All Data has no confirmation, and it can't be undone. | A standard destructive confirmation dialog. |
 | 28 | Notifications denied: the reminder toggles don't explain anything. | A footer saying notifications are off, with an Open Settings link. |
 
 ## Categories
