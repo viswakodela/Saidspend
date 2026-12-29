@@ -70,14 +70,8 @@ struct ErrorStepView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
             } else {
-                VStack(spacing: 0) {
-                    permissionRow(.voiceErrorMicrophone)
-                    Rectangle()
-                        .fill(.opaqueSeparator)
-                        .frame(height: 1)
-                    permissionRow(.voiceErrorSpeechRecognition)
-                }
-                .padding(.horizontal, 14)
+                permissionRow(.voiceErrorMicrophone)
+                    .padding(.horizontal, 14)
             }
         }
     }

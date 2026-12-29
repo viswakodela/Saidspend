@@ -72,7 +72,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
   - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.
 - **Categories:** opens from Settings. The built-in ones come first, then "Yours", each with its symbol and its total this month, up to today and in the device currency. One with nothing spent shows zero. New Category… under "Yours" opens the same sheet as the form's Category menu. Tapping one of your own opens the same sheet, filled in, to change its name or symbol; built-in rows do nothing and have no arrow. Swiping one of your own shows Delete, which asks first and says how many expenses will move to Other. A line under "Yours" says you can swipe. Where voice is on and ready, a line says the on-device model sorts into your own categories too.
 - **Settings** and **Developer options** (debug builds only).
-- **Error screens:** microphone or speech permission off; Apple Intelligence off or still downloading.
+- **Error screens:** microphone permission off; Apple Intelligence off or still downloading.
 - **Onboarding:** three screens.
 
 ## Chart
@@ -99,7 +99,7 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 
 ## Voice and model edge cases
 
-- **Mic or speech permission denied:** explanation screen with Open Settings and Type it instead. Manual entry always works.
+- **Microphone permission denied:** explanation screen with Open Settings and Type it instead. Manual entry always works.
 - **Apple Intelligence off or model downloading:** mic greyed out. Tapping it explains why and offers manual entry.
 - **No speech for about 5 seconds:** stop listening and show "Didn't catch that".
 - **Model refuses (guardrail), times out or can't parse:** never a dead end. Open the confirm card with the raw transcript in What and other fields empty.
@@ -159,7 +159,7 @@ First launch shows $0.00 tiles, an empty chart that says spending will show up h
 - SwiftUI, SwiftData, Swift Charts.
 - `SpeechAnalyzer` (iOS 26) for on-device transcription.
 - Foundation Models with guided generation (a `@Generable` expense struct). Give the model today's date, the time zone and the category list in its instructions.
-- Ask for microphone and speech recognition permission only the first time the user taps the mic.
+- Ask for microphone permission only the first time the user taps the mic.
 
 ## Out of scope for v1
 

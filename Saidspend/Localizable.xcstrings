@@ -1409,7 +1409,7 @@
       }
     },
     "voice.error.microphoneOff.title": {
-      "comment": "Heading on the voice sheet when the microphone or speech recognition isn't allowed",
+      "comment": "Heading on the voice sheet when the microphone isn't allowed",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -1427,7 +1427,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "To add expenses by voice, allow the microphone and speech recognition. Your voice is turned into text on this iPhone. Nothing is recorded or sent anywhere."
+            "value": "To add expenses by voice, allow the microphone. Your voice is turned into text on your device. Nothing is recorded or sent anywhere."
           }
         }
       }
@@ -1452,18 +1452,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Microphone"
-          }
-        }
-      }
-    },
-    "voice.error.speechRecognition": {
-      "comment": "Row in the permissions card on the voice sheet",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speech recognition"
           }
         }
       }
