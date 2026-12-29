@@ -13,9 +13,9 @@ import UIKit
 public enum AppTextStyle: Sendable {
     /// 52 pt Archivo Expanded ExtraBold. Big amounts on Confirm, Edit and Manual entry.
     case extraLargeTitle(color: Color? = nil, lineLimit: Int? = nil)
-    /// 34 pt Archivo Expanded ExtraBold, uppercase. Screen titles like NOVEMBER.
+    /// 34 pt Archivo Expanded ExtraBold, uppercase. Screen titles like NOVEMBER, onboarding headings.
     case largeTitle(color: Color? = nil, lineLimit: Int? = nil)
-    /// 28 pt Archivo Expanded ExtraBold. Onboarding headings.
+    /// 28 pt Archivo Expanded ExtraBold.
     case title1(color: Color? = nil, lineLimit: Int? = nil)
     /// 22 pt Archivo Expanded ExtraBold, uppercase. Expense name on Edit, donut total.
     case title2(color: Color? = nil, lineLimit: Int? = nil)
