@@ -7,6 +7,7 @@ enum HomeRoute: Hashable {
     /// `deletion` is the list's own, so its message with Undo shows there after a delete.
     case expense(Expense, deletion: ExpenseDeletion)
     case settings
+    case categories
     case privacy
 
     @ViewBuilder
@@ -18,6 +19,8 @@ enum HomeRoute: Hashable {
             ExpenseDetailView(expense: expense, deletion: deletion)
         case .settings:
             SettingsView()
+        case .categories:
+            CategoriesView()
         case .privacy:
             PrivacyView()
         }

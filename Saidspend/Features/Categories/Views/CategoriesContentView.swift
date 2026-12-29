@@ -1,0 +1,119 @@
+import MobileDesignSystem
+import SaidspendRepository
+import SwiftUI
+
+struct CategoriesContentView: View {
+    @State private var viewModel: CategoriesViewModel
+    // Symbols differ in width, so each gets the same space and the names line up.
+    @ScaledMetric(relativeTo: .body) private var symbolWidth: CGFloat = 24
+
+    init(repositories: Repositories) {
+        _viewModel = State(initialValue: CategoriesViewModel(repositories: repositories))
+    }
+
+    var body: some View {
+        List {
+            if viewModel.hasLoaded {
+                Group {
+                    builtInSection
+                    yoursSection
+                }
+                .listRowBackground(Color.secondarySystemGroupedBackground)
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .softTopScrollEdge()
+        .background(Color.systemBackground)
+        .navigationTitle(String(localized: .categoriesTitle))
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(viewModel.dateRanges.now, format: .dateTime.month(.wide))
+                    .textStyle(.headline())
+            }
+        }
+        .toolbar(.hidden, for: .tabBar)
+        // The new category shows up by itself, because the list reloads when the store changes.
+        .bottomSheet(isPresented: $viewModel.isCreatingCategory, height: .content) {
+            NewCategoryView { _ in }
+        }
+        .task {
+            await viewModel.onViewAppear()
+            await viewModel.reloadOnChanges()
+        }
+    }
+
+    // MARK: - Pieces
+
+    private var builtInSection: some View {
+        Section {
+            ForEach(viewModel.builtIn, id: \.category.id) { categoryTotal in
+                row(for: categoryTotal)
+            }
+        } header: {
+            header(.categoriesBuiltIn)
+        }
+    }
+
+    private var yoursSection: some View {
+        Section {
+            ForEach(viewModel.yours, id: \.category.id) { categoryTotal in
+                row(for: categoryTotal)
+            }
+            newCategoryButton
+        } header: {
+            header(.categoriesYours)
+        } footer: {
+            if viewModel.showsModelNote {
+                Text(.categoriesModelNote)
+                    .textStyle(.footnote(color: .secondaryLabel))
+            }
+        }
+    }
+
+    private var newCategoryButton: some View {
+        Button {
+            viewModel.onUserDidTapNewCategory()
+        } label: {
+            label(String(localized: .manualEntryNewCategory), systemName: "plus")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+        }
+    }
+
+    private func row(for categoryTotal: CategoryTotal) -> some View {
+        LabeledContent {
+            Text(categoryTotal.total.currency(viewModel.currencyCode))
+                .textStyle(.body(color: .secondaryLabel))
+                .monospacedDigit()
+        } label: {
+            label(categoryTotal.category.name, systemName: categoryTotal.category.symbolName)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func label(
+        _ title: String,
+        systemName: String
+    ) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: systemName)
+                .textStyle(.body(color: .label))
+                .frame(width: symbolWidth)
+                .accessibilityHidden(true)
+            Text(title)
+                .textStyle(.body(color: .label))
+        }
+        // The line between rows starts under the symbol, not under the name.
+        .alignmentGuide(.listRowSeparatorLeading) { dimensions in
+            dimensions[.leading]
+        }
+    }
+
+    private func header(_ title: LocalizedStringResource) -> some View {
+        Text(title)
+            .textCase(nil)
+            .textStyle(.footnote(color: .secondaryLabel))
+    }
+}

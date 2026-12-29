@@ -24,8 +24,7 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | # | Question | Suggestion |
 | --- | --- | --- |
 | 13 | Rename (custom categories only) isn't designed. | The same sheet, pre-filled. |
-| 14 | Tapping a category row does nothing. | Open All expenses filtered to that category. |
-| 34 | Where do category symbols show? The designs have a grey dot on Categories and merchant initials ("CC") on expense rows. | Show the symbol on the Categories list (replacing the grey dot) and in the donut legend. The Category menu already shows it. Try symbol vs initials for expense rows on the canvas. |
+| 34 | Where do category symbols show? Categories and the Category menu show them. The designs have merchant initials ("CC") on expense rows. | Show the symbol in the donut legend too. Try symbol vs initials for expense rows on the canvas. |
 
 ## Confirm card, Manual entry, Edit
 

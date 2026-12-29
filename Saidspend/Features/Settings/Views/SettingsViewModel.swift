@@ -1,4 +1,6 @@
 import Foundation
+import OSLog
+import SaidspendRepository
 
 @Observable
 final class SettingsViewModel {
@@ -9,6 +11,9 @@ final class SettingsViewModel {
         }
     }
 
+    /// How many categories there are, or nil until they're read.
+    private(set) var categoryCount: Int?
+
     let currencyCode: String
     let version: String
 
@@ -17,22 +22,43 @@ final class SettingsViewModel {
     }
 
     // MARK: - Dependencies
+    private let repositories: Repositories
     private let voiceInputSetting: VoiceInputSetting
     private let modelAvailability: any LanguageModelAvailability
 
+    // MARK: - Constants
+    private static let logger: Logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "Saidspend",
+        category: "Settings"
+    )
+
     // MARK: - Init
     init(
+        repositories: Repositories,
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         bundle: Bundle = .main,
         defaults: UserDefaults = .standard,
         modelAvailability: any LanguageModelAvailability = SystemLanguageModelAvailability()
     ) {
         let voiceInputSetting: VoiceInputSetting = VoiceInputSetting(defaults: defaults)
+        self.repositories = repositories
         self.voiceInputSetting = voiceInputSetting
         self.currencyCode = currencyCode
         self.modelAvailability = modelAvailability
         isVoiceInputOn = voiceInputSetting.isOn
         version = Self.version(of: bundle)
+    }
+
+    // MARK: - Entry point
+
+    /// Runs again when the user comes back from Categories, where they can add one.
+    func onViewAppear() async {
+        do {
+            let categories: [ExpenseCategory] = try await repositories.categories.categories()
+            categoryCount = categories.count
+        } catch {
+            Self.logger.error("The categories couldn't load: \(error)")
+        }
     }
 
     // MARK: - User actions

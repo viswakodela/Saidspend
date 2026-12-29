@@ -2116,6 +2116,54 @@
         }
       }
     },
+    "categories.title": {
+      "comment": "Title of the screen that lists every category with its total this month",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories"
+          }
+        }
+      }
+    },
+    "categories.builtIn": {
+      "comment": "Categories: heading above the nine categories everyone starts with",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built-in"
+          }
+        }
+      }
+    },
+    "categories.yours": {
+      "comment": "Categories: heading above the categories the user created",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yours"
+          }
+        }
+      }
+    },
+    "categories.modelNote": {
+      "comment": "Under the user’s own categories, on phones where voice works",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The on-device model also sorts new expenses into your own categories."
+          }
+        }
+      }
+    },
     "newCategory.title": {
       "comment": "Heading of the sheet for making your own category",
       "extractionState": "manual",
@@ -2640,6 +2688,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "English"
+          }
+        }
+      }
+    },
+    "settings.categories": {
+      "comment": "Settings: heading above the row that opens Categories",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categories"
+          }
+        }
+      }
+    },
+    "settings.categories.manage": {
+      "comment": "Settings: the row that opens Categories, with how many there are",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manage Categories"
           }
         }
       }
