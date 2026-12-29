@@ -63,6 +63,36 @@ struct HomeViewModelTests {
         #expect(sut.monthTotal == 0)
     }
 
+    // MARK: - Recent expenses
+
+    @Test
+    func onViewAppear_listsTheWholeMonth_withTheMonthTilesTotal() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await save(10, on: try day(2026, 11, 28), in: repositories)
+        try await save(5, on: try day(2026, 11, 27), in: repositories)
+        try await save(6, on: try day(2026, 11, 20), in: repositories)
+        try await save(7, on: try day(2026, 11, 12), in: repositories)
+        try await save(8, on: try day(2026, 11, 1), in: repositories)
+        // Neither last month nor a later day belongs in the list.
+        try await save(100, on: try day(2026, 10, 31), in: repositories)
+        try await save(1000, on: try day(2026, 11, 30), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.recent.days.map(\.total) == [10, 5, 6, 7, 8])
+        #expect(sut.recent.scope == .month)
+        #expect(sut.recent.total == 36)
+        #expect(sut.recent.total == sut.monthTotal)
+    }
+
     // MARK: - See all expenses
 
     @Test
@@ -226,7 +256,7 @@ struct HomeViewModelTests {
     // MARK: - Deleting and Undo
 
     @Test(.timeLimit(.minutes(1)))
-    func reloadOnChanges_updatesHomeAndFillsTheListUp_whenADaysOnlyExpenseIsDeleted() async throws {
+    func reloadOnChanges_removesTheDay_whenItsOnlyExpenseIsDeleted() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let coffee: Expense = try await save(10, on: try day(2026, 11, 28), in: repositories)
@@ -246,7 +276,7 @@ struct HomeViewModelTests {
         defer {
             listening.cancel()
         }
-        try #require(sut.recent.days.map(\.total) == [10, 5, 6])
+        try #require(sut.recent.days.map(\.total) == [10, 5, 6, 7])
 
         // When
         await sut.deletion.onUserDidTapDelete(coffee)
