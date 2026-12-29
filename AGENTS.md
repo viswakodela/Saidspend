@@ -174,7 +174,7 @@ Viswa works in the main checkout, the first entry in `git worktree list`. Agent 
 
 - Edit files only in your own worktree. Never touch the main checkout unless Viswa asks.
 - When work is done, stage it (`git add`) and give the full worktree path (e.g. `<worktree>/Saidspend.xcworkspace`) so Viswa can open and try it in Xcode. Changes in a worktree don't show up in the main checkout.
-- Commit only when Viswa asks, and only on the worktree's branch.
+- Commit agreed work only on the worktree's branch.
 - Changes reach `mds-setup`, `main` or any other branch only when Viswa merges the worktree branch, or asks you to.
-- Never push to GitHub without asking.
+- Push agreed work without asking again, under a properly named branch ([Working agreements](#working-agreements)).
 - After a worktree branch is merged, the worktree can be deleted. Its commits stay in the repository.
