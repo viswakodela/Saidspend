@@ -121,15 +121,19 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 
 ## Settings
 
-Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Categories, Currency and About.
+Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Categories, Repeating, Currency and About.
 
 - **Voice:** whether Apple Intelligence is ready, a Voice input switch and the language. Turning the switch off replaces Home's mic with the wide "Add expense" button.
   - Apple Intelligence off or downloading: "Not ready yet", with a line saying where to turn it on. The switch stays.
   - Voice can't work on this phone: "Not available", no switch, and a line saying what voice needs.
 - **Categories:** Manage Categories, with how many there are, opens the Categories screen.
+- **Repeating:** Repeating Expenses, with how many there are, opens the Repeating list, soonest first. Each row shows how often it repeats, its next date and its next amount. When only the next one's amount was changed, the usual one shows under it: "Usually $45.00".
+  - Tapping a row opens the next expense, to change or delete it.
+  - Swiping a row and tapping Stop asks first. Nothing more is added, and expenses already saved stay.
+  - One that has ended leaves the list once its last day has passed. With none, the list says how to repeat an expense.
 - **Currency:** automatic from the region, as plain text.
 - **About:** the version, and a Privacy page in the app.
-- **Later:** reminders, repeating expenses and data (iCloud sync, export, delete all).
+- **Later:** reminders and data (iCloud sync, export, delete all).
 
 ## Developer mode (debug builds only)
 

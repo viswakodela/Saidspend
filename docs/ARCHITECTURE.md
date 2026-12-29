@@ -35,6 +35,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 | `ExpenseDraft` | An expense being filled in or checked: the voice confirm card, manual entry, or the edit screen. Fields can be empty; `missingFields` says what the confirm card should highlight. Only the amount is required. |
 | `RepeatSchedule` | How often an expense repeats, and the last day it can. `RepeatFrequency` works out the dates. |
 | `RepeatingExpense` | What each new one copies, its schedule and first date. An `Expense` points to it with `repeatingExpenseID`. |
+| `UpcomingRepeatingExpense` | One that still repeats, with its next expense, for the Repeating list. |
 | `DeletedRepeatingExpense` | Everything that deleting an expense and all later ones removed, for Undo. |
 | `CategoryName` | A typed category name and the rules it has to follow. The store and the screens both check names with it. |
 | `BuiltInCategory` | The nine defaults, with their names, SF Symbols and order. |
@@ -43,7 +44,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 
 Protocols:
 
-- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, save / update / delete / restore (Undo) / delete all, changing or deleting an expense and all later ones, stopping a repeating expense, and adding the ones that are due.
+- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, save / update / delete / restore (Undo) / delete all, changing or deleting an expense and all later ones, listing and stopping repeating expenses, and adding the ones that are due.
 - **`CategoryRepository`**: list, create, update (name and symbol), count the expenses in one, delete (moves expenses to Other), and seed the defaults.
 - **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`, `.repeatingExpenses`). Every listener gets every change.
 
