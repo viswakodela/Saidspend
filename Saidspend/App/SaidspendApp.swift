@@ -17,6 +17,7 @@ struct SaidspendApp: App {
     private let repositories: Repositories
     private let onboardingViewModel: OnboardingViewModel
     private let seedsSampleData: Bool
+    private let reminderScheduler: ReminderScheduler = ReminderScheduler()
 
     init() {
         DesignSystem.registerFonts()
@@ -57,10 +58,12 @@ struct SaidspendApp: App {
                         assertionFailure("Couldn't seed the store: \(error)")
                     }
                     await addDueRepeatingExpenses()
+                    await reminderScheduler.reschedule(asOf: .now)
                 }
                 .task {
                     for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) {
                         await addDueRepeatingExpenses()
+                        await reminderScheduler.reschedule(asOf: .now)
                     }
                 }
         }
