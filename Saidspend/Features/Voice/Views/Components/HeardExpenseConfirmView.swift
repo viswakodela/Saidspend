@@ -6,6 +6,7 @@ struct HeardExpenseConfirmView: View {
     @Bindable var viewModel: VoiceViewModel
 
     @Environment(\.dismiss) private var dismiss
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if viewModel.hasSeveralExpenses {
@@ -13,6 +14,9 @@ struct HeardExpenseConfirmView: View {
             } else {
                 singleCard
             }
+        }
+        // Pinned to the bottom, so they move up with the keyboard and are never covered.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             buttons
         }
         .fillsBottomSheet(viewModel.hasSeveralExpenses)
@@ -32,16 +36,22 @@ struct HeardExpenseConfirmView: View {
 
     // MARK: - Layouts
 
-    @ViewBuilder
+    // Scrolls only when it doesn't fit, which is while the keyboard is open.
     private var singleCard: some View {
-        youSaidCard
-        header
-            .padding(.top, 20)
-        if let heardExpense = viewModel.heardExpenses.first {
-            card(for: binding(for: heardExpense))
-                .padding(.top, 14)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                youSaidCard
+                header
+                    .padding(.top, 20)
+                if let heardExpense = viewModel.heardExpenses.first {
+                    card(for: binding(for: heardExpense))
+                        .padding(.top, 14)
+                }
+            }
+            .padding(.bottom, 12)
         }
-        Spacer(minLength: 24)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
     }
 
     // The heading stays at the top while the cards scroll, and what was said scrolls away, so
@@ -260,8 +270,13 @@ struct HeardExpenseConfirmView: View {
             }
             .disabled(!viewModel.canSave)
         }
-        .padding(.top, viewModel.hasSeveralExpenses ? 12 : 0)
+        .padding(.top, 12)
         .padding(.bottom, 8)
+        // Hides the card as it scrolls behind the buttons, and behind the keyboard's round corners.
+        .background {
+            Color.elevatedBackground
+                .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     private var saveTitle: String {
