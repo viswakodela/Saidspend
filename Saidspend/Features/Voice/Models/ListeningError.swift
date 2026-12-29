@@ -1,6 +1,6 @@
 /// Why the voice sheet can't listen, shown on its error step.
 enum ListeningError: Error, Equatable {
-    /// The microphone or speech recognition isn't allowed. Open Settings can fix it.
+    /// The microphone isn't allowed. Open Settings can fix it.
     case microphoneOff
 
     /// The microphone is blocked by Screen Time or device management.
