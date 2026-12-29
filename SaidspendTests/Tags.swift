@@ -9,6 +9,7 @@ extension Tag {
     @Tag static var voice: Self
     @Tag static var settings: Self
     @Tag static var onboarding: Self
+    @Tag static var reminders: Self
     /// Tests that call the real on-device model. The Saidspend test plan leaves them out.
     @Tag static var realModel: Self
 }
