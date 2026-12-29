@@ -63,15 +63,16 @@ Saidspend/
   Features/
     Home/          month tiles, chart card, today's list
     AddExpense/    manual entry form, confirm card
-    Voice/         listening sheet, transcription, model parsing
+    Voice/         listening sheet and its view model
     Expenses/      all expenses, detail and edit
     Categories/
     Repeating/     every expense that repeats, and stopping one
     Settings/
     Onboarding/    the two screens before Home: how adding works, privacy
     Developer/     debug-only screen (#if DEBUG)
-  Services/        speech, model availability, notifications, CSV export
-  Shared/          code with no views that two or more features use: dates, upcoming expenses
+  CoreVoice/       listening, parsing, what was heard, and whether voice is available. No views
+  Services/        whether onboarding was seen, notifications, CSV export
+  Shared/          code with no views that two or more features use: dates, upcoming expenses, currency
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
 Packages/          MobileDesignSystem, SaidspendRepository, SaidspendStoreSwiftData (each with its own tests)
