@@ -1,5 +1,6 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 extension View {
