@@ -5,6 +5,11 @@ import SaidspendRepository
 // Every category with what was spent in it this month, up to today.
 @Observable
 final class CategoriesViewModel {
+    struct Deletion: Equatable {
+        let category: ExpenseCategory
+        let expenseCount: Int
+    }
+
     // MARK: - State
 
     private(set) var dateRanges: DateRanges
@@ -15,6 +20,12 @@ final class CategoriesViewModel {
     var isCreatingCategory: Bool = false
     /// The category open in the edit sheet.
     var categoryToEdit: ExpenseCategory?
+
+    /// True while the alert that asks before deleting is showing.
+    var isConfirmingDelete: Bool = false
+    var isShowingDeleteError: Bool = false
+    /// The category the alert asks about, with how many expenses would move to Other.
+    private(set) var deletion: Deletion?
 
     let currencyCode: String
 
@@ -98,6 +109,30 @@ final class CategoriesViewModel {
             return
         }
         categoryToEdit = category
+    }
+
+    /// Counts the category's expenses, then asks.
+    func onUserDidTapDelete(_ category: ExpenseCategory) async {
+        do {
+            deletion = Deletion(
+                category: category,
+                expenseCount: try await repositories.categories.expenseCount(inCategory: category.id)
+            )
+            isConfirmingDelete = true
+        } catch {
+            Self.logger.error("The category's expenses couldn't be counted: \(error)")
+            isShowingDeleteError = true
+        }
+    }
+
+    /// The list reloads by itself once the category is gone.
+    func onUserDidConfirmDelete(_ deletion: Deletion) async {
+        do {
+            try await repositories.categories.deleteCategory(deletion.category.id)
+        } catch {
+            Self.logger.error("The category couldn't be deleted: \(error)")
+            isShowingDeleteError = true
+        }
     }
 
     // MARK: - Day changes

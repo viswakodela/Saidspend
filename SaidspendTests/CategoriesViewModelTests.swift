@@ -168,6 +168,63 @@ struct CategoriesViewModelTests {
         #expect(sut.categoryToEdit == nil)
     }
 
+    // MARK: - Deleting
+
+    @Test
+    func onUserDidTapDelete_asksWithTheNumberOfExpensesOfAnyMonth() async throws {
+        // Given: today is November 28.
+        let repositories: Repositories = try await Repositories.inMemory()
+        let pets: ExpenseCategory = try await repositories.categories.createCategory(name: "Pets", symbolName: "pawprint")
+        try await save(10, on: try day(2026, 11, 1), category: pets, in: repositories)
+        try await save(5, on: try day(2026, 3, 9), category: pets, in: repositories)
+        let sut: CategoriesViewModel = try makeSUT(repositories: repositories)
+        await sut.onViewAppear()
+
+        // When
+        await sut.onUserDidTapDelete(pets)
+
+        // Then
+        #expect(sut.isConfirmingDelete)
+        #expect(sut.deletion == CategoriesViewModel.Deletion(category: pets, expenseCount: 2))
+        #expect(try await repositories.categories.categories().contains(pets))
+    }
+
+    @Test
+    func onUserDidConfirmDelete_deletesTheCategoryAndMovesItsExpenses() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let pets: ExpenseCategory = try await repositories.categories.createCategory(name: "Pets", symbolName: "pawprint")
+        try await save(10, on: try day(2026, 11, 1), category: pets, in: repositories)
+        let sut: CategoriesViewModel = try makeSUT(repositories: repositories)
+        await sut.onUserDidTapDelete(pets)
+        let deletion: CategoriesViewModel.Deletion = try #require(sut.deletion)
+
+        // When
+        await sut.onUserDidConfirmDelete(deletion)
+
+        // Then
+        #expect(try await !repositories.categories.categories().contains(pets))
+        #expect(try await repositories.expenses.allExpenses().map(\.category.isOther) == [true])
+        #expect(!sut.isShowingDeleteError)
+    }
+
+    @Test
+    func onUserDidConfirmDelete_showsAnError_whenTheStoreRefuses() async throws {
+        // Given: the category is deleted somewhere else while the alert is open.
+        let repositories: Repositories = try await Repositories.inMemory()
+        let pets: ExpenseCategory = try await repositories.categories.createCategory(name: "Pets", symbolName: "pawprint")
+        let sut: CategoriesViewModel = try makeSUT(repositories: repositories)
+        await sut.onUserDidTapDelete(pets)
+        let deletion: CategoriesViewModel.Deletion = try #require(sut.deletion)
+        try await repositories.categories.deleteCategory(pets.id)
+
+        // When
+        await sut.onUserDidConfirmDelete(deletion)
+
+        // Then
+        #expect(sut.isShowingDeleteError)
+    }
+
     // MARK: - Note about the model
 
     @Test(arguments: [

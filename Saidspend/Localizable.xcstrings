@@ -2164,6 +2164,102 @@
         }
       }
     },
+    "categories.swipeNote": {
+      "comment": "Under the user’s own categories, once there are any",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe one of yours to delete it."
+          }
+        }
+      }
+    },
+    "categories.delete": {
+      "comment": "Button behind a row of the user’s own categories, shown by swiping left, and in the alert that asks first",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "categories.delete.cancel": {
+      "comment": "Button in the alert that asks before deleting a category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "categories.delete.title": {
+      "comment": "Alert before deleting a category. The argument is its name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%@”?"
+          }
+        }
+      }
+    },
+    "categories.delete.message": {
+      "comment": "Under Delete “Pets”?. The number is how many expenses are in it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %lld expense moves to Other. You can’t undo this."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Its %lld expenses move to Other. You can’t undo this."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "categories.delete.messageEmpty": {
+      "comment": "Under Delete “Pets”?, when it has no expenses",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It has no expenses. You can’t undo this."
+          }
+        }
+      }
+    },
+    "categories.deleteError.title": {
+      "comment": "Alert when deleting a category fails",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete the category"
+          }
+        }
+      }
+    },
     "newCategory.title": {
       "comment": "Heading of the sheet for making your own category",
       "extractionState": "manual",
