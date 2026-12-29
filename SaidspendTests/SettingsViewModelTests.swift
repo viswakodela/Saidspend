@@ -79,7 +79,132 @@ struct SettingsViewModelTests {
         #expect(sut.categoryCount == BuiltInCategory.allCases.count + 1)
     }
 
+    // MARK: - Delete all data
+
+    @Test
+    func onUserDidTapDeleteAll_asksAndDeletesNothing() async throws {
+        // Given
+        let repositories: Repositories = try await makeRepositoriesWithData()
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: repositories,
+            defaults: try freshDefaults()
+        )
+
+        // When
+        sut.onUserDidTapDeleteAll()
+
+        // Then
+        let hasExpenses: Bool = try await repositories.expenses.hasExpenses()
+        let categories: [ExpenseCategory] = try await repositories.categories.categories()
+        let yours: [ExpenseCategory] = categories.filter { !$0.isBuiltIn }
+        #expect(sut.isConfirmingDeleteAll)
+        #expect(hasExpenses)
+        #expect(yours.count == 1)
+    }
+
+    @Test
+    func onUserDidConfirmDeleteAll_deletesExpensesAndYourCategories() async throws {
+        // Given
+        let repositories: Repositories = try await makeRepositoriesWithData()
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: repositories,
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onUserDidConfirmDeleteAll()
+
+        // Then
+        let hasExpenses: Bool = try await repositories.expenses.hasExpenses()
+        let categories: [ExpenseCategory] = try await repositories.categories.categories()
+        let yours: [ExpenseCategory] = categories.filter { !$0.isBuiltIn }
+        #expect(!hasExpenses)
+        #expect(categories.count == BuiltInCategory.allCases.count)
+        #expect(yours.isEmpty)
+        #expect(!sut.isShowingDeleteAllError)
+    }
+
+    @Test
+    func onUserDidConfirmDeleteAll_refreshesTheCategoryCount() async throws {
+        // Given
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: try await makeRepositoriesWithData(),
+            defaults: try freshDefaults()
+        )
+        await sut.onViewAppear()
+        try #require(sut.categoryCount == BuiltInCategory.allCases.count + 1)
+
+        // When
+        await sut.onUserDidConfirmDeleteAll()
+
+        // Then
+        #expect(sut.categoryCount == BuiltInCategory.allCases.count)
+    }
+
+    @Test
+    func onUserDidConfirmDeleteAll_keepsTheSettings() async throws {
+        // Given
+        let repositories: Repositories = try await makeRepositoriesWithData()
+        let defaults: UserDefaults = try freshDefaults()
+        let home: HomeViewModel = HomeViewModel(repositories: repositories, defaults: defaults)
+        home.onUserDidSelectRange(.year)
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: repositories,
+            defaults: defaults
+        )
+        sut.onUserDidTurnVoiceInput(on: false)
+
+        // When
+        await sut.onUserDidConfirmDeleteAll()
+
+        // Then
+        let reopenedHome: HomeViewModel = HomeViewModel(repositories: repositories, defaults: defaults)
+        let reopenedSettings: SettingsViewModel = try await makeSUT(defaults: defaults)
+        #expect(reopenedHome.range == .year)
+        #expect(!reopenedSettings.isVoiceInputOn)
+    }
+
+    @Test
+    func onUserDidConfirmDeleteAll_showsTheError_whenDeletingFails() async throws {
+        // Given
+        let repositories: Repositories = try await makeRepositoriesWithData()
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: Repositories(
+                expenses: FailingExpenseRepository(store: repositories.expenses, failsToDeleteAll: true),
+                categories: repositories.categories,
+                changes: repositories.changes
+            ),
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onUserDidConfirmDeleteAll()
+
+        // Then
+        let hasExpenses: Bool = try await repositories.expenses.hasExpenses()
+        #expect(sut.isShowingDeleteAllError)
+        #expect(hasExpenses)
+    }
+
     // MARK: - Helpers
+
+    // One expense and one category of the user's own.
+    private func makeRepositoriesWithData() async throws -> Repositories {
+        let repositories: Repositories = try await Repositories.inMemory()
+        let pets: ExpenseCategory = try await repositories.categories.createCategory(
+            name: "Pets",
+            symbolName: "pawprint"
+        )
+        _ = try await repositories.expenses.save(
+            ExpenseDraft(
+                title: "Dog food",
+                amount: 42,
+                currencyCode: "CAD",
+                categoryID: pets.id
+            )
+        )
+        return repositories
+    }
 
     private func makeSUT(
         repositories: Repositories? = nil,
