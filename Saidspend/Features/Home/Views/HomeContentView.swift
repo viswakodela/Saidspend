@@ -19,7 +19,7 @@ struct HomeContentView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 header
                 SummaryTilesView(viewModel: viewModel)
                     .padding(.top, 18)
@@ -30,7 +30,6 @@ struct HomeContentView: View {
                         .padding(.top, 18)
                 }
                 RecentExpensesSectionView(viewModel: viewModel, onUserDidTapExpense: open)
-                    .padding(.top, 18)
                 if viewModel.showsSeeAllExpenses {
                     DisclosureButton(String(localized: .homeSeeAllExpenses)) {
                         viewModel.onUserDidTapSeeAllExpenses()
