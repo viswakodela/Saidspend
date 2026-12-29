@@ -70,6 +70,7 @@ Saidspend/
     Onboarding/    the two screens before Home: how adding works, privacy
     Developer/     debug-only screen (#if DEBUG)
   Services/        speech, model availability, notifications, CSV export
+  Shared/          code with no views that two or more features use: dates, upcoming expenses
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
 Packages/          MobileDesignSystem, SaidspendRepository, SaidspendStoreSwiftData (each with its own tests)
