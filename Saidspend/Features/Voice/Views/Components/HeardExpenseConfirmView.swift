@@ -6,6 +6,8 @@ struct HeardExpenseConfirmView: View {
     @Bindable var viewModel: VoiceViewModel
 
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var isEditing: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if viewModel.hasSeveralExpenses {
@@ -15,7 +17,9 @@ struct HeardExpenseConfirmView: View {
             }
             buttons
         }
-        .fillsBottomSheet(viewModel.hasSeveralExpenses)
+        .focused($isEditing)
+        // One card fits its sheet until the keyboard takes up half the screen.
+        .fillsBottomSheet(viewModel.hasSeveralExpenses || isEditing)
         .animation(.default, value: viewModel.heardExpenses.count)
         .task {
             await viewModel.onViewAppear()
