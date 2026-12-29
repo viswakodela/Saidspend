@@ -16,6 +16,8 @@ struct ErrorStepView: View {
             icon
             Text(title)
                 .textStyle(.largeTitle())
+                // The stack would otherwise cut the title to one line, even with room for two.
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 28)
             Text(message)
