@@ -125,52 +125,94 @@ struct CategoryStoreTests {
     }
 
     @Test
-    func renameCategory_trimsTheNewName() async throws {
+    func updateCategory_trimsTheNewName() async throws {
         // Given
         let sut: SwiftDataStore = try await makeSUT()
         let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
 
         // When
-        let renamed: ExpenseCategory = try await sut.renameCategory(pets.id, to: " Pet care ")
+        let updated: ExpenseCategory = try await sut.updateCategory(
+            pets.id,
+            name: " Pet care ",
+            symbolName: "pawprint"
+        )
 
         // Then
-        #expect(renamed.name == "Pet care")
+        #expect(updated.name == "Pet care")
     }
 
     @Test
-    func renameCategory_allowsChangingTheCaseOfItsOwnName() async throws {
+    func updateCategory_changesTheNameAndSymbolOnItsExpenses() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+        let food: Expense = try await sut.save(
+            ExpenseDraft(
+                title: "Dog food",
+                amount: 30,
+                categoryID: pets.id
+            )
+        )
+
+        // When
+        try await sut.updateCategory(
+            pets.id,
+            name: "Garden",
+            symbolName: "leaf"
+        )
+
+        // Then
+        let stored: Expense? = try await sut.expense(id: food.id)
+        #expect(stored?.category.name == "Garden")
+        #expect(stored?.category.symbolName == "leaf")
+    }
+
+    @Test
+    func updateCategory_allowsChangingTheCaseOfItsOwnName() async throws {
         // Given
         let sut: SwiftDataStore = try await makeSUT()
         let petCare: ExpenseCategory = try await sut.createCategory(name: "Pet care", symbolName: "pawprint")
 
         // When
-        let renamed: ExpenseCategory = try await sut.renameCategory(petCare.id, to: "PET CARE")
+        let updated: ExpenseCategory = try await sut.updateCategory(
+            petCare.id,
+            name: "PET CARE",
+            symbolName: "pawprint"
+        )
 
         // Then
-        #expect(renamed.name == "PET CARE")
+        #expect(updated.name == "PET CARE")
     }
 
     @Test
-    func renameCategory_throws_whenNameIsInUse() async throws {
+    func updateCategory_throws_whenNameIsInUse() async throws {
         // Given
         let sut: SwiftDataStore = try await makeSUT()
         let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
 
         // When / Then
         await #expect(throws: RepositoryError.duplicateCategoryName) {
-            try await sut.renameCategory(pets.id, to: "Travel")
+            try await sut.updateCategory(
+                pets.id,
+                name: "Travel",
+                symbolName: "pawprint"
+            )
         }
     }
 
     @Test
-    func renameCategory_throws_whenCategoryIsBuiltIn() async throws {
+    func updateCategory_throws_whenCategoryIsBuiltIn() async throws {
         // Given
         let sut: SwiftDataStore = try await makeSUT()
         let travel: ExpenseCategory = try await sut.category(.travel)
 
         // When / Then
         await #expect(throws: RepositoryError.builtInCategoryCannotBeChanged) {
-            try await sut.renameCategory(travel.id, to: "Trips")
+            try await sut.updateCategory(
+                travel.id,
+                name: "Trips",
+                symbolName: "pawprint"
+            )
         }
     }
 
@@ -184,6 +226,54 @@ struct CategoryStoreTests {
         await #expect(throws: RepositoryError.builtInCategoryCannotBeChanged) {
             try await sut.deleteCategory(travel.id)
         }
+    }
+
+    @Test
+    func expenseCount_countsOnlyThatCategoryOnAnyDate() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+        let travel: ExpenseCategory = try await sut.category(.travel)
+        for (date, category) in [(Date.distantPast, pets), (Date.now, pets), (Date.now, travel)] {
+            try await sut.save(
+                ExpenseDraft(
+                    title: "Food",
+                    amount: 30,
+                    date: date,
+                    categoryID: category.id
+                )
+            )
+        }
+
+        // When
+        let count: Int = try await sut.expenseCount(inCategory: pets.id)
+
+        // Then
+        #expect(count == 2)
+    }
+
+    @Test
+    func deleteCategory_addsLaterRepeatingExpensesToOther() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
+        let insurance: Expense = try await sut.save(
+            ExpenseDraft(
+                title: "Pet insurance",
+                amount: 20,
+                categoryID: pets.id,
+                repeatSchedule: RepeatSchedule(frequency: .everyMonth)
+            )
+        )
+
+        // When
+        try await sut.deleteCategory(pets.id)
+        try await sut.addDueRepeatingExpenses(asOf: .now.addingTimeInterval(90 * 24 * 60 * 60))
+
+        // Then
+        let later: [Expense] = try await sut.laterExpenses(than: insurance.id)
+        #expect(later.count > 1)
+        #expect(later.allSatisfy { $0.category.isOther })
     }
 
     @Test
@@ -222,14 +312,18 @@ struct CategoryStoreTests {
     // MARK: - Change stream
 
     @Test
-    func renameCategory_sendsOneChangeForCategoriesAndExpenses() async throws {
+    func updateCategory_sendsOneChangeForCategoriesAndExpenses() async throws {
         // Given
         let sut: SwiftDataStore = try await makeSUT()
         let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
         var changes: AsyncStream<Set<StoreChange>>.Iterator = await sut.changes().makeAsyncIterator()
 
         // When
-        try await sut.renameCategory(pets.id, to: "Pet care")
+        try await sut.updateCategory(
+            pets.id,
+            name: "Pet care",
+            symbolName: "pawprint"
+        )
 
         // Then
         #expect(await changes.next() == [.categories, .expenses])

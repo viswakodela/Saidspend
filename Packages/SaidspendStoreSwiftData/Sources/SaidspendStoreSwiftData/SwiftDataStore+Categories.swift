@@ -22,7 +22,11 @@ extension SwiftDataStore: CategoryRepository {
     }
 
     @discardableResult
-    public func renameCategory(_ id: ExpenseCategory.ID, to name: String) async throws -> ExpenseCategory {
+    public func updateCategory(
+        _ id: ExpenseCategory.ID,
+        name: String,
+        symbolName: String
+    ) async throws -> ExpenseCategory {
         guard let category = try categoryEntity(id: id) else {
             throw RepositoryError.notFound
         }
@@ -30,9 +34,17 @@ extension SwiftDataStore: CategoryRepository {
             throw RepositoryError.builtInCategoryCannotBeChanged
         }
         category.name = try validatedCategoryName(name, excluding: category)
+        category.symbolName = symbolName
         // Expenses carry a copy of their category, so they need refreshing too.
         try commit(.categories, .expenses)
         return ExpenseCategory(category)
+    }
+
+    public func expenseCount(inCategory id: ExpenseCategory.ID) async throws -> Int {
+        let descriptor: FetchDescriptor<ExpenseEntity> = FetchDescriptor<ExpenseEntity>(
+            predicate: #Predicate { $0.category?.id == id }
+        )
+        return try modelContext.fetchCount(descriptor)
     }
 
     public func deleteCategory(_ id: ExpenseCategory.ID) async throws {
