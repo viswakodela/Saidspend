@@ -39,7 +39,6 @@ struct SaidspendApp: App {
         WindowGroup {
             RootTabView()
                 .environment(repositories)
-                .tint(.tintColor)
                 .task {
                     do {
                         try await repositories.categories.seedDefaults()
