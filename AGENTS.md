@@ -46,6 +46,7 @@ Our own local packages live in `Packages/`:
 | --- | --- | --- |
 | `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
 | `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…) and the repository protocols | Foundation only |
+| `SaidspendShared` | Code with no views that more than one feature uses: dates, upcoming expenses, expenses by day, money formatting, and the texts they share | `SaidspendRepository`, Foundation |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 
 - Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
@@ -59,7 +60,7 @@ Planned layout inside `Saidspend/` (create folders as features land):
 Saidspend/
   App/             SaidspendApp, Repositories (the injected store), root navigation
   CoreNavigation/  Router, each tab's list of screens, the list of add-expense sheets. No views
-  DesignSystem/    app-only brand views built on MobileDesignSystem (mic button, amount text…)
+  DesignSystem/    app-only brand views built on MobileDesignSystem (mic button, expense row…)
   Features/
     Home/          month tiles, chart card, today's list
     AddExpense/    manual entry form, confirm card
@@ -72,10 +73,10 @@ Saidspend/
     Developer/     debug-only screen (#if DEBUG)
   CoreVoice/       listening, parsing, what was heard, and whether voice is available. No views
   Services/        whether onboarding was seen, notifications, CSV export
-  Shared/          code with no views that two or more features use: dates, upcoming expenses, currency
+  Shared/          shared code with no views that isn't in SaidspendShared yet: currency
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
-Packages/          MobileDesignSystem, SaidspendRepository, SaidspendStoreSwiftData (each with its own tests)
+Packages/          MobileDesignSystem, SaidspendRepository, SaidspendShared, SaidspendStoreSwiftData (each with its own tests)
 ```
 
 ## Build and test
