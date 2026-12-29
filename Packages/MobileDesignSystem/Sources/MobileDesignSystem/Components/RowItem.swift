@@ -127,7 +127,7 @@ public struct RowItem: View {
     private func titleAndDetails(_ title: String, details: [String]) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .textStyle(.subheadline(lineLimit: 1))
+                .textStyle(.subheadline(lineLimit: dynamicTypeSize.isAccessibilitySize ? nil : 1))
             ForEach(details, id: \.self) { detail in
                 Text(detail)
                     .textStyle(.footnote(color: .secondaryLabel))
