@@ -1,6 +1,6 @@
 import Foundation
 
-// The date ranges Home asks the store about: today, this week, this month,
+// The date ranges screens ask the store about: today, this week, this month,
 // this year. Everything takes `now` and a calendar so tests can pin both.
 struct DateRanges: Hashable {
     let now: Date
@@ -31,30 +31,6 @@ struct DateRanges: Hashable {
 
     var thisMonth: DateInterval {
         interval(of: .month)
-    }
-
-    /// This week, this month or this year, matching the W / M / Y picked on the Home chart.
-    /// Use it to ask the store for the expenses the chart should show.
-    ///
-    /// On Saturday, November 28:
-    /// - `.week` gives Monday, November 23 to Sunday, November 29 (when weeks start on Monday)
-    /// - `.month` gives November 1 to November 30
-    /// - `.year` gives January 1 to December 31
-    func thisWeekMonthOrYear(for chartRange: ChartRange) -> DateInterval {
-        interval(of: chartRange.period)
-    }
-
-    /// The whole week, month or year before `thisWeekMonthOrYear(for:)`.
-    /// The trend chart compares this period with it.
-    ///
-    /// On Saturday, November 28:
-    /// - `.week` gives Monday, November 16 to Sunday, November 22
-    /// - `.month` gives October 1 to October 31
-    /// - `.year` gives January 1 to December 31, 2025
-    func lastWeekMonthOrYear(for chartRange: ChartRange) -> DateInterval {
-        let sameDayLastTime: Date = calendar.date(byAdding: chartRange.period, value: -1, to: now) ?? now
-        let lastTime: DateRanges = DateRanges(now: sameDayLastTime, calendar: calendar)
-        return lastTime.thisWeekMonthOrYear(for: chartRange)
     }
 
     /// The part of a period that has happened, up to the end of today. Totals use it, because
@@ -116,7 +92,7 @@ struct DateRanges: Hashable {
 
     /// The whole day, week, month or year that `now` falls in.
     /// If the calendar can't work it out, it falls back to just today.
-    private func interval(of component: Calendar.Component) -> DateInterval {
+    func interval(of component: Calendar.Component) -> DateInterval {
         if let interval = calendar.dateInterval(of: component, for: now) {
             return interval
         }
