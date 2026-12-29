@@ -38,6 +38,95 @@ struct ChangingRepeatingExpenseStoreTests {
         #expect(try later.map(\.date) == [date(daysFromToday: 0), date(daysFromToday: 7)])
     }
 
+    @Test
+    func repeatingExpenses_hasTheNextOneOfEach_soonestFirst() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let gym: Expense = try await saveOnce(daysFromToday: -10, in: sut)
+        try await sut.updateThisAndLater(gym.id, with: draft(changing: gym))
+        try await saveOnce(daysFromToday: 1, in: sut)
+
+        // When
+        let repeating: [UpcomingRepeatingExpense] = try await sut.repeatingExpenses(asOf: .now)
+
+        // Then
+        #expect(repeating.map(\.repeatingExpense.title) == ["Gym", "Rent"])
+        #expect(try repeating.map(\.nextExpense.date) == [date(daysFromToday: 4), date(daysFromToday: 7)])
+        #expect(repeating.allSatisfy(\.hasUsualAmount))
+    }
+
+    @Test
+    func repeatingExpenses_hasBothAmounts_whenOnlyTheNextOneChanged() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let next: Expense = try await expense(daysFromToday: 7, in: sut)
+        try await sut.update(next.id, with: draft(changing: next, amount: 1300))
+
+        // When
+        let repeating: [UpcomingRepeatingExpense] = try await sut.repeatingExpenses(asOf: .now)
+
+        // Then
+        #expect(repeating.map(\.nextExpense.amount) == [1300])
+        #expect(repeating.map(\.repeatingExpense.amount) == [1200])
+        #expect(!repeating.contains(where: \.hasUsualAmount))
+    }
+
+    @Test
+    func repeatingExpenses_hasOnlyTheNewAmount_whenAllLaterOnesChanged() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let next: Expense = try await expense(daysFromToday: 7, in: sut)
+        try await sut.updateThisAndLater(next.id, with: draft(changing: next, amount: 1300))
+
+        // When
+        let repeating: [UpcomingRepeatingExpense] = try await sut.repeatingExpenses(asOf: .now)
+
+        // Then
+        #expect(repeating.map(\.nextExpense.amount) == [1300])
+        #expect(repeating.allSatisfy(\.hasUsualAmount))
+    }
+
+    // The last one is today: it's listed today, and gone tomorrow.
+    @Test(arguments: [(0, 1), (1, 0)])
+    func repeatingExpenses_leavesOutOneThatEnded_onceItsLastDayHasPassed(
+        daysFromToday: Int,
+        count: Int
+    ) async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let gym: Expense = try await saveOnce(daysFromToday: 0, in: sut)
+        let schedule: RepeatSchedule = RepeatSchedule(frequency: .everyWeek, endDate: try date(daysFromToday: 3))
+        try await sut.updateThisAndLater(gym.id, with: draft(changing: gym, schedule: schedule))
+
+        // When
+        let repeating: [UpcomingRepeatingExpense] = try await sut.repeatingExpenses(
+            asOf: date(daysFromToday: daysFromToday)
+        )
+
+        // Then
+        #expect(repeating.count == count)
+    }
+
+    // MARK: - Moving only the one in Upcoming
+
+    @Test
+    func update_showsTheOneAfterIt_whenUpcomingMovesToToday() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+        let next: Expense = try await expense(daysFromToday: 7, in: sut)
+
+        // When
+        try await sut.update(next.id, with: draft(changing: next, date: date(daysFromToday: 0)))
+
+        // Then
+        #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 0, 14])
+        #expect(try await sut.repeatingExpenses(asOf: .now).map(\.nextExpense.date) == [date(daysFromToday: 14)])
+    }
+
     // MARK: - Deleting only the one in Upcoming
 
     @Test
@@ -294,6 +383,7 @@ struct ChangingRepeatingExpenseStoreTests {
         // Then
         #expect(try await daysWithRent(in: sut) == [-14, -7, 0])
         #expect(try await sut.repeatingExpense(id: id) == nil)
+        #expect(try await sut.repeatingExpenses(asOf: .now).isEmpty)
     }
 
     // MARK: - Turning Repeat on for a saved expense
@@ -342,6 +432,7 @@ struct ChangingRepeatingExpenseStoreTests {
 
     // MARK: - Helpers
 
+    @discardableResult
     private func saveOnce(daysFromToday count: Int, in store: SwiftDataStore) async throws -> Expense {
         try await store.save(
             ExpenseDraft(
