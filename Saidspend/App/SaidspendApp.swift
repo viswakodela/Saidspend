@@ -15,6 +15,7 @@ import UIKit // rule-ok: SwiftUI can't tint only alerts, which iOS 25 and earlie
 @main
 struct SaidspendApp: App {
     private let repositories: Repositories
+    private let onboarding: OnboardingViewModel
     private let seedsSampleData: Bool
 
     init() {
@@ -22,9 +23,12 @@ struct SaidspendApp: App {
         Self.useLabelColorForAlertButtons()
         #if DEBUG
         print(ProcessInfo.processInfo.arguments)
-        seedsSampleData = ProcessInfo.processInfo.arguments.contains("-sampleData")
+        let launchOptions: LaunchOptions = LaunchOptions()
+        seedsSampleData = launchOptions.usesSampleData
+        onboarding = OnboardingViewModel(launchOptions)
         #else
         seedsSampleData = false
+        onboarding = OnboardingViewModel()
         #endif
         do {
             let store: SwiftDataStore = try SwiftDataStore.make(seedsSampleData ? .inMemory : .local)
@@ -39,7 +43,7 @@ struct SaidspendApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            RootView(onboarding: onboarding)
                 .environment(repositories)
                 .task {
                     do {
@@ -90,6 +94,19 @@ private extension Repositories {
 }
 
 #if DEBUG
+private extension OnboardingViewModel {
+    convenience init(_ launchOptions: LaunchOptions) {
+        guard let voiceAvailability = launchOptions.onboardingVoiceAvailability else {
+            self.init(isPresented: launchOptions.showsOnboarding)
+            return
+        }
+        self.init(
+            isPresented: launchOptions.showsOnboarding,
+            modelAvailability: SimulatedAvailability(current: voiceAvailability)
+        )
+    }
+}
+
 extension Repositories {
     // An empty in-memory store with the default categories, for previews.
     static func inMemory() async throws -> Repositories {
