@@ -15,6 +15,7 @@ struct UnderstandingStepView: View {
                 .padding(.top, 22)
             // Takes the waveform's place and height, so nothing below it moves.
             ProgressView()
+                .tint(.tintColor)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .padding(.top, 22)
             Spacer(minLength: 24)
