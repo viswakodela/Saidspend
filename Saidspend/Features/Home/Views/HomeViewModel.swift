@@ -52,6 +52,9 @@ final class HomeViewModel {
 
     private static let rangeKey: String = "home.chartRange"
     private static let chartTypeKey: String = "home.chartType"
+    /// "See all expenses" shows once more days than this, in any month, have expenses.
+    /// It doesn't limit the list.
+    private static let mostDaysWithoutSeeAllExpenses: Int = 3
 
     init(
         repositories: Repositories,
@@ -187,7 +190,7 @@ final class HomeViewModel {
         do {
             async let hasAnyExpensesFetch: Bool = expenses.hasExpenses()
             async let showsSeeAllExpensesFetch: Bool = expenses.hasExpenses(
-                onMoreThan: RecentExpenses.dayLimit,
+                onMoreThan: Self.mostDaysWithoutSeeAllExpenses,
                 daysBefore: dateRanges.today.end
             )
             async let recentExpensesFetch: [Expense] = expenses.expenses(in: RecentExpenses.datesTheListCanShow(for: dateRanges))

@@ -14,6 +14,9 @@ final class SettingsViewModel {
     /// How many categories there are, or nil until they're read.
     private(set) var categoryCount: Int?
 
+    /// How many expenses still repeat, or nil until they're read.
+    private(set) var repeatingExpenseCount: Int?
+
     /// True while the alert that asks before deleting everything is showing.
     var isConfirmingDeleteAll: Bool = false
     var isShowingDeleteAllError: Bool = false
@@ -55,9 +58,9 @@ final class SettingsViewModel {
 
     // MARK: - Entry point
 
-    /// Runs again when the user comes back from Categories, where they can add one.
+    /// Runs again when the user comes back from Categories or Repeating, where the counts can change.
     func onViewAppear() async {
-        await loadCategoryCount()
+        await loadCounts()
     }
 
     // MARK: - User actions
@@ -73,7 +76,7 @@ final class SettingsViewModel {
     func onUserDidConfirmDeleteAll() async {
         do {
             try await repositories.expenses.deleteAll()
-            await loadCategoryCount()
+            await loadCounts()
         } catch {
             Self.logger.error("The data couldn't be deleted: \(error)")
             isShowingDeleteAllError = true
@@ -82,12 +85,17 @@ final class SettingsViewModel {
 
     // MARK: - Loading
 
-    private func loadCategoryCount() async {
+    private func loadCounts() async {
         do {
             let categories: [ExpenseCategory] = try await repositories.categories.categories()
             categoryCount = categories.count
         } catch {
             Self.logger.error("The categories couldn't load: \(error)")
+        }
+        do {
+            repeatingExpenseCount = try await repositories.expenses.repeatingExpenses(asOf: .now).count
+        } catch {
+            Self.logger.error("The repeating expenses couldn't load: \(error)")
         }
     }
 

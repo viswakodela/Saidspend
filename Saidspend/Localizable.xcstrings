@@ -2068,8 +2068,104 @@
         }
       }
     },
+    "repeatingList.title": {
+      "comment": "Title of the screen that lists every expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeating"
+          }
+        }
+      }
+    },
+    "repeatingList.until": {
+      "comment": "How often an expense repeats, when it has an end date. 1: how often, like Every month. 2: the month it ends, like Nov 2027",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ until %2$@"
+          }
+        }
+      }
+    },
+    "repeatingList.next": {
+      "comment": "When an expense repeats next. The argument is a date, like Mon, Dec 28",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: %@"
+          }
+        }
+      }
+    },
+    "repeatingList.usually": {
+      "comment": "Under the next amount, when only that one was changed. The argument is the usual amount",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usually %@"
+          }
+        }
+      }
+    },
+    "repeatingList.note": {
+      "comment": "Under the list of repeating expenses",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swipe a row to stop it. Expenses already saved stay."
+          }
+        }
+      }
+    },
+    "repeatingList.emptyTitle": {
+      "comment": "Repeating list with nothing in it",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing repeats yet"
+          }
+        }
+      }
+    },
+    "repeatingList.emptyMessage": {
+      "comment": "Under Nothing repeats yet. Repeat is the name of a field",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To repeat an expense, choose how often under Repeat when you add or edit it."
+          }
+        }
+      }
+    },
+    "repeatingList.stopErrorTitle": {
+      "comment": "Alert when a repeating expense couldn’t be stopped",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t stop it"
+          }
+        }
+      }
+    },
     "repeating.stopTitle": {
-      "comment": "Alert when Repeat is set to Never. The argument is the expense’s name",
+      "comment": "Alert before a repeating expense stops. The argument is the expense’s name",
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -2832,6 +2928,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Manage Categories"
+          }
+        }
+      }
+    },
+    "settings.repeating": {
+      "comment": "Settings: the heading above Repeating Expenses",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeating"
+          }
+        }
+      }
+    },
+    "settings.repeating.expenses": {
+      "comment": "Settings: the row that opens the Repeating list, with how many there are",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeating Expenses"
           }
         }
       }

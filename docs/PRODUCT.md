@@ -47,14 +47,14 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 ## Screens
 
 - **Home:** month summary tiles, a spending chart with an in-card chart switcher, a recent expenses list, a manual-add button, and the mic button where supported. Settings sits in a Liquid Glass toolbar above the large month title. Moving down the list slides the tab bar away and shrinks the mic button to a circle at the right edge; moving back up brings both back. This needs iOS 18, and the bars stay put on a wide iPad and with VoiceOver on.
-- **Home's recent expenses** list the 3 most recent days that have expenses, newest first, so the list is rarely empty:
+- **Home's recent expenses** list every expense of this month up to today, newest day first:
   - Days come from this month, plus any days of this week that fall in last month. Future-dated expenses show in Upcoming until their day.
   - **Upcoming** sits above the list when there are expenses due in the rest of this month, or in the next 7 days if that reaches further: soonest first, each with its date (and the year when it isn't this year), and with its own total. They count in no other total or chart until their day.
-  - Every expense of those days is shown, with no row limit. "See all expenses" under the list opens All expenses. It shows only when more than 3 days, up to today and in any month, have expenses.
+  - There is no limit on days or rows. "See all expenses" under the list opens All expenses. It shows only when more than 3 days, up to today and in any month, have expenses.
   - Day headings read "TODAY", "YESTERDAY", then "THU, NOV 26", each with that day's total.
-  - The heading names the period the shown days reach: TODAY if only today shows, THIS WEEK if every day is in this week, otherwise THIS MONTH. Its detail is the count and total of what's shown ("THIS WEEK · 5 EXPENSES · $133.48").
+  - The heading names the period the listed days reach: TODAY if only today shows, THIS WEEK if every day is in this week, otherwise THIS MONTH. Its detail is the count and total of the whole list ("THIS WEEK · 5 EXPENSES · $133.48"), so the total matches the tile for that period.
   - Rows show their own currency. Totals count only the device currency, like the tiles, with a "+ €12.00" note when other currencies are left out.
-  - Tap a row to open expense detail. Swipe a row left to delete it, in Upcoming too, with the Undo message above the add buttons. On iOS 26 and older, press and hold it instead. If that empties a day, the list refills from older days.
+  - Tap a row to open expense detail. Swipe a row left to delete it, in Upcoming too, with the Undo message above the add buttons. On iOS 26 and older, press and hold it instead. If that empties a day, its heading goes too.
   - The chart's Week / Month / Year picker changes only the chart, never the list.
   - Nothing this month (future-dated ones don't count): "THIS MONTH · 0 EXPENSES" and a dashed card: "Nothing in November yet. Expenses you add this month show up here. Say one, or tap + to type it." The chart shows empty bars, with no message of its own.
 - **Home variants:** no Apple Intelligence (manual only) and first launch (empty).
@@ -122,16 +122,20 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 
 ## Settings
 
-Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Categories, Currency, Data and About.
+Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Categories, Repeating, Currency, Data and About.
 
 - **Voice:** whether Apple Intelligence is ready, a Voice input switch and the language. Turning the switch off replaces Home's mic with the wide "Add expense" button.
   - Apple Intelligence off or downloading: "Not ready yet", with a line saying where to turn it on. The switch stays.
   - Voice can't work on this phone: "Not available", no switch, and a line saying what voice needs.
 - **Categories:** Manage Categories, with how many there are, opens the Categories screen.
+- **Repeating:** Repeating Expenses, with how many there are, opens the Repeating list, soonest first. Each row shows how often it repeats, its next date and its next amount. When only the next one's amount was changed, the usual one shows under it: "Usually $45.00".
+  - Tapping a row opens the next expense, to change or delete it.
+  - Swiping a row and tapping Stop asks first. Nothing more is added, and expenses already saved stay.
+  - One that has ended leaves the list once its last day has passed. With none, the list says how to repeat an expense.
 - **Currency:** automatic from the region, as plain text.
 - **Data:** Delete All Data, in red. It asks first: "Delete all data?", with Cancel and Delete All.
 - **About:** the version, and a Privacy page in the app.
-- **Later:** reminders, repeating expenses, iCloud sync and export.
+- **Later:** reminders, iCloud sync and export.
 
 ## Developer mode (debug builds only)
 

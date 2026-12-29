@@ -17,6 +17,25 @@ extension SwiftDataStore {
         return RepeatingExpense(repeating, other: try otherCategory())
     }
 
+    public func repeatingExpenses(asOf date: Date) async throws -> [UpcomingRepeatingExpense] {
+        let other: ExpenseCategory = try otherCategory()
+        return try modelContext.fetch(FetchDescriptor<RepeatingExpenseEntity>())
+            .compactMap { entity -> UpcomingRepeatingExpense? in
+                guard let repeatingExpense = RepeatingExpense(entity, other: other),
+                      let next = nextExpense(of: entity, asOf: date) else {
+                    return nil
+                }
+                return UpcomingRepeatingExpense(
+                    repeatingExpense: repeatingExpense,
+                    nextExpense: Expense(next, other: other)
+                )
+            }
+            .sorted { first, second in
+                (first.nextExpense.date, first.repeatingExpense.createdAt)
+                    < (second.nextExpense.date, second.repeatingExpense.createdAt)
+            }
+    }
+
     public func laterExpenses(than id: Expense.ID) async throws -> [Expense] {
         guard let entity = try expenseEntity(id: id) else {
             throw RepositoryError.notFound
@@ -159,6 +178,13 @@ extension SwiftDataStore {
 
     private func upcomingExpenses(of repeating: RepeatingExpenseEntity, asOf date: Date) -> [ExpenseEntity] {
         savedExpenses(of: repeating).filter { $0.date > date }
+    }
+
+    // The one in Upcoming. On its last day there's none, so today's own one stands in until the
+    // day has passed.
+    private func nextExpense(of repeating: RepeatingExpenseEntity, asOf date: Date) -> ExpenseEntity? {
+        upcomingExpenses(of: repeating, asOf: date).first
+            ?? savedExpenses(of: repeating).last { Calendar.current.isDate($0.date, inSameDayAs: date) }
     }
 
     // Upcoming shows only the next one, so any after it are removed, and added again when due.

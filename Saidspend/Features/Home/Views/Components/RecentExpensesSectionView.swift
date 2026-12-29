@@ -2,6 +2,9 @@ import MobileDesignSystem
 import SaidspendRepository
 import SwiftUI
 
+// The heading, the day headings and the rows go straight into Home's LazyVStack, so it creates
+// each one only when needed. That's why the space above the heading is set here: a modifier on
+// this view would apply to every row.
 struct RecentExpensesSectionView: View {
     let viewModel: HomeViewModel
     let onUserDidTapExpense: (Expense) -> Void
@@ -11,29 +14,27 @@ struct RecentExpensesSectionView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            SectionHeader(
-                title: title,
-                detail: summary
-            )
-            if recent.isEmpty {
-                if viewModel.hasLoaded {
-                    emptyCard
-                }
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(recent.days) { day in
-                        SubsectionHeader(
-                            title: day.title(dateRanges: viewModel.dateRanges),
-                            detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
-                        )
-                        ForEach(day.expenses) { expense in
-                            ExpenseRowView(expense: expense) {
-                                onUserDidTapExpense(expense)
-                            }
-                            .swipeToDelete(expense, with: viewModel.deletion)
-                        }
+        SectionHeader(
+            title: title,
+            detail: summary
+        )
+        .padding(.top, 18)
+        .padding(.bottom, 6)
+        if recent.isEmpty {
+            if viewModel.hasLoaded {
+                emptyCard
+            }
+        } else {
+            ForEach(recent.days) { day in
+                SubsectionHeader(
+                    title: day.title(dateRanges: viewModel.dateRanges),
+                    detail: day.total.currency(viewModel.currencyCode, others: day.otherCurrencies)
+                )
+                ForEach(day.expenses) { expense in
+                    ExpenseRowView(expense: expense) {
+                        onUserDidTapExpense(expense)
                     }
+                    .swipeToDelete(expense, with: viewModel.deletion)
                 }
             }
         }
@@ -68,8 +69,12 @@ struct RecentExpensesSectionView: View {
 #Preview {
     PreviewStoreView {
         HomeViewModelPreviewView { viewModel in
-            RecentExpensesSectionView(viewModel: viewModel) { _ in }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    RecentExpensesSectionView(viewModel: viewModel) { _ in }
+                }
                 .padding()
+            }
         }
     }
 }
@@ -77,8 +82,12 @@ struct RecentExpensesSectionView: View {
 #Preview("Empty") {
     PreviewStoreView(sampleData: false) {
         HomeViewModelPreviewView { viewModel in
-            RecentExpensesSectionView(viewModel: viewModel) { _ in }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    RecentExpensesSectionView(viewModel: viewModel) { _ in }
+                }
                 .padding()
+            }
         }
     }
 }
