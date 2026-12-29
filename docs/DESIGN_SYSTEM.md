@@ -24,8 +24,8 @@ Twelve styles named after Apple's, at Apple's default sizes (Dynamic Type "Large
 | Style | Design | Font | Size / line height | Tracking | Case | Used for |
 | --- | --- | --- | --- | --- | --- | --- |
 | `extraLargeTitle` | brand | Archivo Expanded ExtraBold | 52 / 52 | −1.0 | — | Big amounts on Confirm, Edit, Manual entry |
-| `largeTitle` | brand | Archivo Expanded ExtraBold | 34 / 41 | −0.4 | UPPER | Screen titles like NOVEMBER on Home |
-| `title1` | brand | Archivo Expanded ExtraBold | 28 / 34 | −0.3 | — | Onboarding headings |
+| `largeTitle` | brand | Archivo Expanded ExtraBold | 34 / 41 | −0.4 | UPPER | Screen titles like NOVEMBER on Home, onboarding headings |
+| `title1` | brand | Archivo Expanded ExtraBold | 28 / 34 | −0.3 | — | What was said and "Didn’t catch that" on the voice sheet |
 | `title2` | brand | Archivo Expanded ExtraBold | 22 / 28 | −0.2 | UPPER | Expense name on Edit, donut total |
 | `title3` | brand | Archivo Expanded Bold | 20 / 25 | 0 | — | "You said" quote, "Try saying" hint |
 | `headline` | system | SF Pro Semibold | 17 / 22 | 0 | — | Nav titles, buttons, sheet headings |

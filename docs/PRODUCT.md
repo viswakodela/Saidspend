@@ -73,7 +73,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Categories:** opens from Settings. The built-in ones come first, then "Yours", each with its symbol and its total this month, up to today and in the device currency. One with nothing spent shows zero. New Category… under "Yours" opens the same sheet as the form's Category menu. Tapping one of your own opens the same sheet, filled in, to change its name or symbol; built-in rows do nothing and have no arrow. Swiping one of your own shows Delete, which asks first and says how many expenses will move to Other. A line under "Yours" says you can swipe. Where voice is on and ready, a line says the on-device model sorts into your own categories too.
 - **Settings** and **Developer options** (debug builds only).
 - **Error screens:** microphone permission off; Apple Intelligence off or still downloading.
-- **Onboarding:** three screens.
+- **Onboarding:** two screens for now, before Home. The reminders screen comes with reminders.
 
 ## Chart
 
@@ -87,7 +87,17 @@ Home opens on daily bars with the Month range and remembers the user's last char
 
 ## Onboarding and reminders
 
-Three screens: how voice works, privacy (on-device, no account, local currency), and reminders. On devices without voice, the first screen explains manual entry instead. The third screen asks for notification permission.
+Two screens show before Home the first time the app opens, also for people who already had the app before onboarding was added. Swipe or tap Continue to move on.
+
+1. **How adding an expense works**, with an example. It follows what voice can do on the phone, and changes if that changes while it's open:
+   - Voice ready: say it.
+   - Apple Intelligence off or downloading: the same, with a line saying when the mic turns on.
+   - No voice: a typed example.
+2. **Privacy:** no account, no Saidspend server, local currency. Without voice, the first card is about tracking instead of Apple Intelligence.
+
+Skip (first screen only) or Get started opens Home, and onboarding never shows again, not even after Delete All Data. Closing the app before that shows it again. It asks for no permissions: the mic asks on its first use.
+
+A third screen, for reminders, comes when reminders are built, and notification permission is asked then.
 
 All notifications are local (`UNUserNotificationCenter`), no server:
 

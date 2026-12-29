@@ -4,12 +4,6 @@ Gaps found by checking every screen on the [design canvas](https://claude.ai/art
 
 Numbers match the original review, so gaps in the numbering are questions already settled (1: categories use an SF Symbol with rank colours; 2: expenses store a date only; 3: All expenses has a month strip; 5: iPhone and iPad; 30: the chart switcher Home is the real one).
 
-## Foundational
-
-| # | Question | Suggestion | Decide when |
-| --- | --- | --- | --- |
-| 4 | **Onboarding contradicts iCloud sync.** Screen 2 says "No account and no cloud… your expenses never leave it", but Settings has iCloud Sync. | Reword to "No account, no servers. Synced only through your own iCloud, if you turn it on." | Building onboarding, or turning on iCloud |
-
 ## Settings
 
 | # | Question | Suggestion |
@@ -46,12 +40,6 @@ Numbers match the original review, so gaps in the numbering are questions alread
 | --- | --- | --- |
 | 31 | Do the tiles, bars and donut slices do anything when tapped? | A bar shows that day's total, and a slice opens All expenses filtered to that category. The tiles don't do anything. |
 | 37 | The "Tap to say an expense" bar uses 13 pt Archivo Expanded in uppercase, which matches no text style. It uses `subheadline` for now. | Add a brand style for it to MobileDesignSystem, or settle on an existing one. |
-
-## Onboarding
-
-| # | Question | Suggestion |
-| --- | --- | --- |
-| 27 | Screen 1 for devices without voice isn't designed. | Same layout, with a typed example. |
 
 ## Analytics
 

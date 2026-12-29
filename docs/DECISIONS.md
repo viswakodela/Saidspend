@@ -31,6 +31,10 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | **Onboarding is two screens for now:** how adding works, and privacy. The reminders screen comes with reminders, and notification permission is asked then. Supersedes "Three onboarding screens". | Reminders aren't built yet, and a screen for them would lead nowhere. |
+| 2026-12-29 | **Without voice, onboarding shows a typed example** in the same layout, and a card about tracking instead of Apple Intelligence. | It never promises a mic the phone can't use. |
+| 2026-12-29 | **Onboarding says "No account and no Saidspend server", not "no cloud".** The words change again with iCloud sync. | True today, and close to what stays true with sync. |
+| 2026-12-29 | **Everyone sees onboarding once,** also people who already have the app. Only Skip or Get started ends it, and Delete All Data doesn't bring it back. | It explains voice and privacy, which existing users never saw. Deleting data isn't starting over. |
 | 2026-12-29 | **Home lists every expense of this month up to today,** not only the 3 most recent days. Days of this week that fall in last month still show, and the heading works as before. "See all expenses" stays under the list, with the same rule. Rows are created as they scroll into view. | The heading said "This month" while its count and total covered only 3 days, so it didn't match the Month tile. |
 | 2026-12-29 | **Delete All Data asks first, with Cancel and a red Delete All, and has no Undo** (settles open question 10). It deletes every expense, every repeating expense and your own categories. The built-in categories and the settings stay. | It can't be undone, so one tap shouldn't be enough. The settings aren't expense data. |
 | 2026-12-28 | **Tapping one of your own categories opens the New Category sheet, filled in,** to change its name or symbol (settles open question 13). Only those rows have an arrow. | One sheet to learn, with the same name rules. |
