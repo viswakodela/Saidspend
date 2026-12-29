@@ -6,7 +6,7 @@ How the code is split into modules and how stored data reaches the screens. Deci
 
 ```
 Saidspend (app)
-  │  imports SaidspendRepository and SaidspendShared everywhere
+  │  imports SaidspendRepository, SaidspendShared and CoreNavigation everywhere
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
 Packages/SaidspendRepository        structs + protocols        Foundation only
@@ -16,6 +16,8 @@ Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRep
 
 Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
 
+Packages/CoreNavigation             router, routes, sheets          SaidspendRepository, SaidspendShared, SwiftUI
+
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
 
@@ -24,8 +26,9 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendRepository` | Foundation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
+| `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
-| App | All four | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
+| App | All five | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
 ## SaidspendRepository
 
@@ -60,6 +63,10 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
 - A text that more than one module shows lives in its String Catalog and is made public in `SharedText`.
+
+## CoreNavigation
+
+`Router`, `HomeRoute` and `AddExpenseSheet`: which screens and sheets there are, not what they look like. A feature opens another feature's screen with these, without importing that feature. The app turns each route and sheet into its view.
 
 ## SaidspendStoreSwiftData
 
@@ -98,8 +105,9 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | --- | --- |
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
+| `CoreNavigationTests` | Going back to a tab's first screen |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
 
-All five are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
+All six are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
