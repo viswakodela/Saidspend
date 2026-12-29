@@ -129,6 +129,7 @@ struct CategoriesContentView: View {
         } label: {
             HStack(spacing: 8) {
                 row(for: categoryTotal)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
                     .textStyle(.footnote(color: .tertiaryLabel))
                     .accessibilityHidden(true)
