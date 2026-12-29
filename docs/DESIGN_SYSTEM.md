@@ -68,6 +68,8 @@ Done: the static files `ArchivoExpanded-ExtraBold.ttf`, `ArchivoExpanded-Bold.tt
 
 42 tokens: 40 solid colours plus 2 gradients. In code they are dynamic colours defined in `MobileDesignSystem` (not an asset catalog), each with a light and a dark value, used as `Color.secondaryLabel` or `.foregroundStyle(.secondaryLabel)`. Names follow Apple's semantic colours. Secondary text uses one warm grey (#5E5A53 / #A39E94), and dark cards and grouped lists use #1C1C1E.
 
+The app tint is `AccentColor` in the app's asset catalog, with the same values as `tintColor` (a test checks this). Don't put `.tint(.tintColor)` on the whole app or a whole screen: alerts take it for their buttons, and it's too pale to read there. Without it, alert buttons use the label colour and destructive ones stay red. A spinner needs its own `.tint(.tintColor)`.
+
 Naming exceptions in code: the solid accent is `tintColor` (SwiftUI's `accentColor` name is taken), and `separator` is written `Color.separator` because SwiftUI already has a `.separator` shape style.
 
 ### Brand (Dusk)
@@ -75,7 +77,7 @@ Naming exceptions in code: the solid accent is `tintColor` (SwiftUI's `accentCol
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | `accentGradient` | #CBB9F2 → #EDB8D3 → #F7CFB5 (135°) | #A897EE → #E59CC1 → #F2B994 | Mic button, today's bar, Month tile, category tags, onboarding cards |
-| `accentColor` (code: `tintColor`) | #D6A0CC | #E09CC6 | Chart line and dots, category swatches, focus ring. Also the app tint: `.tint(.tintColor)` |
+| `accentColor` (code: `tintColor`) | #D6A0CC | #E09CC6 | Chart line and dots, category swatches, focus ring. Also the app tint, through `AccentColor` in the app's asset catalog |
 | `onAccent` | #141312 | #141312 | Text and icons on the accent |
 | `accentHalo` | #D6A0CC · 20% | #E09CC6 · 18% | Glow around the listening mic |
 | `backgroundWash` | #ECE6F4 → #F3EFE7 (top to bottom) | #1C1824 → #0F0E0D | Lavender fade at the top of Home |
