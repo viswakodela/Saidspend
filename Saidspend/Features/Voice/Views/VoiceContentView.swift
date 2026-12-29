@@ -2,18 +2,15 @@ import MobileDesignSystem
 import SwiftUI
 
 struct VoiceContentView: View {
+    @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: VoiceViewModel
 
-    private let onTypeInstead: () -> Void
-
     init(
         repositories: Repositories,
-        step: ListeningStep = .listening,
-        onTypeInstead: @escaping () -> Void
+        step: ListeningStep = .listening
     ) {
-        self.onTypeInstead = onTypeInstead
         _viewModel = State(
             initialValue: VoiceViewModel(
                 repositories: repositories,
@@ -30,7 +27,7 @@ struct VoiceContentView: View {
             case .listening:
                 ListeningStepView(
                     viewModel: viewModel,
-                    onTypeInstead: onTypeInstead
+                    onTypeInstead: typeInstead
                 )
             case .understanding:
                 UnderstandingStepView(viewModel: viewModel)
@@ -39,12 +36,12 @@ struct VoiceContentView: View {
             case .notUnderstood:
                 NotUnderstoodStepView(
                     viewModel: viewModel,
-                    onTypeInstead: onTypeInstead
+                    onTypeInstead: typeInstead
                 )
             case .error(let error):
                 ErrorStepView(
                     error: error,
-                    onTypeInstead: onTypeInstead
+                    onTypeInstead: typeInstead
                 )
             }
         }
@@ -80,6 +77,10 @@ struct VoiceContentView: View {
             Text(.manualEntryDiscardMessage)
         }
     }
+
+    private func typeInstead() {
+        viewModel.onUserDidTapTypeInstead(router: router)
+    }
 }
 
 #if DEBUG
@@ -93,10 +94,10 @@ private struct VoiceStepPreviewView: View {
             .bottomSheet(isPresented: .constant(true), height: .content) {
                 VoiceContentView(
                     repositories: repositories,
-                    step: step,
-                    onTypeInstead: {}
+                    step: step
                 )
             }
+            .environment(Router())
     }
 }
 

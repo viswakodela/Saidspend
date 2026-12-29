@@ -1,0 +1,12 @@
+import SaidspendRepository
+
+// Screens pushed onto the Home tab's NavigationPath.
+enum HomeRoute: Hashable {
+    case allExpenses
+    /// `deletion` is the list's own, so its message with Undo shows there after a delete.
+    case expense(Expense, deletion: ExpenseDeletion)
+    case settings
+    case categories
+    case repeatingExpenses
+    case privacy
+}

@@ -181,9 +181,10 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 ## Navigation
 
-- The root is a `TabView`. Each tab has its own `NavigationStack(path:)`, backed by its own `Router` (an `@Observable` class holding a `NavigationPath`), injected into that tab with `.environment(router)`.
+- The root is a `TabView`. Each tab has its own `NavigationStack(path:)`, backed by its own `Router` (an `@Observable` class holding a `NavigationPath` and which add-expense sheet is open), injected into that tab with `.environment(router)`.
 - **Never use `NavigationLink`.** Push by appending a route: `router.path.append(HomeRoute.something)`.
-- Each tab's routes are a `Hashable` enum (`HomeRoute`) whose cases map to destinations in one `navigationDestination(for:)`.
+- Open an add-expense sheet by setting `router.addExpenseSheet` in the view model. `HomeTabView` presents it.
+- Each tab's routes are a `Hashable` enum of its own (`HomeRoute` for Home). `Router`, the routes and `AddExpenseSheet` live in `CoreNavigation/`, which has no views. Only `App/Navigation/` turns a route or sheet into its view.
 
 ## Strings
 

@@ -34,7 +34,6 @@ final class HomeViewModel {
     private(set) var showsSeeAllExpenses: Bool = false
     private(set) var areBarsHidden: Bool = false
     private(set) var isVoiceInputOn: Bool
-    var addExpenseSheet: AddExpenseSheet?
 
     let deletion: ExpenseDeletion
     let currencyCode: String
@@ -107,17 +106,12 @@ final class HomeViewModel {
         areBarsHidden = scrollAwayBars.areHidden
     }
 
-    func onUserDidTapAddManually() {
-        addExpenseSheet = .manualEntry
+    func onUserDidTapAddManually(router: Router) {
+        router.addExpenseSheet = .manualEntry
     }
 
-    func onUserDidTapSayExpense() {
-        addExpenseSheet = voiceAvailability == .available ? .voice : .voiceNotReady
-    }
-
-    // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).
-    func onUserDidTapTypeInstead() {
-        addExpenseSheet = .manualEntry
+    func onUserDidTapSayExpense(router: Router) {
+        router.addExpenseSheet = voiceAvailability == .available ? .voice : .voiceNotReady
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after All expenses.

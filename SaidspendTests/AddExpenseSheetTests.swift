@@ -9,49 +9,39 @@ struct AddExpenseSheetTests {
     func onUserDidTapAddManually_opensManualEntry() async throws {
         // Given
         let sut: HomeViewModel = try await makeSUT(availability: .available)
+        let router: Router = Router()
 
         // When
-        sut.onUserDidTapAddManually()
+        sut.onUserDidTapAddManually(router: router)
 
         // Then
-        #expect(sut.addExpenseSheet == .manualEntry)
+        #expect(router.addExpenseSheet == .manualEntry)
     }
 
     @Test
     func onUserDidTapSayExpense_opensVoice() async throws {
         // Given
         let sut: HomeViewModel = try await makeSUT(availability: .available)
+        let router: Router = Router()
 
         // When
-        sut.onUserDidTapSayExpense()
+        sut.onUserDidTapSayExpense(router: router)
 
         // Then
-        #expect(sut.addExpenseSheet == .voice)
-    }
-
-    @Test
-    func onUserDidTapTypeInstead_swapsVoiceForManualEntry() async throws {
-        // Given
-        let sut: HomeViewModel = try await makeSUT(availability: .available)
-        sut.onUserDidTapSayExpense()
-
-        // When
-        sut.onUserDidTapTypeInstead()
-
-        // Then
-        #expect(sut.addExpenseSheet == .manualEntry)
+        #expect(router.addExpenseSheet == .voice)
     }
 
     @Test
     func onUserDidTapSayExpense_explainsWhy_whenVoiceIsntReady() async throws {
         // Given
         let sut: HomeViewModel = try await makeSUT(availability: .notReady)
+        let router: Router = Router()
 
         // When
-        sut.onUserDidTapSayExpense()
+        sut.onUserDidTapSayExpense(router: router)
 
         // Then
-        #expect(sut.addExpenseSheet == .voiceNotReady)
+        #expect(router.addExpenseSheet == .voiceNotReady)
     }
 
     // MARK: - Helpers

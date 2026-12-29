@@ -80,23 +80,6 @@ struct HomeContentView: View {
         }
         .slidesTabBarAway(hidesBars)
         .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: hidesBars)
-        .bottomSheet(
-            item: $viewModel.addExpenseSheet,
-            height: sheetHeight
-        ) { sheet in
-            switch sheet {
-            case .manualEntry:
-                ManualEntryView()
-            case .voice:
-                VoiceView {
-                    viewModel.onUserDidTapTypeInstead()
-                }
-            case .voiceNotReady:
-                VoiceView(step: .error(.notReady)) {
-                    viewModel.onUserDidTapTypeInstead()
-                }
-            }
-        }
         .task(id: viewModel.range) {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
@@ -126,16 +109,6 @@ struct HomeContentView: View {
         return max(bottomSafeArea - screenBottomSafeArea, 0)
     }
 
-    // Voice starts small while listening and grows to fit each step.
-    private func sheetHeight(for sheet: AddExpenseSheet) -> BottomSheetHeight {
-        switch sheet {
-        case .manualEntry:
-            .full
-        case .voice, .voiceNotReady:
-            .content
-        }
-    }
-
     private var settingsButton: some View {
         Button {
             viewModel.onUserDidTapSettings()
@@ -155,19 +128,19 @@ struct HomeContentView: View {
                     systemName: "plus",
                     accessibilityLabel: String(localized: .homeAddManually)
                 ) {
-                    viewModel.onUserDidTapAddManually()
+                    viewModel.onUserDidTapAddManually(router: router)
                 }
                 VoiceEntryBarView(
                     isReady: viewModel.voiceAvailability == .available,
                     isCollapsed: hidesBars
                 ) {
-                    viewModel.onUserDidTapSayExpense()
+                    viewModel.onUserDidTapSayExpense(router: router)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
         case .unavailable:
             PrimaryButton(String(localized: .homeAddExpense), systemName: "plus") {
-                viewModel.onUserDidTapAddManually()
+                viewModel.onUserDidTapAddManually(router: router)
             }
         }
     }

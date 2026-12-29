@@ -1,6 +1,7 @@
+import MobileDesignSystem
 import SwiftUI
 
-// The Home tab's navigation stack, driven by its own Router.
+// The Home tab's navigation stack and add-expense sheet, driven by its own Router.
 struct HomeTabView: View {
     @Bindable var router: Router
 
@@ -11,7 +12,30 @@ struct HomeTabView: View {
                     route.destination
                 }
         }
+        .bottomSheet(
+            item: $router.addExpenseSheet,
+            height: sheetHeight
+        ) { sheet in
+            switch sheet {
+            case .manualEntry:
+                ManualEntryView()
+            case .voice:
+                VoiceView()
+            case .voiceNotReady:
+                VoiceView(step: .error(.notReady))
+            }
+        }
         .environment(router)
+    }
+
+    // Voice starts small while listening and grows to fit each step.
+    private func sheetHeight(for sheet: AddExpenseSheet) -> BottomSheetHeight {
+        switch sheet {
+        case .manualEntry:
+            .full
+        case .voice, .voiceNotReady:
+            .content
+        }
     }
 }
 
