@@ -2860,6 +2860,90 @@
         }
       }
     },
+    "settings.data": {
+      "comment": "Settings: heading above Delete All Data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data"
+          }
+        }
+      }
+    },
+    "settings.deleteAll": {
+      "comment": "Settings: the red row that deletes all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete All Data"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.title": {
+      "comment": "Alert before deleting all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all data?"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.message": {
+      "comment": "Under Delete all data?",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This deletes every expense, every repeating expense and your own categories. You can’t undo this."
+          }
+        }
+      }
+    },
+    "settings.deleteAll.confirm": {
+      "comment": "Red button in the alert that asks before deleting all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete All"
+          }
+        }
+      }
+    },
+    "settings.deleteAll.cancel": {
+      "comment": "Button in the alert that asks before deleting all data",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "settings.deleteAllError.title": {
+      "comment": "Alert when deleting all data fails",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete your data"
+          }
+        }
+      }
+    },
     "settings.about": {
       "comment": "Heading above the app’s version and privacy",
       "extractionState": "manual",
