@@ -8,6 +8,7 @@ enum HomeRoute: Hashable {
     case expense(Expense, deletion: ExpenseDeletion)
     case settings
     case categories
+    case repeatingExpenses
     case privacy
 
     @ViewBuilder
@@ -21,6 +22,8 @@ enum HomeRoute: Hashable {
             SettingsView()
         case .categories:
             CategoriesView()
+        case .repeatingExpenses:
+            RepeatingExpensesView()
         case .privacy:
             PrivacyView()
         }

@@ -2,17 +2,31 @@ import Foundation
 import SaidspendRepository
 
 extension Expense {
-    // What, then Where, then the category, so an expense saved without a
-    // name still reads as something specific.
     var displayName: String {
-        if !title.isEmpty {
-            return title
-        }
-        if !place.isEmpty {
-            return place
-        }
-        return category.name
+        firstName(title: title, place: place, category: category)
     }
+}
+
+extension RepeatingExpense {
+    var displayName: String {
+        firstName(title: title, place: place, category: category)
+    }
+}
+
+// What, then Where, then the category, so an expense saved without a
+// name still reads as something specific.
+private func firstName(
+    title: String,
+    place: String,
+    category: ExpenseCategory
+) -> String {
+    if !title.isEmpty {
+        return title
+    }
+    if !place.isEmpty {
+        return place
+    }
+    return category.name
 }
 
 extension RepeatFrequency {
