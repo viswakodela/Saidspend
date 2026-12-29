@@ -20,17 +20,12 @@ struct HomeTabView: View {
             case .manualEntry:
                 ManualEntryView()
             case .voice:
-                VoiceView(onTypeInstead: typeInstead)
+                VoiceView()
             case .voiceNotReady:
-                VoiceView(step: .error(.notReady), onTypeInstead: typeInstead)
+                VoiceView(step: .error(.notReady))
             }
         }
         .environment(router)
-    }
-
-    // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).
-    private func typeInstead() {
-        router.addExpenseSheet = .manualEntry
     }
 
     // Voice starts small while listening and grows to fit each step.

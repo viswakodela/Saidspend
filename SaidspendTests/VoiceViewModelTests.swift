@@ -48,6 +48,22 @@ struct VoiceViewModelTests {
         #expect(sut.step == .notUnderstood)
     }
 
+    // MARK: - Type instead
+
+    @Test
+    func onUserDidTapTypeInstead_swapsVoiceForManualEntry() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let router: Router = Router()
+        router.addExpenseSheet = .voice
+
+        // When
+        sut.onUserDidTapTypeInstead(router: router)
+
+        // Then
+        #expect(router.addExpenseSheet == .manualEntry)
+    }
+
     // MARK: - Confirm
 
     @Test

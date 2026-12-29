@@ -169,6 +169,11 @@ final class VoiceViewModel {
         listenAgain()
     }
 
+    // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).
+    func onUserDidTapTypeInstead(router: Router) {
+        router.addExpenseSheet = .manualEntry
+    }
+
     func onUserDidTapChooseDate(for id: HeardExpense.ID) {
         heardExpenseChoosingDate = heardExpenses.first { heardExpense in
             heardExpense.id == id
