@@ -1,3 +1,4 @@
+import CoreNavigation
 import SwiftUI
 
 struct RootTabView: View {

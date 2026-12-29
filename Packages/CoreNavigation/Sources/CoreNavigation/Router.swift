@@ -4,11 +4,13 @@ import SwiftUI
 // its own router, injected into that tab's stack, so screens push with
 // `router.path.append(route)` and never use NavigationLink.
 @Observable
-final class Router {
-    var path: NavigationPath = NavigationPath()
-    var addExpenseSheet: AddExpenseSheet?
+public final class Router {
+    public var path: NavigationPath = NavigationPath()
+    public var addExpenseSheet: AddExpenseSheet?
 
-    func popToRoot() {
+    public init() {}
+
+    public func popToRoot() {
         path = NavigationPath()
     }
 }
