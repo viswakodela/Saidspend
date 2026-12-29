@@ -53,7 +53,7 @@ struct ChangingRepeatingExpenseStoreTests {
         // Then
         #expect(repeating.map(\.repeatingExpense.title) == ["Gym", "Rent"])
         #expect(try repeating.map(\.nextExpense.date) == [date(daysFromToday: 4), date(daysFromToday: 7)])
-        #expect(repeating.allSatisfy(\.hasUsualAmount))
+        #expect(repeating.map(\.hasUsualAmount) == [true, true])
     }
 
     @Test
@@ -70,7 +70,7 @@ struct ChangingRepeatingExpenseStoreTests {
         // Then
         #expect(repeating.map(\.nextExpense.amount) == [1300])
         #expect(repeating.map(\.repeatingExpense.amount) == [1200])
-        #expect(!repeating.contains(where: \.hasUsualAmount))
+        #expect(repeating.map(\.hasUsualAmount) == [false])
     }
 
     @Test
@@ -86,7 +86,7 @@ struct ChangingRepeatingExpenseStoreTests {
 
         // Then
         #expect(repeating.map(\.nextExpense.amount) == [1300])
-        #expect(repeating.allSatisfy(\.hasUsualAmount))
+        #expect(repeating.map(\.hasUsualAmount) == [true])
     }
 
     // The last one is today: it's listed today, and gone tomorrow.
