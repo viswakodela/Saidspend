@@ -11,15 +11,13 @@ struct RepeatingExpensesContentView: View {
     }
 
     var body: some View {
-        List {
+        Group {
             if viewModel.isEmpty {
                 emptyMessage
-            } else if viewModel.hasLoaded {
-                rows
+            } else {
+                list
             }
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
         .softTopScrollEdge()
         .background(Color.systemBackground)
         .navigationTitle(String(localized: .repeatingListTitle))
@@ -57,25 +55,34 @@ struct RepeatingExpensesContentView: View {
 
     // MARK: - Pieces
 
-    private var rows: some View {
-        Section {
-            ForEach(viewModel.repeatingExpenses) { upcoming in
-                row(for: upcoming)
+    private var list: some View {
+        List {
+            if viewModel.hasLoaded {
+                Section {
+                    ForEach(viewModel.repeatingExpenses) { upcoming in
+                        row(for: upcoming)
+                    }
+                    .listRowBackground(Color.secondarySystemGroupedBackground)
+                } footer: {
+                    Text(.repeatingListNote)
+                        .textStyle(.footnote(color: .secondaryLabel))
+                }
             }
-            .listRowBackground(Color.secondarySystemGroupedBackground)
-        } footer: {
-            Text(.repeatingListNote)
-                .textStyle(.footnote(color: .secondaryLabel))
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
     }
 
+    // Not in the List, which cuts off the corners of the dashed card.
     private var emptyMessage: some View {
-        EmptyMessageCard(
-            title: String(localized: .repeatingListEmptyTitle),
-            message: String(localized: .repeatingListEmptyMessage)
-        )
-        .listRowInsets(EdgeInsets())
-        .listRowBackground(Color.clear)
+        ScrollView {
+            EmptyMessageCard(
+                title: String(localized: .repeatingListEmptyTitle),
+                message: String(localized: .repeatingListEmptyMessage)
+            )
+            .foregroundStyle(.label)
+            .padding(16)
+        }
     }
 
     // Opens the next expense, which can be changed or deleted there.
