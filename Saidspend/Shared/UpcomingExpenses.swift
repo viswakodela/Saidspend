@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 /// Expenses dated after today, the soonest first.
 /// They count in no other total until their day.

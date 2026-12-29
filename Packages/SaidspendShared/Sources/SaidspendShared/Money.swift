@@ -2,12 +2,12 @@ import Foundation
 import SaidspendRepository
 
 extension Decimal {
-    func currency(_ code: String) -> String {
+    public func currency(_ code: String) -> String {
         formatted(.currency(code: code))
     }
 
     /// The amount followed by what was spent in other currencies, such as "$64.18 + €12.00".
-    func currency(
+    public func currency(
         _ code: String,
         others: [String: Decimal]
     ) -> String {
@@ -17,11 +17,11 @@ extension Decimal {
     }
 
     /// The amount rounded to whole units, such as "$1,842".
-    func wholeCurrency(_ code: String) -> String {
+    public func wholeCurrency(_ code: String) -> String {
         formatted(.currency(code: code).precision(.fractionLength(0)))
     }
 
-    var doubleValue: Double {
+    public var doubleValue: Double {
         NSDecimalNumber(decimal: self).doubleValue
     }
 }
@@ -29,7 +29,7 @@ extension Decimal {
 extension [Expense] {
     /// The total in one currency, with every other currency added up on its own.
     /// $64, $10 and €12 give (74, ["EUR": 12]) for "USD".
-    func totals(currencyCode: String) -> (Decimal, [String: Decimal]) {
+    public func totals(currencyCode: String) -> (Decimal, [String: Decimal]) {
         var total: Decimal = Decimal.zero
         var others: [String: Decimal] = [:]
         for expense in self {

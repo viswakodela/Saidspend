@@ -289,18 +289,6 @@
         }
       }
     },
-    "home.amount.withOther": {
-      "extractionState": "manual",
-      "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ + %2$@"
-          }
-        }
-      }
-    },
     "home.chart.axis.date": {
       "extractionState": "manual",
       "localizations": {

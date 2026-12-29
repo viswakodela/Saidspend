@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 // The expenses Home lists under the chart: every one from this month, newest
 // day first, plus any of this week's days that fall in last month.

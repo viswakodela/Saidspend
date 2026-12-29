@@ -11,6 +11,9 @@
       location = "group:Packages/SaidspendRepository">
    </FileRef>
    <FileRef
+      location = "group:Packages/SaidspendShared">
+   </FileRef>
+   <FileRef
       location = "group:Packages/SaidspendStoreSwiftData">
    </FileRef>
 </Workspace>

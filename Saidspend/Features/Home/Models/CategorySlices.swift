@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 /// The slices of Home's donut chart for the chosen week, month or year.
 struct CategorySlices: Hashable {

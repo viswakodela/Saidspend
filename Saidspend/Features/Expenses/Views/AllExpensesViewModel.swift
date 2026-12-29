@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SaidspendRepository
+import SaidspendShared
 
 // One month's expenses by day, or those of all months, loaded a month at a time. This month and All also show every
 // expense dated after today. While searching, the matches from all months. A category filter

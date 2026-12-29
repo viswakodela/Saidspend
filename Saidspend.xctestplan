@@ -38,6 +38,13 @@
     },
     {
       "target" : {
+        "containerPath" : "container:Packages/SaidspendShared",
+        "identifier" : "SaidspendSharedTests",
+        "name" : "SaidspendSharedTests"
+      }
+    },
+    {
+      "target" : {
         "containerPath" : "container:Packages/SaidspendStoreSwiftData",
         "identifier" : "SaidspendStoreSwiftDataTests",
         "name" : "SaidspendStoreSwiftDataTests"

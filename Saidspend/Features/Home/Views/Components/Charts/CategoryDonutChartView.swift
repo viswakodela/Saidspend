@@ -1,5 +1,6 @@
 import Charts
 import MobileDesignSystem
+import SaidspendShared
 import SwiftUI
 
 struct CategoryDonutChartView: View {
