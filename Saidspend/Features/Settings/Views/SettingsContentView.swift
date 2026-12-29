@@ -25,6 +25,7 @@ struct SettingsContentView: View {
                 categoriesSection
                 repeatingSection
                 currencySection
+                dataSection
                 aboutSection
             }
             .listRowBackground(Color.secondarySystemGroupedBackground)
@@ -36,6 +37,27 @@ struct SettingsContentView: View {
         .navigationTitle(String(localized: .settingsTitle))
         .navigationBarTitleDisplayMode(.large)
         .toolbar(.hidden, for: .tabBar)
+        .alert(
+            String(localized: .settingsDeleteAllTitle),
+            isPresented: $viewModel.isConfirmingDeleteAll
+        ) {
+            // Empty because tapping any alert button closes the alert.
+            Button(String(localized: .settingsDeleteAllCancel), role: .cancel) {}
+            Button(String(localized: .settingsDeleteAllConfirm), role: .destructive) {
+                Task {
+                    await viewModel.onUserDidConfirmDeleteAll()
+                }
+            }
+        } message: {
+            Text(.settingsDeleteAllMessage)
+        }
+        // With no buttons of its own, an alert shows OK.
+        .alert(
+            String(localized: .settingsDeleteAllErrorTitle),
+            isPresented: $viewModel.isShowingDeleteAllError
+        ) {} message: {
+            Text(.expenseDetailSaveErrorMessage)
+        }
         .task {
             await viewModel.onViewAppear()
         }
@@ -145,6 +167,21 @@ struct SettingsContentView: View {
             }
         } header: {
             header(.settingsCurrency)
+        }
+    }
+
+    private var dataSection: some View {
+        Section {
+            Button {
+                viewModel.onUserDidTapDeleteAll()
+            } label: {
+                Text(.settingsDeleteAll)
+                    .textStyle(.body(color: .systemRed))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+            }
+        } header: {
+            header(.settingsData)
         }
     }
 

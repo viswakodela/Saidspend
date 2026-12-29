@@ -17,6 +17,10 @@ final class SettingsViewModel {
     /// How many expenses still repeat, or nil until they're read.
     private(set) var repeatingExpenseCount: Int?
 
+    /// True while the alert that asks before deleting everything is showing.
+    var isConfirmingDeleteAll: Bool = false
+    var isShowingDeleteAllError: Bool = false
+
     let currencyCode: String
     let version: String
 
@@ -56,6 +60,32 @@ final class SettingsViewModel {
 
     /// Runs again when the user comes back from Categories or Repeating, where the counts can change.
     func onViewAppear() async {
+        await loadCounts()
+    }
+
+    // MARK: - User actions
+    func onUserDidTurnVoiceInput(on isOn: Bool) {
+        isVoiceInputOn = isOn
+    }
+
+    func onUserDidTapDeleteAll() {
+        isConfirmingDeleteAll = true
+    }
+
+    /// The built-in categories and the settings stay.
+    func onUserDidConfirmDeleteAll() async {
+        do {
+            try await repositories.expenses.deleteAll()
+            await loadCounts()
+        } catch {
+            Self.logger.error("The data couldn't be deleted: \(error)")
+            isShowingDeleteAllError = true
+        }
+    }
+
+    // MARK: - Loading
+
+    private func loadCounts() async {
         do {
             let categories: [ExpenseCategory] = try await repositories.categories.categories()
             categoryCount = categories.count
@@ -67,11 +97,6 @@ final class SettingsViewModel {
         } catch {
             Self.logger.error("The repeating expenses couldn't load: \(error)")
         }
-    }
-
-    // MARK: - User actions
-    func onUserDidTurnVoiceInput(on isOn: Bool) {
-        isVoiceInputOn = isOn
     }
 
     // MARK: - Version

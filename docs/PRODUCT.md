@@ -117,11 +117,12 @@ Wording stays general ("Anything to log today?") because content is fixed at sch
 - Export to CSV from Settings.
 - Deleting an expense shows "Expense deleted" with Undo for 5 seconds instead of a confirm dialog. An expense that repeats asks first, and Undo then brings back everything that delete removed. Undo brings back only the last delete. With VoiceOver on, the message stays until it's used or dismissed.
 - Deleting a category asks first, then moves its expenses to Other, and the ones that repeat. There's no Undo.
+- Delete All Data in Settings asks first, then deletes every expense, every repeating expense and the user's own categories. The built-in categories and the settings stay. There's no Undo. If it fails, an alert says so.
 - Currency code stored on every expense so old totals stay correct if the region changes.
 
 ## Settings
 
-Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Categories, Repeating, Currency and About.
+Opens from the gear at the top right of Home. A part shows only once it's built, so no row leads nowhere. Built so far: Voice, Categories, Repeating, Currency, Data and About.
 
 - **Voice:** whether Apple Intelligence is ready, a Voice input switch and the language. Turning the switch off replaces Home's mic with the wide "Add expense" button.
   - Apple Intelligence off or downloading: "Not ready yet", with a line saying where to turn it on. The switch stays.
@@ -132,8 +133,9 @@ Opens from the gear at the top right of Home. A part shows only once it's built,
   - Swiping a row and tapping Stop asks first. Nothing more is added, and expenses already saved stay.
   - One that has ended leaves the list once its last day has passed. With none, the list says how to repeat an expense.
 - **Currency:** automatic from the region, as plain text.
+- **Data:** Delete All Data, in red. It asks first: "Delete all data?", with Cancel and Delete All.
 - **About:** the version, and a Privacy page in the app.
-- **Later:** reminders and data (iCloud sync, export, delete all).
+- **Later:** reminders, iCloud sync and export.
 
 ## Developer mode (debug builds only)
 
