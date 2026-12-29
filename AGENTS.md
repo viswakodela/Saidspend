@@ -145,8 +145,10 @@ The Foundation Models and speech paths only work on a real device or a simulator
 
 ## Working agreements
 
-- Don't commit, push or open PRs unless Viswa asks.
-- **Name branches `<type>/<short-description>`** after the work, in lowercase with hyphens: `feature/voice-categories`, `fix/sheet-background`. Types in use: `feature`, `fix`, `refactor`, `tests`, `docs`, `ci`, `revert`. Never push or open a PR from an auto-generated name such as `claude/kind-ptolemy-2k1b0p`. If a tool or session starts you on one, create a properly named branch before the first push. If its setup only allows pushing to the generated name, stop and ask Viswa.
+- Once Viswa OKs a piece of work, that covers committing it, pushing its branch and opening the PR. Don't ask again for each step. Ask before starting work that hasn't been agreed. Viswa does the merging.
+- At most four PRs wait for Viswa's review at a time. Check how many are open before opening another.
+- If a tool's own permission check blocks a push, don't work around it. Report what was blocked.
+- **Name branches `<type>/<short-description>`** after the work, in lowercase with hyphens: `feature/voice-categories`, `fix/sheet-background`. Types in use: `feature`, `fix`, `refactor`, `tests`, `docs`, `ci`, `revert`. Never push or open a PR from an auto-generated name such as `claude/kind-ptolemy-2k1b0p`. If a tool or session starts you on one, create a properly named branch before the first push. That holds even when its setup names the generated branch: push the properly named one.
 - A PR description fills in [.github/pull_request_template.md](.github/pull_request_template.md) and nothing more: short What bullets, one Testing line, Screenshots only when a screen changes. Keep it short.
 - Don't change build settings, bundle ID, signing or deployment targets without asking.
 - Don't add third-party packages. New local packages of our own go in `Packages/`, and only after agreeing on them.
@@ -172,7 +174,7 @@ Viswa works in the main checkout, the first entry in `git worktree list`. Agent 
 
 - Edit files only in your own worktree. Never touch the main checkout unless Viswa asks.
 - When work is done, stage it (`git add`) and give the full worktree path (e.g. `<worktree>/Saidspend.xcworkspace`) so Viswa can open and try it in Xcode. Changes in a worktree don't show up in the main checkout.
-- Commit only when Viswa asks, and only on the worktree's branch.
+- Commit agreed work only on the worktree's branch.
 - Changes reach `mds-setup`, `main` or any other branch only when Viswa merges the worktree branch, or asks you to.
-- Never push to GitHub without asking.
+- Push agreed work without asking again, under a properly named branch ([Working agreements](#working-agreements)).
 - After a worktree branch is merged, the worktree can be deleted. Its commits stay in the repository.
