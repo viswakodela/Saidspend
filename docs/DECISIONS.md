@@ -31,6 +31,7 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | **Delete All Data asks first, with Cancel and a red Delete All, and has no Undo** (settles open question 10). It deletes every expense, every repeating expense and your own categories. The built-in categories and the settings stay. | It can't be undone, so one tap shouldn't be enough. The settings aren't expense data. |
 | 2026-12-28 | **Tapping one of your own categories opens the New Category sheet, filled in,** to change its name or symbol (settles open question 13). Only those rows have an arrow. | One sheet to learn, with the same name rules. |
 | 2026-12-28 | **Deleting a category asks first and has no Undo.** The question says how many expenses will move to Other. | A delete can move years of expenses, so it shouldn't happen by a slip of the finger. |
 | 2026-12-28 | **Each row on Categories shows its symbol, and tapping a built-in one does nothing** (settles open question 14). Totals follow Home: this month up to today, in the device currency. | The Category menu already uses the symbols. All expenses can already be filtered by category. |
