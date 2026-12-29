@@ -1,5 +1,5 @@
+import Observation
 import SaidspendRepository
-import SwiftUI
 
 // The store, as screens see it: only the SaidspendRepository protocols.
 // SaidspendApp creates one and injects it with `.environment(repositories)`;
@@ -9,12 +9,12 @@ import SwiftUI
 // that. Nothing in it changes. If a screen reads it without it being injected,
 // SwiftUI stops with an error naming the missing type.
 @Observable
-final class Repositories {
-    let expenses: any ExpenseRepository
-    let categories: any CategoryRepository
-    let changes: any StoreChanges
+public final class Repositories {
+    public let expenses: any ExpenseRepository
+    public let categories: any CategoryRepository
+    public let changes: any StoreChanges
 
-    init(
+    public init(
         expenses: any ExpenseRepository,
         categories: any CategoryRepository,
         changes: any StoreChanges

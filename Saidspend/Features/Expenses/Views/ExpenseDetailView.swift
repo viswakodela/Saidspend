@@ -1,4 +1,5 @@
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 struct ExpenseDetailView: View {

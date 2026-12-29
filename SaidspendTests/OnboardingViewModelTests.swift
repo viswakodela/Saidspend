@@ -1,4 +1,5 @@
 import Foundation
+import SaidspendShared
 import Testing
 @testable import Saidspend
 

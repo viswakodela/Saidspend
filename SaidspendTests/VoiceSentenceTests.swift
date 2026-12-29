@@ -1,6 +1,7 @@
 import Foundation
 import FoundationModels
 import SaidspendRepository
+import SaidspendShared
 import Testing
 @testable import Saidspend
 

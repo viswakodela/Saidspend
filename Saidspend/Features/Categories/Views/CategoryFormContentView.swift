@@ -1,5 +1,6 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 // A name and a symbol for a category of your own, in a bottom sheet. It makes a new
