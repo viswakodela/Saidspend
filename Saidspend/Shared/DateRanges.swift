@@ -1,6 +1,6 @@
 import Foundation
 
-// The date ranges Home asks the store about: today, this week, this month,
+// The date ranges screens ask the store about: today, this week, this month,
 // this year. Everything takes `now` and a calendar so tests can pin both.
 struct DateRanges: Hashable {
     let now: Date
