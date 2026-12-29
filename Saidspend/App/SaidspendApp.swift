@@ -15,7 +15,7 @@ import UIKit // rule-ok: SwiftUI can't tint only alerts, which iOS 25 and earlie
 @main
 struct SaidspendApp: App {
     private let repositories: Repositories
-    private let onboarding: OnboardingViewModel
+    private let onboardingViewModel: OnboardingViewModel
     private let seedsSampleData: Bool
 
     init() {
@@ -25,10 +25,10 @@ struct SaidspendApp: App {
         print(ProcessInfo.processInfo.arguments)
         let launchOptions: LaunchOptions = LaunchOptions()
         seedsSampleData = launchOptions.usesSampleData
-        onboarding = OnboardingViewModel(launchOptions)
+        onboardingViewModel = OnboardingViewModel(launchOptions)
         #else
         seedsSampleData = false
-        onboarding = OnboardingViewModel()
+        onboardingViewModel = OnboardingViewModel()
         #endif
         do {
             let store: SwiftDataStore = try SwiftDataStore.make(seedsSampleData ? .inMemory : .local)
@@ -43,7 +43,7 @@ struct SaidspendApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(onboarding: onboarding)
+            RootView(onboardingViewModel: onboardingViewModel)
                 .environment(repositories)
                 .task {
                     do {
