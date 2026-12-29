@@ -67,7 +67,7 @@ Saidspend/
     Categories/
     Repeating/     every expense that repeats, and stopping one
     Settings/
-    Onboarding/
+    Onboarding/    the two screens before Home: how adding works, privacy
     Developer/     debug-only screen (#if DEBUG)
   Services/        speech, model availability, notifications, CSV export
   Assets.xcassets  app icon, AccentColor

@@ -60,7 +60,8 @@ _Simulator screenshots with sample data. For the voice ones, the sentence was fe
 
 1. Open `Saidspend.xcworkspace` in Xcode 27, not the `.xcodeproj`.
 2. Run the **Saidspend** scheme on a simulator.
-3. To fill it with sample expenses, add `-sampleData` to the scheme's launch arguments.
+3. To fill it with sample expenses, add `-sampleData` to the scheme's launch arguments. This skips onboarding.
+4. To see onboarding again, add `-onboarding`. Put `available`, `notReady` or `unavailable` after it to pretend that's what voice can do.
 
 Press ⌘U to run all the tests.
 
