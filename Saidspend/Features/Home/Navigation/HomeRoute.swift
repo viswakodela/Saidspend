@@ -1,5 +1,4 @@
 import SaidspendRepository
-import SwiftUI
 
 // Screens pushed onto the Home tab's NavigationPath.
 enum HomeRoute: Hashable {
@@ -10,22 +9,4 @@ enum HomeRoute: Hashable {
     case categories
     case repeatingExpenses
     case privacy
-
-    @ViewBuilder
-    var destination: some View {
-        switch self {
-        case .allExpenses:
-            AllExpensesView()
-        case .expense(let expense, let deletion):
-            ExpenseDetailView(expense: expense, deletion: deletion)
-        case .settings:
-            SettingsView()
-        case .categories:
-            CategoriesView()
-        case .repeatingExpenses:
-            RepeatingExpensesView()
-        case .privacy:
-            PrivacyView()
-        }
-    }
 }
