@@ -16,23 +16,18 @@ struct LaunchOptions {
     let onboardingVoiceAvailability: VoiceAvailability?
 
     init(arguments: [String] = ProcessInfo.processInfo.arguments) {
-        usesSampleData = arguments.contains("-sampleData")
-        guard let onboardingIndex = arguments.firstIndex(of: "-onboarding") else {
+        usesSampleData = arguments.contains(LaunchArgument.sampleData.rawValue)
+        guard let onboardingIndex = arguments.firstIndex(of: LaunchArgument.onboarding.rawValue) else {
             showsOnboarding = usesSampleData ? false : nil
             onboardingVoiceAvailability = nil
             return
         }
         showsOnboarding = true
-        switch arguments.dropFirst(onboardingIndex + 1).first {
-        case "available":
-            onboardingVoiceAvailability = .available
-        case "notReady":
-            onboardingVoiceAvailability = .notReady
-        case "unavailable":
-            onboardingVoiceAvailability = .unavailable
-        default:
-            onboardingVoiceAvailability = nil
-        }
+        onboardingVoiceAvailability = arguments
+            .dropFirst(onboardingIndex + 1)
+            .first
+            .flatMap(LaunchVoiceState.init(rawValue:))?
+            .voiceAvailability
     }
 }
 #endif

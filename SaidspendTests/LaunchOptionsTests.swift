@@ -50,6 +50,16 @@ struct LaunchOptionsTests {
         #expect(sut.onboardingVoiceAvailability == availability)
     }
 
+    @Test
+    func onboarding_asksThePhone_whenTheWordAfterItIsUnknown() {
+        // When
+        let sut: LaunchOptions = makeSUT(["-onboarding", "sometimes"])
+
+        // Then
+        #expect(sut.showsOnboarding == true)
+        #expect(sut.onboardingVoiceAvailability == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(_ arguments: [String]) -> LaunchOptions {
