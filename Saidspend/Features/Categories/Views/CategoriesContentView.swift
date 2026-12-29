@@ -34,9 +34,38 @@ struct CategoriesContentView: View {
             }
         }
         .toolbar(.hidden, for: .tabBar)
-        // The new category shows up by itself, because the list reloads when the store changes.
+        // A new or changed category shows up by itself, because the list reloads when the store changes.
         .bottomSheet(isPresented: $viewModel.isCreatingCategory, height: .content) {
-            NewCategoryView { _ in }
+            CategoryFormView { _ in }
+        }
+        .bottomSheet(item: $viewModel.categoryToEdit, height: .content) { category in
+            CategoryFormView(category: category) { _ in }
+        }
+        .alert(
+            String(localized: .categoriesDeleteTitle(viewModel.deletion?.category.name ?? "")),
+            isPresented: $viewModel.isConfirmingDelete,
+            presenting: viewModel.deletion
+        ) { deletion in
+            // Empty because tapping any alert button closes the alert.
+            Button(String(localized: .categoriesDeleteCancel), role: .cancel) {}
+            Button(String(localized: .categoriesDelete), role: .destructive) {
+                Task {
+                    await viewModel.onUserDidConfirmDelete(deletion)
+                }
+            }
+        } message: { deletion in
+            if deletion.expenseCount > 0 {
+                Text(.categoriesDeleteMessage(deletion.expenseCount))
+            } else {
+                Text(.categoriesDeleteMessageEmpty)
+            }
+        }
+        // With no buttons of its own, an alert shows OK.
+        .alert(
+            String(localized: .categoriesDeleteErrorTitle),
+            isPresented: $viewModel.isShowingDeleteError
+        ) {} message: {
+            Text(.expenseDetailSaveErrorMessage)
         }
         .task {
             await viewModel.onViewAppear()
@@ -59,17 +88,28 @@ struct CategoriesContentView: View {
     private var yoursSection: some View {
         Section {
             ForEach(viewModel.yours, id: \.category.id) { categoryTotal in
-                row(for: categoryTotal)
+                yoursRow(for: categoryTotal)
             }
             newCategoryButton
         } header: {
             header(.categoriesYours)
         } footer: {
-            if viewModel.showsModelNote {
-                Text(.categoriesModelNote)
+            if !yoursNotes.isEmpty {
+                Text(yoursNotes.joined(separator: " "))
                     .textStyle(.footnote(color: .secondaryLabel))
             }
         }
+    }
+
+    private var yoursNotes: [String] {
+        var notes: [String] = []
+        if viewModel.showsModelNote {
+            notes.append(String(localized: .categoriesModelNote))
+        }
+        if !viewModel.yours.isEmpty {
+            notes.append(String(localized: .categoriesSwipeNote))
+        }
+        return notes
     }
 
     private var newCategoryButton: some View {
@@ -79,6 +119,31 @@ struct CategoriesContentView: View {
             label(String(localized: .manualEntryNewCategory), systemName: "plus")
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
+        }
+    }
+
+    // A category of your own opens when it's tapped. The built-in ones can't be changed.
+    private func yoursRow(for categoryTotal: CategoryTotal) -> some View {
+        Button {
+            viewModel.onUserDidTapCategory(categoryTotal.category)
+        } label: {
+            HStack(spacing: 8) {
+                row(for: categoryTotal)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .textStyle(.footnote(color: .tertiaryLabel))
+                    .accessibilityHidden(true)
+            }
+            .contentShape(.rect)
+        }
+        .swipeActions(edge: .trailing) {
+            // Not a destructive button: a List takes the row away for one, before the alert's answer.
+            Button(String(localized: .categoriesDelete)) {
+                Task {
+                    await viewModel.onUserDidTapDelete(categoryTotal.category)
+                }
+            }
+            .tint(Color.systemRed)
         }
     }
 

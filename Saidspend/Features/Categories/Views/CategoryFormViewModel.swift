@@ -2,14 +2,15 @@ import Foundation
 import OSLog
 import SaidspendRepository
 
+// Makes a new category, or changes one of your own when it's given a `category`.
 @Observable
-final class NewCategoryViewModel {
+final class CategoryFormViewModel {
     // MARK: - State
 
-    var name: String = ""
-    private(set) var symbol: CategorySymbol = .tag
+    var name: String
+    private(set) var symbol: CategorySymbol
 
-    /// True while the "Discard this category?" alert is showing.
+    /// True while the alert that asks before discarding is showing.
     var isConfirmingDiscard: Bool = false
     var isShowingSaveError: Bool = false
 
@@ -18,15 +19,19 @@ final class NewCategoryViewModel {
 
     /// True once anything differs from how the sheet opened, so swiping it down asks first.
     var hasChanges: Bool {
-        !name.isEmpty || symbol != .tag
+        name != originalName || symbol != originalSymbol
     }
 
-    var canCreate: Bool {
-        brokenRule == nil && !isSaving
+    var isEditing: Bool {
+        category != nil
     }
 
-    /// What's wrong with the name, for the red line under it. Nil while it's empty: Create is
-    /// off then, which says enough. The field itself stops at the longest name allowed.
+    var canSave: Bool {
+        brokenRule == nil && hasChanges && !isSaving
+    }
+
+    /// What's wrong with the name, for the red line under it. Nil while it's empty: the button
+    /// is off then, which says enough. The field itself stops at the longest name allowed.
     var nameError: String? {
         switch brokenRule {
         case .duplicateCategoryName:
@@ -41,25 +46,36 @@ final class NewCategoryViewModel {
     // MARK: - Dependencies
 
     private let repositories: Repositories
+    private let category: ExpenseCategory?
+    private let originalName: String
+    private let originalSymbol: CategorySymbol
 
     // MARK: - Constants
 
     private static let logger: Logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "Saidspend",
-        category: "NewCategory"
+        category: "CategoryForm"
     )
 
     // MARK: - Init
 
-    init(repositories: Repositories) {
+    init(repositories: Repositories, category: ExpenseCategory? = nil) {
         self.repositories = repositories
+        self.category = category
+        originalName = category?.name ?? ""
+        originalSymbol = category.flatMap { CategorySymbol(rawValue: $0.symbolName) } ?? .tag
+        name = originalName
+        symbol = originalSymbol
     }
 
     // MARK: - Entry point
 
     func onViewAppear() async {
         do {
-            existingNames = try await repositories.categories.categories().map(\.name)
+            // Its own name isn't taken, so "pets" can become "Pets".
+            existingNames = try await repositories.categories.categories()
+                .filter { $0.id != category?.id }
+                .map(\.name)
         } catch {
             Self.logger.error("The categories couldn't load: \(error)")
         }
@@ -78,9 +94,9 @@ final class NewCategoryViewModel {
         isConfirmingDiscard = true
     }
 
-    /// Returns the new category once it's stored, so the view can pass it on and close.
-    func onUserDidTapCreate() async -> ExpenseCategory? {
-        guard canCreate else {
+    /// Returns the category once it's stored, so the view can pass it on and close.
+    func onUserDidTapSave() async -> ExpenseCategory? {
+        guard canSave else {
             return nil
         }
         isSaving = true
@@ -88,12 +104,19 @@ final class NewCategoryViewModel {
             isSaving = false
         }
         do {
+            if let category {
+                return try await repositories.categories.updateCategory(
+                    category.id,
+                    name: name,
+                    symbolName: symbol.systemName
+                )
+            }
             return try await repositories.categories.createCategory(
                 name: name,
                 symbolName: symbol.systemName
             )
         } catch {
-            Self.logger.error("The category couldn't be created: \(error)")
+            Self.logger.error("The category couldn't be saved: \(error)")
             isShowingSaveError = true
             return nil
         }

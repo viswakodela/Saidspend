@@ -31,7 +31,9 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
-| 2026-12-28 | **Each row on Categories shows its symbol, and tapping it does nothing for now** (settles open question 14). Totals follow Home: this month up to today, in the device currency. | The Category menu already uses the symbols. All expenses can already be filtered by category. |
+| 2026-12-28 | **Tapping one of your own categories opens the New Category sheet, filled in,** to change its name or symbol (settles open question 13). Only those rows have an arrow. | One sheet to learn, with the same name rules. |
+| 2026-12-28 | **Deleting a category asks first and has no Undo.** The question says how many expenses will move to Other. | A delete can move years of expenses, so it shouldn't happen by a slip of the finger. |
+| 2026-12-28 | **Each row on Categories shows its symbol, and tapping a built-in one does nothing** (settles open question 14). Totals follow Home: this month up to today, in the device currency. | The Category menu already uses the symbols. All expenses can already be filtered by category. |
 | 2026-12-28 | **Settings starts with Voice, Currency and About,** and each other part is added with its own feature. | A row that leads nowhere looks broken. |
 | 2026-12-28 | **Turning Voice input off gives Home the wide "Add expense" button,** the same as on a phone that can't use voice. | One layout without the mic, already designed. |
 | 2026-12-28 | **Currency and Language are plain text in Settings** (settles open questions 7 and 8). Neither can be changed in v1. | Totals count one currency, so older expenses would drop out of them after a change. Voice is only in English. |

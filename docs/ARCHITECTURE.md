@@ -44,7 +44,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 Protocols:
 
 - **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, save / update / delete / restore (Undo) / delete all, changing or deleting an expense and all later ones, stopping a repeating expense, and adding the ones that are due.
-- **`CategoryRepository`**: list, create, rename, delete (moves expenses to Other), and seed the defaults.
+- **`CategoryRepository`**: list, create, update (name and symbol), count the expenses in one, delete (moves expenses to Other), and seed the defaults.
 - **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`, `.repeatingExpenses`). Every listener gets every change.
 
 Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). They never take SwiftData types such as `#Predicate`, `SortDescriptor` or `PersistentIdentifier`.
