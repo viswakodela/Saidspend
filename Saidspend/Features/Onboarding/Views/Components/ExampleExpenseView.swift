@@ -1,5 +1,6 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 /// The dark card with the expense that comes out of the example.
@@ -76,7 +77,7 @@ struct ExampleExpenseView: View {
     }
 
     private var dayTag: some View {
-        outlinedTag(.expenseDayToday)
+        outlinedTag(SharedText.expenseDayToday)
     }
 
     private func outlinedTag(_ title: LocalizedStringResource) -> some View {

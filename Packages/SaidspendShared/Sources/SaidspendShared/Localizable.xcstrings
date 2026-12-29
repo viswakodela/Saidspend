@@ -1,6 +1,42 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "expense.day.today": {
+      "extractionState": "manual",
+      "comment": "Day heading in a list of expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "expense.day.todayWithDate": {
+      "extractionState": "manual",
+      "comment": "Day heading in All expenses. The argument is a date like Sat, Nov 28",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today · %@"
+          }
+        }
+      }
+    },
+    "expense.day.yesterday": {
+      "extractionState": "manual",
+      "comment": "Day heading in a list of expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        }
+      }
+    },
     "home.amount.withOther": {
       "extractionState": "manual",
       "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
