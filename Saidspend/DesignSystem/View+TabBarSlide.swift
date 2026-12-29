@@ -32,45 +32,39 @@ private struct TabBarSlider: UIViewControllerRepresentable {
 }
 
 // An invisible view controller, there only to find the tab bar SwiftUI made and move it.
-private final class TabBarSliderViewController: UIViewController {
+// Not private, so its tests can reach it.
+final class TabBarSliderViewController: UIViewController {
     var isAway: Bool = false {
         didSet {
             moveTabBar()
         }
     }
 
-    private var isScreenTurning: Bool = false
-
     // The thin outline around the tab bar reaches a little past its own height.
     private static let outlineSpace: CGFloat = 8
 
-    // UIKit places the tab bar again when the screen turns, and gets it wrong while the bar is
-    // moved. So the bar goes back first, unseen, and moves away again once the turn is done.
+    // The tab bar has another height once the screen has turned, so it moves by another distance.
     override func viewWillTransition(
         to size: CGSize,
         with coordinator: any UIViewControllerTransitionCoordinator
     ) {
         super.viewWillTransition(to: size, with: coordinator)
-        guard isAway, let tabBar = tabBarController?.tabBar else {
-            return
-        }
-        isScreenTurning = true
-        tabBar.transform = .identity
-        // An empty mask hides all of it. UIKit sets `alpha` back to 1 during the turn.
-        tabBar.layer.mask = CALayer()
-        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
-            self?.isScreenTurning = false
+        coordinator.animate { [weak self] _ in
             self?.moveTabBar()
-            tabBar.layer.mask = nil
+        } completion: { [weak self] _ in
+            self?.moveTabBar()
         }
     }
 
+    // Moves what's inside the tab bar, not the bar itself. UIKit places the bar again whenever it
+    // likes, such as on the way back from a screen that hides it or when the phone turns, and
+    // gets it wrong if the bar has a `transform`.
     private func moveTabBar() {
-        guard !isScreenTurning, let tabBar = tabBarController?.tabBar else {
+        guard let tabBar = tabBarController?.tabBar else {
             return
         }
-        tabBar.transform = isAway
-            ? CGAffineTransform(translationX: 0, y: tabBar.bounds.height + Self.outlineSpace)
-            : .identity
+        tabBar.bounds.origin.y = isAway ? -(tabBar.bounds.height + Self.outlineSpace) : 0
+        // The empty bar would take the taps meant for the buttons that move into its place.
+        tabBar.isUserInteractionEnabled = !isAway
     }
 }
