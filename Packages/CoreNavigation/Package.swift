@@ -31,5 +31,12 @@ let package = Package(
             ],
             swiftSettings: swiftSettings
         ),
+        .testTarget(
+            name: "CoreNavigationTests",
+            dependencies: [
+                "CoreNavigation",
+            ],
+            swiftSettings: swiftSettings
+        ),
     ]
 )
