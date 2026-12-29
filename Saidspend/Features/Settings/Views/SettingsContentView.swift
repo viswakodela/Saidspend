@@ -23,6 +23,7 @@ struct SettingsContentView: View {
             Group {
                 voiceSection
                 categoriesSection
+                repeatingSection
                 currencySection
                 aboutSection
             }
@@ -122,6 +123,18 @@ struct SettingsContentView: View {
             )
         } header: {
             header(.settingsCategories)
+        }
+    }
+
+    private var repeatingSection: some View {
+        Section {
+            linkRow(
+                .settingsRepeatingExpenses,
+                value: viewModel.repeatingExpenseCount?.formatted(),
+                route: .repeatingExpenses
+            )
+        } header: {
+            header(.settingsRepeating)
         }
     }
 

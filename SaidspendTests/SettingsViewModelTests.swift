@@ -79,6 +79,34 @@ struct SettingsViewModelTests {
         #expect(sut.categoryCount == BuiltInCategory.allCases.count + 1)
     }
 
+    // MARK: - Repeating
+
+    @Test
+    func onViewAppear_countsTheExpensesThatRepeat() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        for schedule: RepeatSchedule? in [RepeatSchedule(frequency: .everyMonth), nil] {
+            try await repositories.expenses.save(
+                ExpenseDraft(
+                    title: "Rent",
+                    amount: 1200,
+                    date: .now,
+                    repeatSchedule: schedule
+                )
+            )
+        }
+        let sut: SettingsViewModel = try await makeSUT(
+            repositories: repositories,
+            defaults: try freshDefaults()
+        )
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.repeatingExpenseCount == 1)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(

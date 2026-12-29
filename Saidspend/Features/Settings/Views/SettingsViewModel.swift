@@ -14,6 +14,9 @@ final class SettingsViewModel {
     /// How many categories there are, or nil until they're read.
     private(set) var categoryCount: Int?
 
+    /// How many expenses still repeat, or nil until they're read.
+    private(set) var repeatingExpenseCount: Int?
+
     let currencyCode: String
     let version: String
 
@@ -51,13 +54,18 @@ final class SettingsViewModel {
 
     // MARK: - Entry point
 
-    /// Runs again when the user comes back from Categories, where they can add one.
+    /// Runs again when the user comes back from Categories or Repeating, where the counts can change.
     func onViewAppear() async {
         do {
             let categories: [ExpenseCategory] = try await repositories.categories.categories()
             categoryCount = categories.count
         } catch {
             Self.logger.error("The categories couldn't load: \(error)")
+        }
+        do {
+            repeatingExpenseCount = try await repositories.expenses.repeatingExpenses(asOf: .now).count
+        } catch {
+            Self.logger.error("The repeating expenses couldn't load: \(error)")
         }
     }
 
