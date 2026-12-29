@@ -127,7 +127,7 @@ struct CategoriesContentView: View {
         Button {
             viewModel.onUserDidTapCategory(categoryTotal.category)
         } label: {
-            HStack {
+            HStack(spacing: 8) {
                 row(for: categoryTotal)
                 Image(systemName: "chevron.right")
                     .textStyle(.footnote(color: .tertiaryLabel))
