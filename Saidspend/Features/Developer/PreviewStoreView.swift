@@ -20,7 +20,6 @@ struct PreviewStoreView<Content: View>: View {
                 ProgressView()
             }
         }
-        .tint(.tintColor)
         .task {
             DesignSystem.registerFonts()
             do {

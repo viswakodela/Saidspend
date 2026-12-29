@@ -29,7 +29,6 @@ struct SaidspendApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .tint(.tintColor)
         }
     }
 }
@@ -89,7 +88,7 @@ At accessibility Dynamic Type sizes, brand headings switch to normal-width SF Pr
 
 ### Naming notes
 
-- The solid Dusk accent is `tintColor` (UIKit's name for it), because SwiftUI's `Color.accentColor` and Xcode's generated `Color.accent` are taken. Set it as the app tint with `.tint(.tintColor)`.
+- The solid Dusk accent is `tintColor` (UIKit's name for it), because SwiftUI's `Color.accentColor` and Xcode's generated `Color.accent` are taken. Set it as the app tint by giving `AccentColor` in the app's asset catalog the same values. A `.tint(.tintColor)` on the whole app would also colour alert buttons, which are hard to read in it.
 - `separator` has no leading-dot `ShapeStyle` shortcut, because SwiftUI already has `.separator`. Use `Color.separator`.
 
 ## Tests

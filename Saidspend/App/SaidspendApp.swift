@@ -10,6 +10,7 @@ import SaidspendRepository
 // The only app file that imports the SwiftData store.
 import SaidspendStoreSwiftData
 import SwiftUI
+import UIKit // rule-ok: SwiftUI can't tint only alerts, which iOS 25 and earlier need
 
 @main
 struct SaidspendApp: App {
@@ -18,6 +19,7 @@ struct SaidspendApp: App {
 
     init() {
         DesignSystem.registerFonts()
+        Self.useLabelColorForAlertButtons()
         #if DEBUG
         print(ProcessInfo.processInfo.arguments)
         seedsSampleData = ProcessInfo.processInfo.arguments.contains("-sampleData")
@@ -39,7 +41,6 @@ struct SaidspendApp: App {
         WindowGroup {
             RootTabView()
                 .environment(repositories)
-                .tint(.tintColor)
                 .task {
                     do {
                         try await repositories.categories.seedDefaults()
@@ -58,6 +59,14 @@ struct SaidspendApp: App {
                         await addDueRepeatingExpenses()
                     }
                 }
+        }
+    }
+
+    /// Alert buttons take the app's accent colour before iOS 26, which is too pale to read.
+    /// From iOS 26 they use the label colour, as long as no `.tint` is set above the alert.
+    private static func useLabelColorForAlertButtons() {
+        if #unavailable(iOS 26) {
+            UIView.appearance(whenContainedInInstancesOf: [UIAlertController.self]).tintColor = UIColor(Color.label)
         }
     }
 
