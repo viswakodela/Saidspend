@@ -3,10 +3,10 @@ import SaidspendRepository
 import SwiftUI
 
 // A name and a symbol for a category of your own, in a bottom sheet over the form.
-struct NewCategoryContentView: View {
+struct CategoryFormContentView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @State private var viewModel: NewCategoryViewModel
+    @State private var viewModel: CategoryFormViewModel
     @State private var hasTappedName: Bool = false
     @FocusState private var isNameFocused: Bool
 
@@ -16,7 +16,7 @@ struct NewCategoryContentView: View {
         repositories: Repositories,
         onUserDidCreateCategory: @escaping (ExpenseCategory) -> Void
     ) {
-        _viewModel = State(initialValue: NewCategoryViewModel(repositories: repositories))
+        _viewModel = State(initialValue: CategoryFormViewModel(repositories: repositories))
         self.onUserDidCreateCategory = onUserDidCreateCategory
     }
 

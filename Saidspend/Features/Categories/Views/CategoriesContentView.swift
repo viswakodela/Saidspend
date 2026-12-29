@@ -36,7 +36,7 @@ struct CategoriesContentView: View {
         .toolbar(.hidden, for: .tabBar)
         // The new category shows up by itself, because the list reloads when the store changes.
         .bottomSheet(isPresented: $viewModel.isCreatingCategory, height: .content) {
-            NewCategoryView { _ in }
+            CategoryFormView { _ in }
         }
         .task {
             await viewModel.onViewAppear()

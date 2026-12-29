@@ -3,7 +3,7 @@ import OSLog
 import SaidspendRepository
 
 @Observable
-final class NewCategoryViewModel {
+final class CategoryFormViewModel {
     // MARK: - State
 
     var name: String = ""
@@ -46,7 +46,7 @@ final class NewCategoryViewModel {
 
     private static let logger: Logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "Saidspend",
-        category: "NewCategory"
+        category: "CategoryForm"
     )
 
     // MARK: - Init

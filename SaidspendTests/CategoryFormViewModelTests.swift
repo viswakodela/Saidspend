@@ -4,14 +4,14 @@ import Testing
 @testable import Saidspend
 
 @MainActor
-@Suite("New category view model", .tags(.categories))
-struct NewCategoryViewModelTests {
+@Suite("Category form view model", .tags(.categories))
+struct CategoryFormViewModelTests {
     // MARK: - Opening
 
     @Test
     func onViewAppear_startsWithATagAndNothingToCreate() async throws {
         // Given
-        let sut: NewCategoryViewModel = try await makeSUT()
+        let sut: CategoryFormViewModel = try await makeSUT()
 
         // When
         await sut.onViewAppear()
@@ -28,7 +28,7 @@ struct NewCategoryViewModelTests {
     @Test
     func name_canBeCreated_whenItsNew() async throws {
         // Given
-        let sut: NewCategoryViewModel = try await makeSUT()
+        let sut: CategoryFormViewModel = try await makeSUT()
         await sut.onViewAppear()
 
         // When
@@ -43,7 +43,7 @@ struct NewCategoryViewModelTests {
     @Test
     func name_showsTheCategoryThatHasIt_whenInUse() async throws {
         // Given
-        let sut: NewCategoryViewModel = try await makeSUT()
+        let sut: CategoryFormViewModel = try await makeSUT()
         await sut.onViewAppear()
 
         // When
@@ -57,7 +57,7 @@ struct NewCategoryViewModelTests {
     @Test
     func name_showsAnError_whenItHasNoLetters() async throws {
         // Given
-        let sut: NewCategoryViewModel = try await makeSUT()
+        let sut: CategoryFormViewModel = try await makeSUT()
         await sut.onViewAppear()
 
         // When
@@ -71,7 +71,7 @@ struct NewCategoryViewModelTests {
     @Test
     func name_showsNoErrorAndCantBeCreated_whenOnlySpaces() async throws {
         // Given
-        let sut: NewCategoryViewModel = try await makeSUT()
+        let sut: CategoryFormViewModel = try await makeSUT()
         await sut.onViewAppear()
 
         // When
@@ -87,7 +87,7 @@ struct NewCategoryViewModelTests {
     @Test
     func onUserDidSelectSymbol_picksIt() async throws {
         // Given
-        let sut: NewCategoryViewModel = try await makeSUT()
+        let sut: CategoryFormViewModel = try await makeSUT()
 
         // When
         sut.onUserDidSelectSymbol(CategorySymbol.dumbbell.systemName)
@@ -103,7 +103,7 @@ struct NewCategoryViewModelTests {
     func onUserDidTapCreate_storesTheCategory() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
-        let sut: NewCategoryViewModel = NewCategoryViewModel(repositories: repositories)
+        let sut: CategoryFormViewModel = CategoryFormViewModel(repositories: repositories)
         await sut.onViewAppear()
         sut.name = " Gym "
         sut.onUserDidSelectSymbol(CategorySymbol.dumbbell.systemName)
@@ -122,7 +122,7 @@ struct NewCategoryViewModelTests {
     func onUserDidTapCreate_storesNothing_whenNameIsInUse() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
-        let sut: NewCategoryViewModel = NewCategoryViewModel(repositories: repositories)
+        let sut: CategoryFormViewModel = CategoryFormViewModel(repositories: repositories)
         await sut.onViewAppear()
         sut.name = "groceries"
 
@@ -138,7 +138,7 @@ struct NewCategoryViewModelTests {
     func onUserDidTapCreate_showsAnError_whenTheStoreRefuses() async throws {
         // Given: the name is taken after the sheet read the list.
         let repositories: Repositories = try await Repositories.inMemory()
-        let sut: NewCategoryViewModel = NewCategoryViewModel(repositories: repositories)
+        let sut: CategoryFormViewModel = CategoryFormViewModel(repositories: repositories)
         await sut.onViewAppear()
         sut.name = "Gym"
         try await repositories.categories.createCategory(name: "Gym", symbolName: "tag")
@@ -156,7 +156,7 @@ struct NewCategoryViewModelTests {
     @Test
     func onUserDidAttemptDismiss_asksBeforeDiscarding() async throws {
         // Given
-        let sut: NewCategoryViewModel = try await makeSUT()
+        let sut: CategoryFormViewModel = try await makeSUT()
 
         // When
         sut.onUserDidAttemptDismiss()
@@ -167,7 +167,7 @@ struct NewCategoryViewModelTests {
 
     // MARK: - Helpers
 
-    private func makeSUT() async throws -> NewCategoryViewModel {
-        NewCategoryViewModel(repositories: try await Repositories.inMemory())
+    private func makeSUT() async throws -> CategoryFormViewModel {
+        CategoryFormViewModel(repositories: try await Repositories.inMemory())
     }
 }

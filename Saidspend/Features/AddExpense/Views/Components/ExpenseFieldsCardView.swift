@@ -91,7 +91,7 @@ struct ExpenseFieldsCardView: View {
             draft.keepEndDateAfterDate()
         }
         .bottomSheet(isPresented: $isCreatingCategory, height: .content) {
-            NewCategoryView { category in
+            CategoryFormView { category in
                 onUserDidCreateCategory(category)
                 draft.categoryID = category.id
             }
