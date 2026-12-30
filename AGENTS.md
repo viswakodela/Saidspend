@@ -50,6 +50,7 @@ Our own local packages live in `Packages/`:
 | `CoreNavigation` | `Router`, each tab's list of screens (`HomeRoute`), the list of add-expense sheets. No views | `SaidspendRepository`, `SaidspendShared`, SwiftUI |
 | `CoreVoice` | Listening, parsing, what was heard, and whether voice is available. No views | `SaidspendRepository`, `SaidspendShared`, Apple's speech, audio and Foundation Models frameworks |
 | `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData`, SwiftUI |
+| `SaidspendSharedUI` | Views that more than one feature shows: the expense row, the messages and questions when deleting | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, SwiftUI |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 
 - Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
@@ -62,9 +63,8 @@ Planned layout inside `Saidspend/` (create folders as features land):
 ```
 Saidspend/
   App/             SaidspendApp (creates the store), root navigation
-  DesignSystem/    app-only brand views built on MobileDesignSystem (mic button, expense row…)
   Features/
-    Home/          month tiles, chart card, today's list
+    Home/          month tiles, chart card, today's list, mic button
     AddExpense/    manual entry form, confirm card
     Voice/         listening sheet and its view model
     Expenses/      all expenses, detail and edit
