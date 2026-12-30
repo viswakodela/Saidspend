@@ -20,7 +20,7 @@ final class RepeatingExpensesViewModel {
     private(set) var expenseToStop: RepeatingExpense?
 
     /// Shows Undo here for an expense deleted on the screen a row opens.
-    let deletion: ExpenseDeletion
+    let deletion: ExpenseDeletionState
 
     var isEmpty: Bool {
         hasLoaded && repeatingExpenses.isEmpty
@@ -51,7 +51,7 @@ final class RepeatingExpensesViewModel {
         self.repositories = repositories
         self.dateRanges = dateRanges
         self.notificationCenter = notificationCenter
-        deletion = ExpenseDeletion(expenses: repositories.expenses)
+        deletion = ExpenseDeletionState(expenses: repositories.expenses)
     }
 
     // MARK: - Entry point

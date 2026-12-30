@@ -36,7 +36,7 @@ final class HomeViewModel {
     private(set) var areBarsHidden: Bool = false
     private(set) var isVoiceInputOn: Bool
 
-    let deletion: ExpenseDeletion
+    let deletion: ExpenseDeletionState
     let currencyCode: String
 
     private let repositories: Repositories
@@ -68,7 +68,7 @@ final class HomeViewModel {
         self.voiceInputSetting = voiceInputSetting
         isVoiceInputOn = voiceInputSetting.isOn
         self.repositories = repositories
-        deletion = ExpenseDeletion(expenses: repositories.expenses)
+        deletion = ExpenseDeletionState(expenses: repositories.expenses)
         self.modelAvailability = modelAvailability
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
