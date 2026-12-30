@@ -21,6 +21,8 @@ Packages/CoreNavigation             router, tabs, routes, sheets    Foundation, 
 Packages/CoreVoice                  listening, parsing              Speech, audio, Foundation Models only
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
+
+Packages/SaidspendTestSupport       test tags, for tests only       Testing
 ```
 
 | Module | May import | Never imports |
@@ -31,7 +33,8 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `CoreNavigation` | Foundation, Observation | Any of our modules |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
-| App | All six | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
+| `SaidspendTestSupport` | Testing | Any of our modules |
+| App | All but `SaidspendTestSupport`, which only test targets import | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
 ## SaidspendRepository
 
