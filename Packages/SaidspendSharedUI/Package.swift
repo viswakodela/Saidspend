@@ -42,7 +42,6 @@ let package = Package(
                 "SaidspendSharedUI",
                 .product(name: "SaidspendPreviews", package: "SaidspendPreviews"),
                 .product(name: "SaidspendRepository", package: "SaidspendRepository"),
-                .product(name: "SaidspendShared", package: "SaidspendShared"),
             ],
             swiftSettings: swiftSettings
         ),
