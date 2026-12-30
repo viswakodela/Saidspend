@@ -2,23 +2,23 @@ import Foundation
 import SaidspendRepository
 
 /// One day in a list of expenses: a date heading with that day's expenses under it.
-struct ExpenseDay: Identifiable, Hashable {
+public struct ExpenseDay: Identifiable, Hashable {
     /// The day, such as November 28.
-    let date: Date
+    public let date: Date
     /// That day's expenses, the most recently added first.
-    let expenses: [Expense]
+    public let expenses: [Expense]
     /// That day's total in the device's currency.
-    let total: Decimal
+    public let total: Decimal
     /// Amounts spent in other currencies, by currency code, such as ["EUR": 12],
     /// shown after the total as "+ €12.00".
-    let otherCurrencies: [String: Decimal]
+    public let otherCurrencies: [String: Decimal]
 
-    var id: Date {
+    public var id: Date {
         date
     }
 
     /// The day's heading: "Today", "Yesterday" or "Tue, Nov 24".
-    func title(dateRanges: DateRanges) -> String {
+    public func title(dateRanges: DateRanges) -> String {
         let calendar: Calendar = dateRanges.calendar
         if calendar.isDate(date, inSameDayAs: dateRanges.now) {
             return String(localized: .expenseDayToday)
@@ -32,7 +32,7 @@ struct ExpenseDay: Identifiable, Hashable {
 
     /// The heading with its date always shown: "Today · Sat, Nov 28", then "Fri, Nov 27".
     /// A day in another year shows the year too: "Fri, Nov 28, 2025".
-    func titleWithDate(dateRanges: DateRanges) -> String {
+    public func titleWithDate(dateRanges: DateRanges) -> String {
         if dateRanges.calendar.isDate(date, inSameDayAs: dateRanges.now) {
             return String(localized: .expenseDayTodayWithDate(shortDate))
         }
@@ -46,7 +46,7 @@ struct ExpenseDay: Identifiable, Hashable {
 
 extension [Expense] {
     /// The expenses grouped by day, the newest day first.
-    func groupedByDay(
+    public func groupedByDay(
         calendar: Calendar,
         currencyCode: String
     ) -> [ExpenseDay] {

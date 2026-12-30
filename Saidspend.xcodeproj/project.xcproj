@@ -41,6 +41,9 @@
           "product-name": "SaidspendRepository",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "SaidspendShared",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "SaidspendStoreSwiftData",
           "build-phase": { "build-phase": "frameworks" },
         },

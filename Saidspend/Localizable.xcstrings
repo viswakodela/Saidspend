@@ -25,42 +25,6 @@
       },
       "comment": "Under an expense name. 1: place. 2: category"
     },
-    "expense.day.today": {
-      "extractionState": "manual",
-      "comment": "Day heading in a list of expenses",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today"
-          }
-        }
-      }
-    },
-    "expense.day.todayWithDate": {
-      "extractionState": "manual",
-      "comment": "Day heading in All expenses. The argument is a date like Sat, Nov 28",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today · %@"
-          }
-        }
-      }
-    },
-    "expense.day.yesterday": {
-      "extractionState": "manual",
-      "comment": "Day heading in a list of expenses",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yesterday"
-          }
-        }
-      }
-    },
     "expense.upcoming.details": {
       "extractionState": "manual",
       "comment": "Under an upcoming expense's name. 1: date like Wed, Dec 30. 2: category",
@@ -285,18 +249,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expenses"
-          }
-        }
-      }
-    },
-    "home.amount.withOther": {
-      "extractionState": "manual",
-      "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ + %2$@"
           }
         }
       }

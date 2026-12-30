@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SaidspendRepository
+import SaidspendShared
 
 // Every category with what was spent in it this month, up to today.
 @Observable

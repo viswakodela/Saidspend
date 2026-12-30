@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 /// The two lines of Home's trend chart: how spending adds up over this week, month
 /// or year so far, next to how it added up over the whole of the last one.

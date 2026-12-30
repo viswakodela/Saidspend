@@ -1,4 +1,5 @@
 import Foundation
+import SaidspendShared
 
 extension DateRanges {
     /// This week, this month or this year, matching the W / M / Y picked on the Home chart.

@@ -1,9 +1,10 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 import Testing
-@testable import Saidspend
+@testable import SaidspendShared
 
-@Suite("Expense day", .tags(.home))
+@Suite("Expense day")
 struct ExpenseDayTests {
     // MARK: - Grouping
 

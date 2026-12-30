@@ -6,13 +6,15 @@ How the code is split into modules and how stored data reaches the screens. Deci
 
 ```
 Saidspend (app)
-  │  imports SaidspendRepository everywhere
+  │  imports SaidspendRepository and SaidspendShared everywhere
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
 Packages/SaidspendRepository        structs + protocols        Foundation only
   ▲
   │ implements
 Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRepository, SwiftData
+
+Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
@@ -21,8 +23,9 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | --- | --- | --- |
 | `SaidspendRepository` | Foundation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
+| `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
-| App | All three | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
+| App | All four | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
 ## SaidspendRepository
 
@@ -49,6 +52,14 @@ Protocols:
 - **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`, `.repeatingExpenses`). Every listener gets every change.
 
 Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). They never take SwiftData types such as `#Predicate`, `SortDescriptor` or `PersistentIdentifier`.
+
+## SaidspendShared
+
+Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay` and money formatting.
+
+- It has the app's Swift settings, so its types are on the main actor by default, like the app's.
+- A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
+- A text that more than one module shows lives in its String Catalog and is made public in `CommonStrings`.
 
 ## SaidspendStoreSwiftData
 
@@ -86,8 +97,9 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | Target | Covers |
 | --- | --- |
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
+| `SaidspendSharedTests` | Dates, expenses grouped by day, money as text |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
 
-All four are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
+All five are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.

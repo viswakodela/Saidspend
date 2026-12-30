@@ -3,27 +3,27 @@ import SaidspendRepository
 
 /// Expenses dated after today, the soonest first.
 /// They count in no other total until their day.
-struct UpcomingExpenses: Hashable {
-    let expenses: [Expense]
-    let total: Decimal
-    let otherCurrencies: [String: Decimal]
+public struct UpcomingExpenses: Hashable {
+    public let expenses: [Expense]
+    public let total: Decimal
+    public let otherCurrencies: [String: Decimal]
 
-    var isEmpty: Bool {
+    public var isEmpty: Bool {
         expenses.isEmpty
     }
 
-    static let empty: UpcomingExpenses = UpcomingExpenses(
+    public static let empty: UpcomingExpenses = UpcomingExpenses(
         expenses: [],
         total: 0,
         otherCurrencies: [:]
     )
 
     /// From tomorrow on, with no end. All expenses shows every one of them.
-    static func datesAfterToday(for dateRanges: DateRanges) -> DateInterval {
+    public static func datesAfterToday(for dateRanges: DateRanges) -> DateInterval {
         DateInterval(start: dateRanges.today.end, end: .distantFuture)
     }
 
-    static func make(
+    public static func make(
         from expenses: [Expense],
         datedIn dates: DateInterval,
         currencyCode: String

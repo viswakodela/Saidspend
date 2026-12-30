@@ -1,5 +1,6 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 // An expense shown as the design system's standard RowItem. An upcoming one shows

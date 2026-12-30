@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SaidspendRepository
+import SaidspendShared
 
 // Every expense that still repeats, with its next one.
 @Observable
