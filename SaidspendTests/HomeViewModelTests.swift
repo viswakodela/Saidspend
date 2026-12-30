@@ -587,6 +587,7 @@ struct HomeViewModelTests {
     ) -> HomeViewModel {
         HomeViewModel(
             repositories: repositories,
+            deletion: ExpenseDeletionState(expenses: repositories.expenses),
             dateRanges: dateRanges,
             currencyCode: "USD",
             defaults: defaults,

@@ -46,8 +46,8 @@ Our own local packages live in `Packages/`:
 | --- | --- | --- |
 | `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
 | `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…), the repository protocols, and `Repositories`, which holds the injected store | Foundation, Observation |
-| `SaidspendShared` | Code with no views that more than one feature uses: deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, each tab's list of screens (`HomeRoute`), and the texts they share | `SaidspendRepository`, Foundation |
-| `CoreNavigation` | `Router`, the list of add-expense sheets. No views | SwiftUI only |
+| `SaidspendShared` | Code with no views that more than one feature uses: deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
+| `CoreNavigation` | `Router`, the tabs, every tab's list of screens (`HomeRoute`) and the list of add-expense sheets. No views | Foundation, Observation |
 | `CoreVoice` | Listening, picking out the words for each expense, reading spoken amounts, dates and currencies, and whether voice is available. No views | Apple's speech, audio and Foundation Models frameworks only |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 

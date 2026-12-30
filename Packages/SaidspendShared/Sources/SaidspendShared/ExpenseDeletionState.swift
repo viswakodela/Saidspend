@@ -2,8 +2,8 @@ import Foundation
 import OSLog
 import SaidspendRepository
 
-/// Deletes expenses and brings back the last one, for every screen that lists them. The screen's
-/// view model holds one, and `.expenseDeletionMessages(for:)` shows its messages.
+/// Deletes expenses and brings back the last one. Each window has one, shared by every screen that
+/// lists or deletes expenses, and `.expenseDeletionMessages(for:)` shows its messages.
 @Observable
 public final class ExpenseDeletionState {
     // MARK: - State
@@ -107,16 +107,5 @@ public nonisolated enum DeletedExpense: Identifiable, Hashable, Sendable {
         case let .thisAndLater(deleted):
             deleted.repeatingExpense.id
         }
-    }
-}
-
-// Compared by identity, so a route can carry the list's own one to the expense screen.
-extension ExpenseDeletionState: Hashable {
-    public nonisolated static func == (lhs: ExpenseDeletionState, rhs: ExpenseDeletionState) -> Bool {
-        lhs === rhs
-    }
-
-    public nonisolated func hash(into hasher: inout Hasher) {
-        hasher.combine(ObjectIdentifier(self))
     }
 }

@@ -1,6 +1,7 @@
 import CoreVoice
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 import Testing
 @testable import Saidspend
 
@@ -200,7 +201,11 @@ struct SettingsViewModelTests {
         // Given
         let repositories: Repositories = try await makeRepositoriesWithData()
         let defaults: UserDefaults = try freshDefaults()
-        let home: HomeViewModel = HomeViewModel(repositories: repositories, defaults: defaults)
+        let home: HomeViewModel = HomeViewModel(
+            repositories: repositories,
+            deletion: ExpenseDeletionState(expenses: repositories.expenses),
+            defaults: defaults
+        )
         home.onUserDidSelectRange(.year)
         let sut: SettingsViewModel = try await makeSUT(
             repositories: repositories,
@@ -212,7 +217,11 @@ struct SettingsViewModelTests {
         await sut.onUserDidConfirmDeleteAll()
 
         // Then
-        let reopenedHome: HomeViewModel = HomeViewModel(repositories: repositories, defaults: defaults)
+        let reopenedHome: HomeViewModel = HomeViewModel(
+            repositories: repositories,
+            deletion: ExpenseDeletionState(expenses: repositories.expenses),
+            defaults: defaults
+        )
         let reopenedSettings: SettingsViewModel = try await makeSUT(defaults: defaults)
         #expect(reopenedHome.range == .year)
         #expect(!reopenedSettings.isVoiceInputOn)

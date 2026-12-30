@@ -1009,6 +1009,7 @@ struct AllExpensesViewModelTests {
     ) -> AllExpensesViewModel {
         AllExpensesViewModel(
             repositories: repositories,
+            deletion: ExpenseDeletionState(expenses: repositories.expenses),
             dateRanges: dateRanges,
             currencyCode: "USD",
             notificationCenter: notificationCenter,

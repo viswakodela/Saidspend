@@ -2,7 +2,6 @@ import CoreNavigation
 import CoreVoice
 import MobileDesignSystem
 import SaidspendRepository
-import SaidspendShared
 import SwiftUI
 
 // Each part of Settings is added here with its own feature, so no row leads nowhere.
@@ -212,7 +211,7 @@ struct SettingsContentView: View {
         route: HomeRoute
     ) -> some View {
         Button {
-            router.path.append(route)
+            router.homePath.append(route)
         } label: {
             HStack {
                 Text(title)
