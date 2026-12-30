@@ -1,4 +1,5 @@
 import CoreGraphics
+import MobileDesignSystem
 
 /// Decides when Home's bars get out of the way: hidden while moving down the list,
 /// back as soon as the list moves up again.
