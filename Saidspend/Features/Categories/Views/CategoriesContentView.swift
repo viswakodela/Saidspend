@@ -1,6 +1,7 @@
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 struct CategoriesContentView: View {

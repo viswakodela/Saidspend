@@ -7,15 +7,29 @@ import SwiftUI
 // its date in place of the place, and a grey amount because it isn't spent yet.
 // `isInGroupedList` switches to the plain iOS look for white cards in a grouped list.
 // Tapping it calls `action`.
-struct ExpenseRowView: View {
-    let expense: Expense
-    var isUpcoming: Bool = false
-    /// Tells whether an upcoming date is in another year, and so shows its year.
-    var dateRanges: DateRanges = DateRanges()
-    var isInGroupedList: Bool = false
-    let action: () -> Void
+public struct ExpenseRowView: View {
+    private let expense: Expense
+    private let isUpcoming: Bool
+    private let dateRanges: DateRanges
+    private let isInGroupedList: Bool
+    private let action: () -> Void
 
-    var body: some View {
+    /// `dateRanges` tells whether an upcoming date is in another year, and so shows its year.
+    public init(
+        expense: Expense,
+        isUpcoming: Bool = false,
+        dateRanges: DateRanges = DateRanges(),
+        isInGroupedList: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.expense = expense
+        self.isUpcoming = isUpcoming
+        self.dateRanges = dateRanges
+        self.isInGroupedList = isInGroupedList
+        self.action = action
+    }
+
+    public var body: some View {
         Button(action: action) {
             RowItem(style: style)
                 .contentShape(.rect)

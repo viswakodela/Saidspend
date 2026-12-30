@@ -2,6 +2,7 @@ import CoreNavigation
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 struct RepeatingExpensesContentView: View {

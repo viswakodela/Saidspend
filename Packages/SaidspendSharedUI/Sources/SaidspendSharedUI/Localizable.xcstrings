@@ -1,0 +1,150 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "expense.details": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      },
+      "comment": "Under an expense name. 1: place. 2: category"
+    },
+    "expense.repeats": {
+      "comment": "VoiceOver label for the repeat mark beside an expense’s name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats"
+          }
+        }
+      }
+    },
+    "expense.upcoming.details": {
+      "extractionState": "manual",
+      "comment": "Under an upcoming expense's name. 1: date like Wed, Dec 30. 2: category",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "expenses.delete": {
+      "extractionState": "manual",
+      "comment": "Button behind an expense row, shown by swiping left",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete"
+          }
+        }
+      }
+    },
+    "expenses.deleteError.title": {
+      "extractionState": "manual",
+      "comment": "Alert when deleting an expense fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete the expense"
+          }
+        }
+      }
+    },
+    "expenses.deleted.message": {
+      "extractionState": "manual",
+      "comment": "Message at the bottom after deleting an expense, beside an Undo button",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expense deleted"
+          }
+        }
+      }
+    },
+    "expenses.deleted.undo": {
+      "extractionState": "manual",
+      "comment": "Button that brings back the expense just deleted",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        }
+      }
+    },
+    "expenses.undoError.cancel": {
+      "extractionState": "manual",
+      "comment": "Button in the alert when undoing a delete fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "expenses.undoError.title": {
+      "extractionState": "manual",
+      "comment": "Alert when undoing a delete fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t bring the expense back"
+          }
+        }
+      }
+    },
+    "expenses.undoError.tryAgain": {
+      "extractionState": "manual",
+      "comment": "Button in the alert when undoing a delete fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        }
+      }
+    },
+    "repeating.onlyThisOne": {
+      "comment": "Button in the alerts about an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only this one"
+          }
+        }
+      }
+    },
+    "repeating.thisAndLater": {
+      "comment": "Button in the alerts about an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This and all later ones"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

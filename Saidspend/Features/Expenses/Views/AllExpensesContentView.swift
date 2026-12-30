@@ -3,6 +3,7 @@ import MobileDesignSystem
 import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // A LazyVStack and not a List, which freezes with years of expenses.

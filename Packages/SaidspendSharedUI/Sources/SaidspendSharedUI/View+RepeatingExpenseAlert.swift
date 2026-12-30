@@ -4,7 +4,7 @@ import SwiftUI
 extension View {
     /// Asks whether to change or delete only this expense, or this and all later ones.
     /// `role` is `.destructive` when both choices delete.
-    func repeatingExpenseAlert(
+    public func repeatingExpenseAlert(
         _ title: String,
         message: String,
         role: ButtonRole? = nil,

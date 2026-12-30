@@ -1,6 +1,7 @@
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // One saved expense. Every field can be changed in place.
