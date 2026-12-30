@@ -3,6 +3,7 @@ import MobileDesignSystem
 import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 struct HeardExpenseConfirmView: View {

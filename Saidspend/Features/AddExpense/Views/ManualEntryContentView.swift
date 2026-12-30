@@ -2,6 +2,7 @@ import MobileDesignSystem
 import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // The manual entry form from the design canvas, shown in a bottom sheet over Home.

@@ -645,17 +645,6 @@
         }
       }
     },
-    "manualEntry.notes": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notes"
-          }
-        }
-      }
-    },
     "manualEntry.save": {
       "extractionState": "manual",
       "localizations": {
@@ -667,17 +656,6 @@
         }
       }
     },
-    "manualEntry.category": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Category"
-          }
-        }
-      }
-    },
     "manualEntry.categoryHint": {
       "extractionState": "manual",
       "localizations": {
@@ -685,17 +663,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "To add your own category, choose “New Category…” in the Category menu or go to Settings › Categories."
-          }
-        }
-      }
-    },
-    "manualEntry.optional": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional"
           }
         }
       }
@@ -741,17 +708,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Discard this expense?"
-          }
-        }
-      }
-    },
-    "manualEntry.required": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Required"
           }
         }
       }
@@ -876,18 +832,6 @@
         }
       }
     },
-    "voice.confirm.chooseDate": {
-      "comment": "Button in the Date row on the voice confirm card that opens a calendar to choose the date",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choose"
-          }
-        }
-      }
-    },
     "voice.confirm.chooseDateDone": {
       "comment": "Button under the calendar on the voice confirm card that sets the chosen date",
       "extractionState": "manual",
@@ -908,18 +852,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Date from “%@”."
-          }
-        }
-      }
-    },
-    "voice.confirm.dateNeeded": {
-      "comment": "Label of the Date row on the voice confirm card when the date has to be chosen",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date (needed)"
           }
         }
       }
@@ -1412,78 +1344,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "You moved this one from %1$@ to %2$@. All later ones move to the %3$@ too, starting with %4$@."
-          }
-        }
-      }
-    },
-    "repeat.title": {
-      "comment": "On the expense form. The row for how often an expense repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repeat"
-          }
-        }
-      }
-    },
-    "repeat.never": {
-      "comment": "On the expense form. The expense doesn’t repeat",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Never"
-          }
-        }
-      }
-    },
-    "repeat.ends": {
-      "comment": "On the expense form. The row for when a repeating expense ends",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ends"
-          }
-        }
-      }
-    },
-    "repeat.endsNever": {
-      "comment": "On the expense form. The expense repeats forever",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Never"
-          }
-        }
-      }
-    },
-    "repeat.endsOnADate": {
-      "comment": "On the expense form. The expense repeats until a date",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On a date"
-          }
-        }
-      }
-    },
-    "repeat.endDate": {
-      "comment": "On the expense form. The row for the last day it can repeat on",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "End date"
           }
         }
       }

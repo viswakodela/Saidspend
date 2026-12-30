@@ -1,30 +1,45 @@
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
-import SaidspendSharedUI
 import SwiftUI
 
-struct ExpenseFieldsCardView: View {
-    @Binding var draft: ExpenseDraft
-    let categories: [ExpenseCategory]
+public struct ExpenseFieldsCardView: View {
+    @Binding private var draft: ExpenseDraft
+    private let categories: [ExpenseCategory]
 
     /// Called with a category made from the Category menu, to add to `categories`. The card
     /// picks it on the draft itself.
-    let onUserDidCreateCategory: (ExpenseCategory) -> Void
+    private let onUserDidCreateCategory: (ExpenseCategory) -> Void
 
     /// Adds an Amount row. Leave it out when the amount has its own field outside the card.
-    var amountText: Binding<String>? = nil
+    private let amountText: Binding<String>?
 
     /// Set when the date has to be chosen, such as a spoken one that couldn't be read. The Date
     /// row then shows a Choose button that calls it, in place of the date picker.
-    var onUserDidTapChooseDate: (() -> Void)? = nil
+    private let onUserDidTapChooseDate: (() -> Void)?
 
     /// Adds the Repeat row, and Ends and End date once it repeats.
-    var showsRepeat: Bool = false
+    private let showsRepeat: Bool
 
     @State private var isCreatingCategory: Bool = false
 
-    var body: some View {
+    public init(
+        draft: Binding<ExpenseDraft>,
+        categories: [ExpenseCategory],
+        onUserDidCreateCategory: @escaping (ExpenseCategory) -> Void,
+        amountText: Binding<String>? = nil,
+        onUserDidTapChooseDate: (() -> Void)? = nil,
+        showsRepeat: Bool = false
+    ) {
+        _draft = draft
+        self.categories = categories
+        self.onUserDidCreateCategory = onUserDidCreateCategory
+        self.amountText = amountText
+        self.onUserDidTapChooseDate = onUserDidTapChooseDate
+        self.showsRepeat = showsRepeat
+    }
+
+    public var body: some View {
         VStack(spacing: 0) {
             row(divider: true) {
                 InputField(
