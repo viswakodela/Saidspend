@@ -18,17 +18,9 @@ let package = Package(
     products: [
         .library(name: "CoreNavigation", targets: ["CoreNavigation"]),
     ],
-    dependencies: [
-        .package(path: "../SaidspendRepository"),
-        .package(path: "../SaidspendShared"),
-    ],
     targets: [
         .target(
             name: "CoreNavigation",
-            dependencies: [
-                .product(name: "SaidspendRepository", package: "SaidspendRepository"),
-                .product(name: "SaidspendShared", package: "SaidspendShared"),
-            ],
             swiftSettings: swiftSettings
         ),
         .testTarget(

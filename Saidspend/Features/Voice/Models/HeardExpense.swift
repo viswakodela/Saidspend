@@ -1,13 +1,14 @@
+import CoreVoice
 import Foundation
 import SaidspendRepository
 import SaidspendShared
 
 /// One expense picked out of what was said, as the confirm card shows and edits it.
-public struct HeardExpense: Identifiable, Equatable {
-    public let id: UUID
+struct HeardExpense: Identifiable, Equatable {
+    let id: UUID
 
     /// Picking a date on the card also fills in `date`.
-    public var draft: ExpenseDraft {
+    var draft: ExpenseDraft {
         didSet {
             if draft.date != oldValue.date {
                 date = draft.date
@@ -17,7 +18,7 @@ public struct HeardExpense: Identifiable, Equatable {
 
     /// What the amount field shows, typed with the locale's decimal separator.
     /// Changing it updates the draft's amount.
-    public var amountText: String {
+    var amountText: String {
         didSet {
             draft.amount = Decimal(string: amountText, locale: Locale.current)
         }
@@ -25,40 +26,40 @@ public struct HeardExpense: Identifiable, Equatable {
 
     /// The date as it was said, such as "on Tuesday", for the "Date from …" line.
     /// Nil when no date was said and the expense is dated today.
-    public let datePhrase: String?
+    let datePhrase: String?
 
     /// False when no amount was heard, so the card asks for one.
-    public let wasAmountHeard: Bool
+    let wasAmountHeard: Bool
 
     /// The expense's date, or nil when one was said but couldn't be read, such as
     /// "November 31". The card then asks for a date, and Save waits for it.
-    public private(set) var date: Date?
+    private(set) var date: Date?
 
     /// False when a date was said but couldn't be read. It stays false after the user chooses
     /// one, so the card doesn't say the chosen date came from the words.
-    public let wasDateRead: Bool
+    let wasDateRead: Bool
 
     /// True when the card can save it: every needed field is filled in, the date included.
-    public var isComplete: Bool {
+    var isComplete: Bool {
         draft.isComplete && !isDateMissing
     }
 
     /// True while What is empty, so the card shows an error for it.
-    public var isTitleMissing: Bool {
+    var isTitleMissing: Bool {
         draft.missingFields.contains(.title)
     }
 
     /// True while the amount is empty or zero, so the card shows an error for it.
-    public var isAmountMissing: Bool {
+    var isAmountMissing: Bool {
         draft.missingFields.contains(.amount)
     }
 
     /// True while a date that couldn't be read hasn't been chosen yet.
-    public var isDateMissing: Bool {
+    var isDateMissing: Bool {
         date == nil
     }
 
-    public init(
+    init(
         id: UUID = UUID(),
         draft: ExpenseDraft,
         datePhrase: String? = nil,
@@ -78,7 +79,7 @@ public struct HeardExpense: Identifiable, Equatable {
 
     /// The confirm card's expense when the model failed: all the words go in What for the user
     /// to sort out. `now` is when the user started speaking, and is the expense's date.
-    public init(
+    init(
         unparsedText: String,
         now: Date
     ) {
@@ -93,7 +94,7 @@ public struct HeardExpense: Identifiable, Equatable {
     }
 
     /// Sets the date the user chose on the card, even when it's the day the draft already had.
-    public mutating func choose(date: Date) {
+    mutating func choose(date: Date) {
         draft.date = date
         self.date = date
     }

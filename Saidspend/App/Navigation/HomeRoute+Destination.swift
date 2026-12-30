@@ -7,8 +7,8 @@ extension HomeRoute {
         switch self {
         case .allExpenses:
             AllExpensesView()
-        case .expense(let expense, let deletion):
-            ExpenseDetailView(expense: expense, deletion: deletion)
+        case .expense(let id):
+            ExpenseDetailView(expenseID: id)
         case .settings:
             SettingsView()
         case .categories:

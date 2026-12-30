@@ -1,6 +1,7 @@
 #if DEBUG
 import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 // Builds a HomeViewModel on the preview store and runs its onViewAppear, for
@@ -24,6 +25,7 @@ struct HomeViewModelPreviewView<Content: View>: View {
         .task {
             let viewModel: HomeViewModel = HomeViewModel(
                 repositories: repositories,
+                deletion: ExpenseDeletionState(expenses: repositories.expenses),
                 defaults: UserDefaults(suiteName: "preview") ?? .standard
             )
             viewModel.onUserDidSelectRange(range)
