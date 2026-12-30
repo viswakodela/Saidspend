@@ -79,6 +79,7 @@ struct ManualEntryContentView: View {
         return ExpenseFieldsCardView(
             draft: $viewModel.draft,
             categories: viewModel.categories,
+            makeCategoryFormViewModel: viewModel.makeCategoryFormViewModel,
             onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
             showsRepeat: true
         )

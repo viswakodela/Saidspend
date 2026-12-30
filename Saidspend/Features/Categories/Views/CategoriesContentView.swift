@@ -38,10 +38,10 @@ struct CategoriesContentView: View {
         .toolbar(.hidden, for: .tabBar)
         // A new or changed category shows up by itself, because the list reloads when the store changes.
         .bottomSheet(isPresented: $viewModel.isCreatingCategory, height: .content) {
-            CategoryFormView { _ in }
+            CategoryFormView(viewModel: viewModel.makeCategoryFormViewModel()) { _ in }
         }
         .bottomSheet(item: $viewModel.categoryToEdit, height: .content) { category in
-            CategoryFormView(category: category) { _ in }
+            CategoryFormView(viewModel: viewModel.makeCategoryFormViewModel(editing: category)) { _ in }
         }
         .alert(
             String(localized: .categoriesDeleteTitle(viewModel.deletion?.category.name ?? "")),

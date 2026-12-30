@@ -7,6 +7,9 @@ public struct ExpenseFieldsCardView: View {
     @Binding private var draft: ExpenseDraft
     private let categories: [ExpenseCategory]
 
+    /// Creates the view model for the form that New Category… opens.
+    private let makeCategoryFormViewModel: () -> CategoryFormViewModel
+
     /// Called with a category made from the Category menu, to add to `categories`. The card
     /// picks it on the draft itself.
     private let onUserDidCreateCategory: (ExpenseCategory) -> Void
@@ -26,6 +29,7 @@ public struct ExpenseFieldsCardView: View {
     public init(
         draft: Binding<ExpenseDraft>,
         categories: [ExpenseCategory],
+        makeCategoryFormViewModel: @escaping () -> CategoryFormViewModel,
         onUserDidCreateCategory: @escaping (ExpenseCategory) -> Void,
         amountText: Binding<String>? = nil,
         onUserDidTapChooseDate: (() -> Void)? = nil,
@@ -33,6 +37,7 @@ public struct ExpenseFieldsCardView: View {
     ) {
         _draft = draft
         self.categories = categories
+        self.makeCategoryFormViewModel = makeCategoryFormViewModel
         self.onUserDidCreateCategory = onUserDidCreateCategory
         self.amountText = amountText
         self.onUserDidTapChooseDate = onUserDidTapChooseDate
@@ -108,7 +113,7 @@ public struct ExpenseFieldsCardView: View {
             draft.keepEndDateAfterDate()
         }
         .bottomSheet(isPresented: $isCreatingCategory, height: .content) {
-            CategoryFormView { category in
+            CategoryFormView(viewModel: makeCategoryFormViewModel()) { category in
                 onUserDidCreateCategory(category)
                 draft.categoryID = category.id
             }
@@ -254,32 +259,51 @@ private struct RowMenuStyle: ViewModifier {
     }
 }
 
+#if DEBUG
 #Preview("Repeats") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(
         title: "Rent",
         repeatSchedule: RepeatSchedule(frequency: .everyMonth, endDate: .now)
     )
-    ExpenseFieldsCardView(
-        draft: $draft,
-        categories: [],
-        onUserDidCreateCategory: { _ in },
-        showsRepeat: true
-    )
-    .padding()
-    .background(Color.elevatedBackground)
+    CategoryFormPreviewView { viewModel in
+        ExpenseFieldsCardView(
+            draft: $draft,
+            categories: [],
+            makeCategoryFormViewModel: { viewModel },
+            onUserDidCreateCategory: { _ in },
+            showsRepeat: true
+        )
+        .padding()
+        .background(Color.elevatedBackground)
+    }
 }
 
 #Preview("Light") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(title: "Dinner", place: "Sakura Sushi")
-    ExpenseFieldsCardView(draft: $draft, categories: []) { _ in }
+    CategoryFormPreviewView { viewModel in
+        ExpenseFieldsCardView(
+            draft: $draft,
+            categories: [],
+            makeCategoryFormViewModel: { viewModel },
+            onUserDidCreateCategory: { _ in }
+        )
         .padding()
         .background(Color.elevatedBackground)
+    }
 }
 
 #Preview("Dark") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(title: "Dinner", place: "Sakura Sushi")
-    ExpenseFieldsCardView(draft: $draft, categories: []) { _ in }
+    CategoryFormPreviewView { viewModel in
+        ExpenseFieldsCardView(
+            draft: $draft,
+            categories: [],
+            makeCategoryFormViewModel: { viewModel },
+            onUserDidCreateCategory: { _ in }
+        )
         .padding()
         .background(Color.elevatedBackground)
-        .preferredColorScheme(.dark)
+    }
+    .preferredColorScheme(.dark)
 }
+#endif

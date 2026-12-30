@@ -15,11 +15,10 @@ struct CategoryFormContentView: View {
     private let onUserDidSaveCategory: (ExpenseCategory) -> Void
 
     init(
-        repositories: Repositories,
-        category: ExpenseCategory?,
+        viewModel: CategoryFormViewModel,
         onUserDidSaveCategory: @escaping (ExpenseCategory) -> Void
     ) {
-        _viewModel = State(initialValue: CategoryFormViewModel(repositories: repositories, category: category))
+        _viewModel = State(initialValue: viewModel)
         self.onUserDidSaveCategory = onUserDidSaveCategory
     }
 

@@ -189,6 +189,7 @@ struct HeardExpenseConfirmView: View {
             ExpenseFieldsCardView(
                 draft: heardExpense.draft,
                 categories: viewModel.categories,
+                makeCategoryFormViewModel: viewModel.makeCategoryFormViewModel,
                 onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
                 onUserDidTapChooseDate: chooseDateAction(for: heardExpense.wrappedValue)
             )

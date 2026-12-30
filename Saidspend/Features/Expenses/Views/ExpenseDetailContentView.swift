@@ -145,6 +145,7 @@ struct ExpenseDetailContentView: View {
         ExpenseFieldsCardView(
             draft: $viewModel.draft,
             categories: viewModel.categories,
+            makeCategoryFormViewModel: viewModel.makeCategoryFormViewModel,
             onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
             amountText: $viewModel.amountText,
             showsRepeat: viewModel.showsRepeat

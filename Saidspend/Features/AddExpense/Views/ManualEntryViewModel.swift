@@ -63,6 +63,11 @@ final class ManualEntryViewModel {
         }
     }
 
+    /// The view model for the form that New Category… opens.
+    func makeCategoryFormViewModel() -> CategoryFormViewModel {
+        CategoryFormViewModel(repositories: repositories)
+    }
+
     /// Adds a category made from the Category menu, so the menu can show it as picked.
     func onUserDidCreateCategory(_ category: ExpenseCategory) {
         categories = categories.adding(category)

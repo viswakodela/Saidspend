@@ -1,29 +1,24 @@
 import MobileDesignSystem
-import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
 import SwiftUI
 
-// Reads the store and hands it to the content view, which needs it to create its view model.
+// The category form for a bottom sheet. The screen that opens it creates its view model.
 public struct CategoryFormView: View {
-    @Environment(Repositories.self) private var repositories
-
-    /// The category to change, or nil to make a new one.
-    private let category: ExpenseCategory?
+    private let viewModel: CategoryFormViewModel
     private let onUserDidSaveCategory: (ExpenseCategory) -> Void
 
     public init(
-        category: ExpenseCategory? = nil,
+        viewModel: CategoryFormViewModel,
         onUserDidSaveCategory: @escaping (ExpenseCategory) -> Void
     ) {
-        self.category = category
+        self.viewModel = viewModel
         self.onUserDidSaveCategory = onUserDidSaveCategory
     }
 
     public var body: some View {
         CategoryFormContentView(
-            repositories: repositories,
-            category: category,
+            viewModel: viewModel,
             onUserDidSaveCategory: onUserDidSaveCategory
         )
     }
@@ -31,34 +26,34 @@ public struct CategoryFormView: View {
 
 #if DEBUG
 #Preview("Light") {
-    PreviewStoreView {
+    CategoryFormPreviewView { viewModel in
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
-                CategoryFormView { _ in }
+                CategoryFormView(viewModel: viewModel) { _ in }
             }
     }
 }
 
 #Preview("Edit") {
-    PreviewStoreView {
+    CategoryFormPreviewView(
+        category: ExpenseCategory(
+            name: "Pets",
+            symbolName: CategorySymbol.pawPrint.systemName,
+            sortOrder: 9
+        )
+    ) { viewModel in
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
-                CategoryFormView(
-                    category: ExpenseCategory(
-                        name: "Pets",
-                        symbolName: CategorySymbol.pawPrint.systemName,
-                        sortOrder: 9
-                    )
-                ) { _ in }
+                CategoryFormView(viewModel: viewModel) { _ in }
             }
     }
 }
 
 #Preview("Dark") {
-    PreviewStoreView {
+    CategoryFormPreviewView { viewModel in
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
-                CategoryFormView { _ in }
+                CategoryFormView(viewModel: viewModel) { _ in }
             }
     }
     .preferredColorScheme(.dark)
