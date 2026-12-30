@@ -1,6 +1,6 @@
 #if DEBUG
 import MobileDesignSystem
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 // Wraps a preview in a fresh in-memory store, optionally filled with

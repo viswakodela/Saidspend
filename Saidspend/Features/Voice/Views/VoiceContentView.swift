@@ -2,7 +2,7 @@ import CoreNavigation
 import CoreVoice
 import MobileDesignSystem
 import SaidspendPreviews
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 struct VoiceContentView: View {
