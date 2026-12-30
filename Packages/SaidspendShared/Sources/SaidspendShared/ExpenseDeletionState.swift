@@ -1,26 +1,25 @@
 import Foundation
 import OSLog
 import SaidspendRepository
-import SaidspendShared
 
 /// Deletes expenses and brings back the last one, for every screen that lists them. The screen's
 /// view model holds one, and `.expenseDeletionMessages(for:)` shows its messages.
 @Observable
-final class ExpenseDeletion {
+public final class ExpenseDeletionState {
     // MARK: - State
 
     /// What was deleted last, while the message offers to undo it.
-    var deletedExpense: DeletedExpense?
-    var isShowingDeleteError: Bool = false
-    var isShowingUndoError: Bool = false
+    public var deletedExpense: DeletedExpense?
+    public var isShowingDeleteError: Bool = false
+    public var isShowingUndoError: Bool = false
     /// True while asking whether to delete only this one, or this and all later ones.
-    var isAskingWhichToDelete: Bool = false
+    public var isAskingWhichToDelete: Bool = false
     /// The expense that question is about.
-    private(set) var expenseToDelete: Expense?
+    public private(set) var expenseToDelete: Expense?
     /// How often it repeats, for under the question.
-    private(set) var repeatsMessage: String = ""
+    public private(set) var repeatsMessage: String = ""
     /// What Undo couldn't bring back, for trying again.
-    private(set) var expenseNotRestored: DeletedExpense?
+    public private(set) var expenseNotRestored: DeletedExpense?
 
     // MARK: - Dependencies
 
@@ -30,19 +29,19 @@ final class ExpenseDeletion {
 
     private static let logger: Logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "Saidspend",
-        category: "ExpenseDeletion"
+        category: "ExpenseDeletionState"
     )
 
     // MARK: - Init
 
-    init(expenses: any ExpenseRepository) {
+    public init(expenses: any ExpenseRepository) {
         self.expenses = expenses
     }
 
     // MARK: - User actions
 
     /// Deletes the expense. One that repeats asks which ones first.
-    func onUserDidTapDelete(_ expense: Expense) async {
+    public func onUserDidTapDelete(_ expense: Expense) async {
         do {
             guard let repeatingExpense = try await expenses.repeatingExpense(of: expense) else {
                 await onUserDidDeleteOnlyThisOne(expense)
@@ -56,7 +55,7 @@ final class ExpenseDeletion {
         }
     }
 
-    func onUserDidDeleteOnlyThisOne(_ expense: Expense) async {
+    public func onUserDidDeleteOnlyThisOne(_ expense: Expense) async {
         do {
             deletedExpense = .one(try await expenses.delete(expense.id))
         } catch {
@@ -64,7 +63,7 @@ final class ExpenseDeletion {
         }
     }
 
-    func onUserDidDeleteThisAndLater(_ expense: Expense) async {
+    public func onUserDidDeleteThisAndLater(_ expense: Expense) async {
         do {
             deletedExpense = .thisAndLater(try await expenses.deleteThisAndLater(expense.id))
         } catch {
@@ -72,7 +71,7 @@ final class ExpenseDeletion {
         }
     }
 
-    func onUserDidUndoDelete(_ deleted: DeletedExpense) async {
+    public func onUserDidUndoDelete(_ deleted: DeletedExpense) async {
         deletedExpense = nil
         do {
             switch deleted {
@@ -97,11 +96,11 @@ final class ExpenseDeletion {
 }
 
 /// What one delete removed, so Undo can bring it all back.
-nonisolated enum DeletedExpense: Identifiable, Hashable, Sendable {
+public nonisolated enum DeletedExpense: Identifiable, Hashable, Sendable {
     case one(Expense)
     case thisAndLater(DeletedRepeatingExpense)
 
-    var id: UUID {
+    public var id: UUID {
         switch self {
         case let .one(expense):
             expense.id
@@ -112,12 +111,12 @@ nonisolated enum DeletedExpense: Identifiable, Hashable, Sendable {
 }
 
 // Compared by identity, so a route can carry the list's own one to the expense screen.
-extension ExpenseDeletion: Hashable {
-    nonisolated static func == (lhs: ExpenseDeletion, rhs: ExpenseDeletion) -> Bool {
+extension ExpenseDeletionState: Hashable {
+    public nonisolated static func == (lhs: ExpenseDeletionState, rhs: ExpenseDeletionState) -> Bool {
         lhs === rhs
     }
 
-    nonisolated func hash(into hasher: inout Hasher) {
+    public nonisolated func hash(into hasher: inout Hasher) {
         hasher.combine(ObjectIdentifier(self))
     }
 }

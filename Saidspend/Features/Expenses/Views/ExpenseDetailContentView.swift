@@ -11,7 +11,7 @@ struct ExpenseDetailContentView: View {
     init(
         repositories: Repositories,
         expense: Expense,
-        deletion: ExpenseDeletion
+        deletion: ExpenseDeletionState
     ) {
         _viewModel = State(
             initialValue: ExpenseDetailViewModel(

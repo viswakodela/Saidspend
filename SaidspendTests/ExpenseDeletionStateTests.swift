@@ -1,11 +1,12 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 import Testing
 @testable import Saidspend
 
 @MainActor
-@Suite("Expense deletion", .tags(.home, .allExpenses))
-struct ExpenseDeletionTests {
+@Suite("Expense deletion state", .tags(.home, .allExpenses))
+struct ExpenseDeletionStateTests {
     // MARK: - Deleting
 
     @Test
@@ -13,7 +14,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let coffee: Expense = try await save(5, in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
 
         // When
         await sut.onUserDidTapDelete(coffee)
@@ -29,7 +30,7 @@ struct ExpenseDeletionTests {
         let repositories: Repositories = try await Repositories.inMemory()
         let coffee: Expense = try await save(5, in: repositories)
         let taxi: Expense = try await save(18, in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
         await sut.onUserDidTapDelete(coffee)
 
         // When
@@ -45,7 +46,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await makeFailingRepositories(failsToDelete: true)
         let coffee: Expense = try await save(5, in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
 
         // When
         await sut.onUserDidTapDelete(coffee)
@@ -63,7 +64,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let coffee: Expense = try await save(5, in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
         await sut.onUserDidTapDelete(coffee)
 
         // When
@@ -79,7 +80,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await makeFailingRepositories(failsToRestore: true)
         let coffee: Expense = try await save(5, in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
         await sut.onUserDidTapDelete(coffee)
 
         // When
@@ -97,7 +98,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let rent: [Expense] = try await saveWeeklyRent(in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
 
         // When
         await sut.onUserDidTapDelete(rent[1])
@@ -115,7 +116,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let rent: [Expense] = try await saveWeeklyRent(in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
 
         // When
         await sut.onUserDidDeleteOnlyThisOne(rent[1])
@@ -130,7 +131,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let rent: [Expense] = try await saveWeeklyRent(in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
 
         // When
         await sut.onUserDidDeleteThisAndLater(rent[1])
@@ -144,7 +145,7 @@ struct ExpenseDeletionTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let rent: [Expense] = try await saveWeeklyRent(in: repositories)
-        let sut: ExpenseDeletion = makeSUT(repositories: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
         await sut.onUserDidDeleteThisAndLater(rent[1])
         let deleted: DeletedExpense = try #require(sut.deletedExpense)
 
@@ -158,8 +159,8 @@ struct ExpenseDeletionTests {
 
     // MARK: - Helpers
 
-    private func makeSUT(repositories: Repositories) -> ExpenseDeletion {
-        ExpenseDeletion(expenses: repositories.expenses)
+    private func makeSUT(repositories: Repositories) -> ExpenseDeletionState {
+        ExpenseDeletionState(expenses: repositories.expenses)
     }
 
     // The real store in memory, except that deleting or restoring throws.

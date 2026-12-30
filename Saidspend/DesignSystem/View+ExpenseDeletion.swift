@@ -1,12 +1,13 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 extension View {
     /// Lets an expense's row be swiped to delete it. The `ScrollView` needs `.swipeToDeleteContainer()`.
     func swipeToDelete(
         _ expense: Expense,
-        with deletion: ExpenseDeletion
+        with deletion: ExpenseDeletionState
     ) -> some View {
         swipeToDelete(String(localized: .expensesDelete)) {
             Task {
@@ -19,7 +20,7 @@ extension View {
     /// the question about which ones to delete when an expense repeats.
     /// `offset` moves the message down.
     func expenseDeletionMessages(
-        for deletion: ExpenseDeletion,
+        for deletion: ExpenseDeletionState,
         offset: CGFloat = 0
     ) -> some View {
         modifier(ExpenseDeletionMessagesModifier(deletion: deletion, offset: offset))
@@ -27,7 +28,7 @@ extension View {
 }
 
 private struct ExpenseDeletionMessagesModifier: ViewModifier {
-    @Bindable var deletion: ExpenseDeletion
+    @Bindable var deletion: ExpenseDeletionState
     let offset: CGFloat
 
     func body(content: Content) -> some View {
