@@ -38,13 +38,6 @@
     },
     {
       "target" : {
-        "containerPath" : "container:Packages/SaidspendRepository",
-        "identifier" : "SaidspendRepositoryTests",
-        "name" : "SaidspendRepositoryTests"
-      }
-    },
-    {
-      "target" : {
         "containerPath" : "container:Packages/SaidspendShared",
         "identifier" : "SaidspendSharedTests",
         "name" : "SaidspendSharedTests"

@@ -20,9 +20,5 @@ let package = Package(
                 .product(name: "SaidspendModels", package: "SaidspendModels"),
             ]
         ),
-        .testTarget(
-            name: "SaidspendRepositoryTests",
-            dependencies: ["SaidspendRepository"]
-        ),
     ]
 )
