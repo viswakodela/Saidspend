@@ -175,7 +175,7 @@ struct ExpenseDetailViewModelTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
-        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
+        let deletion: ExpenseDeletionState = ExpenseDeletionState(expenses: repositories.expenses)
         let sut: ExpenseDetailViewModel = makeSUT(
             repositories: repositories,
             expense: expense,
@@ -196,7 +196,7 @@ struct ExpenseDetailViewModelTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
-        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
+        let deletion: ExpenseDeletionState = ExpenseDeletionState(expenses: repositories.expenses)
         let sut: ExpenseDetailViewModel = makeSUT(
             repositories: repositories,
             expense: expense,
@@ -292,7 +292,7 @@ struct ExpenseDetailViewModelTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let rent: [Expense] = try await saveWeeklyRent(in: repositories)
-        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
+        let deletion: ExpenseDeletionState = ExpenseDeletionState(expenses: repositories.expenses)
         let sut: ExpenseDetailViewModel = makeSUT(
             repositories: repositories,
             expense: rent[1],
@@ -466,12 +466,12 @@ struct ExpenseDetailViewModelTests {
     private func makeSUT(
         repositories: Repositories,
         expense: Expense,
-        deletion: ExpenseDeletion? = nil
+        deletion: ExpenseDeletionState? = nil
     ) -> ExpenseDetailViewModel {
         ExpenseDetailViewModel(
             repositories: repositories,
             expense: expense,
-            deletion: deletion ?? ExpenseDeletion(expenses: repositories.expenses)
+            deletion: deletion ?? ExpenseDeletionState(expenses: repositories.expenses)
         )
     }
 
