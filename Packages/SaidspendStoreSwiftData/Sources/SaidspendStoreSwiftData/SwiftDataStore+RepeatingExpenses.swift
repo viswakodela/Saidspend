@@ -138,10 +138,12 @@ extension SwiftDataStore {
         }
         modelContext.delete(repeating)
         try commit(.expenses, .repeatingExpenses)
+        lastDeleted = .thisAndLater(deleted)
         return deleted
     }
 
     public func restore(_ deleted: DeletedRepeatingExpense) async throws {
+        lastDeleted = nil
         guard try repeatingExpenseEntity(id: deleted.repeatingExpense.id) == nil else {
             return
         }

@@ -8,14 +8,4 @@ public enum HomeRoute: Hashable {
     case categories
     case repeatingExpenses
     case privacy
-
-    /// True for a list of expenses, which shows the Undo message after a delete.
-    var isExpenseList: Bool {
-        switch self {
-        case .allExpenses, .repeatingExpenses:
-            true
-        case .expense, .settings, .categories, .privacy:
-            false
-        }
-    }
 }

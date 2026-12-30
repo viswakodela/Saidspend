@@ -204,7 +204,6 @@ struct SettingsViewModelTests {
         let defaults: UserDefaults = try freshDefaults()
         let home: HomeViewModel = HomeViewModel(
             repositories: repositories,
-            deletion: ExpenseDeletionState(expenses: repositories.expenses),
             defaults: defaults
         )
         home.onUserDidSelectRange(.year)
@@ -220,7 +219,6 @@ struct SettingsViewModelTests {
         // Then
         let reopenedHome: HomeViewModel = HomeViewModel(
             repositories: repositories,
-            deletion: ExpenseDeletionState(expenses: repositories.expenses),
             defaults: defaults
         )
         let reopenedSettings: SettingsViewModel = try await makeSUT(defaults: defaults)

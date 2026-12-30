@@ -10,8 +10,8 @@ struct AllExpensesContentView: View {
     @Environment(Router.self) private var router
     @State private var viewModel: AllExpensesViewModel
 
-    init(repositories: Repositories, deletion: ExpenseDeletionState) {
-        _viewModel = State(initialValue: AllExpensesViewModel(repositories: repositories, deletion: deletion))
+    init(repositories: Repositories) {
+        _viewModel = State(initialValue: AllExpensesViewModel(repositories: repositories))
     }
 
     var body: some View {
@@ -58,7 +58,7 @@ struct AllExpensesContentView: View {
                 filterMenu
             }
         }
-        .expenseDeletionMessages(for: viewModel.deletion, isOnTop: router.isOnTop(.allExpenses))
+        .expenseDeletionMessages(for: viewModel.deletion)
         .task {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
@@ -209,7 +209,7 @@ struct AllExpensesContentView: View {
             dateRanges: viewModel.dateRanges,
             isInGroupedList: true
         ) {
-            viewModel.onUserDidTapExpense()
+            viewModel.onUserDidTapExpense(expense)
             router.homePath.append(.expense(id: expense.id))
         }
         .padding(.horizontal, 16)

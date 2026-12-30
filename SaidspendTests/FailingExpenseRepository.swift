@@ -60,6 +60,10 @@ nonisolated struct FailingExpenseRepository: ExpenseRepository {
 
     // MARK: - Passed on to the store
 
+    func lastDeletedExpense() async -> DeletedExpense? {
+        await store.lastDeletedExpense()
+    }
+
     func repeatingExpenses(asOf date: Date) async throws -> [UpcomingRepeatingExpense] {
         try await store.repeatingExpenses(asOf: date)
     }
