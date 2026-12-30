@@ -1,5 +1,6 @@
 import CoreNavigation
 import MobileDesignSystem
+import SaidspendShared
 import SwiftUI
 
 // The Home tab's navigation stack and add-expense sheet, driven by its own Router.
