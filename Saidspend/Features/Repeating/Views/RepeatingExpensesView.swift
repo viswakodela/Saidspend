@@ -1,4 +1,4 @@
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 // Reads the store and hands it to the content view, which needs it to create its view model.

@@ -1,5 +1,5 @@
 import MobileDesignSystem
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 struct VoiceView: View {
