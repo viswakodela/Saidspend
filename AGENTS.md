@@ -48,6 +48,7 @@ Our own local packages live in `Packages/`:
 | `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…) and the repository protocols | Foundation only |
 | `SaidspendShared` | Code with no views that more than one feature uses: `Repositories` (the injected store), deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
 | `CoreNavigation` | `Router`, each tab's list of screens (`HomeRoute`), the list of add-expense sheets. No views | `SaidspendRepository`, `SaidspendShared`, SwiftUI |
+| `CoreVoice` | Listening, parsing, what was heard, and whether voice is available. No views | `SaidspendRepository`, `SaidspendShared`, Apple's speech, audio and Foundation Models frameworks |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 
 - Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
@@ -71,7 +72,6 @@ Saidspend/
     Settings/
     Onboarding/    the two screens before Home: how adding works, privacy
     Developer/     debug-only screen (#if DEBUG)
-  CoreVoice/       listening, parsing, what was heard, and whether voice is available. No views
   Services/        whether onboarding was seen, notifications, CSV export
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)

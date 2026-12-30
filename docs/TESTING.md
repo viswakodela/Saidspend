@@ -83,7 +83,7 @@ struct HomeViewModelTests {
 
 Run it after changing the model's instructions or `@Guide`s, on a device or Mac with Apple Intelligence: run the suite from the Test navigator. A failure names the sentence. Add a sentence for every voice bug found on a device.
 
-The sentences are in `VoiceSentences.swift`, in two lists, each with its own test:
+The suite stays in the app's tests, because it needs the default categories from the store. The sentences are in `VoiceSentences.swift`, in two lists, each with its own test:
 
 - `tuningSentences` are for working on the instructions. New sentences go here.
 - `heldBackSentences` only judge a finished change. Never adjust the instructions to fix one. If the first list improves and this one doesn't, the change only fits the sentences it was tuned on.

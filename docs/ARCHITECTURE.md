@@ -6,7 +6,7 @@ How the code is split into modules and how stored data reaches the screens. Deci
 
 ```
 Saidspend (app)
-  │  imports SaidspendRepository, SaidspendShared and CoreNavigation everywhere
+  │  imports SaidspendRepository, SaidspendShared, CoreNavigation and CoreVoice everywhere
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
 Packages/SaidspendRepository        structs + protocols        Foundation only
@@ -18,6 +18,8 @@ Packages/SaidspendShared            dates, money, shared texts      SaidspendRep
 
 Packages/CoreNavigation             router, routes, sheets          SaidspendRepository, SaidspendShared, SwiftUI
 
+Packages/CoreVoice                  listening, parsing              SaidspendRepository, SaidspendShared, Speech, Foundation Models
+
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
 
@@ -27,8 +29,9 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
 | `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
+| `CoreVoice` | Apple's speech, audio and Foundation Models frameworks, `SaidspendRepository`, `SaidspendShared` | SwiftUI, the store, the app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
-| App | All five | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
+| App | All six | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
 ## SaidspendRepository
 
@@ -68,6 +71,10 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 `Router`, `HomeRoute` and `AddExpenseSheet`: which screens and sheets there are, not what they look like. A feature opens another feature's screen with these, without importing that feature. The app turns each route and sheet into its view.
 
+## CoreVoice
+
+Listening to the mic, turning the words into expenses, and checking whether voice is available. The voice screens stay in the app. Home, Settings, Categories and Onboarding use the check without needing those screens.
+
 ## SaidspendStoreSwiftData
 
 - `ExpenseEntity`, `CategoryEntity` and `RepeatingExpenseEntity` are the `@Model` classes. They're `internal` and never leave the module. They follow CloudKit's rules: defaults or optionals everywhere, optional relationships, no `.unique`.
@@ -106,8 +113,9 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
 | `CoreNavigationTests` | Going back to a tab's first screen |
+| `CoreVoiceTests` | Reading spoken amounts, dates and currencies, building the transcript, sound levels, and whether voice is available |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
 
-All six are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
+All seven are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
