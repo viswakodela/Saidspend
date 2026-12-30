@@ -35,7 +35,7 @@ Packages/SaidspendTestSupport       test tags, for tests only       Testing
 | `SaidspendRepository` | Foundation, Observation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
-| `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendPreviews` for previews and tests | The store, the app |
+| `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendPreviews` for its previews | The store, the app |
 | `CoreNavigation` | Foundation, Observation | Any of our modules |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
 | `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
@@ -74,7 +74,7 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 
 ## SaidspendShared
 
-Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo.
+Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo, and `CategoryFormViewModel` with `CategorySymbol`.
 
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
@@ -83,6 +83,8 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 ## SaidspendSharedUI
 
 Views that more than one feature shows and that know our own types: `ExpenseRowView`, `ExpenseFieldsCardView`, `CategoryFormView`, and `.expenseDeletionMessages(for:)` with its Undo message and questions. A view that only takes plain strings belongs in `MobileDesignSystem`, and one that a single feature shows stays with that feature.
+
+Its views use only the structs from `SaidspendRepository`, such as `Expense`, never `Repositories` or the protocols. The screen that opens `CategoryFormView` creates its view model and hands it over.
 
 ## CoreNavigation
 
@@ -135,12 +137,11 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | Target | Covers |
 | --- | --- |
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
-| `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
-| `SaidspendSharedUITests` | The category form's view model |
+| `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat, the category form's view model |
 | `CoreNavigationTests` | Going back to a tab's first screen |
 | `CoreVoiceTests` | Reading spoken amounts, dates and currencies, building the transcript, sound levels, and whether voice is available |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
 
-All eight are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
+All seven are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
