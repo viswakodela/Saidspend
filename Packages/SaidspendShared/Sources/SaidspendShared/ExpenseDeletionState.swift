@@ -5,7 +5,7 @@ import SaidspendRepository
 /// Deletes expenses and brings back the last one, for every screen that lists them. The screen's
 /// view model holds one, and `.expenseDeletionMessages(for:)` shows its messages.
 @Observable
-public final class ExpenseDeletion {
+public final class ExpenseDeletionState {
     // MARK: - State
 
     /// What was deleted last, while the message offers to undo it.
@@ -29,7 +29,7 @@ public final class ExpenseDeletion {
 
     private static let logger: Logger = Logger(
         subsystem: Bundle.main.bundleIdentifier ?? "Saidspend",
-        category: "ExpenseDeletion"
+        category: "ExpenseDeletionState"
     )
 
     // MARK: - Init
@@ -111,8 +111,8 @@ public nonisolated enum DeletedExpense: Identifiable, Hashable, Sendable {
 }
 
 // Compared by identity, so a route can carry the list's own one to the expense screen.
-extension ExpenseDeletion: Hashable {
-    public nonisolated static func == (lhs: ExpenseDeletion, rhs: ExpenseDeletion) -> Bool {
+extension ExpenseDeletionState: Hashable {
+    public nonisolated static func == (lhs: ExpenseDeletionState, rhs: ExpenseDeletionState) -> Bool {
         lhs === rhs
     }
 

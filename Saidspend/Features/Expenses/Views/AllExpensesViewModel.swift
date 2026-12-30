@@ -75,7 +75,7 @@ final class AllExpensesViewModel {
         isShowingSearchResults && days.isEmpty && upcoming.isEmpty
     }
 
-    let deletion: ExpenseDeletion
+    let deletion: ExpenseDeletionState
     let currencyCode: String
 
     // MARK: - Dependencies
@@ -107,7 +107,7 @@ final class AllExpensesViewModel {
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
-        deletion = ExpenseDeletion(expenses: repositories.expenses)
+        deletion = ExpenseDeletionState(expenses: repositories.expenses)
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
         self.notificationCenter = notificationCenter

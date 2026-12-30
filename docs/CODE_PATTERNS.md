@@ -168,7 +168,7 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 ### Child views
 
 - Child views take the view model as `let viewModel: HomeViewModel`. Use `@Bindable var viewModel` only for plain bindable properties, such as a sheet item or typed text, never for state that has an `onUserDid…` method. (These replace `@ObservedObject`.)
-- A screen that lists expenses gets delete and Undo from `ExpenseDeletion`: its view model holds one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion)`. `HomeRoute.expense` carries the same one to the expense screen, so deleting there shows the message on the list.
+- A screen that lists expenses gets delete and Undo from `ExpenseDeletionState`: its view model holds one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion)`. `HomeRoute.expense` carries the same one to the expense screen, so deleting there shows the message on the list.
 - Only `<Screen>View` reads `@Environment(Repositories.self)`. View models and content views get it through `init`.
 
 ## Sheets and forms

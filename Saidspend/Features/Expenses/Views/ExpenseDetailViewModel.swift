@@ -86,7 +86,7 @@ final class ExpenseDetailViewModel {
 
     private var originalDraft: ExpenseDraft
     private let repositories: Repositories
-    private let deletion: ExpenseDeletion
+    private let deletion: ExpenseDeletionState
 
     // MARK: - Constants
 
@@ -100,7 +100,7 @@ final class ExpenseDetailViewModel {
     init(
         repositories: Repositories,
         expense: Expense,
-        deletion: ExpenseDeletion
+        deletion: ExpenseDeletionState
     ) {
         let draft: ExpenseDraft = ExpenseDraft(editing: expense)
         self.repositories = repositories
