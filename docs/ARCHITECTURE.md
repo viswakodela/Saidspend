@@ -60,6 +60,8 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 | `UpcomingRepeatingExpense` | One that still repeats, with its next expense, for the Repeating list. |
 | `DeletedRepeatingExpense` | Everything that deleting an expense and all later ones removed, for Undo. |
 | `DeletedExpense` | What was deleted last: one expense, or one and all later ones. |
+| `CategoryName` | A typed category name and the rules it has to follow. The store and the screens both check names with it. |
+| `CategoryNameErrorType` | The name rules a category name can break: empty, without letters, too long, or already used. |
 | `BuiltInCategory` | The nine defaults, with their names, SF Symbols and order. |
 | `DailyTotal`, `CategoryTotal` | Totals calculated in the store for the charts and Categories screen. |
 
@@ -69,8 +71,7 @@ What the store offers, as protocols, and the errors it throws.
 
 | Type | What it is |
 | --- | --- |
-| `CategoryName` | A typed category name and the rules it has to follow. The store and the screens both check names with it. |
-| `RepositoryError` | `incompleteDraft(missing:)`, `notFound`, and the category name rules. |
+| `RepositoryError` | `incompleteDraft(missing:)`, `notFound`, and `builtInCategoryCannotBeChanged`. |
 
 Protocols:
 
@@ -144,8 +145,7 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 
 | Target | Covers |
 | --- | --- |
-| `SaidspendModelsTests` | `ExpenseDraft` rules, repeat dates and the built-in category list |
-| `SaidspendRepositoryTests` | Category name rules |
+| `SaidspendModelsTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
 | `CoreNavigationTests` | Going back to a tab's first screen |
 | `CoreVoiceTests` | Reading spoken amounts, dates and currencies, building the transcript, sound levels, and whether voice is available |
@@ -153,4 +153,4 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
 
-All eight are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
+All seven are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
