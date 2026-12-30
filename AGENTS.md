@@ -45,8 +45,8 @@ Our own local packages live in `Packages/`:
 | Package | What it holds | May import |
 | --- | --- | --- |
 | `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
-| `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…) and the repository protocols | Foundation only |
-| `SaidspendShared` | Code with no views that more than one feature uses: `Repositories` (the injected store), deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
+| `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…), the repository protocols, and `Repositories`, which holds the injected store | Foundation, Observation |
+| `SaidspendShared` | Code with no views that more than one feature uses: deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
 | `CoreNavigation` | `Router`, each tab's list of screens (`HomeRoute`), the list of add-expense sheets. No views | `SaidspendRepository`, `SaidspendShared`, SwiftUI |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 

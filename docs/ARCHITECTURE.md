@@ -9,7 +9,7 @@ Saidspend (app)
   │  imports SaidspendRepository, SaidspendShared and CoreNavigation everywhere
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
-Packages/SaidspendRepository        structs + protocols        Foundation only
+Packages/SaidspendRepository        structs + protocols        Foundation, Observation
   ▲
   │ implements
 Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRepository, SwiftData
@@ -23,7 +23,7 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 
 | Module | May import | Never imports |
 | --- | --- | --- |
-| `SaidspendRepository` | Foundation | SwiftData, SwiftUI, any of our modules |
+| `SaidspendRepository` | Foundation, Observation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
 | `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
@@ -54,11 +54,13 @@ Protocols:
 - **`CategoryRepository`**: list, create, update (name and symbol), count the expenses in one, delete (moves expenses to Other), and seed the defaults.
 - **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`, `.repeatingExpenses`). Every listener gets every change.
 
+`Repositories` holds the three, and is what screens get their data from. The app creates the store and puts it in there. It's on the main actor; the rest of this package isn't tied to an actor.
+
 Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). They never take SwiftData types such as `#Predicate`, `SortDescriptor` or `PersistentIdentifier`.
 
 ## SaidspendShared
 
-Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `Repositories`, which screens get their data from, and `ExpenseDeletion`, which deletes with Undo. The app still creates the store and puts it in `Repositories`.
+Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletion`, which deletes with Undo.
 
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
