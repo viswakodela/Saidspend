@@ -21,6 +21,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../SaidspendRepository"),
+        .package(path: "../SaidspendPreviews"),
         .package(path: "../SaidspendTestSupport"),
     ],
     targets: [
@@ -36,6 +37,7 @@ let package = Package(
             dependencies: [
                 "SaidspendShared",
                 .product(name: "SaidspendRepository", package: "SaidspendRepository"),
+                .product(name: "SaidspendPreviews", package: "SaidspendPreviews"),
                 .product(name: "SaidspendTestSupport", package: "SaidspendTestSupport"),
             ],
             swiftSettings: swiftSettings

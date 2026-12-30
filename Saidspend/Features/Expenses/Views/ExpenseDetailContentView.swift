@@ -51,16 +51,16 @@ struct ExpenseDetailContentView: View {
             }
         }
         .alert(
-            String(localized: .expenseDetailDiscardTitle),
+            String(localized: CommonStrings.discardChangesTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(.expenseDetailDiscardMessage)
+            Text(CommonStrings.changesWontBeSaved)
         }
         .repeatingExpenseAlert(
             String(localized: .repeatingChangeTitle),
@@ -101,10 +101,10 @@ struct ExpenseDetailContentView: View {
         )
         // With no buttons of its own, an alert shows OK.
         .alert(
-            String(localized: .expenseDetailSaveErrorTitle),
+            String(localized: CommonStrings.couldntSaveChanges),
             isPresented: $viewModel.isShowingSaveError
         ) {} message: {
-            Text(.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.pleaseTryAgain)
         }
         .alert(String(localized: CommonStrings.expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
         .onChange(of: viewModel.shouldDismiss) {
@@ -145,6 +145,7 @@ struct ExpenseDetailContentView: View {
         ExpenseFieldsCardView(
             draft: $viewModel.draft,
             categories: viewModel.categories,
+            makeCategoryFormViewModel: viewModel.makeCategoryFormViewModel,
             onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
             amountText: $viewModel.amountText,
             showsRepeat: viewModel.showsRepeat

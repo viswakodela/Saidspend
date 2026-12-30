@@ -3,7 +3,7 @@ import SaidspendPreviews
 import SaidspendRepository
 import SaidspendTestSupport
 import Testing
-@testable import Saidspend
+@testable import SaidspendShared
 
 @MainActor
 @Suite("Category form view model", .tags(.categories))

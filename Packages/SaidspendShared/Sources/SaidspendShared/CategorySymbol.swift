@@ -1,7 +1,7 @@
 import Foundation
 
 /// The symbols to pick from for a category of your own. Several categories can use the same one.
-enum CategorySymbol: String, CaseIterable {
+public enum CategorySymbol: String, CaseIterable {
     case tag
     case cup = "cup.and.saucer"
     case pawPrint = "pawprint"
@@ -27,12 +27,12 @@ enum CategorySymbol: String, CaseIterable {
     case briefcase
     case banknote
 
-    var systemName: String {
+    public var systemName: String {
         rawValue
     }
 
     /// What VoiceOver says.
-    var name: String {
+    public var name: String {
         switch self {
         case .tag: String(localized: .categorySymbolTag)
         case .cup: String(localized: .categorySymbolCup)

@@ -1,6 +1,30 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "editCategory.save": {
+      "comment": "Button that saves the changed category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "editCategory.title": {
+      "comment": "Heading of the sheet for changing a category of your own",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Category"
+          }
+        }
+      }
+    },
     "expense.details": {
       "extractionState": "manual",
       "localizations": {
@@ -109,6 +133,206 @@
         }
       }
     },
+    "manualEntry.category": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Category"
+          }
+        }
+      }
+    },
+    "manualEntry.notes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes"
+          }
+        }
+      }
+    },
+    "manualEntry.optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
+          }
+        }
+      }
+    },
+    "manualEntry.required": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Required"
+          }
+        }
+      }
+    },
+    "newCategory.create": {
+      "comment": "Button that saves the new category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "newCategory.discardTitle": {
+      "comment": "Alert when closing the New Category sheet with something filled in",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this category?"
+          }
+        }
+      }
+    },
+    "newCategory.name": {
+      "comment": "Placeholder in the name field on the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "newCategory.nameHint": {
+      "comment": "Under the name field on the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name it the way you’d say it. Voice will pick it up too."
+          }
+        }
+      }
+    },
+    "newCategory.saveErrorTitle": {
+      "comment": "Alert when saving a new category fails",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t create the category"
+          }
+        }
+      }
+    },
+    "newCategory.symbol": {
+      "comment": "Small heading over the symbols on the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol"
+          }
+        }
+      }
+    },
+    "newCategory.title": {
+      "comment": "Heading of the sheet for making your own category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Category"
+          }
+        }
+      }
+    },
+    "repeat.endDate": {
+      "comment": "On the expense form. The row for the last day it can repeat on",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End date"
+          }
+        }
+      }
+    },
+    "repeat.ends": {
+      "comment": "On the expense form. The row for when a repeating expense ends",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends"
+          }
+        }
+      }
+    },
+    "repeat.endsNever": {
+      "comment": "On the expense form. The expense repeats forever",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
+          }
+        }
+      }
+    },
+    "repeat.endsOnADate": {
+      "comment": "On the expense form. The expense repeats until a date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On a date"
+          }
+        }
+      }
+    },
+    "repeat.never": {
+      "comment": "On the expense form. The expense doesn’t repeat",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never"
+          }
+        }
+      }
+    },
+    "repeat.title": {
+      "comment": "On the expense form. The row for how often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeat"
+          }
+        }
+      }
+    },
     "repeating.onlyThisOne": {
       "comment": "Button in the alerts about an expense that repeats",
       "extractionState": "manual",
@@ -129,6 +353,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "This and all later ones"
+          }
+        }
+      }
+    },
+    "voice.confirm.chooseDate": {
+      "comment": "Button in the Date row on the voice confirm card that opens a calendar to choose the date",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose"
+          }
+        }
+      }
+    },
+    "voice.confirm.dateNeeded": {
+      "comment": "Label of the Date row on the voice confirm card when the date has to be chosen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date (needed)"
           }
         }
       }

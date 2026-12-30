@@ -137,6 +137,13 @@ final class CategoriesViewModel {
         }
     }
 
+    // MARK: - Category form
+
+    /// The form's view model, for a new category or to change one of your own.
+    func makeCategoryFormViewModel(editing category: ExpenseCategory? = nil) -> CategoryFormViewModel {
+        CategoryFormViewModel(repositories: repositories, category: category)
+    }
+
     // MARK: - Day changes
 
     private func dayChanged() async {

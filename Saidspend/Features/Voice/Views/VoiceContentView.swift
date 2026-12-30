@@ -3,6 +3,7 @@ import CoreVoice
 import MobileDesignSystem
 import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 struct VoiceContentView: View {
@@ -73,12 +74,12 @@ struct VoiceContentView: View {
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(.manualEntryDiscardMessage)
+            Text(CommonStrings.enteredTextWontBeSaved)
         }
     }
 

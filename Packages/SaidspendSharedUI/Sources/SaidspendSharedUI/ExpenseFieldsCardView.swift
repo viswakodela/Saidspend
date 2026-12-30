@@ -3,32 +3,53 @@ import SaidspendRepository
 import SaidspendShared
 import SwiftUI
 
-struct ExpenseFieldsCardView: View {
-    @Binding var draft: ExpenseDraft
-    let categories: [ExpenseCategory]
+public struct ExpenseFieldsCardView: View {
+    @Binding private var draft: ExpenseDraft
+    private let categories: [ExpenseCategory]
+
+    /// Creates the view model for the form that New Category… opens.
+    private let makeCategoryFormViewModel: () -> CategoryFormViewModel
 
     /// Called with a category made from the Category menu, to add to `categories`. The card
     /// picks it on the draft itself.
-    let onUserDidCreateCategory: (ExpenseCategory) -> Void
+    private let onUserDidCreateCategory: (ExpenseCategory) -> Void
 
     /// Adds an Amount row. Leave it out when the amount has its own field outside the card.
-    var amountText: Binding<String>? = nil
+    private let amountText: Binding<String>?
 
     /// Set when the date has to be chosen, such as a spoken one that couldn't be read. The Date
     /// row then shows a Choose button that calls it, in place of the date picker.
-    var onUserDidTapChooseDate: (() -> Void)? = nil
+    private let onUserDidTapChooseDate: (() -> Void)?
 
     /// Adds the Repeat row, and Ends and End date once it repeats.
-    var showsRepeat: Bool = false
+    private let showsRepeat: Bool
 
     @State private var isCreatingCategory: Bool = false
 
-    var body: some View {
+    public init(
+        draft: Binding<ExpenseDraft>,
+        categories: [ExpenseCategory],
+        makeCategoryFormViewModel: @escaping () -> CategoryFormViewModel,
+        onUserDidCreateCategory: @escaping (ExpenseCategory) -> Void,
+        amountText: Binding<String>? = nil,
+        onUserDidTapChooseDate: (() -> Void)? = nil,
+        showsRepeat: Bool = false
+    ) {
+        _draft = draft
+        self.categories = categories
+        self.makeCategoryFormViewModel = makeCategoryFormViewModel
+        self.onUserDidCreateCategory = onUserDidCreateCategory
+        self.amountText = amountText
+        self.onUserDidTapChooseDate = onUserDidTapChooseDate
+        self.showsRepeat = showsRepeat
+    }
+
+    public var body: some View {
         VStack(spacing: 0) {
             row(divider: true) {
                 InputField(
                     style: .row(
-                        label: String(localized: .manualEntryWhat),
+                        label: String(localized: CommonStrings.fieldWhat),
                         placeholder: String(localized: .manualEntryRequired)
                     ),
                     text: $draft.title
@@ -38,9 +59,9 @@ struct ExpenseFieldsCardView: View {
                 row(divider: true) {
                     InputField(
                         style: .amountRow(
-                            label: String(localized: .manualEntryAmount),
+                            label: String(localized: CommonStrings.fieldAmount),
                             currencySymbol: draft.currencySymbol,
-                            placeholder: String(localized: .manualEntryAmountPlaceholder)
+                            placeholder: String(localized: CommonStrings.amountPlaceholder)
                         ),
                         formatter: AmountInputFormatter(fractionDigits: draft.currencyFractionDigits),
                         text: amountText
@@ -50,7 +71,7 @@ struct ExpenseFieldsCardView: View {
             row(divider: true) {
                 InputField(
                     style: .row(
-                        label: String(localized: .manualEntryWhere),
+                        label: String(localized: CommonStrings.fieldWhere),
                         placeholder: String(localized: .manualEntryOptional)
                     ),
                     text: $draft.place
@@ -66,7 +87,7 @@ struct ExpenseFieldsCardView: View {
                     chooseDateRow(action: onUserDidTapChooseDate)
                 } else {
                     DatePicker(
-                        String(localized: .manualEntryDate),
+                        String(localized: CommonStrings.fieldDate),
                         selection: $draft.date,
                         displayedComponents: .date
                     )
@@ -92,7 +113,7 @@ struct ExpenseFieldsCardView: View {
             draft.keepEndDateAfterDate()
         }
         .bottomSheet(isPresented: $isCreatingCategory, height: .content) {
-            CategoryFormView { category in
+            CategoryFormView(viewModel: makeCategoryFormViewModel()) { category in
                 onUserDidCreateCategory(category)
                 draft.categoryID = category.id
             }
@@ -114,7 +135,7 @@ struct ExpenseFieldsCardView: View {
             .labelsHidden()
             Divider()
             Button(
-                String(localized: .manualEntryNewCategory),
+                String(localized: CommonStrings.newCategory),
                 systemImage: "plus"
             ) {
                 isCreatingCategory = true
@@ -238,32 +259,51 @@ private struct RowMenuStyle: ViewModifier {
     }
 }
 
+#if DEBUG
 #Preview("Repeats") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(
         title: "Rent",
         repeatSchedule: RepeatSchedule(frequency: .everyMonth, endDate: .now)
     )
-    ExpenseFieldsCardView(
-        draft: $draft,
-        categories: [],
-        onUserDidCreateCategory: { _ in },
-        showsRepeat: true
-    )
-    .padding()
-    .background(Color.elevatedBackground)
+    CategoryFormPreviewView { viewModel in
+        ExpenseFieldsCardView(
+            draft: $draft,
+            categories: [],
+            makeCategoryFormViewModel: { viewModel },
+            onUserDidCreateCategory: { _ in },
+            showsRepeat: true
+        )
+        .padding()
+        .background(Color.elevatedBackground)
+    }
 }
 
 #Preview("Light") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(title: "Dinner", place: "Sakura Sushi")
-    ExpenseFieldsCardView(draft: $draft, categories: []) { _ in }
+    CategoryFormPreviewView { viewModel in
+        ExpenseFieldsCardView(
+            draft: $draft,
+            categories: [],
+            makeCategoryFormViewModel: { viewModel },
+            onUserDidCreateCategory: { _ in }
+        )
         .padding()
         .background(Color.elevatedBackground)
+    }
 }
 
 #Preview("Dark") {
     @Previewable @State var draft: ExpenseDraft = ExpenseDraft(title: "Dinner", place: "Sakura Sushi")
-    ExpenseFieldsCardView(draft: $draft, categories: []) { _ in }
+    CategoryFormPreviewView { viewModel in
+        ExpenseFieldsCardView(
+            draft: $draft,
+            categories: [],
+            makeCategoryFormViewModel: { viewModel },
+            onUserDidCreateCategory: { _ in }
+        )
         .padding()
         .background(Color.elevatedBackground)
-        .preferredColorScheme(.dark)
+    }
+    .preferredColorScheme(.dark)
 }
+#endif

@@ -26,4 +26,71 @@ public enum CommonStrings {
     public static var repeatingCancel: LocalizedStringResource {
         .repeatingCancel
     }
+
+    // MARK: - Forms
+
+    /// "What".
+    public static var fieldWhat: LocalizedStringResource {
+        .fieldWhat
+    }
+
+    /// "Amount".
+    public static var fieldAmount: LocalizedStringResource {
+        .fieldAmount
+    }
+
+    /// "0".
+    public static var amountPlaceholder: LocalizedStringResource {
+        .amountPlaceholder
+    }
+
+    /// "Where".
+    public static var fieldWhere: LocalizedStringResource {
+        .fieldWhere
+    }
+
+    /// "Date".
+    public static var fieldDate: LocalizedStringResource {
+        .fieldDate
+    }
+
+    /// "New Category…"
+    public static var newCategory: LocalizedStringResource {
+        .newCategory
+    }
+
+    /// "Keep Editing".
+    public static var keepEditing: LocalizedStringResource {
+        .keepEditing
+    }
+
+    /// "Discard".
+    public static var discard: LocalizedStringResource {
+        .discard
+    }
+
+    /// "What you’ve entered won’t be saved."
+    public static var enteredTextWontBeSaved: LocalizedStringResource {
+        .enteredTextWontBeSaved
+    }
+
+    /// "Discard changes?"
+    public static var discardChangesTitle: LocalizedStringResource {
+        .discardChangesTitle
+    }
+
+    /// "Your changes won’t be saved."
+    public static var changesWontBeSaved: LocalizedStringResource {
+        .changesWontBeSaved
+    }
+
+    /// "Couldn’t save your changes".
+    public static var couldntSaveChanges: LocalizedStringResource {
+        .couldntSaveChanges
+    }
+
+    /// "Please try again."
+    public static var pleaseTryAgain: LocalizedStringResource {
+        .pleaseTryAgain
+    }
 }

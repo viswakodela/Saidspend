@@ -1,5 +1,6 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 // A name and a symbol for a category of your own, in a bottom sheet. It makes a new
@@ -14,11 +15,10 @@ struct CategoryFormContentView: View {
     private let onUserDidSaveCategory: (ExpenseCategory) -> Void
 
     init(
-        repositories: Repositories,
-        category: ExpenseCategory?,
+        viewModel: CategoryFormViewModel,
         onUserDidSaveCategory: @escaping (ExpenseCategory) -> Void
     ) {
-        _viewModel = State(initialValue: CategoryFormViewModel(repositories: repositories, category: category))
+        _viewModel = State(initialValue: viewModel)
         self.onUserDidSaveCategory = onUserDidSaveCategory
     }
 
@@ -55,23 +55,23 @@ struct CategoryFormContentView: View {
             viewModel.onUserDidAttemptDismiss()
         }
         .alert(
-            String(localized: viewModel.isEditing ? .expenseDetailDiscardTitle : .newCategoryDiscardTitle),
+            String(localized: viewModel.isEditing ? CommonStrings.discardChangesTitle : .newCategoryDiscardTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(viewModel.isEditing ? .expenseDetailDiscardMessage : .manualEntryDiscardMessage)
+            Text(viewModel.isEditing ? CommonStrings.changesWontBeSaved : CommonStrings.enteredTextWontBeSaved)
         }
         // With no buttons of its own, an alert shows OK.
         .alert(
-            String(localized: viewModel.isEditing ? .expenseDetailSaveErrorTitle : .newCategorySaveErrorTitle),
+            String(localized: viewModel.isEditing ? CommonStrings.couldntSaveChanges : .newCategorySaveErrorTitle),
             isPresented: $viewModel.isShowingSaveError
         ) {} message: {
-            Text(.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.pleaseTryAgain)
         }
         .task {
             await viewModel.onViewAppear()
