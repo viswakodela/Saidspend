@@ -23,6 +23,9 @@
       location = "group:Packages/SaidspendPreviews">
    </FileRef>
    <FileRef
+      location = "group:Packages/SaidspendSharedUI">
+   </FileRef>
+   <FileRef
       location = "group:Packages/SaidspendStoreSwiftData">
    </FileRef>
    <FileRef

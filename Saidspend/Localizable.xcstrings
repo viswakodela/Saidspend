@@ -1,42 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "expense.amount.spent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "−%@"
-          }
-        }
-      },
-      "comment": "An expense amount shown as money going out. Keep the minus sign"
-    },
-    "expense.details": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
-          }
-        }
-      },
-      "comment": "Under an expense name. 1: place. 2: category"
-    },
-    "expense.upcoming.details": {
-      "extractionState": "manual",
-      "comment": "Under an upcoming expense's name. 1: date like Wed, Dec 30. 2: category",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
-          }
-        }
-      }
-    },
     "expenses.empty.message": {
       "extractionState": "manual",
       "comment": "All expenses, when this month has none. Under a title like Nothing in November yet",
@@ -45,90 +9,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Expenses you add this month show up here."
-          }
-        }
-      }
-    },
-    "expenses.delete": {
-      "extractionState": "manual",
-      "comment": "Button behind an expense row, shown by swiping left",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete"
-          }
-        }
-      }
-    },
-    "expenses.deleted.message": {
-      "extractionState": "manual",
-      "comment": "Message at the bottom after deleting an expense, beside an Undo button",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Expense deleted"
-          }
-        }
-      }
-    },
-    "expenses.deleted.undo": {
-      "extractionState": "manual",
-      "comment": "Button that brings back the expense just deleted",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Undo"
-          }
-        }
-      }
-    },
-    "expenses.deleteError.title": {
-      "extractionState": "manual",
-      "comment": "Alert when deleting an expense fails",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t delete the expense"
-          }
-        }
-      }
-    },
-    "expenses.undoError.title": {
-      "extractionState": "manual",
-      "comment": "Alert when undoing a delete fails",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t bring the expense back"
-          }
-        }
-      }
-    },
-    "expenses.undoError.tryAgain": {
-      "extractionState": "manual",
-      "comment": "Button in the alert when undoing a delete fails",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try Again"
-          }
-        }
-      }
-    },
-    "expenses.undoError.cancel": {
-      "extractionState": "manual",
-      "comment": "Button in the alert when undoing a delete fails",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel"
           }
         }
       }
@@ -1612,18 +1492,6 @@
         }
       }
     },
-    "repeating.deleteTitle": {
-      "comment": "Alert when deleting an expense that repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete repeating expense?"
-          }
-        }
-      }
-    },
     "repeating.changeTitle": {
       "comment": "Alert when saving a change to an expense that repeats",
       "extractionState": "manual",
@@ -1632,42 +1500,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Change repeating expense?"
-          }
-        }
-      }
-    },
-    "repeating.onlyThisOne": {
-      "comment": "Button in the alerts about an expense that repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only this one"
-          }
-        }
-      }
-    },
-    "repeating.thisAndLater": {
-      "comment": "Button in the alerts about an expense that repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This and all later ones"
-          }
-        }
-      }
-    },
-    "repeating.cancel": {
-      "comment": "Button in the alerts about an expense that repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel"
           }
         }
       }
@@ -1728,18 +1560,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "You moved this one from %1$@ to %2$@. All later ones move to the %3$@ too, starting with %4$@."
-          }
-        }
-      }
-    },
-    "expense.repeats": {
-      "comment": "VoiceOver label for the repeat mark beside an expense’s name",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Repeats"
           }
         }
       }

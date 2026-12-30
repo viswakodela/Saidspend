@@ -5,7 +5,7 @@ import SwiftUI
 
 extension View {
     /// Lets an expense's row be swiped to delete it. The `ScrollView` needs `.swipeToDeleteContainer()`.
-    func swipeToDelete(
+    public func swipeToDelete(
         _ expense: Expense,
         with deletion: ExpenseDeletionState
     ) -> some View {
@@ -19,7 +19,7 @@ extension View {
     /// Shows "Expense deleted" with Undo at the bottom, an alert when deleting or Undo fails, and
     /// the question about which ones to delete when an expense repeats.
     /// `offset` moves the message down.
-    func expenseDeletionMessages(
+    public func expenseDeletionMessages(
         for deletion: ExpenseDeletionState,
         offset: CGFloat = 0
     ) -> some View {
@@ -42,7 +42,7 @@ private struct ExpenseDeletionMessagesModifier: ViewModifier {
                 undoDelete(deleted)
             }
             .repeatingExpenseAlert(
-                String(localized: .repeatingDeleteTitle),
+                String(localized: CommonStrings.repeatingDeleteTitle),
                 message: deletion.repeatsMessage,
                 role: .destructive,
                 isPresented: $deletion.isAskingWhichToDelete,
@@ -50,7 +50,7 @@ private struct ExpenseDeletionMessagesModifier: ViewModifier {
                 thisAndLater: deleteThisAndLater
             )
             // With no buttons of its own, an alert shows OK.
-            .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $deletion.isShowingDeleteError) {}
+            .alert(String(localized: CommonStrings.expensesDeleteErrorTitle), isPresented: $deletion.isShowingDeleteError) {}
             .alert(
                 String(localized: .expensesUndoErrorTitle),
                 isPresented: $deletion.isShowingUndoError,

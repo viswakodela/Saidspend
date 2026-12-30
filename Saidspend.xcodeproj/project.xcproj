@@ -53,6 +53,9 @@
           "product-name": "SaidspendPreviews",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "SaidspendSharedUI",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "SaidspendStoreSwiftData",
           "build-phase": { "build-phase": "frameworks" },
         },

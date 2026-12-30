@@ -4,6 +4,7 @@ import MobileDesignSystem
 import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // The Home screen itself. It owns the view model, built once from what
@@ -49,7 +50,7 @@ struct HomeContentView: View {
         }
         .swipeToDeleteContainer()
         .onScrollDistanceChange { distance in
-            viewModel.onUserDidScroll(to: distance)
+            viewModel.onUserDidScroll(to: distance.current, end: distance.end)
         }
         .softTopScrollEdge()
         .background {

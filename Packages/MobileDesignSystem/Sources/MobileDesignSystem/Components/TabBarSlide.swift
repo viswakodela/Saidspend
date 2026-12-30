@@ -5,7 +5,7 @@ extension View {
     /// Slides the system tab bar off the bottom of the screen while `isAway` is true, with the
     /// animation SwiftUI is using for the change. The safe area keeps its size, so nothing on
     /// screen moves. Needs iOS 18; before that the tab bar stays put.
-    func slidesTabBarAway(_ isAway: Bool) -> some View {
+    public func slidesTabBarAway(_ isAway: Bool) -> some View {
         background {
             TabBarSlider(isAway: isAway)
                 .frame(width: 0, height: 0)

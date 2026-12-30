@@ -1,6 +1,7 @@
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // One saved expense. Every field can be changed in place. ExpenseDetailLoadingView loads it, and
@@ -72,7 +73,7 @@ struct ExpenseDetailContentView: View {
             String(localized: .repeatingChangeTitle),
             isPresented: $viewModel.isConfirmingSchedule
         ) {
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: CommonStrings.repeatingCancel), role: .cancel) {}
             Button(String(localized: .repeatingChange)) {
                 saveThisAndLater()
             }
@@ -83,7 +84,7 @@ struct ExpenseDetailContentView: View {
             String(localized: .repeatingStopTitle(viewModel.expense.displayName)),
             isPresented: $viewModel.isConfirmingStop
         ) {
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: CommonStrings.repeatingCancel), role: .cancel) {}
             Button(String(localized: .repeatingStop), role: .destructive) {
                 saveThisAndLater()
             }
@@ -91,7 +92,7 @@ struct ExpenseDetailContentView: View {
             Text(.repeatingStopMessage)
         }
         .repeatingExpenseAlert(
-            String(localized: .repeatingDeleteTitle),
+            String(localized: CommonStrings.repeatingDeleteTitle),
             message: viewModel.repeatsMessage,
             role: .destructive,
             isPresented: $viewModel.isAskingWhichToDelete,
@@ -105,7 +106,7 @@ struct ExpenseDetailContentView: View {
         ) {} message: {
             Text(.expenseDetailSaveErrorMessage)
         }
-        .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
+        .alert(String(localized: CommonStrings.expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
         .onChange(of: viewModel.shouldDismiss) {
             dismiss()
         }
@@ -128,7 +129,7 @@ struct ExpenseDetailContentView: View {
                     AccentTag(viewModel.category.name, isCapsule: true)
                 }
             }
-            Text(.expenseAmountSpent((viewModel.draft.amount ?? 0).currency(viewModel.draft.currencyCode)))
+            Text(CommonStrings.expenseAmountSpent((viewModel.draft.amount ?? 0).currency(viewModel.draft.currencyCode)))
                 .textStyle(.extraLargeTitle(lineLimit: 1))
                 .minimumScaleFactor(0.5)
         }

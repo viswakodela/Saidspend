@@ -6,7 +6,7 @@ How the code is split into modules and how stored data reaches the screens. Deci
 
 ```
 Saidspend (app)
-  │  imports SaidspendRepository, SaidspendShared, CoreNavigation and CoreVoice everywhere
+  │  imports SaidspendRepository, SaidspendShared, SaidspendSharedUI, CoreNavigation and CoreVoice everywhere
   │  uses SaidspendPreviews only in previews, sample data and tests (#if DEBUG)
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
@@ -16,6 +16,8 @@ Packages/SaidspendRepository        structs + protocols        Foundation, Obser
 Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRepository, SwiftData
 
 Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
+
+Packages/SaidspendSharedUI          expense row, delete alerts      SaidspendShared, SaidspendRepository, MobileDesignSystem
 
 Packages/CoreNavigation             router, tabs, routes, sheets    Foundation, Observation
 
@@ -33,6 +35,7 @@ Packages/SaidspendTestSupport       test tags, for tests only       Testing
 | `SaidspendRepository` | Foundation, Observation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
+| `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared` | The store, the app |
 | `CoreNavigation` | Foundation, Observation | Any of our modules |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
 | `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
@@ -76,6 +79,10 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
 - A text that more than one module shows lives in its String Catalog and is made public in `CommonStrings`.
+
+## SaidspendSharedUI
+
+Views that more than one feature shows and that know our own types: `ExpenseRowView`, and `.expenseDeletionMessages(for:)` with its Undo message and questions. A view that only takes plain strings belongs in `MobileDesignSystem`, and one that a single feature shows stays with that feature.
 
 ## CoreNavigation
 
