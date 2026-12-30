@@ -3,12 +3,12 @@ import SaidspendRepository
 
 extension ExpenseDraft {
     /// The symbol shown before the amount field, such as "$" for USD.
-    var currencySymbol: String {
+    public var currencySymbol: String {
         currencyFormatter.currencySymbol
     }
 
     /// How many decimals the amount field accepts: 2 for USD, 0 for JPY.
-    var currencyFractionDigits: Int {
+    public var currencyFractionDigits: Int {
         currencyFormatter.maximumFractionDigits
     }
 

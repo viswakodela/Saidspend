@@ -1,9 +1,9 @@
 import Foundation
 import SaidspendRepository
 import Testing
-@testable import Saidspend
+@testable import SaidspendShared
 
-@Suite("Expense draft date", .tags(.addExpense))
+@Suite("Expense draft date")
 struct ExpenseDraftDateTests {
     @Test
     func isInFuture_isTrue_forTomorrow() throws {

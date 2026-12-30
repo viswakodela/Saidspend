@@ -46,7 +46,7 @@ Our own local packages live in `Packages/`:
 | --- | --- | --- |
 | `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
 | `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…) and the repository protocols | Foundation only |
-| `SaidspendShared` | Code with no views that more than one feature uses: dates, upcoming expenses, expenses by day, money formatting, and the texts they share | `SaidspendRepository`, Foundation |
+| `SaidspendShared` | Code with no views that more than one feature uses: dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 
 - Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
@@ -73,7 +73,6 @@ Saidspend/
     Developer/     debug-only screen (#if DEBUG)
   CoreVoice/       listening, parsing, what was heard, and whether voice is available. No views
   Services/        whether onboarding was seen, notifications, CSV export
-  Shared/          shared code with no views that isn't in SaidspendShared yet: currency
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
 Packages/          MobileDesignSystem, SaidspendRepository, SaidspendShared, SaidspendStoreSwiftData (each with its own tests)

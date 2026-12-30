@@ -2,13 +2,13 @@ import Foundation
 import SaidspendRepository
 
 extension Expense {
-    var displayName: String {
+    public var displayName: String {
         firstName(title: title, place: place, category: category)
     }
 }
 
 extension RepeatingExpense {
-    var displayName: String {
+    public var displayName: String {
         firstName(title: title, place: place, category: category)
     }
 }
@@ -31,7 +31,7 @@ private func firstName(
 
 extension RepeatFrequency {
     /// "Every month"
-    var name: String {
+    public var name: String {
         switch self {
         case .everyWeek:
             String(localized: .repeatEveryWeek)
@@ -47,7 +47,7 @@ extension RepeatFrequency {
     }
 
     /// "Rent repeats every month."
-    func sentence(for name: String) -> String {
+    public func sentence(for name: String) -> String {
         switch self {
         case .everyWeek:
             String(localized: .repeatingEveryWeek(name))
@@ -65,7 +65,7 @@ extension RepeatFrequency {
 
 extension ExpenseRepository {
     /// What this expense repeats as, or nil when it doesn't repeat.
-    func repeatingExpense(of expense: Expense) async throws -> RepeatingExpense? {
+    public func repeatingExpense(of expense: Expense) async throws -> RepeatingExpense? {
         guard let id = expense.repeatingExpenseID else {
             return nil
         }

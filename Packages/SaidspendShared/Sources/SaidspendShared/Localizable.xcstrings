@@ -48,6 +48,126 @@
           }
         }
       }
+    },
+    "repeat.everyMonth": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        }
+      }
+    },
+    "repeat.everyThreeMonths": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 3 months"
+          }
+        }
+      }
+    },
+    "repeat.everyTwoWeeks": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 2 weeks"
+          }
+        }
+      }
+    },
+    "repeat.everyWeek": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every week"
+          }
+        }
+      }
+    },
+    "repeat.everyYear": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        }
+      }
+    },
+    "repeating.everyMonth": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every month."
+          }
+        }
+      }
+    },
+    "repeating.everyThreeMonths": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every 3 months."
+          }
+        }
+      }
+    },
+    "repeating.everyTwoWeeks": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every 2 weeks."
+          }
+        }
+      }
+    },
+    "repeating.everyWeek": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every week."
+          }
+        }
+      }
+    },
+    "repeating.everyYear": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every year."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
