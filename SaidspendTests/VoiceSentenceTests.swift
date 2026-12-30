@@ -3,6 +3,7 @@ import SaidspendTestSupport
 @testable import CoreVoice
 import Foundation
 import FoundationModels
+import SaidspendModels
 import SaidspendRepository
 import Testing
 @testable import Saidspend

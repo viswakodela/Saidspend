@@ -1,6 +1,6 @@
 import CoreVoice
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 @testable import Saidspend
 
 /// Stands in for the on-device model: it answers only when the test calls `answer(with:)`,

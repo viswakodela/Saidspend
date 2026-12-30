@@ -1,5 +1,6 @@
 import CoreVoice
 import Foundation
+import SaidspendModels
 import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
