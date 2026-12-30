@@ -21,7 +21,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../MobileDesignSystem"),
-        .package(path: "../SaidspendRepository"),
+        .package(path: "../SaidspendModels"),
         .package(path: "../SaidspendShared"),
     ],
     targets: [
@@ -29,7 +29,7 @@ let package = Package(
             name: "SaidspendSharedUI",
             dependencies: [
                 .product(name: "MobileDesignSystem", package: "MobileDesignSystem"),
-                .product(name: "SaidspendRepository", package: "SaidspendRepository"),
+                .product(name: "SaidspendModels", package: "SaidspendModels"),
                 .product(name: "SaidspendShared", package: "SaidspendShared"),
             ],
             swiftSettings: swiftSettings

@@ -1,5 +1,5 @@
 import MobileDesignSystem
-import SaidspendRepository
+import SaidspendModels
 import SaidspendShared
 import SwiftUI
 
