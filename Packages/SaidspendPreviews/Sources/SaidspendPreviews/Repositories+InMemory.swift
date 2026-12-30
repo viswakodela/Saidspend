@@ -1,6 +1,5 @@
 #if DEBUG
 import SaidspendRepository
-import SaidspendShared
 import SaidspendStoreSwiftData
 
 extension Repositories {

@@ -1,7 +1,7 @@
 import CoreNavigation
 import MobileDesignSystem
 import SaidspendPreviews
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 struct VoiceView: View {

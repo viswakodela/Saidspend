@@ -45,12 +45,12 @@ Our own local packages live in `Packages/`:
 | Package | What it holds | May import |
 | --- | --- | --- |
 | `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
-| `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…) and the repository protocols | Foundation only |
-| `SaidspendShared` | Code with no views that more than one feature uses: `Repositories` (the injected store), deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
+| `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…), the repository protocols, and `Repositories`, which holds the injected store | Foundation, Observation |
+| `SaidspendShared` | Code with no views that more than one feature uses: deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
 | `CoreNavigation` | `Router`, each tab's list of screens (`HomeRoute`), the list of add-expense sheets. No views | `SaidspendRepository`, `SaidspendShared`, SwiftUI |
 | `CoreVoice` | Listening, parsing, what was heard, and whether voice is available. No views | `SaidspendRepository`, `SaidspendShared`, Apple's speech, audio and Foundation Models frameworks |
-| `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData`, SwiftUI |
-| `SaidspendSharedUI` | Views that more than one feature shows: the expense row, the messages and questions when deleting, the expense form's fields card, the category form | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, SwiftUI, `SaidspendPreviews` for its previews |
+| `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData`, SwiftUI |
+| `SaidspendSharedUI` | Views that more than one feature shows: the expense row, the messages and questions when deleting | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, SwiftUI |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 
 - Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.

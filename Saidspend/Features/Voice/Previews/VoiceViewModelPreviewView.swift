@@ -2,7 +2,7 @@
 import CoreVoice
 import MobileDesignSystem
 import SaidspendPreviews
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 // Builds a VoiceViewModel on the preview store and shows `content` in a
