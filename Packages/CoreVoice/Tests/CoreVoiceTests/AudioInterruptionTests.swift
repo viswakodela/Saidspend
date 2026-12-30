@@ -1,9 +1,9 @@
 import AVFAudio
 import Foundation
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
-@Suite("Audio interruption", .tags(.voice))
+@Suite("Audio interruption")
 struct AudioInterruptionTests {
     // MARK: - Calls, Siri and alarms
 

@@ -5,6 +5,7 @@
 //  Created by Viswa Kodela on 2026-11-28.
 //
 
+import CoreVoice
 import MobileDesignSystem
 import SaidspendRepository
 // The only app file that imports the SwiftData store.

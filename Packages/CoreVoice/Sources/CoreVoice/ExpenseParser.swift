@@ -10,7 +10,7 @@ import SaidspendRepository
 ///
 /// The class itself exists on every iOS version, so the view model can hold one. Before
 /// iOS 26 it only throws.
-final class ExpenseParser: ExpenseParsing {
+public final class ExpenseParser: ExpenseParsing {
     private static let instructions: String = """
         You pick out expenses from what someone said while logging their spending.
         Return one entry for each expense they mention, or none if they mention no expense.
@@ -21,7 +21,9 @@ final class ExpenseParser: ExpenseParsing {
         sentence.
         """
 
-    func heardExpenses(
+    public init() {}
+
+    public func heardExpenses(
         in spokenText: String,
         startedListeningAt: Date,
         categories: [ExpenseCategory]

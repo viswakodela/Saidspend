@@ -1,3 +1,4 @@
+import CoreVoice
 @testable import Saidspend
 
 /// Stands in for the mic: the test sends what is heard. Events sent before the view model

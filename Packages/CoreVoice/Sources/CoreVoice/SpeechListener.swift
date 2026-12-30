@@ -11,7 +11,7 @@ import Speech
 ///
 /// The class itself exists on every iOS version, so the view model can hold one. Before
 /// iOS 26 it only says voice isn't ready.
-final class SpeechListener: SpeechListening {
+public final class SpeechListener: SpeechListening {
     // Audio objects can have several connection points, called buses, numbered from 0.
     // The mic's input node has only one.
     private static let micBus: AVAudioNodeBus = 0
@@ -21,11 +21,13 @@ final class SpeechListener: SpeechListening {
     // different number, which is fine.
     private static let samplesPerChunk: AVAudioFrameCount = 4096
 
+    public init() {}
+
     /// For example, while the user says "Lunch twelve dollars", the stream sends `started`,
     /// then `heard` with ("", "Lunch"), ("", "Lunch twelve") and ("Lunch twelve dollars", ""):
     /// words start in progress, and move to settled once the model is sure of them. In between,
     /// it sends a `level` for each chunk of sound.
-    func events() -> AsyncThrowingStream<ListeningEvent, any Error> {
+    public func events() -> AsyncThrowingStream<ListeningEvent, any Error> {
         // `AsyncThrowingStream { continuation in … }` makes a stream and hands over its
         // sending end: `yield(_:)` sends an event to the reader, `finish()` ends the
         // stream. The work runs in its own task, and the reader stopping (its task was

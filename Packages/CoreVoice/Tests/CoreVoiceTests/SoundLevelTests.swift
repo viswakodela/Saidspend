@@ -1,8 +1,8 @@
 import AVFAudio
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
-@Suite("Sound level", .tags(.voice))
+@Suite("Sound level")
 struct SoundLevelTests {
     @Test
     func level_isZero_whenThereIsNoSound() throws {

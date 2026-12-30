@@ -1,9 +1,9 @@
 import Foundation
 import SaidspendRepository
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
-@Suite("Heard expense", .tags(.voice))
+@Suite("Heard expense")
 struct HeardExpenseTests {
     // MARK: - Amount
 

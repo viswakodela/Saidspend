@@ -1,8 +1,8 @@
 import Foundation
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
-@Suite("Spoken date", .tags(.voice))
+@Suite("Spoken date")
 struct SpokenDateTests {
     // MARK: - Relative days
 

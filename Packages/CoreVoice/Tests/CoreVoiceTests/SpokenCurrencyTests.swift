@@ -1,8 +1,8 @@
 import Foundation
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
-@Suite("Spoken currency", .tags(.voice))
+@Suite("Spoken currency")
 struct SpokenCurrencyTests {
     // MARK: - Foreign
 

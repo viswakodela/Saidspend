@@ -1,8 +1,8 @@
 import Foundation
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
-@Suite("Spoken amount", .tags(.voice))
+@Suite("Spoken amount")
 struct SpokenAmountTests {
     // MARK: - Words
 
