@@ -46,7 +46,7 @@ struct RepeatingExpensesContentView: View {
             String(localized: .repeatingListStopErrorTitle),
             isPresented: $viewModel.isShowingStopError
         ) {} message: {
-            Text(.expenseDetailSaveErrorMessage)
+            Text(SharedText.expenseDetailSaveErrorMessage)
         }
         // For an expense deleted on the screen a row opens.
         .expenseDeletionMessages(for: viewModel.deletion)

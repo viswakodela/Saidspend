@@ -75,16 +75,16 @@ struct ExpenseDetailContentView: View {
             }
         }
         .alert(
-            String(localized: .expenseDetailDiscardTitle),
+            String(localized: SharedText.expenseDetailDiscardTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+            Button(String(localized: SharedText.manualEntryKeepEditing), role: .cancel) {}
+            Button(String(localized: SharedText.manualEntryDiscard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(.expenseDetailDiscardMessage)
+            Text(SharedText.expenseDetailDiscardMessage)
         }
         .repeatingExpenseAlert(
             String(localized: .repeatingChangeTitle),
@@ -125,10 +125,10 @@ struct ExpenseDetailContentView: View {
         )
         // With no buttons of its own, an alert shows OK.
         .alert(
-            String(localized: .expenseDetailSaveErrorTitle),
+            String(localized: SharedText.expenseDetailSaveErrorTitle),
             isPresented: $viewModel.isShowingSaveError
         ) {} message: {
-            Text(.expenseDetailSaveErrorMessage)
+            Text(SharedText.expenseDetailSaveErrorMessage)
         }
         .onChange(of: viewModel.shouldDismiss) {
             dismiss()

@@ -49,6 +49,54 @@
         }
       }
     },
+    "expenseDetail.discardMessage": {
+      "comment": "Under Discard changes?",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes won’t be saved."
+          }
+        }
+      }
+    },
+    "expenseDetail.discardTitle": {
+      "comment": "Alert when going back from an expense with unsaved changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
+    "expenseDetail.saveErrorMessage": {
+      "comment": "Under Couldn’t save your changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please try again."
+          }
+        }
+      }
+    },
+    "expenseDetail.saveErrorTitle": {
+      "comment": "Alert when saving an edited expense fails. The changes stay on the screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your changes"
+          }
+        }
+      }
+    },
     "home.amount.withOther": {
       "extractionState": "manual",
       "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
@@ -57,6 +105,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ + %2$@"
+          }
+        }
+      }
+    },
+    "manualEntry.amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "manualEntry.amount.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0"
+          }
+        }
+      }
+    },
+    "manualEntry.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "manualEntry.discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "manualEntry.discardMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you’ve entered won’t be saved."
+          }
+        }
+      }
+    },
+    "manualEntry.keepEditing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Editing"
+          }
+        }
+      }
+    },
+    "manualEntry.newCategory": {
+      "comment": "Last item in the Category menu on the expense form. Opens the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Category…"
+          }
+        }
+      }
+    },
+    "manualEntry.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What"
+          }
+        }
+      }
+    },
+    "manualEntry.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where"
           }
         }
       }

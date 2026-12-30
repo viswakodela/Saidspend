@@ -633,50 +633,6 @@
         }
       }
     },
-    "manualEntry.amount": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amount"
-          }
-        }
-      }
-    },
-    "manualEntry.what": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What"
-          }
-        }
-      }
-    },
-    "manualEntry.where": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where"
-          }
-        }
-      }
-    },
-    "manualEntry.date": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date"
-          }
-        }
-      }
-    },
     "manualEntry.futureDate": {
       "comment": "Small line under the fields when the chosen date is after today. Saving still works",
       "extractionState": "manual",
@@ -729,17 +685,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "To add your own category, choose “New Category…” in the Category menu or go to Settings › Categories."
-          }
-        }
-      }
-    },
-    "manualEntry.amount.placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "0"
           }
         }
       }
@@ -800,28 +745,6 @@
         }
       }
     },
-    "manualEntry.discard": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discard"
-          }
-        }
-      }
-    },
-    "manualEntry.keepEditing": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep Editing"
-          }
-        }
-      }
-    },
     "manualEntry.required": {
       "extractionState": "manual",
       "localizations": {
@@ -829,17 +752,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Required"
-          }
-        }
-      }
-    },
-    "manualEntry.discardMessage": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you’ve entered won’t be saved."
           }
         }
       }
@@ -1408,54 +1320,6 @@
         }
       }
     },
-    "expenseDetail.discardTitle": {
-      "comment": "Alert when going back from an expense with unsaved changes",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discard changes?"
-          }
-        }
-      }
-    },
-    "expenseDetail.discardMessage": {
-      "comment": "Under Discard changes?",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your changes won’t be saved."
-          }
-        }
-      }
-    },
-    "expenseDetail.saveErrorTitle": {
-      "comment": "Alert when saving an edited expense fails. The changes stay on the screen",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t save your changes"
-          }
-        }
-      }
-    },
-    "expenseDetail.saveErrorMessage": {
-      "comment": "Under Couldn’t save your changes",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Please try again."
-          }
-        }
-      }
-    },
     "expenseDetail.added": {
       "comment": "Under a typed expense. The argument is a date like Nov 28",
       "extractionState": "manual",
@@ -1824,18 +1688,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stop"
-          }
-        }
-      }
-    },
-    "manualEntry.newCategory": {
-      "comment": "Last item in the Category menu on the expense form. Opens the New Category sheet",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "New Category…"
           }
         }
       }

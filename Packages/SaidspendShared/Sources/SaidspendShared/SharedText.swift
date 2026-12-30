@@ -21,4 +21,71 @@ public enum SharedText {
     public static var repeatingCancel: LocalizedStringResource {
         .repeatingCancel
     }
+
+    // MARK: - Forms
+
+    /// "What".
+    public static var manualEntryWhat: LocalizedStringResource {
+        .manualEntryWhat
+    }
+
+    /// "Amount".
+    public static var manualEntryAmount: LocalizedStringResource {
+        .manualEntryAmount
+    }
+
+    /// "0".
+    public static var manualEntryAmountPlaceholder: LocalizedStringResource {
+        .manualEntryAmountPlaceholder
+    }
+
+    /// "Where".
+    public static var manualEntryWhere: LocalizedStringResource {
+        .manualEntryWhere
+    }
+
+    /// "Date".
+    public static var manualEntryDate: LocalizedStringResource {
+        .manualEntryDate
+    }
+
+    /// "New Category…"
+    public static var manualEntryNewCategory: LocalizedStringResource {
+        .manualEntryNewCategory
+    }
+
+    /// "Keep Editing".
+    public static var manualEntryKeepEditing: LocalizedStringResource {
+        .manualEntryKeepEditing
+    }
+
+    /// "Discard".
+    public static var manualEntryDiscard: LocalizedStringResource {
+        .manualEntryDiscard
+    }
+
+    /// "What you’ve entered won’t be saved."
+    public static var manualEntryDiscardMessage: LocalizedStringResource {
+        .manualEntryDiscardMessage
+    }
+
+    /// "Discard changes?"
+    public static var expenseDetailDiscardTitle: LocalizedStringResource {
+        .expenseDetailDiscardTitle
+    }
+
+    /// "Your changes won’t be saved."
+    public static var expenseDetailDiscardMessage: LocalizedStringResource {
+        .expenseDetailDiscardMessage
+    }
+
+    /// "Couldn’t save your changes".
+    public static var expenseDetailSaveErrorTitle: LocalizedStringResource {
+        .expenseDetailSaveErrorTitle
+    }
+
+    /// "Please try again."
+    public static var expenseDetailSaveErrorMessage: LocalizedStringResource {
+        .expenseDetailSaveErrorMessage
+    }
 }

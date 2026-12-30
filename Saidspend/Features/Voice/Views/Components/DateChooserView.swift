@@ -1,4 +1,5 @@
 import MobileDesignSystem
+import SaidspendShared
 import SwiftUI
 
 /// A calendar with a Done button. Done always sets the date, even when the day shown first
@@ -19,7 +20,7 @@ struct DateChooserView: View {
     var body: some View {
         VStack(spacing: 16) {
             DatePicker(
-                String(localized: .manualEntryDate),
+                String(localized: SharedText.manualEntryDate),
                 selection: $date,
                 displayedComponents: .date
             )

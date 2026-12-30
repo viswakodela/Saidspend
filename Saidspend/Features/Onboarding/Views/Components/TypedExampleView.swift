@@ -1,4 +1,5 @@
 import MobileDesignSystem
+import SaidspendShared
 import SwiftUI
 
 /// A small filled-in form, for phones where voice can't work.
@@ -6,11 +7,11 @@ struct TypedExampleView: View {
     var body: some View {
         CardBase(style: .standard, cornerRadius: 20) {
             VStack(spacing: 0) {
-                row(.manualEntryAmount, value: .onboardingExampleAmount)
+                row(SharedText.manualEntryAmount, value: .onboardingExampleAmount)
                 divider
-                row(.manualEntryWhat, value: .onboardingExampleName)
+                row(SharedText.manualEntryWhat, value: .onboardingExampleName)
                 divider
-                row(.manualEntryWhere, value: .onboardingExamplePlace)
+                row(SharedText.manualEntryWhere, value: .onboardingExamplePlace)
             }
             .padding(.horizontal, 16)
         }
