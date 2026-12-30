@@ -6,24 +6,26 @@ How the code is split into modules and how stored data reaches the screens. Deci
 
 ```
 Saidspend (app)
-  │  imports SaidspendRepository, SaidspendShared, SaidspendSharedUI, CoreNavigation and CoreVoice everywhere
+  │  imports SaidspendModels, SaidspendRepository, SaidspendShared, SaidspendSharedUI, CoreNavigation and CoreVoice everywhere
   │  uses SaidspendPreviews only in previews, sample data and tests (#if DEBUG)
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
-Packages/SaidspendRepository        structs + protocols        Foundation, Observation
+Packages/SaidspendRepository        protocols, Repositories         SaidspendModels, Observation
   ▲
   │ implements
-Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRepository, SwiftData
+Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendModels, SaidspendRepository, SwiftData
 
-Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
+Packages/SaidspendModels            plain structs                   Foundation only
 
-Packages/SaidspendSharedUI          expense row, delete alerts      SaidspendShared, SaidspendRepository, MobileDesignSystem
+Packages/SaidspendShared            dates, money, shared texts      SaidspendModels, SaidspendRepository
+
+Packages/SaidspendSharedUI          expense row, delete alerts      SaidspendModels, SaidspendShared, MobileDesignSystem
 
 Packages/CoreNavigation             router, tabs, routes, sheets    Foundation, Observation
 
 Packages/CoreVoice                  listening, parsing              Speech, audio, Foundation Models only
 
-Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, MobileDesignSystem
+Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendModels, SaidspendRepository, MobileDesignSystem
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 
@@ -32,18 +34,19 @@ Packages/SaidspendTestSupport       test tags, for tests only       Testing
 
 | Module | May import | Never imports |
 | --- | --- | --- |
-| `SaidspendRepository` | Foundation, Observation | SwiftData, SwiftUI, any of our modules |
-| `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
-| `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
-| `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared` | The store, the app |
+| `SaidspendModels` | Foundation | SwiftData, SwiftUI, any of our modules |
+| `SaidspendRepository` | Foundation, Observation, `SaidspendModels` | SwiftData, SwiftUI, any other of our modules |
+| `SaidspendStoreSwiftData` | `SaidspendModels`, `SaidspendRepository`, SwiftData | SwiftUI, the app |
+| `SaidspendShared` | Foundation, `SaidspendModels`, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
+| `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendModels`, `SaidspendShared` | `SaidspendRepository`, the store, the app |
 | `CoreNavigation` | Foundation, Observation | Any of our modules |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
-| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
+| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendModels`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | `SaidspendTestSupport` | Testing | Any of our modules |
 | App | All but `SaidspendTestSupport`, which only test targets import | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
-## SaidspendRepository
+## SaidspendModels
 
 Plain value types that screens use. All are `Sendable` and `Hashable`; the saved ones are `Identifiable` by our own `UUID`, never a SwiftData identifier.
 
@@ -57,9 +60,16 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 | `UpcomingRepeatingExpense` | One that still repeats, with its next expense, for the Repeating list. |
 | `DeletedRepeatingExpense` | Everything that deleting an expense and all later ones removed, for Undo. |
 | `DeletedExpense` | What was deleted last: one expense, or one and all later ones. |
-| `CategoryName` | A typed category name and the rules it has to follow. The store and the screens both check names with it. |
 | `BuiltInCategory` | The nine defaults, with their names, SF Symbols and order. |
 | `DailyTotal`, `CategoryTotal` | Totals calculated in the store for the charts and Categories screen. |
+
+## SaidspendRepository
+
+What the store offers, as protocols, and the errors it throws.
+
+| Type | What it is |
+| --- | --- |
+| `CategoryName` | A typed category name and the rules it has to follow. The store and the screens both check names with it. |
 | `RepositoryError` | `incompleteDraft(missing:)`, `notFound`, and the category name rules. |
 
 Protocols:
@@ -74,7 +84,7 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 
 ## SaidspendShared
 
-Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo.
+Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the structs, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo.
 
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
@@ -128,13 +138,14 @@ Turning on sync changes only `SaidspendStoreSwiftData` and the app's capabilitie
 - The app target gets the iCloud (CloudKit) capability and Background Modes ▸ Remote notifications.
 - The store listens for remote-change notifications, merges duplicate built-ins, and sends `.expenses` / `.categories` down the same change stream. Screens need no changes.
 
-CloudKit container IDs can never be deleted, so check the name before creating one. CloudKit's production schema can only grow, so entity changes need care. The structs in `SaidspendRepository` aren't stored, so they can change freely.
+CloudKit container IDs can never be deleted, so check the name before creating one. CloudKit's production schema can only grow, so entity changes need care. The structs in `SaidspendModels` aren't stored, so they can change freely.
 
 ## Tests
 
 | Target | Covers |
 | --- | --- |
-| `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
+| `SaidspendModelsTests` | `ExpenseDraft` rules, repeat dates and the built-in category list |
+| `SaidspendRepositoryTests` | Category name rules |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
 | `CoreNavigationTests` | Going back to a tab's first screen |
 | `CoreVoiceTests` | Reading spoken amounts, dates and currencies, building the transcript, sound levels, and whether voice is available |
@@ -142,4 +153,4 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
 
-All seven are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
+All eight are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.

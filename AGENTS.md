@@ -45,16 +45,17 @@ Our own local packages live in `Packages/`:
 | Package | What it holds | May import |
 | --- | --- | --- |
 | `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
-| `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…), the repository protocols, and `Repositories`, which holds the injected store | Foundation, Observation |
-| `SaidspendShared` | Code with no views that more than one feature uses: deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
+| `SaidspendModels` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…) and their texts | Foundation only |
+| `SaidspendRepository` | The repository protocols, and `Repositories`, which holds the injected store | `SaidspendModels`, Foundation, Observation |
+| `SaidspendShared` | Code with no views that more than one feature uses: deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendModels`, `SaidspendRepository`, Foundation |
 | `CoreNavigation` | `Router`, the tabs, every tab's list of screens (`HomeRoute`) and the list of add-expense sheets. No views | Foundation, Observation |
 | `CoreVoice` | Listening, picking out the words for each expense, reading spoken amounts, dates and currencies, and whether voice is available. No views | Apple's speech, audio and Foundation Models frameworks only |
-| `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData`, SwiftUI |
-| `SaidspendSharedUI` | Views that more than one feature shows: the expense row, the messages and questions when deleting | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, SwiftUI |
-| `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
+| `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendModels`, `SaidspendRepository`, `SaidspendStoreSwiftData`, SwiftUI |
+| `SaidspendSharedUI` | Views that more than one feature shows: the expense row, the messages and questions when deleting | `MobileDesignSystem`, `SaidspendModels`, `SaidspendShared`, SwiftUI |
+| `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendModels`, `SaidspendRepository`, SwiftData |
 | `SaidspendTestSupport` | Every test tag. Only test targets import it | Testing |
 
-- Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
+- Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and the `SaidspendModels` structs.
 - Only `App/SaidspendApp.swift` and `SaidspendPreviews` import `SaidspendStoreSwiftData`. The app does it to create the store, wrap it in a `Repositories` object and inject it with `.environment(repositories)`. Screens read it with `@Environment(Repositories.self)`.
 - No `@Query`. Screens load through the repositories and re-run their queries when `repositories.changes` reports a change.
 - Packages never import app code.
@@ -78,7 +79,7 @@ Saidspend/
   Services/        whether onboarding was seen, notifications, CSV export
   Assets.xcassets  app icon, AccentColor
 SaidspendTests/    Swift Testing target for app logic, hosted by the app (in Saidspend.xctestplan)
-Packages/          MobileDesignSystem, SaidspendRepository, SaidspendShared, SaidspendStoreSwiftData (each with its own tests)
+Packages/          MobileDesignSystem, SaidspendModels, SaidspendRepository, SaidspendShared, SaidspendStoreSwiftData (each with its own tests)
 ```
 
 ## Build and test
