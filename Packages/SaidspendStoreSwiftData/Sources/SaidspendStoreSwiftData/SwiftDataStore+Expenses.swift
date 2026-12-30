@@ -170,10 +170,16 @@ extension SwiftDataStore: ExpenseRepository {
         } else {
             try commit(.expenses)
         }
+        lastDeleted = .one(deleted)
         return deleted
     }
 
+    public func lastDeletedExpense() async -> DeletedExpense? {
+        lastDeleted
+    }
+
     public func restore(_ expense: Expense) async throws {
+        lastDeleted = nil
         guard try expenseEntity(id: expense.id) == nil else {
             return
         }
@@ -201,6 +207,7 @@ extension SwiftDataStore: ExpenseRepository {
             modelContext.delete(category)
         }
         try commit(.expenses, .categories, .repeatingExpenses)
+        lastDeleted = nil
     }
 
     // Puts a deleted expense back exactly as it was. The caller links it to its repeating

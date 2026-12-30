@@ -433,6 +433,50 @@ struct ExpenseStoreTests {
         #expect(try await sut.categories().count == BuiltInCategory.allCases.count)
     }
 
+    // MARK: - Last deleted
+
+    @Test
+    func lastDeletedExpense_isTheLatestOne() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let coffee: Expense = try await sut.save(ExpenseDraft(title: "Coffee", amount: 4))
+        let train: Expense = try await saveTrain(in: sut)
+        #expect(await sut.lastDeletedExpense() == nil)
+
+        // When
+        try await sut.delete(coffee.id)
+        try await sut.delete(train.id)
+
+        // Then
+        #expect(await sut.lastDeletedExpense() == .one(train))
+    }
+
+    @Test
+    func lastDeletedExpense_isNil_afterItIsRestored() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        let deleted: Expense = try await sut.delete(saveTrain(in: sut).id)
+
+        // When
+        try await sut.restore(deleted)
+
+        // Then
+        #expect(await sut.lastDeletedExpense() == nil)
+    }
+
+    @Test
+    func lastDeletedExpense_isNil_afterDeleteAll() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await sut.delete(saveTrain(in: sut).id)
+
+        // When
+        try await sut.deleteAll()
+
+        // Then
+        #expect(await sut.lastDeletedExpense() == nil)
+    }
+
     // MARK: - Totals
 
     @Test

@@ -94,18 +94,3 @@ public final class ExpenseDeletionState {
         isShowingDeleteError = true
     }
 }
-
-/// What one delete removed, so Undo can bring it all back.
-public nonisolated enum DeletedExpense: Identifiable, Hashable, Sendable {
-    case one(Expense)
-    case thisAndLater(DeletedRepeatingExpense)
-
-    public var id: UUID {
-        switch self {
-        case let .one(expense):
-            expense.id
-        case let .thisAndLater(deleted):
-            deleted.repeatingExpense.id
-        }
-    }
-}
