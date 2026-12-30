@@ -21,7 +21,7 @@ Packages/CoreNavigation             router, routes, sheets          SaidspendRep
 
 Packages/CoreVoice                  listening, parsing              SaidspendRepository, SaidspendShared, Speech, Foundation Models
 
-Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendShared, SaidspendRepository, MobileDesignSystem
+Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, MobileDesignSystem
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
@@ -33,7 +33,7 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
 | `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks, `SaidspendRepository`, `SaidspendShared` | SwiftUI, the store, the app |
-| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData` | The app |
+| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | App | All seven | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
