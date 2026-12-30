@@ -62,7 +62,7 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
-- A text that more than one module shows lives in its String Catalog and is made public in `SharedText`.
+- A text that more than one module shows lives in its String Catalog and is made public in `CommonStrings`.
 
 ## CoreNavigation
 

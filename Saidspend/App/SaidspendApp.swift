@@ -7,8 +7,8 @@
 
 import MobileDesignSystem
 import SaidspendRepository
-// The only app file that imports the SwiftData store.
 import SaidspendShared
+// The only app file that imports the SwiftData store.
 import SaidspendStoreSwiftData
 import SwiftUI
 import UIKit // rule-ok: SwiftUI can't tint only alerts, which iOS 25 and earlier need
