@@ -17,11 +17,11 @@ Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRep
 
 Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
 
-Packages/CoreNavigation             router, routes, sheets          SaidspendRepository, SaidspendShared, SwiftUI
+Packages/CoreNavigation             router, tabs, routes, sheets    Foundation, Observation
 
-Packages/CoreVoice                  listening, parsing              SaidspendRepository, SaidspendShared, Speech, Foundation Models
+Packages/CoreVoice                  listening, parsing              Speech, audio, Foundation Models only
 
-Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, MobileDesignSystem
+Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, SaidspendShared, MobileDesignSystem
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
@@ -31,9 +31,9 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendRepository` | Foundation, Observation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
-| `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
-| `CoreVoice` | Apple's speech, audio and Foundation Models frameworks, `SaidspendRepository`, `SaidspendShared` | SwiftUI, the store, the app |
-| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
+| `CoreNavigation` | Foundation, Observation | Any of our modules |
+| `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
+| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData` | The app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | App | All seven | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
@@ -75,11 +75,13 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 ## CoreNavigation
 
-`Router`, `HomeRoute` and `AddExpenseSheet`: which screens and sheets there are, not what they look like. A feature opens another feature's screen with these, without importing that feature. The app turns each route and sheet into its view.
+`Router` holds what's open in a window: the selected tab, each tab's screens and the add-expense sheet. `AppTab`, `HomeRoute` and `AddExpenseSheet` list what can be open, not what it looks like. With them, a feature opens another feature's screen without importing that feature. The app turns each route and sheet into its view.
+
+A route carries only ids, never an `Expense`, because this package can't import ours. The screen loads the rest from the store.
 
 ## CoreVoice
 
-Listening to the mic, turning the words into expenses, and checking whether voice is available. The voice screens stay in the app. Home, Settings, Categories and Onboarding use the check without needing those screens.
+Listening to the mic, picking out the words for each expense, reading amounts, dates and currencies from them, and checking whether voice is available. The voice screens stay in the app, and so does `HeardExpenseParser`, which turns the words into the confirm card's expenses. Home, Settings, Categories and Onboarding use the check without needing those screens.
 
 ## SaidspendPreviews
 
@@ -122,7 +124,7 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | --- | --- |
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
-| `CoreNavigationTests` | Going back to a tab's first screen |
+| `CoreNavigationTests` | Going back to a tab's first screen, and which list shows Undo |
 | `CoreVoiceTests` | Reading spoken amounts, dates and currencies, building the transcript, sound levels, and whether voice is available |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |

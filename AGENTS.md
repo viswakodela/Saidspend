@@ -47,15 +47,16 @@ Our own local packages live in `Packages/`:
 | `MobileDesignSystem` | Text styles, colour tokens, gradients, fonts. May move to its own repo later | SwiftUI only |
 | `SaidspendRepository` | Plain `Sendable` structs (`Expense`, `ExpenseCategory`, `ExpenseDraft`…), the repository protocols, and `Repositories`, which holds the injected store | Foundation, Observation |
 | `SaidspendShared` | Code with no views that more than one feature uses: deleting with Undo, dates, upcoming expenses, expenses by day, money formatting, what the expense form reads from a draft, names of expenses and repeats, and the texts they share | `SaidspendRepository`, Foundation |
-| `CoreNavigation` | `Router`, each tab's list of screens (`HomeRoute`), the list of add-expense sheets. No views | `SaidspendRepository`, `SaidspendShared`, SwiftUI |
-| `CoreVoice` | Listening, parsing, what was heard, and whether voice is available. No views | `SaidspendRepository`, `SaidspendShared`, Apple's speech, audio and Foundation Models frameworks |
-| `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData`, SwiftUI |
+| `CoreNavigation` | `Router`, the tabs, every tab's list of screens (`HomeRoute`) and the list of add-expense sheets. No views | Foundation, Observation |
+| `CoreVoice` | Listening, picking out the words for each expense, reading spoken amounts, dates and currencies, and whether voice is available. No views | Apple's speech, audio and Foundation Models frameworks only |
+| `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData`, SwiftUI |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
 
 - Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
 - Only `App/SaidspendApp.swift` and `SaidspendPreviews` import `SaidspendStoreSwiftData`. The app does it to create the store, wrap it in a `Repositories` object and inject it with `.environment(repositories)`. Screens read it with `@Environment(Repositories.self)`.
 - No `@Query`. Screens load through the repositories and re-run their queries when `repositories.changes` reports a change.
 - Packages never import app code.
+- A Core package imports only Apple's frameworks, never our own packages.
 
 Planned layout inside `Saidspend/` (create folders as features land):
 

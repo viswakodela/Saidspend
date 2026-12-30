@@ -6,11 +6,11 @@ import Foundation
 /// recent past day they can mean. A weekday that is today means a week ago, and a date with no
 /// year means its latest past year (docs/VOICE.md). Nil when no day can be read, for days
 /// still to come, and for named days such as "Black Friday", so the card asks for a date.
-enum SpokenDate {
+public enum SpokenDate {
     // MARK: - Reading
 
     /// "Today" is `now`, so the caller passes when the user started speaking.
-    static func value(
+    public static func value(
         in phrase: String,
         now: Date,
         calendar: Calendar
