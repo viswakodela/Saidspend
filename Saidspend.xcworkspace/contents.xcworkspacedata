@@ -8,6 +8,9 @@
       location = "group:Packages/MobileDesignSystem">
    </FileRef>
    <FileRef
+      location = "group:Packages/SaidspendModels">
+   </FileRef>
+   <FileRef
       location = "group:Packages/SaidspendRepository">
    </FileRef>
    <FileRef

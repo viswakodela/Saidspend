@@ -1,4 +1,5 @@
 import Foundation
+import SaidspendModels
 
 public protocol CategoryRepository: Sendable {
     func categories() async throws -> [ExpenseCategory]

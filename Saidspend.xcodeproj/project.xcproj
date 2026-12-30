@@ -38,6 +38,9 @@
           "product-name": "MobileDesignSystem",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "SaidspendModels",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "SaidspendRepository",
           "build-phase": { "build-phase": "frameworks" },
         }, {

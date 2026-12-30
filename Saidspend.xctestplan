@@ -31,6 +31,13 @@
     },
     {
       "target" : {
+        "containerPath" : "container:Packages/SaidspendModels",
+        "identifier" : "SaidspendModelsTests",
+        "name" : "SaidspendModelsTests"
+      }
+    },
+    {
+      "target" : {
         "containerPath" : "container:Packages/SaidspendRepository",
         "identifier" : "SaidspendRepositoryTests",
         "name" : "SaidspendRepositoryTests"

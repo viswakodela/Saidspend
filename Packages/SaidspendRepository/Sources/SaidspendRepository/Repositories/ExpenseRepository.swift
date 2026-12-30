@@ -1,4 +1,5 @@
 import Foundation
+import SaidspendModels
 
 public protocol ExpenseRepository: Sendable {
     // MARK: Reading

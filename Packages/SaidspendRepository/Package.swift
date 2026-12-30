@@ -4,15 +4,22 @@ import PackageDescription
 
 let package = Package(
     name: "SaidspendRepository",
-    defaultLocalization: "en",
     platforms: [
         .iOS(.v17),
     ],
     products: [
         .library(name: "SaidspendRepository", targets: ["SaidspendRepository"]),
     ],
+    dependencies: [
+        .package(path: "../SaidspendModels"),
+    ],
     targets: [
-        .target(name: "SaidspendRepository"),
+        .target(
+            name: "SaidspendRepository",
+            dependencies: [
+                .product(name: "SaidspendModels", package: "SaidspendModels"),
+            ]
+        ),
         .testTarget(
             name: "SaidspendRepositoryTests",
             dependencies: ["SaidspendRepository"]

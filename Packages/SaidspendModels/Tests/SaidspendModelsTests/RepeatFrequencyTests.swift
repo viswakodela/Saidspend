@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import SaidspendRepository
+import SaidspendModels
 
 @Suite("Repeat frequency")
 struct RepeatFrequencyTests {
