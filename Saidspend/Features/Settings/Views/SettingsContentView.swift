@@ -3,7 +3,6 @@ import CoreVoice
 import MobileDesignSystem
 import SaidspendPreviews
 import SaidspendRepository
-import SaidspendSharedUI
 import SwiftUI
 
 // Each part of Settings is added here with its own feature, so no row leads nowhere.

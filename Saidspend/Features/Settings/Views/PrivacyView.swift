@@ -1,5 +1,4 @@
 import MobileDesignSystem
-import SaidspendSharedUI
 import SwiftUI
 
 struct PrivacyView: View {
