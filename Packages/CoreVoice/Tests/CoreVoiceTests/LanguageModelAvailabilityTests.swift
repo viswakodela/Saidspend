@@ -3,7 +3,7 @@ import Testing
 @testable import CoreVoice
 
 @MainActor
-@Suite("Language model availability")
+@Suite("Language model availability", .tags(.voice))
 struct LanguageModelAvailabilityTests {
     // MARK: - Model
 

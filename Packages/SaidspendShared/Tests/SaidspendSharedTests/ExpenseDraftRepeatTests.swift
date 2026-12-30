@@ -3,7 +3,7 @@ import SaidspendRepository
 import Testing
 @testable import SaidspendShared
 
-@Suite("Expense draft repeat")
+@Suite("Expense draft repeat", .tags(.addExpense))
 struct ExpenseDraftRepeatTests {
     // MARK: - Repeat and Ends
 
