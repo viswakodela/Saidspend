@@ -16,7 +16,7 @@ Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRep
 
 Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
 
-Packages/CoreNavigation             router, routes, sheets          SaidspendRepository, SaidspendShared, SwiftUI
+Packages/CoreNavigation             router, sheets                 SwiftUI only
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
@@ -26,7 +26,7 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendRepository` | Foundation, Observation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
-| `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
+| `CoreNavigation` | SwiftUI | Any of our modules |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | App | All five | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
@@ -60,7 +60,7 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 
 ## SaidspendShared
 
-Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo.
+Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo, and `HomeRoute`, the Home tab's list of screens. `HomeRoute` is here because it carries an expense.
 
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
@@ -68,7 +68,7 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 ## CoreNavigation
 
-`Router`, `HomeRoute` and `AddExpenseSheet`: which screens and sheets there are, not what they look like. A feature opens another feature's screen with these, without importing that feature. The app turns each route and sheet into its view.
+`Router` and `AddExpenseSheet`: what's open, not what it looks like. With `Router` and a route such as `HomeRoute`, a feature opens another feature's screen without importing that feature. The app turns each route and sheet into its view.
 
 ## SaidspendStoreSwiftData
 
