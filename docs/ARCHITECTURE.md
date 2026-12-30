@@ -7,6 +7,7 @@ How the code is split into modules and how stored data reaches the screens. Deci
 ```
 Saidspend (app)
   │  imports SaidspendRepository, SaidspendShared, CoreNavigation and CoreVoice everywhere
+  │  uses SaidspendPreviews only in previews, sample data and tests (#if DEBUG)
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
 Packages/SaidspendRepository        structs + protocols        Foundation only
@@ -20,6 +21,8 @@ Packages/CoreNavigation             router, routes, sheets          SaidspendRep
 
 Packages/CoreVoice                  listening, parsing              SaidspendRepository, SaidspendShared, Speech, Foundation Models
 
+Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendShared, SaidspendRepository, MobileDesignSystem
+
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
 
@@ -30,8 +33,9 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
 | `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks, `SaidspendRepository`, `SaidspendShared` | SwiftUI, the store, the app |
+| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData` | The app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
-| App | All six | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
+| App | All seven | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
 ## SaidspendRepository
 
@@ -74,6 +78,10 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 ## CoreVoice
 
 Listening to the mic, turning the words into expenses, and checking whether voice is available. The voice screens stay in the app. Home, Settings, Categories and Onboarding use the check without needing those screens.
+
+## SaidspendPreviews
+
+The store in memory, sample expenses, and `PreviewStoreView`, for previews and tests. It's the only module besides the app that may import the store, so a package can have previews with real data. All of it is inside `#if DEBUG`, so a release build has none of it.
 
 ## SaidspendStoreSwiftData
 

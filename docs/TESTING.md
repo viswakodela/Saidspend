@@ -56,7 +56,7 @@ struct HomeViewModelTests {
 
 - Pure logic (`DateRanges`, `BarChartData`) is tested directly.
 - **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
-- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `DateRanges(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. To test reactions, change the store or post on the test's notification center.
+- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()` from `SaidspendPreviews`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `DateRanges(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. To test reactions, change the store or post on the test's notification center.
 ### Testing a view model's loading and listening
 
 - **The first load:** `await sut.onViewAppear()`, then `#expect`. It loads once and returns, so nothing else is needed.
