@@ -16,7 +16,7 @@ Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRep
 
 Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
 
-Packages/CoreNavigation             router, sheets                 SwiftUI only
+Packages/CoreNavigation             router, tabs, routes, sheets    Foundation, Observation
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
@@ -26,7 +26,7 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendRepository` | Foundation, Observation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
-| `CoreNavigation` | SwiftUI | Any of our modules |
+| `CoreNavigation` | Foundation, Observation | Any of our modules |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | App | All five | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
@@ -60,7 +60,7 @@ Protocol methods describe intent (`expenses(in:)`, `search(_:in:categoryID:)`). 
 
 ## SaidspendShared
 
-Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo, and `HomeRoute`, the Home tab's list of screens. `HomeRoute` is here because it carries an expense.
+Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpenses`, `ExpenseDay`, money formatting, and extensions of the repository's types, such as what the expense form reads from an `ExpenseDraft`. It also has `ExpenseDeletionState`, which deletes with Undo.
 
 - It has the app's Swift settings, so its types are on the main actor by default, like the app's.
 - A type is `public` only when another module uses it. The parts only one feature needs stay with that feature, such as `DateRanges+ChartRange` in Home.
@@ -68,7 +68,9 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 ## CoreNavigation
 
-`Router` and `AddExpenseSheet`: what's open, not what it looks like. With `Router` and a route such as `HomeRoute`, a feature opens another feature's screen without importing that feature. The app turns each route and sheet into its view.
+`Router` holds what's open in a window: the selected tab, each tab's screens and the add-expense sheet. `AppTab`, `HomeRoute` and `AddExpenseSheet` list what can be open, not what it looks like. With them, a feature opens another feature's screen without importing that feature. The app turns each route and sheet into its view.
+
+A route carries only ids, never an `Expense`, because this package can't import ours. The screen loads the rest from the store.
 
 ## SaidspendStoreSwiftData
 
@@ -107,7 +109,7 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | --- | --- |
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
-| `CoreNavigationTests` | Going back to a tab's first screen |
+| `CoreNavigationTests` | Going back to a tab's first screen, and which list shows Undo |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
