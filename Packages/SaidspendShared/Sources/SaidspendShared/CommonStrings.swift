@@ -12,6 +12,11 @@ public enum CommonStrings {
         .expenseAmountSpent(amount)
     }
 
+    /// The alert when deleting an expense fails.
+    public static var expensesDeleteErrorTitle: LocalizedStringResource {
+        .expensesDeleteErrorTitle
+    }
+
     /// The question before deleting an expense that repeats.
     public static var repeatingDeleteTitle: LocalizedStringResource {
         .repeatingDeleteTitle

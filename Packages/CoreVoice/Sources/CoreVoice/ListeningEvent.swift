@@ -13,12 +13,3 @@ public nonisolated enum ListeningEvent: Sendable {
     /// A call, Siri, an alarm or a headphone change took the mic away. Nothing more follows.
     case interrupted
 }
-
-/// Listens to the mic. `SpeechListener` is the real one; tests send the events themselves.
-public protocol SpeechListening {
-    /// Turns the mic on until the task reading the stream is cancelled.
-    ///
-    /// Throws `ListeningError.microphoneOff` when the mic isn't allowed, and
-    /// `ListeningError.notReady` when the speech model can't be used yet.
-    func events() -> AsyncThrowingStream<ListeningEvent, any Error>
-}

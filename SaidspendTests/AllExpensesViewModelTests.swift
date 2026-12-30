@@ -762,6 +762,23 @@ struct AllExpensesViewModelTests {
         #expect(sut.loadedMonths?.hasMore == true)
     }
 
+    @Test
+    func onViewAppear_offersUndo_afterTheOpenedExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let opened: Expense = try await repositories.expenses.save(ExpenseDraft(title: "Coffee", amount: 4))
+        let sut: AllExpensesViewModel = makeSUT(repositories: repositories, dateRanges: DateRanges())
+        await sut.onViewAppear()
+        sut.onUserDidTapExpense(opened)
+        try await repositories.expenses.delete(opened.id)
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.deletion.deletedExpense == .one(opened))
+    }
+
     // MARK: - Reloading on changes
 
     @Test(.timeLimit(.minutes(1)))
@@ -1010,7 +1027,6 @@ struct AllExpensesViewModelTests {
     ) -> AllExpensesViewModel {
         AllExpensesViewModel(
             repositories: repositories,
-            deletion: ExpenseDeletionState(expenses: repositories.expenses),
             dateRanges: dateRanges,
             currencyCode: "USD",
             notificationCenter: notificationCenter,

@@ -5,15 +5,10 @@ import SwiftUI
 
 struct ExpenseDetailView: View {
     @Environment(Repositories.self) private var repositories
-    @Environment(ExpenseDeletionState.self) private var deletion
     let expenseID: Expense.ID
 
     var body: some View {
-        ExpenseDetailLoadingView(
-            expenseID: expenseID,
-            repositories: repositories,
-            deletion: deletion
-        )
+        ExpenseDetailLoadingView(expenseID: expenseID, repositories: repositories)
     }
 }
 

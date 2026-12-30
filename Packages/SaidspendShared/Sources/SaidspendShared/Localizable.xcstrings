@@ -97,6 +97,18 @@
         }
       }
     },
+    "expenses.deleteError.title": {
+      "extractionState": "manual",
+      "comment": "Alert when deleting an expense fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete the expense"
+          }
+        }
+      }
+    },
     "home.amount.withOther": {
       "extractionState": "manual",
       "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",

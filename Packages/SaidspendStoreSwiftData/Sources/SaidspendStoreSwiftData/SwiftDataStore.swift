@@ -7,6 +7,8 @@ import SaidspendRepository
 @ModelActor
 public actor SwiftDataStore {
     private var listeners: [UUID: AsyncStream<Set<StoreChange>>.Continuation] = [:]
+    /// What the last delete removed. In memory only.
+    var lastDeleted: DeletedExpense?
 
     static let duplicateWindow: TimeInterval = 5 * 60
 }
