@@ -17,7 +17,6 @@ final class ExpenseDetailLoadingViewModel {
 
     private let expenseID: Expense.ID
     private let repositories: Repositories
-    private let deletion: ExpenseDeletionState
 
     // MARK: - Constants
 
@@ -28,14 +27,9 @@ final class ExpenseDetailLoadingViewModel {
 
     // MARK: - Init
 
-    init(
-        expenseID: Expense.ID,
-        repositories: Repositories,
-        deletion: ExpenseDeletionState
-    ) {
+    init(expenseID: Expense.ID, repositories: Repositories) {
         self.expenseID = expenseID
         self.repositories = repositories
-        self.deletion = deletion
     }
 
     // MARK: - Entry point
@@ -51,11 +45,7 @@ final class ExpenseDetailLoadingViewModel {
                 shouldDismiss = true
                 return
             }
-            detail = ExpenseDetailViewModel(
-                repositories: repositories,
-                expense: expense,
-                deletion: deletion
-            )
+            detail = ExpenseDetailViewModel(repositories: repositories, expense: expense)
         } catch {
             Self.logger.error("The expense couldn't load: \(error)")
             shouldDismiss = true

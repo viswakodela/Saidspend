@@ -9,16 +9,11 @@ struct ExpenseDetailLoadingView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: ExpenseDetailLoadingViewModel
 
-    init(
-        expenseID: Expense.ID,
-        repositories: Repositories,
-        deletion: ExpenseDeletionState
-    ) {
+    init(expenseID: Expense.ID, repositories: Repositories) {
         _viewModel = State(
             initialValue: ExpenseDetailLoadingViewModel(
                 expenseID: expenseID,
-                repositories: repositories,
-                deletion: deletion
+                repositories: repositories
             )
         )
     }

@@ -105,6 +105,7 @@ struct ExpenseDetailContentView: View {
         ) {} message: {
             Text(.expenseDetailSaveErrorMessage)
         }
+        .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
         .onChange(of: viewModel.shouldDismiss) {
             dismiss()
         }

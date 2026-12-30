@@ -101,14 +101,13 @@ final class AllExpensesViewModel {
 
     init(
         repositories: Repositories,
-        deletion: ExpenseDeletionState,
         dateRanges: DateRanges = DateRanges(),
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         notificationCenter: NotificationCenter = .default,
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
-        self.deletion = deletion
+        deletion = ExpenseDeletionState(expenses: repositories.expenses)
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
         self.notificationCenter = notificationCenter
@@ -123,6 +122,7 @@ final class AllExpensesViewModel {
     /// Loads the screen once. It starts listening first, so a change made while it loads
     /// waits for `reloadOnChanges()`.
     func onViewAppear() async {
+        await deletion.onListAppear()
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await loadCategories()
@@ -181,8 +181,8 @@ final class AllExpensesViewModel {
     }
 
     // Leaves the Undo message behind, so it isn't back on the list after the expense.
-    func onUserDidTapExpense() {
-        deletion.deletedExpense = nil
+    func onUserDidTapExpense(_ expense: Expense) {
+        deletion.onUserDidLeaveList(for: expense)
     }
 
     /// Adds the next month with expenses to the end of the list.
