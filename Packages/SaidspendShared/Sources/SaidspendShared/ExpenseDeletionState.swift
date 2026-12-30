@@ -1,5 +1,6 @@
 import Foundation
 import OSLog
+import SaidspendModels
 import SaidspendRepository
 
 /// Deletes expenses and brings back the last one. Each list of expenses has its own, and

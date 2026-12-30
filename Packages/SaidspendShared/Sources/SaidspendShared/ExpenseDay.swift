@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 
 /// One day in a list of expenses: a date heading with that day's expenses under it.
 public struct ExpenseDay: Identifiable, Hashable {

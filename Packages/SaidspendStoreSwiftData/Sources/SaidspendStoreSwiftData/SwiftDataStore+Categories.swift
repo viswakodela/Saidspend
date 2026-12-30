@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SaidspendModels
 import SaidspendRepository
 
 extension SwiftDataStore: CategoryRepository {

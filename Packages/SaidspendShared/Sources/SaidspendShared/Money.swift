@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 
 extension Decimal {
     public func currency(_ code: String) -> String {

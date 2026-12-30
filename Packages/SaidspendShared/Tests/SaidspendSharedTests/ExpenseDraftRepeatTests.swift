@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 import SaidspendTestSupport
 import Testing
 @testable import SaidspendShared

@@ -1,6 +1,6 @@
 import Foundation
 import SwiftData
-import SaidspendRepository
+import SaidspendModels
 
 @Model
 final class CategoryEntity {

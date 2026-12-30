@@ -1,6 +1,6 @@
 import Foundation
 import SwiftData
-import SaidspendRepository
+import SaidspendModels
 
 // What to add each time an expense repeats, and how often. The expenses it has
 // added are ordinary `ExpenseEntity`s that point back to it.

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import SaidspendModels
 import SaidspendRepository
 
 // The store runs on its own actor, so only one caller at a time can touch

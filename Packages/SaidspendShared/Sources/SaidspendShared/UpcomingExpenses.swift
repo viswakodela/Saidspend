@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 
 /// Expenses dated after today, the soonest first.
 /// They count in no other total until their day.

@@ -20,6 +20,7 @@ let package = Package(
         .library(name: "SaidspendShared", targets: ["SaidspendShared"]),
     ],
     dependencies: [
+        .package(path: "../SaidspendModels"),
         .package(path: "../SaidspendRepository"),
         .package(path: "../SaidspendTestSupport"),
     ],
@@ -27,6 +28,7 @@ let package = Package(
         .target(
             name: "SaidspendShared",
             dependencies: [
+                .product(name: "SaidspendModels", package: "SaidspendModels"),
                 .product(name: "SaidspendRepository", package: "SaidspendRepository"),
             ],
             swiftSettings: swiftSettings
@@ -35,6 +37,7 @@ let package = Package(
             name: "SaidspendSharedTests",
             dependencies: [
                 "SaidspendShared",
+                .product(name: "SaidspendModels", package: "SaidspendModels"),
                 .product(name: "SaidspendRepository", package: "SaidspendRepository"),
                 .product(name: "SaidspendTestSupport", package: "SaidspendTestSupport"),
             ],

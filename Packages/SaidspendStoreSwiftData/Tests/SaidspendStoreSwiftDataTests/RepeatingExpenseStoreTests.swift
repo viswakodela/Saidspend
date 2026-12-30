@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SaidspendModels
 import SaidspendRepository
 @testable import SaidspendStoreSwiftData
 

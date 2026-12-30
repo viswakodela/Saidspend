@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import SaidspendModels
 import SaidspendRepository
 
 // Fake expenses for previews and the -sampleData launch argument.

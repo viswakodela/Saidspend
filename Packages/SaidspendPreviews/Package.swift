@@ -20,6 +20,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../MobileDesignSystem"),
+        .package(path: "../SaidspendModels"),
         .package(path: "../SaidspendRepository"),
         .package(path: "../SaidspendStoreSwiftData"),
     ],
@@ -28,6 +29,7 @@ let package = Package(
             name: "SaidspendPreviews",
             dependencies: [
                 .product(name: "MobileDesignSystem", package: "MobileDesignSystem"),
+                .product(name: "SaidspendModels", package: "SaidspendModels"),
                 .product(name: "SaidspendRepository", package: "SaidspendRepository"),
                 .product(name: "SaidspendStoreSwiftData", package: "SaidspendStoreSwiftData"),
             ],

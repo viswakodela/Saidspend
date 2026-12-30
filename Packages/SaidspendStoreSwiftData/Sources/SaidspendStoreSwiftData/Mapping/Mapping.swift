@@ -1,4 +1,4 @@
-import SaidspendRepository
+import SaidspendModels
 
 extension ExpenseCategory {
     init(_ entity: CategoryEntity) {

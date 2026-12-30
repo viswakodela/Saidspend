@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 
 // What the Repeat, Ends and End date rows read and set.
 extension ExpenseDraft {

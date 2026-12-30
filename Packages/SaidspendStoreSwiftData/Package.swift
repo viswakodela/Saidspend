@@ -11,12 +11,14 @@ let package = Package(
         .library(name: "SaidspendStoreSwiftData", targets: ["SaidspendStoreSwiftData"]),
     ],
     dependencies: [
+        .package(path: "../SaidspendModels"),
         .package(path: "../SaidspendRepository"),
     ],
     targets: [
         .target(
             name: "SaidspendStoreSwiftData",
             dependencies: [
+                .product(name: "SaidspendModels", package: "SaidspendModels"),
                 .product(name: "SaidspendRepository", package: "SaidspendRepository"),
             ]
         ),

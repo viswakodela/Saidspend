@@ -1,6 +1,6 @@
 import Foundation
 import SwiftData
-import SaidspendRepository
+import SaidspendModels
 
 // CloudKit rules: every stored property has a default or is optional,
 // relationships are optional, and nothing is unique-constrained.

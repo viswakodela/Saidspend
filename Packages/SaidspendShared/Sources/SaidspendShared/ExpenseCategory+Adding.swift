@@ -1,4 +1,4 @@
-import SaidspendRepository
+import SaidspendModels
 
 extension [ExpenseCategory] {
     /// The list with a new category in its place, which is before Other.

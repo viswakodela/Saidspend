@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 
 extension ExpenseDraft {
     /// The symbol shown before the amount field, such as "$" for USD.
