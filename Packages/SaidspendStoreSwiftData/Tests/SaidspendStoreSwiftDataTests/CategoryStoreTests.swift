@@ -97,7 +97,7 @@ struct CategoryStoreTests {
         let sut: SwiftDataStore = try await makeSUT()
 
         // When / Then
-        await #expect(throws: RepositoryError.emptyCategoryName) {
+        await #expect(throws: CategoryNameErrorType.emptyCategoryName) {
             try await sut.createCategory(name: name, symbolName: "tag")
         }
     }
@@ -109,7 +109,7 @@ struct CategoryStoreTests {
         let name: String = String(repeating: "a", count: CategoryName.maximumLength + 1)
 
         // When / Then
-        await #expect(throws: RepositoryError.categoryNameTooLong) {
+        await #expect(throws: CategoryNameErrorType.categoryNameTooLong) {
             try await sut.createCategory(name: name, symbolName: "tag")
         }
     }
@@ -120,7 +120,7 @@ struct CategoryStoreTests {
         let sut: SwiftDataStore = try await makeSUT()
 
         // When / Then
-        await #expect(throws: RepositoryError.duplicateCategoryName) {
+        await #expect(throws: CategoryNameErrorType.duplicateCategoryName) {
             try await sut.createCategory(name: name, symbolName: "tag")
         }
     }
@@ -192,7 +192,7 @@ struct CategoryStoreTests {
         let pets: ExpenseCategory = try await sut.createCategory(name: "Pets", symbolName: "pawprint")
 
         // When / Then
-        await #expect(throws: RepositoryError.duplicateCategoryName) {
+        await #expect(throws: CategoryNameErrorType.duplicateCategoryName) {
             try await sut.updateCategory(
                 pets.id,
                 name: "Travel",

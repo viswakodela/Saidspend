@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import SaidspendRepository
+import SaidspendModels
 
 @Suite("Category name")
 struct CategoryNameTests {
@@ -67,7 +67,7 @@ struct CategoryNameTests {
         let sut: CategoryName = makeSUT(typedName)
 
         // When / Then
-        #expect(throws: RepositoryError.emptyCategoryName) {
+        #expect(throws: CategoryNameErrorType.emptyCategoryName) {
             try sut.validate(against: [])
         }
     }
@@ -78,7 +78,7 @@ struct CategoryNameTests {
         let sut: CategoryName = makeSUT(typedName)
 
         // When / Then
-        #expect(throws: RepositoryError.categoryNameWithoutLetters) {
+        #expect(throws: CategoryNameErrorType.categoryNameWithoutLetters) {
             try sut.validate(against: [])
         }
     }
@@ -89,7 +89,7 @@ struct CategoryNameTests {
         let sut: CategoryName = makeSUT(String(repeating: "a", count: 31))
 
         // When / Then
-        #expect(throws: RepositoryError.categoryNameTooLong) {
+        #expect(throws: CategoryNameErrorType.categoryNameTooLong) {
             try sut.validate(against: [])
         }
     }
@@ -100,7 +100,7 @@ struct CategoryNameTests {
         let sut: CategoryName = makeSUT("food and dining")
 
         // When / Then
-        #expect(throws: RepositoryError.duplicateCategoryName) {
+        #expect(throws: CategoryNameErrorType.duplicateCategoryName) {
             try sut.validate(against: ["Groceries", "Food & Dining"])
         }
     }

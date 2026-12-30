@@ -1,7 +1,6 @@
 import Foundation
 import SwiftData
 import SaidspendModels
-import SaidspendRepository
 
 extension SwiftDataStore {
     static let newestFirst: [SortDescriptor<ExpenseEntity>] = [

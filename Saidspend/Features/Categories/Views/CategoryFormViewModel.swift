@@ -125,12 +125,12 @@ final class CategoryFormViewModel {
 
     // MARK: - Name rules
 
-    private var brokenRule: RepositoryError? {
+    private var brokenRule: CategoryNameErrorType? {
         do {
             try CategoryName(name).validate(against: existingNames)
             return nil
         } catch {
-            return error as? RepositoryError
+            return error as? CategoryNameErrorType
         }
     }
 

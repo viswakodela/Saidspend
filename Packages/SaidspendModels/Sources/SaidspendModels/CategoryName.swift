@@ -29,16 +29,16 @@ public struct CategoryName: Sendable, Hashable {
     /// leave out the category's own name when renaming it.
     public func validate(against existingNames: [String]) throws {
         guard !text.isEmpty else {
-            throw RepositoryError.emptyCategoryName
+            throw CategoryNameErrorType.emptyCategoryName
         }
         guard text.contains(where: { $0.isLetter || $0.isNumber }) else {
-            throw RepositoryError.categoryNameWithoutLetters
+            throw CategoryNameErrorType.categoryNameWithoutLetters
         }
         guard text.count <= Self.maximumLength else {
-            throw RepositoryError.categoryNameTooLong
+            throw CategoryNameErrorType.categoryNameTooLong
         }
         guard !existingNames.contains(where: { matches(CategoryName($0)) }) else {
-            throw RepositoryError.duplicateCategoryName
+            throw CategoryNameErrorType.duplicateCategoryName
         }
     }
 
