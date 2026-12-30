@@ -1,3 +1,4 @@
+import CoreNavigation
 import MobileDesignSystem
 import SaidspendRepository
 import SwiftUI
@@ -209,7 +210,7 @@ struct SettingsContentView: View {
         route: HomeRoute
     ) -> some View {
         Button {
-            router.path.append(route)
+            router.homePath.append(route)
         } label: {
             HStack {
                 Text(title)

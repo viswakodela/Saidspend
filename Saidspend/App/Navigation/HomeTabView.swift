@@ -1,12 +1,14 @@
+import CoreNavigation
 import MobileDesignSystem
 import SwiftUI
 
-// The Home tab's navigation stack and add-expense sheet, driven by its own Router.
+// The Home tab's navigation stack and add-expense sheet, driven by the window's Router.
 struct HomeTabView: View {
-    @Bindable var router: Router
+    @Environment(Router.self) private var router
 
     var body: some View {
-        NavigationStack(path: $router.path) {
+        @Bindable var router: Router = router
+        NavigationStack(path: $router.homePath) {
             HomeView()
                 .navigationDestination(for: HomeRoute.self) { route in
                     route.destination
@@ -25,7 +27,6 @@ struct HomeTabView: View {
                 VoiceView(step: .error(.notReady))
             }
         }
-        .environment(router)
     }
 
     // Voice starts small while listening and grows to fit each step.
@@ -42,7 +43,7 @@ struct HomeTabView: View {
 #if DEBUG
 #Preview {
     PreviewStoreView {
-        HomeTabView(router: Router())
+        RootTabView()
     }
 }
 #endif

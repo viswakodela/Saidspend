@@ -1,3 +1,4 @@
+import CoreNavigation
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
@@ -89,7 +90,8 @@ struct RepeatingExpensesContentView: View {
     // Opens the next expense, which can be changed or deleted there.
     private func row(for upcoming: UpcomingRepeatingExpense) -> some View {
         Button {
-            router.path.append(HomeRoute.expense(upcoming.nextExpense, deletion: viewModel.deletion))
+            viewModel.onUserDidTapExpense(upcoming.nextExpense)
+            router.homePath.append(.expense(id: upcoming.nextExpense.id))
         } label: {
             RowItem(style: style(for: upcoming))
                 .contentShape(.rect)

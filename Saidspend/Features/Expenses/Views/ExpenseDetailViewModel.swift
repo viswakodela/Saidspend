@@ -21,6 +21,7 @@ final class ExpenseDetailViewModel {
     /// True while the "Discard changes?" alert is showing.
     var isConfirmingDiscard: Bool = false
     var isShowingSaveError: Bool = false
+    var isShowingDeleteError: Bool = false
     /// True while asking whether to change only this one, or this and all later ones.
     var isAskingWhichToChange: Bool = false
     /// True while asking whether to delete only this one, or this and all later ones.
@@ -86,7 +87,6 @@ final class ExpenseDetailViewModel {
 
     private var originalDraft: ExpenseDraft
     private let repositories: Repositories
-    private let deletion: ExpenseDeletionState
 
     // MARK: - Constants
 
@@ -97,14 +97,9 @@ final class ExpenseDetailViewModel {
 
     // MARK: - Init
 
-    init(
-        repositories: Repositories,
-        expense: Expense,
-        deletion: ExpenseDeletionState
-    ) {
+    init(repositories: Repositories, expense: Expense) {
         let draft: ExpenseDraft = ExpenseDraft(editing: expense)
         self.repositories = repositories
-        self.deletion = deletion
         self.expense = expense
         self.draft = draft
         originalDraft = draft
@@ -202,21 +197,19 @@ final class ExpenseDetailViewModel {
             repeatsMessage = repeatingExpense.schedule.frequency.sentence(for: expense.displayName)
             isAskingWhichToDelete = true
         } catch {
-            Self.logger.error("The repeating expense couldn't load: \(error)")
-            shouldDismiss = true
-            deletion.isShowingDeleteError = true
+            showDeleteError(error)
         }
     }
 
     func onUserDidDeleteOnlyThisOne() async {
-        await closeScreen {
-            await deletion.onUserDidDeleteOnlyThisOne(expense)
+        await delete {
+            try await repositories.expenses.delete(expense.id)
         }
     }
 
     func onUserDidDeleteThisAndLater() async {
-        await closeScreen {
-            await deletion.onUserDidDeleteThisAndLater(expense)
+        await delete {
+            try await repositories.expenses.deleteThisAndLater(expense.id)
         }
     }
 
@@ -271,19 +264,28 @@ final class ExpenseDetailViewModel {
         }
     }
 
-    // Changes that weren't saved are dropped, so Undo brings back the expense as it was. Closes
-    // the screen first, so the list is there to show the message or the error.
-    private func closeScreen(andDelete delete: () async -> Void) async {
+    // Changes that weren't saved are dropped, so Undo brings back the expense as it was. The list
+    // offers Undo when it's back.
+    private func delete(_ delete: () async throws -> Void) async {
         isDeleting = true
         defer {
             isDeleting = false
         }
-        shouldDismiss = true
-        await delete()
+        do {
+            try await delete()
+            shouldDismiss = true
+        } catch {
+            showDeleteError(error)
+        }
     }
 
     private func showSaveError(_ error: any Error) {
         Self.logger.error("The expense couldn't be updated: \(error)")
         isShowingSaveError = true
+    }
+
+    private func showDeleteError(_ error: any Error) {
+        Self.logger.error("The expense couldn't be deleted: \(error)")
+        isShowingDeleteError = true
     }
 }

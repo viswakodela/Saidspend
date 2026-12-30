@@ -116,6 +116,24 @@ struct RepeatingExpensesViewModelTests {
         #expect(sut.repeatingExpenses.count == 1)
     }
 
+    @Test
+    func onViewAppear_offersUndo_afterTheOpenedExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        try await saveMonthly("Rent", nextInDays: 9, in: repositories)
+        let opened: Expense = try #require(try await repositories.expenses.allExpenses().first)
+        let sut: RepeatingExpensesViewModel = makeSUT(repositories: repositories)
+        await sut.onViewAppear()
+        sut.onUserDidTapExpense(opened)
+        try await repositories.expenses.delete(opened.id)
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.deletion.deletedExpense == .one(opened))
+    }
+
     // MARK: - Changes
 
     @Test(.timeLimit(.minutes(1)))

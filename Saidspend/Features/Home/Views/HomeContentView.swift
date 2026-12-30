@@ -1,3 +1,4 @@
+import CoreNavigation
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
@@ -34,7 +35,7 @@ struct HomeContentView: View {
                 if viewModel.showsSeeAllExpenses {
                     DisclosureButton(String(localized: .homeSeeAllExpenses)) {
                         viewModel.onUserDidTapSeeAllExpenses()
-                        router.path.append(HomeRoute.allExpenses)
+                        router.homePath.append(.allExpenses)
                     }
                     .padding(.top, 4)
                 }
@@ -88,8 +89,8 @@ struct HomeContentView: View {
     }
 
     private func open(_ expense: Expense) {
-        viewModel.onUserDidTapExpense()
-        router.path.append(HomeRoute.expense(expense, deletion: viewModel.deletion))
+        viewModel.onUserDidTapExpense(expense)
+        router.homePath.append(.expense(id: expense.id))
     }
 
     // Only on iPhone-width screens: a wide iPad has its tab bar at the top and room to spare.
@@ -99,7 +100,7 @@ struct HomeContentView: View {
         viewModel.areBarsHidden
             && horizontalSizeClass == .compact
             && !isVoiceOverOn
-            && router.path.isEmpty
+            && router.homePath.isEmpty
     }
 
     // The add buttons move down to take the tab bar's place.
@@ -113,7 +114,7 @@ struct HomeContentView: View {
     private var settingsButton: some View {
         Button {
             viewModel.onUserDidTapSettings()
-            router.path.append(HomeRoute.settings)
+            router.homePath.append(.settings)
         } label: {
             Label(String(localized: .settingsTitle), systemImage: "gearshape")
         }
@@ -169,20 +170,20 @@ struct HomeContentView: View {
 #if DEBUG
 #Preview("Sample data") {
     PreviewStoreView {
-        HomeTabView(router: Router())
+        RootTabView()
     }
 }
 
 #Preview("Sample data, dark") {
     PreviewStoreView {
-        HomeTabView(router: Router())
+        RootTabView()
     }
     .preferredColorScheme(.dark)
 }
 
 #Preview("Empty") {
     PreviewStoreView(sampleData: false) {
-        HomeTabView(router: Router())
+        RootTabView()
     }
 }
 #endif

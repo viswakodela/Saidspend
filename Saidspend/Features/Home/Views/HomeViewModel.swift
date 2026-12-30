@@ -1,3 +1,4 @@
+import CoreNavigation
 import Foundation
 import SaidspendRepository
 import SaidspendShared
@@ -117,17 +118,17 @@ final class HomeViewModel {
 
     // Leaves the Undo message behind, so it isn't back on Home after All expenses.
     func onUserDidTapSeeAllExpenses() {
-        deletion.deletedExpense = nil
+        deletion.onUserDidLeaveList(for: nil)
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after Settings.
     func onUserDidTapSettings() {
-        deletion.deletedExpense = nil
+        deletion.onUserDidLeaveList(for: nil)
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after the expense.
-    func onUserDidTapExpense() {
-        deletion.deletedExpense = nil
+    func onUserDidTapExpense(_ expense: Expense) {
+        deletion.onUserDidLeaveList(for: expense)
     }
 
     /// Loads Home once, then returns. Called first from `.task(id: viewModel.range)`.
@@ -139,6 +140,7 @@ final class HomeViewModel {
     /// It also runs when the user comes back from Settings, where voice can be turned off.
     func onViewAppear() async {
         isVoiceInputOn = voiceInputSetting.isOn
+        await deletion.onListAppear()
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()

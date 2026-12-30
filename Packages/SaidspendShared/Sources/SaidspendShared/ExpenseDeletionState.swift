@@ -2,8 +2,8 @@ import Foundation
 import OSLog
 import SaidspendRepository
 
-/// Deletes expenses and brings back the last one, for every screen that lists them. The screen's
-/// view model holds one, and `.expenseDeletionMessages(for:)` shows its messages.
+/// Deletes expenses and brings back the last one. Each list of expenses has its own, and
+/// `.expenseDeletionMessages(for:)` shows its messages.
 @Observable
 public final class ExpenseDeletionState {
     // MARK: - State
@@ -20,6 +20,9 @@ public final class ExpenseDeletionState {
     public private(set) var repeatsMessage: String = ""
     /// What Undo couldn't bring back, for trying again.
     public private(set) var expenseNotRestored: DeletedExpense?
+
+    /// The expense a row opened last, until Undo is offered for it.
+    private var openedExpenseID: Expense.ID?
 
     // MARK: - Dependencies
 
@@ -38,10 +41,33 @@ public final class ExpenseDeletionState {
         self.expenses = expenses
     }
 
+    // MARK: - Entry point
+
+    /// Offers Undo when the expense the list opened was deleted on its own screen. Call it when
+    /// the list appears.
+    public func onListAppear() async {
+        guard let openedExpenseID,
+              let deleted = await expenses.lastDeletedExpense(),
+              deleted.contains(openedExpenseID) else {
+            // Keeps the id: a list also appears during a swipe back that the user then cancels.
+            return
+        }
+        self.openedExpenseID = nil
+        deletedExpense = deleted
+    }
+
     // MARK: - User actions
+
+    /// Hides the last message, so it isn't back when the list is. Remembers the expense a row
+    /// opens, or nil for any other screen.
+    public func onUserDidLeaveList(for expense: Expense?) {
+        deletedExpense = nil
+        openedExpenseID = expense?.id
+    }
 
     /// Deletes the expense. One that repeats asks which ones first.
     public func onUserDidTapDelete(_ expense: Expense) async {
+        openedExpenseID = nil
         do {
             guard let repeatingExpense = try await expenses.repeatingExpense(of: expense) else {
                 await onUserDidDeleteOnlyThisOne(expense)
@@ -92,31 +118,5 @@ public final class ExpenseDeletionState {
     private func showDeleteError(_ error: any Error) {
         Self.logger.error("The expense couldn't be deleted: \(error)")
         isShowingDeleteError = true
-    }
-}
-
-/// What one delete removed, so Undo can bring it all back.
-public nonisolated enum DeletedExpense: Identifiable, Hashable, Sendable {
-    case one(Expense)
-    case thisAndLater(DeletedRepeatingExpense)
-
-    public var id: UUID {
-        switch self {
-        case let .one(expense):
-            expense.id
-        case let .thisAndLater(deleted):
-            deleted.repeatingExpense.id
-        }
-    }
-}
-
-// Compared by identity, so a route can carry the list's own one to the expense screen.
-extension ExpenseDeletionState: Hashable {
-    public nonisolated static func == (lhs: ExpenseDeletionState, rhs: ExpenseDeletionState) -> Bool {
-        lhs === rhs
-    }
-
-    public nonisolated func hash(into hasher: inout Hasher) {
-        hasher.combine(ObjectIdentifier(self))
     }
 }

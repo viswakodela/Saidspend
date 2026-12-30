@@ -1,3 +1,4 @@
+import CoreNavigation
 import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
@@ -207,8 +208,8 @@ struct AllExpensesContentView: View {
             dateRanges: viewModel.dateRanges,
             isInGroupedList: true
         ) {
-            viewModel.onUserDidTapExpense()
-            router.path.append(HomeRoute.expense(expense, deletion: viewModel.deletion))
+            viewModel.onUserDidTapExpense(expense)
+            router.homePath.append(.expense(id: expense.id))
         }
         .padding(.horizontal, 16)
         .background(

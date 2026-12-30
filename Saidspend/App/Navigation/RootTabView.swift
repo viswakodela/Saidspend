@@ -1,18 +1,21 @@
+import CoreNavigation
 import SwiftUI
 
+// One window of the app. Its router is made once here and shared by every screen in it, so two
+// windows on an iPad don't affect each other.
 struct RootTabView: View {
-    @State private var selection: AppTab = .home
-    @State private var homeRouter: Router = Router()
+    @State private var router: Router = Router()
     @State private var screenBottomSafeArea: CGFloat = 0
 
     var body: some View {
-        TabView(selection: $selection) {
-            HomeTabView(router: homeRouter)
+        TabView(selection: $router.selectedTab) {
+            HomeTabView()
                 .tabItem {
                     Label(String(localized: .tabHome), systemImage: "house")
                 }
                 .tag(AppTab.home)
         }
+        .environment(router)
         .environment(\.screenBottomSafeArea, screenBottomSafeArea)
         .onGeometryChange(for: CGFloat.self) { proxy in
             proxy.safeAreaInsets.bottom

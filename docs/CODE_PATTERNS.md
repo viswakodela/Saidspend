@@ -168,7 +168,8 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 ### Child views
 
 - Child views take the view model as `let viewModel: HomeViewModel`. Use `@Bindable var viewModel` only for plain bindable properties, such as a sheet item or typed text, never for state that has an `onUserDid…` method. (These replace `@ObservedObject`.)
-- A screen that lists expenses gets delete and Undo from `ExpenseDeletionState`: its view model holds one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion)`. `HomeRoute.expense` carries the same one to the expense screen, so deleting there shows the message on the list.
+- A screen that lists expenses gets delete and Undo from `ExpenseDeletionState`: its view model makes one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion)`.
+- An expense can also be deleted on its own screen. The list calls `deletion.onUserDidLeaveList(for: expense)` when a row opens one, and `deletion.onListAppear()` when it appears. If that expense was the last one deleted, the list shows its Undo message.
 - Only `<Screen>View` reads `@Environment(Repositories.self)`. View models and content views get it through `init`.
 
 ## Sheets and forms
@@ -181,10 +182,11 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 ## Navigation
 
-- The root is a `TabView`. Each tab has its own `NavigationStack(path:)`, backed by its own `Router` (an `@Observable` class holding a `NavigationPath` and which add-expense sheet is open), injected into that tab with `.environment(router)`.
-- **Never use `NavigationLink`.** Push by appending a route: `router.path.append(HomeRoute.something)`.
+- The root is a `TabView`. Each window has one `Router`, made in `RootTabView` and injected with `.environment(router)`. It holds the selected tab, each tab's open screens (`homePath` for Home) and which add-expense sheet is open. Each tab has its own `NavigationStack(path:)`.
+- **Never use `NavigationLink`.** Push by appending a route: `router.homePath.append(.settings)`.
 - Open an add-expense sheet by setting `router.addExpenseSheet` in the view model. `HomeTabView` presents it.
-- Each tab's routes are a `Hashable` enum of its own (`HomeRoute` for Home). `Router`, the routes and `AddExpenseSheet` live in `CoreNavigation/`, which has no views. Only `App/Navigation/` turns a route or sheet into its view.
+- Each tab's routes are a `Hashable` enum of its own (`HomeRoute` for Home). They live in the `CoreNavigation` package with `Router` and `AddExpenseSheet`. It has no views: only `App/Navigation/` turns a route or sheet into its view.
+- A route carries ids, not models. The screen loads what it shows and goes back if it's gone, like `ExpenseDetailLoadingView`, which keeps the title, background and buttons in place while it loads.
 
 ## Strings
 

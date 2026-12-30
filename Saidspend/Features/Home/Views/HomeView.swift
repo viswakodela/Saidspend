@@ -1,3 +1,4 @@
+import CoreNavigation
 import SaidspendRepository
 import SwiftUI
 
@@ -15,7 +16,7 @@ struct HomeView: View {
 #if DEBUG
 #Preview {
     PreviewStoreView {
-        HomeTabView(router: Router())
+        RootTabView()
     }
 }
 #endif

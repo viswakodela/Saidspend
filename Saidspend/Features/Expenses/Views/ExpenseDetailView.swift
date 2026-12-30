@@ -4,67 +4,63 @@ import SwiftUI
 
 struct ExpenseDetailView: View {
     @Environment(Repositories.self) private var repositories
-    let expense: Expense
-    /// The list's own, so its message with Undo shows there after a delete.
-    let deletion: ExpenseDeletionState
+    let expenseID: Expense.ID
 
     var body: some View {
-        ExpenseDetailContentView(
-            repositories: repositories,
-            expense: expense,
-            deletion: deletion
-        )
+        ExpenseDetailLoadingView(expenseID: expenseID, repositories: repositories)
     }
 }
 
 #if DEBUG
-private let previewCategory: ExpenseCategory = ExpenseCategory(
-    name: BuiltInCategory.foodAndDining.name,
-    symbolName: BuiltInCategory.foodAndDining.symbolName,
-    sortOrder: 0,
-    builtIn: .foodAndDining
-)
-
-private let spokenExpense: Expense = Expense(
+private let spokenDinner: ExpenseDraft = ExpenseDraft(
     title: "Dinner",
     amount: 42.50,
     currencyCode: "USD",
     place: "Sakura Sushi",
     date: .now,
-    category: previewCategory,
     source: .voice,
     spokenText: "Spent forty-two fifty on dinner at Sakura Sushi"
 )
 
-private let typedExpense: Expense = Expense(
+private let typedDinner: ExpenseDraft = ExpenseDraft(
     title: "Dinner",
     amount: 42.50,
     currencyCode: "USD",
     place: "Sakura Sushi",
-    date: .now,
-    category: previewCategory
+    date: .now
 )
 
+// Saves the expense first, because the screen gets it from the store.
 private struct ExpenseDetailPreviewView: View {
     @Environment(Repositories.self) private var repositories
-    let expense: Expense
+    @State private var expenseID: Expense.ID?
+    let draft: ExpenseDraft
 
     var body: some View {
         NavigationStack {
-            ExpenseDetailView(expense: expense, deletion: ExpenseDeletionState(expenses: repositories.expenses))
+            if let expenseID {
+                ExpenseDetailView(expenseID: expenseID)
+            }
+        }
+        .task {
+            do {
+                expenseID = try await repositories.expenses.save(draft).id
+            } catch {
+                assertionFailure("Couldn't save the preview expense: \(error)")
+            }
         }
     }
 }
 
 #Preview("Added by voice") {
     PreviewStoreView {
-        ExpenseDetailPreviewView(expense: spokenExpense)
+        ExpenseDetailPreviewView(draft: spokenDinner)
     }
 }
 
 #Preview("Typed, dark") {
     PreviewStoreView {
-        ExpenseDetailPreviewView(expense: typedExpense)
+        ExpenseDetailPreviewView(draft: typedDinner)
     }
     .preferredColorScheme(.dark)
 }

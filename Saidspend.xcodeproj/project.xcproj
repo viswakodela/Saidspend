@@ -44,6 +44,9 @@
           "product-name": "SaidspendShared",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "CoreNavigation",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "SaidspendStoreSwiftData",
           "build-phase": { "build-phase": "frameworks" },
         },

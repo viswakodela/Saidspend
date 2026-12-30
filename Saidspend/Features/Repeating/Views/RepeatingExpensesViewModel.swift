@@ -59,6 +59,7 @@ final class RepeatingExpensesViewModel {
     /// Loads the screen once. It starts listening first, so a change made while it loads
     /// waits for `reloadOnChanges()`.
     func onViewAppear() async {
+        await deletion.onListAppear()
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()
@@ -84,6 +85,10 @@ final class RepeatingExpensesViewModel {
     }
 
     // MARK: - User actions
+
+    func onUserDidTapExpense(_ expense: Expense) {
+        deletion.onUserDidLeaveList(for: expense)
+    }
 
     func onUserDidTapStop(_ repeatingExpense: RepeatingExpense) {
         expenseToStop = repeatingExpense
