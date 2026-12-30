@@ -17,7 +17,7 @@ Packages/SaidspendStoreSwiftData    @Model entities + @ModelActor   SaidspendRep
 
 Packages/SaidspendShared            dates, money, shared texts      SaidspendRepository
 
-Packages/SaidspendSharedUI          expense row, delete alerts      SaidspendShared, SaidspendRepository, MobileDesignSystem
+Packages/SaidspendSharedUI          expense row, form fields        SaidspendShared, SaidspendRepository, MobileDesignSystem
 
 Packages/CoreNavigation             router, routes, sheets          SaidspendRepository, SaidspendShared, SwiftUI
 
@@ -33,7 +33,7 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendRepository` | Foundation | SwiftData, SwiftUI, any of our modules |
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
-| `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared` | The store, the app |
+| `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendPreviews` for previews and tests | The store, the app |
 | `CoreNavigation` | SwiftUI, `SaidspendRepository`, `SaidspendShared` | The store, the app |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks, `SaidspendRepository`, `SaidspendShared` | SwiftUI, the store, the app |
 | `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData` | The app |
@@ -76,7 +76,7 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 ## SaidspendSharedUI
 
-Views that more than one feature shows and that know our own types: `ExpenseRowView`, and `.expenseDeletionMessages(for:)` with its Undo message and questions. A view that only takes plain strings belongs in `MobileDesignSystem`, and one that a single feature shows stays with that feature.
+Views that more than one feature shows and that know our own types: `ExpenseRowView`, `ExpenseFieldsCardView`, `CategoryFormView`, and `.expenseDeletionMessages(for:)` with its Undo message and questions. A view that only takes plain strings belongs in `MobileDesignSystem`, and one that a single feature shows stays with that feature.
 
 ## CoreNavigation
 
@@ -127,10 +127,11 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | --- | --- |
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
+| `SaidspendSharedUITests` | The category form's view model |
 | `CoreNavigationTests` | Going back to a tab's first screen |
 | `CoreVoiceTests` | Reading spoken amounts, dates and currencies, building the transcript, sound levels, and whether voice is available |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |
 | `MobileDesignSystemTests` | Text styles and colour tokens |
 
-All seven are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
+All eight are in `Saidspend.xctestplan`, so ⌘U on the Saidspend scheme runs them.
