@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 import SaidspendShared
 
 /// The slices of Home's donut chart for the chosen week, month or year.

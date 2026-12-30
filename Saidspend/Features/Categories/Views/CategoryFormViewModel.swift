@@ -1,5 +1,6 @@
 import Foundation
 import OSLog
+import SaidspendModels
 import SaidspendRepository
 
 // Makes a new category, or changes one of your own when it's given a `category`.

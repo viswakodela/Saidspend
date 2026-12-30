@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 
 /// What All expenses is narrowed down to: a month or a search, and maybe one category.
 struct ExpenseFilter: Hashable {

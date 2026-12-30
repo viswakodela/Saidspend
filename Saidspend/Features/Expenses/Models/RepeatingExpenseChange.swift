@@ -1,5 +1,5 @@
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 import SaidspendShared
 
 /// A change to an expense that repeats, before it's saved. Its message says what "This and all

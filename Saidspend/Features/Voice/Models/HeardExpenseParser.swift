@@ -1,6 +1,6 @@
 import CoreVoice
 import Foundation
-import SaidspendRepository
+import SaidspendModels
 
 /// Works out the expenses in what was said. `HeardExpenseParser` is the real one; tests answer
 /// themselves.
