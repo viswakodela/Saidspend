@@ -1,6 +1,7 @@
 import CoreNavigation
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 import Testing
 @testable import Saidspend
 
@@ -52,6 +53,7 @@ struct AddExpenseSheetTests {
         let repositories: Repositories = try await Repositories.inMemory()
         return HomeViewModel(
             repositories: repositories,
+            deletion: ExpenseDeletionState(expenses: repositories.expenses),
             defaults: try #require(UserDefaults(suiteName: UUID().uuidString)),
             notificationCenter: NotificationCenter(),
             modelAvailability: FixedAvailability(current: availability)

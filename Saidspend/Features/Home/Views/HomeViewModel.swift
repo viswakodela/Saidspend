@@ -59,6 +59,7 @@ final class HomeViewModel {
 
     init(
         repositories: Repositories,
+        deletion: ExpenseDeletionState,
         dateRanges: DateRanges = DateRanges(),
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         defaults: UserDefaults = .standard,
@@ -69,7 +70,7 @@ final class HomeViewModel {
         self.voiceInputSetting = voiceInputSetting
         isVoiceInputOn = voiceInputSetting.isOn
         self.repositories = repositories
-        deletion = ExpenseDeletionState(expenses: repositories.expenses)
+        self.deletion = deletion
         self.modelAvailability = modelAvailability
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode

@@ -18,23 +18,32 @@ extension View {
 
     /// Shows "Expense deleted" with Undo at the bottom, an alert when deleting or Undo fails, and
     /// the question about which ones to delete when an expense repeats.
+    /// Every list in the window shares `deletion`, so only the one with `isOnTop` shows them.
     /// `offset` moves the message down.
     func expenseDeletionMessages(
         for deletion: ExpenseDeletionState,
+        isOnTop: Bool,
         offset: CGFloat = 0
     ) -> some View {
-        modifier(ExpenseDeletionMessagesModifier(deletion: deletion, offset: offset))
+        modifier(
+            ExpenseDeletionMessagesModifier(
+                deletion: deletion,
+                isOnTop: isOnTop,
+                offset: offset
+            )
+        )
     }
 }
 
 private struct ExpenseDeletionMessagesModifier: ViewModifier {
     @Bindable var deletion: ExpenseDeletionState
+    let isOnTop: Bool
     let offset: CGFloat
 
     func body(content: Content) -> some View {
         content
             .glassMessage(
-                item: $deletion.deletedExpense,
+                item: deletedExpense,
                 message: String(localized: .expensesDeletedMessage),
                 actionTitle: String(localized: .expensesDeletedUndo),
                 offset: offset
@@ -45,15 +54,15 @@ private struct ExpenseDeletionMessagesModifier: ViewModifier {
                 String(localized: .repeatingDeleteTitle),
                 message: deletion.repeatsMessage,
                 role: .destructive,
-                isPresented: $deletion.isAskingWhichToDelete,
+                isPresented: onlyOnTop($deletion.isAskingWhichToDelete),
                 onlyThisOne: deleteOnlyThisOne,
                 thisAndLater: deleteThisAndLater
             )
             // With no buttons of its own, an alert shows OK.
-            .alert(String(localized: .expensesDeleteErrorTitle), isPresented: $deletion.isShowingDeleteError) {}
+            .alert(String(localized: .expensesDeleteErrorTitle), isPresented: onlyOnTop($deletion.isShowingDeleteError)) {}
             .alert(
                 String(localized: .expensesUndoErrorTitle),
-                isPresented: $deletion.isShowingUndoError,
+                isPresented: onlyOnTop($deletion.isShowingUndoError),
                 presenting: deletion.expenseNotRestored
             ) { deleted in
                 Button(String(localized: .expensesUndoErrorCancel), role: .cancel) {}
@@ -61,6 +70,28 @@ private struct ExpenseDeletionMessagesModifier: ViewModifier {
                     undoDelete(deleted)
                 }
             }
+    }
+
+    private var deletedExpense: Binding<DeletedExpense?> {
+        Binding(
+            get: {
+                isOnTop ? deletion.deletedExpense : nil
+            },
+            set: { newDeletedExpense in
+                deletion.deletedExpense = newDeletedExpense
+            }
+        )
+    }
+
+    private func onlyOnTop(_ isPresented: Binding<Bool>) -> Binding<Bool> {
+        Binding(
+            get: {
+                isOnTop && isPresented.wrappedValue
+            },
+            set: { newIsPresented in
+                isPresented.wrappedValue = newIsPresented
+            }
+        )
     }
 
     private func deleteOnlyThisOne() {

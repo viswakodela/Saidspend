@@ -1,13 +1,15 @@
 import CoreNavigation
 import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 // Reads the store and hands it to the content view, which needs it to create its view model.
 struct RepeatingExpensesView: View {
     @Environment(Repositories.self) private var repositories
+    @Environment(ExpenseDeletionState.self) private var deletion
 
     var body: some View {
-        RepeatingExpensesContentView(repositories: repositories)
+        RepeatingExpensesContentView(repositories: repositories, deletion: deletion)
     }
 }
 

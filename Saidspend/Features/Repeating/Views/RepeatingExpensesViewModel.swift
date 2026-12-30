@@ -19,7 +19,7 @@ final class RepeatingExpensesViewModel {
     /// The one the alert asks about.
     private(set) var expenseToStop: RepeatingExpense?
 
-    /// Shows Undo here for an expense deleted on the screen a row opens.
+    /// Shared by the window's screens, so an expense deleted on the screen a row opens shows Undo here.
     let deletion: ExpenseDeletionState
 
     var isEmpty: Bool {
@@ -45,13 +45,14 @@ final class RepeatingExpensesViewModel {
 
     init(
         repositories: Repositories,
+        deletion: ExpenseDeletionState,
         dateRanges: DateRanges = DateRanges(),
         notificationCenter: NotificationCenter = .default
     ) {
         self.repositories = repositories
         self.dateRanges = dateRanges
         self.notificationCenter = notificationCenter
-        deletion = ExpenseDeletionState(expenses: repositories.expenses)
+        self.deletion = deletion
     }
 
     // MARK: - Entry point
