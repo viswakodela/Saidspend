@@ -16,8 +16,8 @@ struct HomeContentView: View {
     @State private var viewModel: HomeViewModel
     @State private var bottomSafeArea: CGFloat = 0
 
-    init(repositories: Repositories, deletion: ExpenseDeletionState) {
-        _viewModel = State(initialValue: HomeViewModel(repositories: repositories, deletion: deletion))
+    init(repositories: Repositories) {
+        _viewModel = State(initialValue: HomeViewModel(repositories: repositories))
     }
 
     var body: some View {
@@ -61,11 +61,7 @@ struct HomeContentView: View {
             .ignoresSafeArea()
         }
         // Before the add buttons, so the message sits above them, and moves down with them.
-        .expenseDeletionMessages(
-            for: viewModel.deletion,
-            isOnTop: router.isOnTop(nil),
-            offset: addExpenseBarOffset
-        )
+        .expenseDeletionMessages(for: viewModel.deletion, offset: addExpenseBarOffset)
         .safeAreaInset(edge: .bottom) {
             addExpenseBar
                 .padding(.horizontal, 20)
@@ -94,7 +90,7 @@ struct HomeContentView: View {
     }
 
     private func open(_ expense: Expense) {
-        viewModel.onUserDidTapExpense()
+        viewModel.onUserDidTapExpense(expense)
         router.homePath.append(.expense(id: expense.id))
     }
 

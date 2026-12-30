@@ -1,6 +1,5 @@
 import Foundation
 import SaidspendRepository
-import SaidspendShared
 import Testing
 @testable import Saidspend
 
@@ -82,11 +81,7 @@ struct ExpenseDetailLoadingViewModelTests {
         expenseID: Expense.ID,
         repositories: Repositories
     ) -> ExpenseDetailLoadingViewModel {
-        ExpenseDetailLoadingViewModel(
-            expenseID: expenseID,
-            repositories: repositories,
-            deletion: ExpenseDeletionState(expenses: repositories.expenses)
-        )
+        ExpenseDetailLoadingViewModel(expenseID: expenseID, repositories: repositories)
     }
 
     @discardableResult

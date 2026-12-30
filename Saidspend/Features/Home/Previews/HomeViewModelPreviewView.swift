@@ -24,7 +24,6 @@ struct HomeViewModelPreviewView<Content: View>: View {
         .task {
             let viewModel: HomeViewModel = HomeViewModel(
                 repositories: repositories,
-                deletion: ExpenseDeletionState(expenses: repositories.expenses),
                 defaults: UserDefaults(suiteName: "preview") ?? .standard
             )
             viewModel.onUserDidSelectRange(range)
