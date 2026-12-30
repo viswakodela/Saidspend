@@ -42,7 +42,7 @@ private struct ExpenseDeletionMessagesModifier: ViewModifier {
                 undoDelete(deleted)
             }
             .repeatingExpenseAlert(
-                String(localized: .repeatingDeleteTitle),
+                String(localized: SharedText.repeatingDeleteTitle),
                 message: deletion.repeatsMessage,
                 role: .destructive,
                 isPresented: $deletion.isAskingWhichToDelete,

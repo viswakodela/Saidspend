@@ -31,7 +31,7 @@ struct RepeatingExpensesContentView: View {
             presenting: viewModel.expenseToStop
         ) { repeatingExpense in
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: SharedText.repeatingCancel), role: .cancel) {}
             Button(String(localized: .repeatingStop), role: .destructive) {
                 Task {
                     await viewModel.onUserDidConfirmStop(repeatingExpense)
@@ -122,7 +122,7 @@ struct RepeatingExpensesContentView: View {
                 howOften(repeatingExpense.schedule),
                 String(localized: .repeatingListNext(viewModel.dateRanges.shortText(for: nextExpense.date))),
             ],
-            value: String(localized: .expenseAmountSpent(nextAmount)),
+            value: String(localized: SharedText.expenseAmountSpent(nextAmount)),
             valueDetail: upcoming.hasUsualAmount ? nil : String(localized: .repeatingListUsually(usualAmount))
         )
     }

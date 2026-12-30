@@ -1,6 +1,18 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "expense.amount.spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@"
+          }
+        }
+      },
+      "comment": "An expense amount shown as money going out. Keep the minus sign"
+    },
     "expense.day.today": {
       "extractionState": "manual",
       "comment": "Day heading in a list of expenses",
@@ -105,6 +117,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Every year"
+          }
+        }
+      }
+    },
+    "repeating.cancel": {
+      "comment": "Button in the alerts about an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "repeating.deleteTitle": {
+      "comment": "Alert when deleting an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete repeating expense?"
           }
         }
       }

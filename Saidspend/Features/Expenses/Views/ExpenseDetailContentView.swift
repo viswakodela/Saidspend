@@ -96,7 +96,7 @@ struct ExpenseDetailContentView: View {
             String(localized: .repeatingChangeTitle),
             isPresented: $viewModel.isConfirmingSchedule
         ) {
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: SharedText.repeatingCancel), role: .cancel) {}
             Button(String(localized: .repeatingChange)) {
                 saveThisAndLater()
             }
@@ -107,7 +107,7 @@ struct ExpenseDetailContentView: View {
             String(localized: .repeatingStopTitle(viewModel.expense.displayName)),
             isPresented: $viewModel.isConfirmingStop
         ) {
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: SharedText.repeatingCancel), role: .cancel) {}
             Button(String(localized: .repeatingStop), role: .destructive) {
                 saveThisAndLater()
             }
@@ -115,7 +115,7 @@ struct ExpenseDetailContentView: View {
             Text(.repeatingStopMessage)
         }
         .repeatingExpenseAlert(
-            String(localized: .repeatingDeleteTitle),
+            String(localized: SharedText.repeatingDeleteTitle),
             message: viewModel.repeatsMessage,
             role: .destructive,
             isPresented: $viewModel.isAskingWhichToDelete,
@@ -151,7 +151,7 @@ struct ExpenseDetailContentView: View {
                     AccentTag(viewModel.category.name, isCapsule: true)
                 }
             }
-            Text(.expenseAmountSpent((viewModel.draft.amount ?? 0).currency(viewModel.draft.currencyCode)))
+            Text(SharedText.expenseAmountSpent((viewModel.draft.amount ?? 0).currency(viewModel.draft.currencyCode)))
                 .textStyle(.extraLargeTitle(lineLimit: 1))
                 .minimumScaleFactor(0.5)
         }

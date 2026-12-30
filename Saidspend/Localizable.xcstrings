@@ -1,18 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "expense.amount.spent": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "−%@"
-          }
-        }
-      },
-      "comment": "An expense amount shown as money going out. Keep the minus sign"
-    },
     "expense.details": {
       "extractionState": "manual",
       "localizations": {
@@ -1600,18 +1588,6 @@
         }
       }
     },
-    "repeating.deleteTitle": {
-      "comment": "Alert when deleting an expense that repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Delete repeating expense?"
-          }
-        }
-      }
-    },
     "repeating.changeTitle": {
       "comment": "Alert when saving a change to an expense that repeats",
       "extractionState": "manual",
@@ -1644,18 +1620,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "This and all later ones"
-          }
-        }
-      }
-    },
-    "repeating.cancel": {
-      "comment": "Button in the alerts about an expense that repeats",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancel"
           }
         }
       }

@@ -7,4 +7,18 @@ public enum SharedText {
     public static var expenseDayToday: LocalizedStringResource {
         .expenseDayToday
     }
+    /// "−$42.50", from an amount already written with its currency.
+    public static func expenseAmountSpent(_ amount: String) -> LocalizedStringResource {
+        .expenseAmountSpent(amount)
+    }
+
+    /// The question before deleting an expense that repeats.
+    public static var repeatingDeleteTitle: LocalizedStringResource {
+        .repeatingDeleteTitle
+    }
+
+    /// The cancel button of the questions about expenses that repeat.
+    public static var repeatingCancel: LocalizedStringResource {
+        .repeatingCancel
+    }
 }

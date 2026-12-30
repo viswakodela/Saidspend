@@ -1,3 +1,4 @@
+import SaidspendShared
 import SwiftUI
 
 extension View {
@@ -23,7 +24,7 @@ extension View {
                 action: thisAndLater
             )
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: SharedText.repeatingCancel), role: .cancel) {}
         } message: {
             Text(verbatim: message)
         }
