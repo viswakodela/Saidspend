@@ -18,7 +18,7 @@ Packages/SaidspendShared            dates, money, shared texts      SaidspendRep
 
 Packages/CoreNavigation             router, sheets                 SwiftUI only
 
-Packages/CoreVoice                  listening, parsing              SaidspendRepository, SaidspendShared, Speech, Foundation Models
+Packages/CoreVoice                  listening, parsing              Speech, audio, Foundation Models only
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
@@ -29,7 +29,7 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendStoreSwiftData` | `SaidspendRepository`, SwiftData | SwiftUI, the app |
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
 | `CoreNavigation` | SwiftUI | Any of our modules |
-| `CoreVoice` | Apple's speech, audio and Foundation Models frameworks, `SaidspendRepository`, `SaidspendShared` | SwiftUI, the store, the app |
+| `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | App | All six | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
@@ -75,7 +75,7 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 ## CoreVoice
 
-Listening to the mic, turning the words into expenses, and checking whether voice is available. The voice screens stay in the app. Home, Settings, Categories and Onboarding use the check without needing those screens.
+Listening to the mic, picking out the words for each expense, reading amounts, dates and currencies from them, and checking whether voice is available. The voice screens stay in the app, and so does `HeardExpenseParser`, which turns the words into the confirm card's expenses. Home, Settings, Categories and Onboarding use the check without needing those screens.
 
 ## SaidspendStoreSwiftData
 
