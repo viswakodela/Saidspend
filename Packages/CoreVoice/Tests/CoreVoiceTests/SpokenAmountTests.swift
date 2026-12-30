@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import CoreVoice
 
-@Suite("Spoken amount")
+@Suite("Spoken amount", .tags(.voice))
 struct SpokenAmountTests {
     // MARK: - Words
 

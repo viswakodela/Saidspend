@@ -3,7 +3,7 @@ import SaidspendRepository
 import Testing
 @testable import SaidspendShared
 
-@Suite("Expense draft date")
+@Suite("Expense draft date", .tags(.addExpense))
 struct ExpenseDraftDateTests {
     @Test
     func isInFuture_isTrue_forTomorrow() throws {
