@@ -50,7 +50,7 @@ struct HomeContentView: View {
         }
         .swipeToDeleteContainer()
         .onScrollDistanceChange { distance in
-            viewModel.onUserDidScroll(to: distance)
+            viewModel.onUserDidScroll(to: distance.current, end: distance.end)
         }
         .softTopScrollEdge()
         .background {

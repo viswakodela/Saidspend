@@ -1,5 +1,4 @@
 import CoreGraphics
-import MobileDesignSystem
 import SaidspendTestSupport
 import Testing
 @testable import Saidspend
@@ -96,7 +95,7 @@ struct ScrollAwayBarsTests {
     ) -> ScrollAwayBars {
         var sut: ScrollAwayBars = ScrollAwayBars()
         for position in positions {
-            sut.scroll(to: ScrollDistance(current: position, end: end))
+            sut.scroll(to: position, end: end)
         }
         return sut
     }

@@ -1,6 +1,5 @@
 import CoreVoice
 import Foundation
-import MobileDesignSystem
 import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
@@ -555,7 +554,7 @@ struct HomeViewModelTests {
         )
 
         // When
-        sut.onUserDidScroll(to: ScrollDistance(current: 100, end: 500))
+        sut.onUserDidScroll(to: 100, end: 500)
 
         // Then
         #expect(sut.areBarsHidden)

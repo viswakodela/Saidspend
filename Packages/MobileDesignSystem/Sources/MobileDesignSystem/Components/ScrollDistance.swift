@@ -4,14 +4,6 @@ import SwiftUI
 public struct ScrollDistance: Equatable, Sendable {
     public let current: CGFloat
     public let end: CGFloat
-
-    public init(
-        current: CGFloat,
-        end: CGFloat
-    ) {
-        self.current = current
-        self.end = end
-    }
 }
 
 extension View {

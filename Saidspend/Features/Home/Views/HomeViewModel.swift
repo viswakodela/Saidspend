@@ -1,7 +1,6 @@
 import CoreNavigation
 import CoreVoice
 import Foundation
-import MobileDesignSystem
 import SaidspendRepository
 import SaidspendShared
 
@@ -102,8 +101,11 @@ final class HomeViewModel {
         self.range = range
     }
 
-    func onUserDidScroll(to distance: ScrollDistance) {
-        scrollAwayBars.scroll(to: distance)
+    func onUserDidScroll(
+        to position: CGFloat,
+        end: CGFloat
+    ) {
+        scrollAwayBars.scroll(to: position, end: end)
         guard areBarsHidden != scrollAwayBars.areHidden else {
             return
         }
