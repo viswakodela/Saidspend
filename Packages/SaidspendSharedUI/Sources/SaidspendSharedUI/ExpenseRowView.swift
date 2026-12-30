@@ -46,7 +46,7 @@ public struct ExpenseRowView: View {
     }
 
     private var style: RowItem.Style {
-        let amount: String = String(localized: SharedText.expenseAmountSpent(expense.amount.currency(expense.currencyCode)))
+        let amount: String = String(localized: CommonStrings.expenseAmountSpent(expense.amount.currency(expense.currencyCode)))
         let amountColor: Color? = isUpcoming ? Color.secondaryLabel : nil
         if isInGroupedList {
             return .grouped(

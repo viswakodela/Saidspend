@@ -77,7 +77,7 @@ struct ExampleExpenseView: View {
     }
 
     private var dayTag: some View {
-        outlinedTag(SharedText.expenseDayToday)
+        outlinedTag(CommonStrings.expenseDayToday)
     }
 
     private func outlinedTag(_ title: LocalizedStringResource) -> some View {
