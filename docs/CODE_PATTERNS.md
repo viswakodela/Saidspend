@@ -168,8 +168,9 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 ### Child views
 
 - Child views take the view model as `let viewModel: HomeViewModel`. Use `@Bindable var viewModel` only for plain bindable properties, such as a sheet item or typed text, never for state that has an `onUserDid…` method. (These replace `@ObservedObject`.)
-- A screen that lists expenses gets delete and Undo from `ExpenseDeletionState`: its view model holds one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion, isOnTop: router.isOnTop(.allExpenses))`. Each window has one, made in `RootTabView` and read with `@Environment(ExpenseDeletionState.self)`, so deleting on the expense screen shows the message on the list below. `isOnTop` keeps it to the list in front.
-- Only `<Screen>View` reads `@Environment(Repositories.self)` and `@Environment(ExpenseDeletionState.self)`. View models and content views get it through `init`.
+- A screen that lists expenses gets delete and Undo from `ExpenseDeletionState`: its view model makes one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion)`.
+- An expense can also be deleted on its own screen. The list calls `deletion.onUserDidLeaveList(for: expense)` when a row opens one, and `deletion.onListAppear()` when it appears. If that expense was the last one deleted, the list shows its Undo message.
+- Only `<Screen>View` reads `@Environment(Repositories.self)`. View models and content views get it through `init`.
 
 ## Sheets and forms
 
