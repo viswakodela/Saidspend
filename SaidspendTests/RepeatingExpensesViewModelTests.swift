@@ -152,6 +152,7 @@ struct RepeatingExpensesViewModelTests {
     ) -> RepeatingExpensesViewModel {
         RepeatingExpensesViewModel(
             repositories: repositories,
+            deletion: ExpenseDeletionState(expenses: repositories.expenses),
             dateRanges: dateRanges,
             notificationCenter: notificationCenter
         )

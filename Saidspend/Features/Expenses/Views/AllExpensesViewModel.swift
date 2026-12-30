@@ -101,13 +101,14 @@ final class AllExpensesViewModel {
 
     init(
         repositories: Repositories,
+        deletion: ExpenseDeletionState,
         dateRanges: DateRanges = DateRanges(),
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         notificationCenter: NotificationCenter = .default,
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
-        deletion = ExpenseDeletionState(expenses: repositories.expenses)
+        self.deletion = deletion
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
         self.notificationCenter = notificationCenter

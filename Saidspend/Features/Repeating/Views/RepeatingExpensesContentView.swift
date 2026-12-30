@@ -9,8 +9,8 @@ struct RepeatingExpensesContentView: View {
     @Environment(Router.self) private var router
     @State private var viewModel: RepeatingExpensesViewModel
 
-    init(repositories: Repositories) {
-        _viewModel = State(initialValue: RepeatingExpensesViewModel(repositories: repositories))
+    init(repositories: Repositories, deletion: ExpenseDeletionState) {
+        _viewModel = State(initialValue: RepeatingExpensesViewModel(repositories: repositories, deletion: deletion))
     }
 
     var body: some View {
@@ -49,7 +49,7 @@ struct RepeatingExpensesContentView: View {
             Text(.expenseDetailSaveErrorMessage)
         }
         // For an expense deleted on the screen a row opens.
-        .expenseDeletionMessages(for: viewModel.deletion)
+        .expenseDeletionMessages(for: viewModel.deletion, isOnTop: router.isOnTop(.repeatingExpenses))
         .task {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
@@ -91,7 +91,7 @@ struct RepeatingExpensesContentView: View {
     // Opens the next expense, which can be changed or deleted there.
     private func row(for upcoming: UpcomingRepeatingExpense) -> some View {
         Button {
-            router.path.append(HomeRoute.expense(upcoming.nextExpense, deletion: viewModel.deletion))
+            router.homePath.append(.expense(id: upcoming.nextExpense.id))
         } label: {
             RowItem(style: style(for: upcoming))
                 .contentShape(.rect)

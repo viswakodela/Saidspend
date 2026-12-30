@@ -10,19 +10,19 @@ import FoundationModels
 /// what goes in one.
 @available(iOS 26, *)
 @Generable
-struct SpokenExpense: Equatable {
+public struct SpokenExpense: Equatable {
     @Guide(description: "The item or service paid for, in the speaker's own words, such as \"dinner\", \"lunch\", \"groceries\", \"furnace\" or \"taxi\". Fill it in even when the same word also names the category. Not the shop or place. Leave it empty only when no item or service was named at all.")
-    let what: String?
+    public let what: String?
 
     @Guide(description: "The amount exactly as said, such as \"forty-two fifty\", \"$12\" or \"twenty bucks\". Empty if no amount was said.")
-    let amount: String?
+    public let amount: String?
 
     @Guide(description: "When it was spent, exactly as said, such as \"on Tuesday\" or \"yesterday\". Empty if no day was said.")
-    let date: String?
+    public let date: String?
 
     @Guide(description: "The category from the list given with the sentence that fits best, copied exactly, judged from what was bought or else the place, such as \"Food & Dining\" for dinner, \"Travel\" for a flight, or \"Shopping\" for Home Depot or things for a pet. When an item or place was said, pick the closest category. Never \"Other\": if nothing on the list is close, give the kind of spending as said.")
-    let category: String?
+    public let category: String?
 
     @Guide(description: "The shop, restaurant or place, exactly as said, such as \"Sakura Sushi\". Empty if no place was said. Never repeat the item or the day here.")
-    let place: String?
+    public let place: String?
 }
