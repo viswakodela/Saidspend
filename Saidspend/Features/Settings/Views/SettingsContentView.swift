@@ -2,7 +2,7 @@ import CoreNavigation
 import CoreVoice
 import MobileDesignSystem
 import SaidspendPreviews
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 // Each part of Settings is added here with its own feature, so no row leads nowhere.
