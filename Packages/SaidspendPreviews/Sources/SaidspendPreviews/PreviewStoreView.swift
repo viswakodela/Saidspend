@@ -6,13 +6,21 @@ import SwiftUI
 // Wraps a preview in a fresh in-memory store, optionally filled with
 // SampleData, and injects it the same way SaidspendApp does. The store is
 // built in `.task` because creating and seeding it is async.
-struct PreviewStoreView<Content: View>: View {
-    var sampleData: Bool = true
-    @ViewBuilder var content: () -> Content
+public struct PreviewStoreView<Content: View>: View {
+    private let sampleData: Bool
+    private let content: () -> Content
 
     @State private var repositories: Repositories?
 
-    var body: some View {
+    public init(
+        sampleData: Bool = true,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.sampleData = sampleData
+        self.content = content
+    }
+
+    public var body: some View {
         Group {
             if let repositories {
                 content()
