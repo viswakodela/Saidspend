@@ -24,7 +24,7 @@ extension View {
                 action: thisAndLater
             )
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: SharedText.repeatingCancel), role: .cancel) {}
+            Button(String(localized: CommonStrings.repeatingCancel), role: .cancel) {}
         } message: {
             Text(verbatim: message)
         }
