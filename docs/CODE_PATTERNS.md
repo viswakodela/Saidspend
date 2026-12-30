@@ -190,7 +190,7 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 - All user-facing text lives in a String Catalog. The app uses `Saidspend/Localizable.xcstrings`; a package that has text gets its own catalog and `defaultLocalization: "en"`.
 - Add the key to the catalog first (dotted keys such as `home.tile.today`, with a comment for translators), then use the symbol Xcode generates: `Text(.homeTileToday)`, `String(localized: .homeTileToday)`, `Text(.homeHeaderDate(date, day, days))`.
-- Never write user-facing English as a literal in Swift. Inside a package, use the generated symbols too, as in the app. They're private to the package, so a text that another module shows goes in `SaidspendShared` and is made public in `SharedText`.
+- Never write user-facing English as a literal in Swift. Inside a package, use the generated symbols too, as in the app. They're private to the package, so a text that another module shows goes in `SaidspendShared` and is made public in `CommonStrings`.
 - Counts use plural variations in the catalog, not `if count == 1`.
 
 ## Previews
