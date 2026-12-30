@@ -1,3 +1,4 @@
+import CoreVoice
 import MobileDesignSystem
 import SwiftUI
 import UIKit

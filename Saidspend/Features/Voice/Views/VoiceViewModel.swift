@@ -1,4 +1,5 @@
 import CoreNavigation
+import CoreVoice
 import Foundation
 import SaidspendRepository
 import SaidspendShared
@@ -61,7 +62,7 @@ final class VoiceViewModel {
         audioLevels: [Double] = [],
         heardExpenses: [HeardExpense] = [],
         speechListener: any SpeechListening = SpeechListener(),
-        expenseParser: any ExpenseParsing = ExpenseParser(),
+        expenseParser: any ExpenseParsing = HeardExpenseParser(),
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories

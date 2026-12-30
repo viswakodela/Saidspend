@@ -1,6 +1,6 @@
 import FoundationModels
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
 @MainActor
 @Suite("Language model availability", .tags(.voice))

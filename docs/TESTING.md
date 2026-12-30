@@ -12,6 +12,7 @@ How tests are written in this project. Building and running them is in [AGENTS.m
 
 - One `@Suite` per file, and the file is named after the suite's type: `ExpenseDraftTests.swift` holds `struct ExpenseDraftTests`. Never put two suites in one file.
 - Each feature gets a Swift Testing tag, for example `extension Tag { @Tag static var home: Self }`, and that feature's suites use it: `@Suite("Home view model", .tags(.home))`. The storage and design-system suites don't need tags.
+- A package's tests declare the tags they use in their own `Tags.swift`, with the same names as in the app. Running one tag then picks up the app's and the packages' suites.
 
 ## Writing a test
 
@@ -83,7 +84,7 @@ struct HomeViewModelTests {
 
 Run it after changing the model's instructions or `@Guide`s, on a device or Mac with Apple Intelligence: run the suite from the Test navigator. A failure names the sentence. Add a sentence for every voice bug found on a device.
 
-The sentences are in `VoiceSentences.swift`, in two lists, each with its own test:
+The suite stays in the app's tests, because it needs the default categories from the store. The sentences are in `VoiceSentences.swift`, in two lists, each with its own test:
 
 - `tuningSentences` are for working on the instructions. New sentences go here.
 - `heldBackSentences` only judge a finished change. Never adjust the instructions to fix one. If the first list improves and this one doesn't, the change only fits the sentences it was tuned on.

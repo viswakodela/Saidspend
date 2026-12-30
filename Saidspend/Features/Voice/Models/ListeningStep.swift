@@ -1,3 +1,5 @@
+import CoreVoice
+
 /// What the voice sheet is showing. The sheet stays open and moves between
 /// these steps, growing when a step needs more room (see docs/VOICE.md).
 enum ListeningStep: Equatable {

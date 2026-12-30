@@ -1,6 +1,6 @@
 import AVFAudio
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
 @Suite("Sound level", .tags(.voice))
 struct SoundLevelTests {

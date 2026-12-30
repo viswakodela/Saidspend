@@ -1,4 +1,5 @@
 #if DEBUG
+import CoreVoice
 import MobileDesignSystem
 import SaidspendRepository
 import SwiftUI

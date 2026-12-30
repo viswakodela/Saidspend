@@ -5,7 +5,7 @@ import Foundation
 /// Amounts are saved in the user's currency without converting them, so the words go into
 /// Notes instead. For example, for a user with Canadian dollars, "thirty euros" and "20 US
 /// dollars" are foreign, and "thirty dollars" isn't.
-enum SpokenCurrency {
+public enum SpokenCurrency {
     // MARK: - Reading
 
     /// The amount with its currency, such as "thirty euros", or nil when it's the user's
@@ -13,7 +13,7 @@ enum SpokenCurrency {
     ///
     /// The model sometimes leaves the currency out of the amount, so the words next to it in
     /// `spokenText` count too: "thirty" in "Thirty euros for lunch" gives "thirty euros".
-    static func foreignAmount(
+    public static func foreignAmount(
         in amountPhrase: String,
         spokenText: String,
         currencyCode: String

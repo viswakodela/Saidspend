@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import SaidspendShared
 
-@Suite("Date ranges")
+@Suite("Date ranges", .tags(.home))
 struct DateRangesTests {
     // MARK: - This day, week or month
 

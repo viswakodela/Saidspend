@@ -5,10 +5,10 @@ import Foundation
 /// "forty-two fifty" gives 42.50, "twenty bucks" gives 20, "$12" gives 12, "1.5k" gives 1500.
 /// Nil when no amount can be read. Spoken prices read as dollars and cents, so a second
 /// number under 100 after the first is the cents ("twelve fifty" is 12.50, not 62).
-enum SpokenAmount {
+public enum SpokenAmount {
     // MARK: - Reading
 
-    static func value(in phrase: String) -> Decimal? {
+    public static func value(in phrase: String) -> Decimal? {
         let text: String = phrase.lowercased()
         let value: Decimal? = digitsValue(in: text) ?? wordsValue(in: text)
         guard let value, value > 0 else {
@@ -20,7 +20,7 @@ enum SpokenAmount {
     /// Refunds and income aren't expenses, so the card asks for the amount instead
     /// (docs/VOICE.md). For example, "got a refund of twelve dollars" is one. Paying income tax
     /// isn't: that's an expense.
-    static func isRefundOrIncome(in spokenText: String) -> Bool {
+    public static func isRefundOrIncome(in spokenText: String) -> Bool {
         let text: String = spokenText.lowercased()
             .replacingOccurrences(of: "income tax", with: "tax")
         return refundWords.contains { word in

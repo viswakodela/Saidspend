@@ -17,6 +17,9 @@
       location = "group:Packages/CoreNavigation">
    </FileRef>
    <FileRef
+      location = "group:Packages/CoreVoice">
+   </FileRef>
+   <FileRef
       location = "group:Packages/SaidspendStoreSwiftData">
    </FileRef>
 </Workspace>

@@ -1,6 +1,5 @@
 import Foundation
 import FoundationModels
-import SaidspendRepository
 
 /// Asks Apple's on-device model to pick the expenses out of what the user said.
 ///
@@ -8,9 +7,9 @@ import SaidspendRepository
 /// the next. `@Generable` on `SpokenExpense` makes the model answer with a list of filled-in
 /// fields rather than free text.
 ///
-/// The class itself exists on every iOS version, so the view model can hold one. Before
-/// iOS 26 it only throws.
-final class ExpenseParser: ExpenseParsing {
+/// It gives back the words as they were said. Turning them into an expense is up to the app.
+@available(iOS 26, *)
+public final class ExpenseParser {
     private static let instructions: String = """
         You pick out expenses from what someone said while logging their spending.
         Return one entry for each expense they mention, or none if they mention no expense.
@@ -21,27 +20,7 @@ final class ExpenseParser: ExpenseParsing {
         sentence.
         """
 
-    func heardExpenses(
-        in spokenText: String,
-        startedListeningAt: Date,
-        categories: [ExpenseCategory]
-    ) async throws -> [HeardExpense] {
-        guard #available(iOS 26, *) else {
-            throw ListeningError.notReady
-        }
-        let spokenExpenses: [SpokenExpense] = try await parse(
-            spokenText,
-            categoryNames: categories.map(\.name)
-        )
-        return spokenExpenses.map { spokenExpense in
-            HeardExpense(
-                spokenExpense: spokenExpense,
-                spokenText: spokenText,
-                now: startedListeningAt,
-                categories: categories
-            )
-        }
-    }
+    public init() {}
 
     /// For example: "Spent forty-two fifty on dinner at Sakura Sushi on Tuesday" gives one
     /// expense with what "dinner", amount "forty-two fifty", date "on Tuesday", place
@@ -50,8 +29,7 @@ final class ExpenseParser: ExpenseParsing {
     ///
     /// Throws when the model can't answer, such as a guardrail, an unsupported language, or
     /// text too long for it.
-    @available(iOS 26, *)
-    func parse(
+    public func parse(
         _ text: String,
         categoryNames: [String]
     ) async throws -> [SpokenExpense] {

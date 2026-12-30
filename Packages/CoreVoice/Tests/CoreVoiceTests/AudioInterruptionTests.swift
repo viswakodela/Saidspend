@@ -1,7 +1,7 @@
 import AVFAudio
 import Foundation
 import Testing
-@testable import Saidspend
+@testable import CoreVoice
 
 @Suite("Audio interruption", .tags(.voice))
 struct AudioInterruptionTests {

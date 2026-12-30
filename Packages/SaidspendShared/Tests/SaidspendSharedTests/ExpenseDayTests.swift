@@ -4,7 +4,7 @@ import SaidspendShared
 import Testing
 @testable import SaidspendShared
 
-@Suite("Expense day")
+@Suite("Expense day", .tags(.home))
 struct ExpenseDayTests {
     // MARK: - Grouping
 

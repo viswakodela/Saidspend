@@ -1,22 +1,30 @@
 /// The words heard so far on the Listening step.
-struct Transcript: Equatable {
+public struct Transcript: Equatable {
     /// Words speech recognition is sure of. They won't change.
-    let settledText: String
+    public let settledText: String
 
     /// The latest words, which can still change as more is heard. Shown fainter.
-    let inProgressText: String
+    public let inProgressText: String
 
-    static let empty: Transcript = Transcript(
+    public static let empty: Transcript = Transcript(
         settledText: "",
         inProgressText: ""
     )
 
-    var isEmpty: Bool {
+    public init(
+        settledText: String,
+        inProgressText: String
+    ) {
+        self.settledText = settledText
+        self.inProgressText = inProgressText
+    }
+
+    public var isEmpty: Bool {
         settledText.isEmpty && inProgressText.isEmpty
     }
 
     /// Everything heard, settled and in-progress words together.
-    var fullText: String {
+    public var fullText: String {
         [settledText, inProgressText]
             .filter { text in
                 !text.isEmpty

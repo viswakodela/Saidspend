@@ -1,4 +1,5 @@
 #if DEBUG
+import CoreVoice
 import Foundation
 
 /// Launch arguments that set up the app for trying things out and for screenshots.
