@@ -4,35 +4,35 @@ import SaidspendRepository
 
 // Makes a new category, or changes one of your own when it's given a `category`.
 @Observable
-final class CategoryFormViewModel {
+public final class CategoryFormViewModel {
     // MARK: - State
 
-    var name: String
-    private(set) var symbol: CategorySymbol
+    public var name: String
+    public private(set) var symbol: CategorySymbol
 
     /// True while the alert that asks before discarding is showing.
-    var isConfirmingDiscard: Bool = false
-    var isShowingSaveError: Bool = false
+    public var isConfirmingDiscard: Bool = false
+    public var isShowingSaveError: Bool = false
 
     private(set) var isSaving: Bool = false
     private var existingNames: [String] = []
 
     /// True once anything differs from how the sheet opened, so swiping it down asks first.
-    var hasChanges: Bool {
+    public var hasChanges: Bool {
         name != originalName || symbol != originalSymbol
     }
 
-    var isEditing: Bool {
+    public var isEditing: Bool {
         category != nil
     }
 
-    var canSave: Bool {
+    public var canSave: Bool {
         brokenRule == nil && hasChanges && !isSaving
     }
 
     /// What's wrong with the name, for the red line under it. Nil while it's empty: the button
     /// is off then, which says enough. The field itself stops at the longest name allowed.
-    var nameError: String? {
+    public var nameError: String? {
         switch brokenRule {
         case .duplicateCategoryName:
             String(localized: .newCategoryNameInUse(nameInUse))
@@ -59,7 +59,7 @@ final class CategoryFormViewModel {
 
     // MARK: - Init
 
-    init(repositories: Repositories, category: ExpenseCategory? = nil) {
+    public init(repositories: Repositories, category: ExpenseCategory? = nil) {
         self.repositories = repositories
         self.category = category
         originalName = category?.name ?? ""
@@ -70,7 +70,7 @@ final class CategoryFormViewModel {
 
     // MARK: - Entry point
 
-    func onViewAppear() async {
+    public func onViewAppear() async {
         do {
             // Its own name isn't taken, so "pets" can become "Pets".
             existingNames = try await repositories.categories.categories()
@@ -83,19 +83,19 @@ final class CategoryFormViewModel {
 
     // MARK: - User actions
 
-    func onUserDidSelectSymbol(_ systemName: String) {
+    public func onUserDidSelectSymbol(_ systemName: String) {
         guard let symbol = CategorySymbol(rawValue: systemName) else {
             return
         }
         self.symbol = symbol
     }
 
-    func onUserDidAttemptDismiss() {
+    public func onUserDidAttemptDismiss() {
         isConfirmingDiscard = true
     }
 
     /// Returns the category once it's stored, so the view can pass it on and close.
-    func onUserDidTapSave() async -> ExpenseCategory? {
+    public func onUserDidTapSave() async -> ExpenseCategory? {
         guard canSave else {
             return nil
         }

@@ -45,13 +45,6 @@
     },
     {
       "target" : {
-        "containerPath" : "container:Packages/SaidspendSharedUI",
-        "identifier" : "SaidspendSharedUITests",
-        "name" : "SaidspendSharedUITests"
-      }
-    },
-    {
-      "target" : {
         "containerPath" : "container:Packages/CoreNavigation",
         "identifier" : "CoreNavigationTests",
         "name" : "CoreNavigationTests"
