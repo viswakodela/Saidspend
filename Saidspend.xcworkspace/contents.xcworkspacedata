@@ -25,4 +25,7 @@
    <FileRef
       location = "group:Packages/SaidspendStoreSwiftData">
    </FileRef>
+   <FileRef
+      location = "group:Packages/SaidspendTestSupport">
+   </FileRef>
 </Workspace>

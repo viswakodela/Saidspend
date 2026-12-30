@@ -24,6 +24,8 @@ Packages/CoreVoice                  listening, parsing              Speech, audi
 Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, MobileDesignSystem
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
+
+Packages/SaidspendTestSupport       test tags, for tests only       Testing
 ```
 
 | Module | May import | Never imports |
@@ -35,7 +37,8 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
 | `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
-| App | All seven | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
+| `SaidspendTestSupport` | Testing | Any of our modules |
+| App | All but `SaidspendTestSupport`, which only test targets import | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
 ## SaidspendRepository
 
