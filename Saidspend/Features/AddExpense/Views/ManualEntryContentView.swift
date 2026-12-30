@@ -45,12 +45,12 @@ struct ManualEntryContentView: View {
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: CommonStrings.manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: CommonStrings.manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(CommonStrings.manualEntryDiscardMessage)
+            Text(CommonStrings.enteredTextWontBeSaved)
         }
         .task {
             await viewModel.onViewAppear()
@@ -60,12 +60,12 @@ struct ManualEntryContentView: View {
     private var amountField: some View {
         @Bindable var viewModel: ManualEntryViewModel = viewModel
         return VStack(alignment: .leading, spacing: 0) {
-            Text(CommonStrings.manualEntryAmount)
+            Text(CommonStrings.fieldAmount)
                 .textStyle(.footnote(color: .secondaryLabel))
             InputField(
                 style: .amount(
                     currencySymbol: viewModel.currencySymbol,
-                    placeholder: String(localized: CommonStrings.manualEntryAmountPlaceholder)
+                    placeholder: String(localized: CommonStrings.amountPlaceholder)
                 ),
                 formatter: AmountInputFormatter(fractionDigits: viewModel.currencyFractionDigits),
                 text: $viewModel.amountText

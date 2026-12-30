@@ -7,11 +7,11 @@ struct TypedExampleView: View {
     var body: some View {
         CardBase(style: .standard, cornerRadius: 20) {
             VStack(spacing: 0) {
-                row(CommonStrings.manualEntryAmount, value: .onboardingExampleAmount)
+                row(CommonStrings.fieldAmount, value: .onboardingExampleAmount)
                 divider
-                row(CommonStrings.manualEntryWhat, value: .onboardingExampleName)
+                row(CommonStrings.fieldWhat, value: .onboardingExampleName)
                 divider
-                row(CommonStrings.manualEntryWhere, value: .onboardingExamplePlace)
+                row(CommonStrings.fieldWhere, value: .onboardingExamplePlace)
             }
             .padding(.horizontal, 16)
         }

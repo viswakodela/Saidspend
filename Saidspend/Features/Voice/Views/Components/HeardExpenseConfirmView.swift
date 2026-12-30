@@ -250,7 +250,7 @@ struct HeardExpenseConfirmView: View {
             InputField(
                 style: .amount(
                     currencySymbol: draft.currencySymbol,
-                    placeholder: String(localized: CommonStrings.manualEntryAmountPlaceholder),
+                    placeholder: String(localized: CommonStrings.amountPlaceholder),
                     isHighlighted: !wasAmountHeard
                 ),
                 formatter: AmountInputFormatter(fractionDigits: draft.currencyFractionDigits),

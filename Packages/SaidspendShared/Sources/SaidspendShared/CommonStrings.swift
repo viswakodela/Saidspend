@@ -30,67 +30,67 @@ public enum CommonStrings {
     // MARK: - Forms
 
     /// "What".
-    public static var manualEntryWhat: LocalizedStringResource {
-        .manualEntryWhat
+    public static var fieldWhat: LocalizedStringResource {
+        .fieldWhat
     }
 
     /// "Amount".
-    public static var manualEntryAmount: LocalizedStringResource {
-        .manualEntryAmount
+    public static var fieldAmount: LocalizedStringResource {
+        .fieldAmount
     }
 
     /// "0".
-    public static var manualEntryAmountPlaceholder: LocalizedStringResource {
-        .manualEntryAmountPlaceholder
+    public static var amountPlaceholder: LocalizedStringResource {
+        .amountPlaceholder
     }
 
     /// "Where".
-    public static var manualEntryWhere: LocalizedStringResource {
-        .manualEntryWhere
+    public static var fieldWhere: LocalizedStringResource {
+        .fieldWhere
     }
 
     /// "Date".
-    public static var manualEntryDate: LocalizedStringResource {
-        .manualEntryDate
+    public static var fieldDate: LocalizedStringResource {
+        .fieldDate
     }
 
     /// "New Category…"
-    public static var manualEntryNewCategory: LocalizedStringResource {
-        .manualEntryNewCategory
+    public static var newCategory: LocalizedStringResource {
+        .newCategory
     }
 
     /// "Keep Editing".
-    public static var manualEntryKeepEditing: LocalizedStringResource {
-        .manualEntryKeepEditing
+    public static var keepEditing: LocalizedStringResource {
+        .keepEditing
     }
 
     /// "Discard".
-    public static var manualEntryDiscard: LocalizedStringResource {
-        .manualEntryDiscard
+    public static var discard: LocalizedStringResource {
+        .discard
     }
 
     /// "What you’ve entered won’t be saved."
-    public static var manualEntryDiscardMessage: LocalizedStringResource {
-        .manualEntryDiscardMessage
+    public static var enteredTextWontBeSaved: LocalizedStringResource {
+        .enteredTextWontBeSaved
     }
 
     /// "Discard changes?"
-    public static var expenseDetailDiscardTitle: LocalizedStringResource {
-        .expenseDetailDiscardTitle
+    public static var discardChangesTitle: LocalizedStringResource {
+        .discardChangesTitle
     }
 
     /// "Your changes won’t be saved."
-    public static var expenseDetailDiscardMessage: LocalizedStringResource {
-        .expenseDetailDiscardMessage
+    public static var changesWontBeSaved: LocalizedStringResource {
+        .changesWontBeSaved
     }
 
     /// "Couldn’t save your changes".
-    public static var expenseDetailSaveErrorTitle: LocalizedStringResource {
-        .expenseDetailSaveErrorTitle
+    public static var couldntSaveChanges: LocalizedStringResource {
+        .couldntSaveChanges
     }
 
     /// "Please try again."
-    public static var expenseDetailSaveErrorMessage: LocalizedStringResource {
-        .expenseDetailSaveErrorMessage
+    public static var pleaseTryAgain: LocalizedStringResource {
+        .pleaseTryAgain
     }
 }

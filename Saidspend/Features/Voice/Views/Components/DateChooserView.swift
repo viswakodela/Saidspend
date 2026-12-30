@@ -20,7 +20,7 @@ struct DateChooserView: View {
     var body: some View {
         VStack(spacing: 16) {
             DatePicker(
-                String(localized: CommonStrings.manualEntryDate),
+                String(localized: CommonStrings.fieldDate),
                 selection: $date,
                 displayedComponents: .date
             )

@@ -1,6 +1,75 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "amountPlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0"
+          }
+        }
+      }
+    },
+    "changesWontBeSaved": {
+      "comment": "Under Discard changes?",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes won’t be saved."
+          }
+        }
+      }
+    },
+    "couldntSaveChanges": {
+      "comment": "Alert when saving an edited expense fails. The changes stay on the screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your changes"
+          }
+        }
+      }
+    },
+    "discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "discardChangesTitle": {
+      "comment": "Alert when going back from an expense with unsaved changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
+    "enteredTextWontBeSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you’ve entered won’t be saved."
+          }
+        }
+      }
+    },
     "expense.amount.spent": {
       "extractionState": "manual",
       "localizations": {
@@ -49,54 +118,6 @@
         }
       }
     },
-    "expenseDetail.discardMessage": {
-      "comment": "Under Discard changes?",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your changes won’t be saved."
-          }
-        }
-      }
-    },
-    "expenseDetail.discardTitle": {
-      "comment": "Alert when going back from an expense with unsaved changes",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discard changes?"
-          }
-        }
-      }
-    },
-    "expenseDetail.saveErrorMessage": {
-      "comment": "Under Couldn’t save your changes",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Please try again."
-          }
-        }
-      }
-    },
-    "expenseDetail.saveErrorTitle": {
-      "comment": "Alert when saving an edited expense fails. The changes stay on the screen",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couldn’t save your changes"
-          }
-        }
-      }
-    },
     "expenses.deleteError.title": {
       "extractionState": "manual",
       "comment": "Alert when deleting an expense fails",
@@ -105,6 +126,50 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couldn’t delete the expense"
+          }
+        }
+      }
+    },
+    "field.amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "field.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "field.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What"
+          }
+        }
+      }
+    },
+    "field.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where"
           }
         }
       }
@@ -121,62 +186,7 @@
         }
       }
     },
-    "manualEntry.amount": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amount"
-          }
-        }
-      }
-    },
-    "manualEntry.amount.placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "0"
-          }
-        }
-      }
-    },
-    "manualEntry.date": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Date"
-          }
-        }
-      }
-    },
-    "manualEntry.discard": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Discard"
-          }
-        }
-      }
-    },
-    "manualEntry.discardMessage": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What you’ve entered won’t be saved."
-          }
-        }
-      }
-    },
-    "manualEntry.keepEditing": {
+    "keepEditing": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -187,7 +197,7 @@
         }
       }
     },
-    "manualEntry.newCategory": {
+    "newCategory": {
       "comment": "Last item in the Category menu on the expense form. Opens the New Category sheet",
       "extractionState": "manual",
       "localizations": {
@@ -199,24 +209,14 @@
         }
       }
     },
-    "manualEntry.what": {
+    "pleaseTryAgain": {
+      "comment": "Under Couldn’t save your changes",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What"
-          }
-        }
-      }
-    },
-    "manualEntry.where": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Where"
+            "value": "Please try again."
           }
         }
       }

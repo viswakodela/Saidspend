@@ -56,23 +56,23 @@ struct CategoryFormContentView: View {
             viewModel.onUserDidAttemptDismiss()
         }
         .alert(
-            String(localized: viewModel.isEditing ? CommonStrings.expenseDetailDiscardTitle : .newCategoryDiscardTitle),
+            String(localized: viewModel.isEditing ? CommonStrings.discardChangesTitle : .newCategoryDiscardTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: CommonStrings.manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: CommonStrings.manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(viewModel.isEditing ? CommonStrings.expenseDetailDiscardMessage : CommonStrings.manualEntryDiscardMessage)
+            Text(viewModel.isEditing ? CommonStrings.changesWontBeSaved : CommonStrings.enteredTextWontBeSaved)
         }
         // With no buttons of its own, an alert shows OK.
         .alert(
-            String(localized: viewModel.isEditing ? CommonStrings.expenseDetailSaveErrorTitle : .newCategorySaveErrorTitle),
+            String(localized: viewModel.isEditing ? CommonStrings.couldntSaveChanges : .newCategorySaveErrorTitle),
             isPresented: $viewModel.isShowingSaveError
         ) {} message: {
-            Text(CommonStrings.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.pleaseTryAgain)
         }
         .task {
             await viewModel.onViewAppear()
