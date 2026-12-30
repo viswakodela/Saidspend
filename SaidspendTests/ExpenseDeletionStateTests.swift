@@ -92,6 +92,145 @@ struct ExpenseDeletionStateTests {
         #expect(sut.expenseNotRestored == .one(coffee))
     }
 
+    // MARK: - Back from the expense a row opened
+
+    @Test
+    func onListAppear_offersUndo_afterTheOpenedExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, in: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        sut.onUserDidLeaveList(for: coffee)
+        try await repositories.expenses.delete(coffee.id)
+
+        // When
+        await sut.onListAppear()
+
+        // Then
+        #expect(sut.deletedExpense == .one(coffee))
+    }
+
+    @Test
+    func onListAppear_offersUndo_afterTheOpenedExpenseAndAllLaterOnesAreDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let rent: [Expense] = try await saveWeeklyRent(in: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        sut.onUserDidLeaveList(for: rent[1])
+        let deleted: DeletedRepeatingExpense = try await repositories.expenses.deleteThisAndLater(rent[1].id)
+
+        // When
+        await sut.onListAppear()
+
+        // Then
+        #expect(sut.deletedExpense == .thisAndLater(deleted))
+    }
+
+    @Test
+    func onListAppear_offersNothing_whenAnotherExpenseWasDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, in: repositories)
+        let taxi: Expense = try await save(18, in: repositories)
+        try await repositories.expenses.delete(taxi.id)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        sut.onUserDidLeaveList(for: coffee)
+
+        // When
+        await sut.onListAppear()
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+    }
+
+    @Test
+    func onListAppear_offersUndoOnlyOnce() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, in: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        sut.onUserDidLeaveList(for: coffee)
+        try await repositories.expenses.delete(coffee.id)
+        await sut.onListAppear()
+        sut.deletedExpense = nil
+
+        // When
+        await sut.onListAppear()
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+    }
+
+    // The list appears during the swipe, before the expense is deleted.
+    @Test
+    func onListAppear_offersUndo_whenASwipeBackWasCancelledFirst() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, in: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        sut.onUserDidLeaveList(for: coffee)
+        await sut.onListAppear()
+        try await repositories.expenses.delete(coffee.id)
+
+        // When
+        await sut.onListAppear()
+
+        // Then
+        #expect(sut.deletedExpense == .one(coffee))
+    }
+
+    @Test
+    func onListAppear_offersNothing_whenAnotherListDeletedTheExpenseLater() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, in: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        sut.onUserDidLeaveList(for: coffee)
+        await sut.onListAppear()
+        sut.onUserDidLeaveList(for: nil)
+        try await repositories.expenses.delete(coffee.id)
+
+        // When
+        await sut.onListAppear()
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+    }
+
+    @Test
+    func onListAppear_offersNothingAgain_whenTheListItselfDeletedTheExpense() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, in: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        sut.onUserDidLeaveList(for: coffee)
+        await sut.onListAppear()
+        await sut.onUserDidTapDelete(coffee)
+        sut.deletedExpense = nil
+
+        // When
+        await sut.onListAppear()
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+    }
+
+    @Test
+    func onUserDidLeaveList_hidesTheMessage() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let coffee: Expense = try await save(5, in: repositories)
+        let taxi: Expense = try await save(18, in: repositories)
+        let sut: ExpenseDeletionState = makeSUT(repositories: repositories)
+        await sut.onUserDidTapDelete(coffee)
+
+        // When
+        sut.onUserDidLeaveList(for: taxi)
+
+        // Then
+        #expect(sut.deletedExpense == nil)
+    }
+
     // MARK: - Repeating expenses
 
     @Test

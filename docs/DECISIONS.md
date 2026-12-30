@@ -6,6 +6,7 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | **Each list owns its Undo message.** The expense screen only deletes. When its list is back, it asks the store what was deleted last and shows Undo if it opened that expense. | Viswa's preference: a state change on the list's own view model, with nothing shared between screens. |
 | 2026-12-29 | **One `Router` for each window, with every tab's routes in `CoreNavigation`.** Routes carry ids, and Core packages import only Apple's frameworks. | Viswa's preference: routes in one place, not spread over packages. |
 | 2026-12-01 | **Every user action is a view model method named `onUserDid…`** (`onUserDidSelectRange(_:)`, `onUserDidTapSave()`). Views never set view model state directly; pickers bind through these methods. See [CODE_PATTERNS.md](CODE_PATTERNS.md). | Every action reads the same way and is easy to find and test. |
 | 2026-12-01 | **iPhone and iPad.** The app stays on for iPad, but v1 only promises it runs and isn't broken there: the iPhone layouts, centred at a readable width. No iPad-specific layouts yet. Supersedes "iPhone only for v1". | Turning iPad off later is harder once people use it there. Proper iPad layouts can come after v1. |

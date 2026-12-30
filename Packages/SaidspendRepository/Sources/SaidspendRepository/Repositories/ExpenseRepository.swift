@@ -26,6 +26,9 @@ public protocol ExpenseRepository: Sendable {
     /// The saved ones after this expense that it repeats as, oldest first, with the one in
     /// Upcoming last. Empty when it doesn't repeat.
     func laterExpenses(than id: Expense.ID) async throws -> [Expense]
+    /// What the last delete removed, until it's restored or everything is deleted. Not saved, so
+    /// it's nil after a launch.
+    func lastDeletedExpense() async -> DeletedExpense?
 
     // MARK: Totals (calculated in the store)
 

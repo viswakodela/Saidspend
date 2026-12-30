@@ -60,7 +60,6 @@ final class HomeViewModel {
 
     init(
         repositories: Repositories,
-        deletion: ExpenseDeletionState,
         dateRanges: DateRanges = DateRanges(),
         currencyCode: String = Locale.current.currency?.identifier ?? "USD",
         defaults: UserDefaults = .standard,
@@ -71,7 +70,7 @@ final class HomeViewModel {
         self.voiceInputSetting = voiceInputSetting
         isVoiceInputOn = voiceInputSetting.isOn
         self.repositories = repositories
-        self.deletion = deletion
+        deletion = ExpenseDeletionState(expenses: repositories.expenses)
         self.modelAvailability = modelAvailability
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
@@ -120,17 +119,17 @@ final class HomeViewModel {
 
     // Leaves the Undo message behind, so it isn't back on Home after All expenses.
     func onUserDidTapSeeAllExpenses() {
-        deletion.deletedExpense = nil
+        deletion.onUserDidLeaveList(for: nil)
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after Settings.
     func onUserDidTapSettings() {
-        deletion.deletedExpense = nil
+        deletion.onUserDidLeaveList(for: nil)
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after the expense.
-    func onUserDidTapExpense() {
-        deletion.deletedExpense = nil
+    func onUserDidTapExpense(_ expense: Expense) {
+        deletion.onUserDidLeaveList(for: expense)
     }
 
     /// Loads Home once, then returns. Called first from `.task(id: viewModel.range)`.
@@ -142,6 +141,7 @@ final class HomeViewModel {
     /// It also runs when the user comes back from Settings, where voice can be turned off.
     func onViewAppear() async {
         isVoiceInputOn = voiceInputSetting.isOn
+        await deletion.onListAppear()
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()

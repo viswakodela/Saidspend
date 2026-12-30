@@ -1,6 +1,16 @@
 import AVFoundation
 import Foundation
 import Speech
+
+/// Listens to the mic. `SpeechListener` is the real one; tests send the events themselves.
+public protocol SpeechListening {
+    /// Turns the mic on until the task reading the stream is cancelled.
+    ///
+    /// Throws `ListeningError.microphoneOff` when the mic isn't allowed, and
+    /// `ListeningError.notReady` when the speech model can't be used yet.
+    func events() -> AsyncThrowingStream<ListeningEvent, any Error>
+}
+
 /// Listens to the mic and turns what the user says into words, all on the device, with
 /// Apple's `SpeechAnalyzer`.
 ///

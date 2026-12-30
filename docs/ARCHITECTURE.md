@@ -23,7 +23,7 @@ Packages/CoreNavigation             router, tabs, routes, sheets    Foundation, 
 
 Packages/CoreVoice                  listening, parsing              Speech, audio, Foundation Models only
 
-Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, SaidspendShared, MobileDesignSystem
+Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, MobileDesignSystem
 
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 ```
@@ -36,7 +36,7 @@ Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 | `SaidspendSharedUI` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared` | The store, the app |
 | `CoreNavigation` | Foundation, Observation | Any of our modules |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
-| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, `SaidspendStoreSwiftData` | The app |
+| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | App | All eight | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
 
@@ -53,6 +53,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 | `RepeatingExpense` | What each new one copies, its schedule and first date. An `Expense` points to it with `repeatingExpenseID`. |
 | `UpcomingRepeatingExpense` | One that still repeats, with its next expense, for the Repeating list. |
 | `DeletedRepeatingExpense` | Everything that deleting an expense and all later ones removed, for Undo. |
+| `DeletedExpense` | What was deleted last: one expense, or one and all later ones. |
 | `CategoryName` | A typed category name and the rules it has to follow. The store and the screens both check names with it. |
 | `BuiltInCategory` | The nine defaults, with their names, SF Symbols and order. |
 | `DailyTotal`, `CategoryTotal` | Totals calculated in the store for the charts and Categories screen. |
@@ -60,7 +61,7 @@ Plain value types that screens use. All are `Sendable` and `Hashable`; the saved
 
 Protocols:
 
-- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, save / update / delete / restore (Undo) / delete all, changing or deleting an expense and all later ones, listing and stopping repeating expenses, and adding the ones that are due.
+- **`ExpenseRepository`**: read (by ID, by date range, search, all, the oldest expense's date), totals per currency (by day, by category, or everything up to a date), possible duplicates for a draft, save / update / delete / restore (Undo) / delete all, what was deleted last, changing or deleting an expense and all later ones, listing and stopping repeating expenses, and adding the ones that are due.
 - **`CategoryRepository`**: list, create, update (name and symbol), count the expenses in one, delete (moves expenses to Other), and seed the defaults.
 - **`StoreChanges`**: `await changes()` returns an `AsyncStream<Set<StoreChange>>`. Each value is the set of kinds one save changed (`.expenses`, `.categories`, `.repeatingExpenses`). Every listener gets every change.
 
@@ -78,7 +79,7 @@ Code with no views that more than one feature uses: `DateRanges`, `UpcomingExpen
 
 ## SaidspendSharedUI
 
-Views that more than one feature shows and that know our own types: `ExpenseRowView`, and `.expenseDeletionMessages(for:isOnTop:)` with its Undo message and questions. A view that only takes plain strings belongs in `MobileDesignSystem`, and one that a single feature shows stays with that feature.
+Views that more than one feature shows and that know our own types: `ExpenseRowView`, and `.expenseDeletionMessages(for:)` with its Undo message and questions. A view that only takes plain strings belongs in `MobileDesignSystem`, and one that a single feature shows stays with that feature.
 
 ## CoreNavigation
 
@@ -102,6 +103,7 @@ The store in memory, sample expenses, and `PreviewStoreView`, for previews and t
 - Expenses are saved with the day only: the store sets the date to the start of the day, so no time of day is kept.
 - `addDueRepeatingExpenses(asOf:)` adds the repeating expenses that are due, any that were missed, and the next one of each for Upcoming. `SaidspendApp` calls it on launch and when the day changes. The store counts how many each one has added, including deleted ones, so a deleted expense never comes back.
 - `updateThisAndLater(_:with:)` changes an expense and every later one. A new date moves the later ones too. A new frequency leaves the ones up to today on their dates. `deleteThisAndLater(_:)` returns what it removed, so `restore(_:)` can put it back.
+- `lastDeletedExpense()` returns the last delete, kept in memory only. Restoring or deleting everything clears it.
 - `SwiftDataStore.make(.local)` opens `Saidspend.store` on disk; `.inMemory` is for tests and previews.
 - It keeps the list of listeners itself. After every successful save, it sends one `Set<StoreChange>` to all of them.
 
@@ -131,7 +133,7 @@ CloudKit container IDs can never be deleted, so check the name before creating o
 | --- | --- |
 | `SaidspendRepositoryTests` | `ExpenseDraft` rules, repeat dates, category name rules and the built-in category list |
 | `SaidspendSharedTests` | Dates, expenses grouped by day, money as text, the draft's date and repeat |
-| `CoreNavigationTests` | Going back to a tab's first screen, and which list shows Undo |
+| `CoreNavigationTests` | Going back to a tab's first screen |
 | `CoreVoiceTests` | Reading spoken amounts, dates and currencies, building the transcript, sound levels, and whether voice is available |
 | `SaidspendStoreSwiftDataTests` | Everything the store does, against an in-memory store |
 | `SaidspendTests` | Logic in the app itself (date resolution and others, coming next) |

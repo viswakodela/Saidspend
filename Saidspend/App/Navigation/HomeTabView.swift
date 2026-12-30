@@ -2,17 +2,15 @@ import CoreNavigation
 import CoreVoice
 import MobileDesignSystem
 import SaidspendPreviews
-import SaidspendShared
 import SwiftUI
 
 // The Home tab's navigation stack and add-expense sheet, driven by the window's Router.
 struct HomeTabView: View {
     @Environment(Router.self) private var router
-    @Environment(ExpenseDeletionState.self) private var deletion
 
     var body: some View {
         @Bindable var router: Router = router
-        NavigationStack(path: homePath) {
+        NavigationStack(path: $router.homePath) {
             HomeView()
                 .navigationDestination(for: HomeRoute.self) { route in
                     route.destination
@@ -31,22 +29,6 @@ struct HomeTabView: View {
                 VoiceView(step: .error(.notReady))
             }
         }
-    }
-
-    // Leaves a closed list's Undo message behind, so it isn't on the list below too. Done in the
-    // same step as going back: a moment later, that list would already be showing it.
-    private var homePath: Binding<[HomeRoute]> {
-        Binding(
-            get: {
-                router.homePath
-            },
-            set: { newPath in
-                if router.leavesExpenseList(goingTo: newPath) {
-                    deletion.deletedExpense = nil
-                }
-                router.homePath = newPath
-            }
-        )
     }
 
     // Voice starts small while listening and grows to fit each step.

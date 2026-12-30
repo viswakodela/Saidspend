@@ -367,6 +367,23 @@ struct ChangingRepeatingExpenseStoreTests {
         #expect(try await daysWithRent(in: sut) == [-14, -7, 0, 7, 14])
     }
 
+    @Test
+    func lastDeletedExpense_hasThisAndLater_untilTheyAreRestored() async throws {
+        // Given
+        let sut: SwiftDataStore = try await makeSUT()
+        try await saveWeeklyRent(in: sut)
+
+        // When
+        let deleted: DeletedRepeatingExpense = try await sut.deleteThisAndLater(
+            expense(daysFromToday: -7, in: sut).id
+        )
+
+        // Then
+        #expect(await sut.lastDeletedExpense() == .thisAndLater(deleted))
+        try await sut.restore(deleted)
+        #expect(await sut.lastDeletedExpense() == nil)
+    }
+
     // MARK: - Stopping
 
     @Test
