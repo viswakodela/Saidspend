@@ -18,6 +18,9 @@ let package = Package(
     products: [
         .library(name: "CoreVoice", targets: ["CoreVoice"]),
     ],
+    dependencies: [
+        .package(path: "../SaidspendTestSupport"),
+    ],
     targets: [
         .target(
             name: "CoreVoice",
@@ -27,6 +30,7 @@ let package = Package(
             name: "CoreVoiceTests",
             dependencies: [
                 "CoreVoice",
+                .product(name: "SaidspendTestSupport", package: "SaidspendTestSupport"),
             ],
             swiftSettings: swiftSettings
         ),

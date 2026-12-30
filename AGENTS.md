@@ -52,12 +52,13 @@ Our own local packages live in `Packages/`:
 | `SaidspendPreviews` | Sample data, `PreviewStoreView` and the in-memory `Repositories`, for previews and tests. All inside `#if DEBUG` | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData`, SwiftUI |
 | `SaidspendSharedUI` | Views that more than one feature shows: the expense row, the messages and questions when deleting | `MobileDesignSystem`, `SaidspendRepository`, `SaidspendShared`, SwiftUI |
 | `SaidspendStoreSwiftData` | `@Model` entities, the schema, and `SwiftDataStore` (a `@ModelActor`) that implements the protocols | `SaidspendRepository`, SwiftData |
+| `SaidspendTestSupport` | Every test tag. Only test targets import it | Testing |
 
 - Only `SaidspendStoreSwiftData` imports SwiftData. The app and every other module use the `SaidspendRepository` protocols and structs.
 - Only `App/SaidspendApp.swift` and `SaidspendPreviews` import `SaidspendStoreSwiftData`. The app does it to create the store, wrap it in a `Repositories` object and inject it with `.environment(repositories)`. Screens read it with `@Environment(Repositories.self)`.
 - No `@Query`. Screens load through the repositories and re-run their queries when `repositories.changes` reports a change.
 - Packages never import app code.
-- A Core package imports only Apple's frameworks, never our own packages.
+- A Core package imports only Apple's frameworks, never our own packages. Its tests may import `SaidspendTestSupport`.
 
 Planned layout inside `Saidspend/` (create folders as features land):
 
