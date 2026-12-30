@@ -12,6 +12,7 @@ How tests are written in this project. Building and running them is in [AGENTS.m
 
 - One `@Suite` per file, and the file is named after the suite's type: `ExpenseDraftTests.swift` holds `struct ExpenseDraftTests`. Never put two suites in one file.
 - Each feature gets a Swift Testing tag, for example `extension Tag { @Tag static var home: Self }`, and that feature's suites use it: `@Suite("Home view model", .tags(.home))`. The storage and design-system suites don't need tags.
+- A package's tests declare the tags they use in their own `Tags.swift`, with the same names as in the app. Running one tag then picks up the app's and the packages' suites.
 
 ## Writing a test
 
