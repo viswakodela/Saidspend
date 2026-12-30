@@ -73,12 +73,12 @@ struct VoiceContentView: View {
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: SharedText.manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: SharedText.manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.manualEntryKeepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.manualEntryDiscard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(SharedText.manualEntryDiscardMessage)
+            Text(CommonStrings.manualEntryDiscardMessage)
         }
     }
 

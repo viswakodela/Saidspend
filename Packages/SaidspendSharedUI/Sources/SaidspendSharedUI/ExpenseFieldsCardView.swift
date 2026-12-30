@@ -44,7 +44,7 @@ public struct ExpenseFieldsCardView: View {
             row(divider: true) {
                 InputField(
                     style: .row(
-                        label: String(localized: SharedText.manualEntryWhat),
+                        label: String(localized: CommonStrings.manualEntryWhat),
                         placeholder: String(localized: .manualEntryRequired)
                     ),
                     text: $draft.title
@@ -54,9 +54,9 @@ public struct ExpenseFieldsCardView: View {
                 row(divider: true) {
                     InputField(
                         style: .amountRow(
-                            label: String(localized: SharedText.manualEntryAmount),
+                            label: String(localized: CommonStrings.manualEntryAmount),
                             currencySymbol: draft.currencySymbol,
-                            placeholder: String(localized: SharedText.manualEntryAmountPlaceholder)
+                            placeholder: String(localized: CommonStrings.manualEntryAmountPlaceholder)
                         ),
                         formatter: AmountInputFormatter(fractionDigits: draft.currencyFractionDigits),
                         text: amountText
@@ -66,7 +66,7 @@ public struct ExpenseFieldsCardView: View {
             row(divider: true) {
                 InputField(
                     style: .row(
-                        label: String(localized: SharedText.manualEntryWhere),
+                        label: String(localized: CommonStrings.manualEntryWhere),
                         placeholder: String(localized: .manualEntryOptional)
                     ),
                     text: $draft.place
@@ -82,7 +82,7 @@ public struct ExpenseFieldsCardView: View {
                     chooseDateRow(action: onUserDidTapChooseDate)
                 } else {
                     DatePicker(
-                        String(localized: SharedText.manualEntryDate),
+                        String(localized: CommonStrings.manualEntryDate),
                         selection: $draft.date,
                         displayedComponents: .date
                     )
@@ -130,7 +130,7 @@ public struct ExpenseFieldsCardView: View {
             .labelsHidden()
             Divider()
             Button(
-                String(localized: SharedText.manualEntryNewCategory),
+                String(localized: CommonStrings.manualEntryNewCategory),
                 systemImage: "plus"
             ) {
                 isCreatingCategory = true

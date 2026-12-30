@@ -61,7 +61,7 @@ struct SettingsContentView: View {
             String(localized: .settingsDeleteAllErrorTitle),
             isPresented: $viewModel.isShowingDeleteAllError
         ) {} message: {
-            Text(SharedText.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.expenseDetailSaveErrorMessage)
         }
         .task {
             await viewModel.onViewAppear()

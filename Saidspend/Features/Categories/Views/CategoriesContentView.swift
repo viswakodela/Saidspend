@@ -67,7 +67,7 @@ struct CategoriesContentView: View {
             String(localized: .categoriesDeleteErrorTitle),
             isPresented: $viewModel.isShowingDeleteError
         ) {} message: {
-            Text(SharedText.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.expenseDetailSaveErrorMessage)
         }
         .task {
             await viewModel.onViewAppear()
@@ -118,7 +118,7 @@ struct CategoriesContentView: View {
         Button {
             viewModel.onUserDidTapNewCategory()
         } label: {
-            label(String(localized: SharedText.manualEntryNewCategory), systemName: "plus")
+            label(String(localized: CommonStrings.manualEntryNewCategory), systemName: "plus")
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
         }

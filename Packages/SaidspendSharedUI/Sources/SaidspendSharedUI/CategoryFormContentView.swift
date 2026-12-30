@@ -56,23 +56,23 @@ struct CategoryFormContentView: View {
             viewModel.onUserDidAttemptDismiss()
         }
         .alert(
-            String(localized: viewModel.isEditing ? SharedText.expenseDetailDiscardTitle : .newCategoryDiscardTitle),
+            String(localized: viewModel.isEditing ? CommonStrings.expenseDetailDiscardTitle : .newCategoryDiscardTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: SharedText.manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: SharedText.manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.manualEntryKeepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.manualEntryDiscard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(viewModel.isEditing ? SharedText.expenseDetailDiscardMessage : SharedText.manualEntryDiscardMessage)
+            Text(viewModel.isEditing ? CommonStrings.expenseDetailDiscardMessage : CommonStrings.manualEntryDiscardMessage)
         }
         // With no buttons of its own, an alert shows OK.
         .alert(
-            String(localized: viewModel.isEditing ? SharedText.expenseDetailSaveErrorTitle : .newCategorySaveErrorTitle),
+            String(localized: viewModel.isEditing ? CommonStrings.expenseDetailSaveErrorTitle : .newCategorySaveErrorTitle),
             isPresented: $viewModel.isShowingSaveError
         ) {} message: {
-            Text(SharedText.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.expenseDetailSaveErrorMessage)
         }
         .task {
             await viewModel.onViewAppear()
