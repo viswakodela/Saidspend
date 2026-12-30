@@ -1,3 +1,4 @@
+import SaidspendTestSupport
 import Testing
 import UIKit // rule-ok: the tab bar slide is a UIKit bridge
 @testable import Saidspend
