@@ -1,6 +1,318 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "category.symbol.banknote": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banknote"
+          }
+        }
+      }
+    },
+    "category.symbol.bicycle": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicycle"
+          }
+        }
+      }
+    },
+    "category.symbol.book": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book"
+          }
+        }
+      }
+    },
+    "category.symbol.briefcase": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefcase"
+          }
+        }
+      }
+    },
+    "category.symbol.camera": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        }
+      }
+    },
+    "category.symbol.card": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
+          }
+        }
+      }
+    },
+    "category.symbol.child": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adult and child"
+          }
+        }
+      }
+    },
+    "category.symbol.cup": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cup"
+          }
+        }
+      }
+    },
+    "category.symbol.dumbbell": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell"
+          }
+        }
+      }
+    },
+    "category.symbol.fuelPump": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel pump"
+          }
+        }
+      }
+    },
+    "category.symbol.gameController": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game controller"
+          }
+        }
+      }
+    },
+    "category.symbol.gift": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gift"
+          }
+        }
+      }
+    },
+    "category.symbol.graduationCap": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graduation cap"
+          }
+        }
+      }
+    },
+    "category.symbol.house": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "House"
+          }
+        }
+      }
+    },
+    "category.symbol.leaf": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaf"
+          }
+        }
+      }
+    },
+    "category.symbol.music": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        }
+      }
+    },
+    "category.symbol.paintPalette": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paint palette"
+          }
+        }
+      }
+    },
+    "category.symbol.pawPrint": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paw print"
+          }
+        }
+      }
+    },
+    "category.symbol.pills": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pills"
+          }
+        }
+      }
+    },
+    "category.symbol.scissors": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scissors"
+          }
+        }
+      }
+    },
+    "category.symbol.shirt": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shirt"
+          }
+        }
+      }
+    },
+    "category.symbol.tag": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        }
+      }
+    },
+    "category.symbol.tram": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tram"
+          }
+        }
+      }
+    },
+    "category.symbol.wrench": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrench"
+          }
+        }
+      }
+    },
+    "editCategory.save": {
+      "comment": "Button that saves the changed category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save"
+          }
+        }
+      }
+    },
+    "editCategory.title": {
+      "comment": "Heading of the sheet for changing a category of your own",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit Category"
+          }
+        }
+      }
+    },
     "expense.details": {
       "extractionState": "manual",
       "localizations": {
@@ -117,6 +429,114 @@
           "stringUnit": {
             "state": "translated",
             "value": "Try Again"
+          }
+        }
+      }
+    },
+    "newCategory.create": {
+      "comment": "Button that saves the new category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create"
+          }
+        }
+      }
+    },
+    "newCategory.discardTitle": {
+      "comment": "Alert when closing the New Category sheet with something filled in",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard this category?"
+          }
+        }
+      }
+    },
+    "newCategory.name": {
+      "comment": "Placeholder in the name field on the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        }
+      }
+    },
+    "newCategory.nameHint": {
+      "comment": "Under the name field on the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name it the way you’d say it. Voice will pick it up too."
+          }
+        }
+      }
+    },
+    "newCategory.nameInUse": {
+      "comment": "Red line under the name on the New Category sheet. The argument is the category that has the name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have “%@”."
+          }
+        }
+      }
+    },
+    "newCategory.nameWithoutLetters": {
+      "comment": "Red line under the name on the New Category sheet, when it has only symbols or emoji",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use at least one letter or number."
+          }
+        }
+      }
+    },
+    "newCategory.saveErrorTitle": {
+      "comment": "Alert when saving a new category fails",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t create the category"
+          }
+        }
+      }
+    },
+    "newCategory.symbol": {
+      "comment": "Small heading over the symbols on the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Symbol"
+          }
+        }
+      }
+    },
+    "newCategory.title": {
+      "comment": "Heading of the sheet for making your own category",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Category"
           }
         }
       }

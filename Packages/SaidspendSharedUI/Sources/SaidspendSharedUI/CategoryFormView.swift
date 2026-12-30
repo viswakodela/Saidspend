@@ -5,14 +5,22 @@ import SaidspendShared
 import SwiftUI
 
 // Reads the store and hands it to the content view, which needs it to create its view model.
-struct CategoryFormView: View {
+public struct CategoryFormView: View {
     @Environment(Repositories.self) private var repositories
 
     /// The category to change, or nil to make a new one.
-    var category: ExpenseCategory?
-    let onUserDidSaveCategory: (ExpenseCategory) -> Void
+    private let category: ExpenseCategory?
+    private let onUserDidSaveCategory: (ExpenseCategory) -> Void
 
-    var body: some View {
+    public init(
+        category: ExpenseCategory? = nil,
+        onUserDidSaveCategory: @escaping (ExpenseCategory) -> Void
+    ) {
+        self.category = category
+        self.onUserDidSaveCategory = onUserDidSaveCategory
+    }
+
+    public var body: some View {
         CategoryFormContentView(
             repositories: repositories,
             category: category,

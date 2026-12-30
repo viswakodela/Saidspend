@@ -3,10 +3,10 @@ import SaidspendPreviews
 import SaidspendRepository
 import SaidspendShared
 import Testing
-@testable import Saidspend
+@testable import SaidspendSharedUI
 
 @MainActor
-@Suite("Category form view model", .tags(.categories))
+@Suite("Category form view model")
 struct CategoryFormViewModelTests {
     // MARK: - Opening
 
