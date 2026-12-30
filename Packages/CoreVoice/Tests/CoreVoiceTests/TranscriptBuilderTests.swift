@@ -1,7 +1,7 @@
 import Testing
 @testable import CoreVoice
 
-@Suite("Transcript builder")
+@Suite("Transcript builder", .tags(.voice))
 struct TranscriptBuilderTests {
     // MARK: - Guesses
 
