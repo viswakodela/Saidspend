@@ -148,6 +148,7 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 ### Splitting a long `body`
 
 - **A piece that can be reused** becomes its own `View` struct in `Views/Components/` (or in `SaidspendSharedUI` when other features use it), like `SummaryTilesView`.
+- **A view modifier that knows nothing about expenses** goes in `MobileDesignSystem`, like `.readableWidth()`, even when only one screen uses it.
 - **A piece used only here** stays in the same file as a private computed property, under `// MARK: - Pieces`:
   ```swift
   var body: some View {
