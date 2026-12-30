@@ -50,6 +50,9 @@
           "product-name": "CoreVoice",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "SaidspendPreviews",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "SaidspendStoreSwiftData",
           "build-phase": { "build-phase": "frameworks" },
         },

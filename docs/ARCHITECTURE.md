@@ -7,6 +7,7 @@ How the code is split into modules and how stored data reaches the screens. Deci
 ```
 Saidspend (app)
   │  imports SaidspendRepository, SaidspendShared, CoreNavigation and CoreVoice everywhere
+  │  uses SaidspendPreviews only in previews, sample data and tests (#if DEBUG)
   │  imports SaidspendStoreSwiftData only in App/SaidspendApp.swift
   ▼
 Packages/SaidspendRepository        structs + protocols        Foundation, Observation
@@ -20,6 +21,8 @@ Packages/CoreNavigation             router, tabs, routes, sheets    Foundation, 
 
 Packages/CoreVoice                  listening, parsing              Speech, audio, Foundation Models only
 
+Packages/SaidspendPreviews          sample data, preview store      the store, SaidspendRepository, MobileDesignSystem
+
 Packages/MobileDesignSystem         text styles, colours, fonts    SwiftUI only
 
 Packages/SaidspendTestSupport       test tags, for tests only       Testing
@@ -32,6 +35,7 @@ Packages/SaidspendTestSupport       test tags, for tests only       Testing
 | `SaidspendShared` | Foundation, `SaidspendRepository` | SwiftData, SwiftUI, the store, the app |
 | `CoreNavigation` | Foundation, Observation | Any of our modules |
 | `CoreVoice` | Apple's speech, audio and Foundation Models frameworks | SwiftUI, any of our modules |
+| `SaidspendPreviews` | SwiftUI, `MobileDesignSystem`, `SaidspendRepository`, `SaidspendStoreSwiftData` | The app |
 | `MobileDesignSystem` | SwiftUI | The storage modules, the app |
 | `SaidspendTestSupport` | Testing | Any of our modules |
 | App | All but `SaidspendTestSupport`, which only test targets import | `SaidspendStoreSwiftData` outside `SaidspendApp.swift` |
@@ -82,6 +86,10 @@ A route carries only ids, never an `Expense`, because this package can't import 
 ## CoreVoice
 
 Listening to the mic, picking out the words for each expense, reading amounts, dates and currencies from them, and checking whether voice is available. The voice screens stay in the app, and so does `HeardExpenseParser`, which turns the words into the confirm card's expenses. Home, Settings, Categories and Onboarding use the check without needing those screens.
+
+## SaidspendPreviews
+
+The store in memory, sample expenses, and `PreviewStoreView`, for previews and tests. It's the only module besides the app that may import the store, so a package can have previews with real data. All of it is inside `#if DEBUG`, so a release build has none of it.
 
 ## SaidspendStoreSwiftData
 

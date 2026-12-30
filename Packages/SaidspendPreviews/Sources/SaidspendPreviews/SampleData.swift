@@ -9,7 +9,7 @@ import SaidspendRepository
 // generator keeps the numbers the same on every run, so previews don't change
 // between refreshes. It only goes through the repository protocols, so any
 // store works.
-enum SampleData {
+public enum SampleData {
     private struct Template {
         let title: String
         let place: String
@@ -112,7 +112,7 @@ enum SampleData {
         ),
     ]
 
-    static func seed(
+    public static func seed(
         into repositories: Repositories,
         now: Date = .now,
         calendar: Calendar = .current
