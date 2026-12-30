@@ -71,15 +71,6 @@ struct OnboardingView: View {
     }
 }
 
-extension View {
-    /// The side margins of onboarding, and a column that stays easy to read on iPad.
-    func readableWidth() -> some View {
-        frame(maxWidth: 480)
-            .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity)
-    }
-}
-
 #if DEBUG
 #Preview("Voice ready") {
     OnboardingViewModelPreviewView(voiceAvailability: .available) { viewModel in
