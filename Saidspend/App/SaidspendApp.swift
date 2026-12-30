@@ -8,7 +8,6 @@
 import CoreVoice
 import MobileDesignSystem
 import SaidspendRepository
-import SaidspendShared
 // The only app file that imports the SwiftData store.
 import SaidspendStoreSwiftData
 import SwiftUI

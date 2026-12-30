@@ -1,5 +1,5 @@
 import CoreNavigation
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 struct AllExpensesView: View {

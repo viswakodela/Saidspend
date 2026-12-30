@@ -1,6 +1,6 @@
 import CoreVoice
 import Foundation
-import SaidspendShared
+import SaidspendRepository
 import Testing
 @testable import Saidspend
 

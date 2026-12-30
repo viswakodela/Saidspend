@@ -1,5 +1,5 @@
 import CoreNavigation
-import SaidspendShared
+import SaidspendRepository
 import SwiftUI
 
 // Reads the store from the environment and hands it to HomeContentView's init.
