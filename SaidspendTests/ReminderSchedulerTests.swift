@@ -24,7 +24,7 @@ struct ReminderSchedulerTests {
     func reschedule_staysUnderTheLimit_whenAllAreOn() async throws {
         // Given
         let notifications: FakeNotifications = FakeNotifications()
-        let sut: ReminderScheduler = try makeSUT(on: Reminder.allCases, notifications: notifications)
+        let sut: ReminderScheduler = try makeSUT(on: ReminderType.allCases, notifications: notifications)
 
         // When
         await sut.reschedule(asOf: try day(2026, 11, 28))
@@ -157,7 +157,7 @@ struct ReminderSchedulerTests {
     // MARK: - Helpers
 
     private func makeSUT(
-        on reminders: [Reminder],
+        on reminders: [ReminderType],
         notifications: FakeNotifications
     ) throws -> ReminderScheduler {
         makeSUT(setting: try makeSetting(on: reminders), notifications: notifications)
@@ -174,7 +174,7 @@ struct ReminderSchedulerTests {
         )
     }
 
-    private func makeSetting(on reminders: [Reminder]) throws -> ReminderSetting {
+    private func makeSetting(on reminders: [ReminderType]) throws -> ReminderSetting {
         let defaults: UserDefaults = try #require(UserDefaults(suiteName: UUID().uuidString))
         let setting: ReminderSetting = ReminderSetting(defaults: defaults)
         for reminder in reminders {

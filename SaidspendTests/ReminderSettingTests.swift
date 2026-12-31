@@ -7,8 +7,8 @@ import Testing
 struct ReminderSettingTests {
     // MARK: - On and off
 
-    @Test(arguments: Reminder.allCases)
-    func isOn_isFalse_untilTurnedOn(reminder: Reminder) throws {
+    @Test(arguments: ReminderType.allCases)
+    func isOn_isFalse_untilTurnedOn(reminder: ReminderType) throws {
         // When
         let sut: ReminderSetting = try makeSUT()
 
@@ -25,17 +25,17 @@ struct ReminderSettingTests {
         sut.setIsOn(true, for: .weeklySummary)
 
         // Then
-        #expect(Reminder.allCases.filter(sut.isOn) == [.weeklySummary])
+        #expect(ReminderType.allCases.filter(sut.isOn) == [.weeklySummary])
     }
 
     // MARK: - Time
 
     @Test(arguments: [
-        (Reminder.daily, 20),
-        (Reminder.weeklySummary, 19),
-        (Reminder.monthEndRecap, 19),
+        (ReminderType.daily, 20),
+        (ReminderType.weeklySummary, 19),
+        (ReminderType.monthEndRecap, 19),
     ])
-    func time_isTheDefault_untilChanged(reminder: Reminder, hour: Int) throws {
+    func time_isTheDefault_untilChanged(reminder: ReminderType, hour: Int) throws {
         // When
         let sut: ReminderSetting = try makeSUT()
 

@@ -52,7 +52,7 @@ final class ReminderScheduler {
     // MARK: - Scheduling
 
     private func replaceWaitingReminders(asOf now: Date) async {
-        let reminders: [ReminderNotification] = Reminder.allCases
+        let reminders: [ReminderNotification] = ReminderType.allCases
             .filter(setting.isOn)
             .flatMap { upcoming($0, asOf: now) }
         let wantedIdentifiers: Set<String> = Set(reminders.map(\.identifier))
@@ -69,7 +69,7 @@ final class ReminderScheduler {
         }
     }
 
-    private func upcoming(_ reminder: Reminder, asOf now: Date) -> [ReminderNotification] {
+    private func upcoming(_ reminder: ReminderType, asOf now: Date) -> [ReminderNotification] {
         let dates: ReminderDates = ReminderDates(now: now, calendar: calendar)
         let time: ReminderTime = setting.time(for: reminder)
         switch reminder {

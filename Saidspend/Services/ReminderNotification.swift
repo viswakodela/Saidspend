@@ -24,7 +24,7 @@ struct ReminderNotification: Equatable {
 
     static func weeklySummary(every date: DateComponents) -> ReminderNotification {
         ReminderNotification(
-            identifier: identifierPrefix + Reminder.weeklySummary.rawValue,
+            identifier: identifierPrefix + ReminderType.weeklySummary.rawValue,
             title: String(localized: .reminderWeeklyTitle),
             body: String(localized: .reminderWeeklyMessage),
             date: date,
@@ -44,7 +44,7 @@ struct ReminderNotification: Equatable {
 
     /// For example "reminder.daily.2026-11-28". The same day always gets the same one, so
     /// scheduling it again replaces it.
-    private static func identifier(for reminder: Reminder, on date: DateComponents) -> String {
+    private static func identifier(for reminder: ReminderType, on date: DateComponents) -> String {
         let day: String = [date.year, date.month, date.day]
             .compactMap { $0 }
             .map(String.init)

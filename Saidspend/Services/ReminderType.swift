@@ -2,7 +2,7 @@ import Foundation
 
 /// The reminders the user can turn on. The raw values are part of what's saved, so don't
 /// change them.
-enum Reminder: String, CaseIterable {
+enum ReminderType: String, CaseIterable {
     case daily
     case weeklySummary
     case monthEndRecap
