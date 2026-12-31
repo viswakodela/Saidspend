@@ -33,6 +33,7 @@ A short log of what was decided and why. Newest at the top of each section. Add 
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-29 | **Daily and month-end reminders are set one date at a time**, 30 days and 12 months ahead, and again each time the app opens. Only the weekly one repeats by itself. | iOS can't repeat on the last day of the month, and single daily reminders can be skipped or worded differently later. |
 | 2026-12-29 | **Onboarding is two screens for now:** how adding works, and privacy. The reminders screen comes with reminders, and notification permission is asked then. Supersedes "Three onboarding screens". | Reminders aren't built yet, and a screen for them would lead nowhere. |
 | 2026-12-29 | **Without voice, onboarding shows a typed example** in the same layout, and a card about tracking instead of Apple Intelligence. | It never promises a mic the phone can't use. |
 | 2026-12-29 | **Onboarding says "No account and no Saidspend server", not "no cloud".** The words change again with iCloud sync. | True today, and close to what stays true with sync. |

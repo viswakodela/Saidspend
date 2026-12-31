@@ -102,10 +102,12 @@ A third screen, for reminders, comes when reminders are built, and notification 
 All notifications are local (`UNUserNotificationCenter`), no server:
 
 - Daily reminder, default 8:00 PM
-- Weekly summary, Sundays
-- Month-end recap, off by default
+- Weekly summary, Sundays at 7:00 PM
+- Month-end recap, last day of the month at 7:00 PM
 
-Wording stays general ("Anything to log today?") because content is fixed at scheduling time. Reschedule when settings change, and stay well under iOS's 64 pending-notification limit.
+All three are off until the user turns them on.
+
+Wording stays general ("Anything to log today?") because content is fixed at scheduling time. `ReminderScheduler` sets them again when settings change and when the app opens. The daily one is set 30 days ahead and the month-end one 12 months ahead, which stays under iOS's limit of 64 waiting notifications. After 30 days without opening the app, the daily one stops.
 
 ## Voice and model edge cases
 

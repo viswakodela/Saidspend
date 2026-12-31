@@ -2463,6 +2463,66 @@
           }
         }
       }
+    },
+    "reminder.daily.title": {
+      "extractionState": "manual",
+      "comment": "The daily reminder, a notification",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything to log today?"
+          }
+        }
+      }
+    },
+    "reminder.weekly.title": {
+      "extractionState": "manual",
+      "comment": "The weekly summary, a notification on Sundays. Never holds an amount",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your week is ready to look at"
+          }
+        }
+      }
+    },
+    "reminder.weekly.message": {
+      "extractionState": "manual",
+      "comment": "Under the title of the weekly summary notification",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See how it went."
+          }
+        }
+      }
+    },
+    "reminder.monthEnd.title": {
+      "extractionState": "manual",
+      "comment": "The month-end recap, a notification on the last day of the month. Never holds an amount",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your month is ready to look at"
+          }
+        }
+      }
+    },
+    "reminder.monthEnd.message": {
+      "extractionState": "manual",
+      "comment": "Under the title of the month-end notification. The month, such as November",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See where %@ went."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
