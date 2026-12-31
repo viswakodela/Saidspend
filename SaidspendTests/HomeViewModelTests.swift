@@ -1,5 +1,9 @@
+import CoreVoice
 import Foundation
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendTestSupport
 import Testing
 @testable import Saidspend
 
@@ -367,6 +371,27 @@ struct HomeViewModelTests {
         #expect(sut.deletion.deletedExpense == nil)
     }
 
+    @Test
+    func onViewAppear_offersUndo_afterTheOpenedExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let opened: Expense = try await save(10, on: try day(2026, 11, 28), in: repositories)
+        let sut: HomeViewModel = makeSUT(
+            repositories: repositories,
+            dateRanges: try saturday(),
+            defaults: try freshDefaults()
+        )
+        await sut.onViewAppear()
+        sut.onUserDidTapExpense(opened)
+        try await repositories.expenses.delete(opened.id)
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.deletion.deletedExpense == .one(opened))
+    }
+
     // MARK: - Range
 
     @Test
@@ -529,7 +554,7 @@ struct HomeViewModelTests {
         )
 
         // When
-        sut.onUserDidScroll(to: ScrollDistance(current: 100, end: 500))
+        sut.onUserDidScroll(to: 100, end: 500)
 
         // Then
         #expect(sut.areBarsHidden)

@@ -1,6 +1,8 @@
+import CoreVoice
 import Foundation
 import OSLog
 import SaidspendRepository
+import SaidspendShared
 
 // Every category with what was spent in it this month, up to today.
 @Observable
@@ -133,6 +135,13 @@ final class CategoriesViewModel {
             Self.logger.error("The category couldn't be deleted: \(error)")
             isShowingDeleteError = true
         }
+    }
+
+    // MARK: - Category form
+
+    /// The form's view model, for a new category or to change one of your own.
+    func makeCategoryFormViewModel(editing category: ExpenseCategory? = nil) -> CategoryFormViewModel {
+        CategoryFormViewModel(repositories: repositories, category: category)
     }
 
     // MARK: - Day changes

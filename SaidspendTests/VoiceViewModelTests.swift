@@ -1,5 +1,9 @@
+import CoreNavigation
+import CoreVoice
 import Foundation
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendTestSupport
 import Testing
 @testable import Saidspend
 
@@ -46,6 +50,22 @@ struct VoiceViewModelTests {
 
         // Then
         #expect(sut.step == .notUnderstood)
+    }
+
+    // MARK: - Type instead
+
+    @Test
+    func onUserDidTapTypeInstead_swapsVoiceForManualEntry() async throws {
+        // Given
+        let sut: VoiceViewModel = try await makeSUT()
+        let router: Router = Router()
+        router.addExpenseSheet = .voice
+
+        // When
+        sut.onUserDidTapTypeInstead(router: router)
+
+        // Then
+        #expect(router.addExpenseSheet == .manualEntry)
     }
 
     // MARK: - Confirm

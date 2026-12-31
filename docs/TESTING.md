@@ -11,7 +11,8 @@ How tests are written in this project. Building and running them is in [AGENTS.m
 ## Files, suites and tags
 
 - One `@Suite` per file, and the file is named after the suite's type: `ExpenseDraftTests.swift` holds `struct ExpenseDraftTests`. Never put two suites in one file.
-- Each feature gets a Swift Testing tag, for example `extension Tag { @Tag static var home: Self }`, and that feature's suites use it: `@Suite("Home view model", .tags(.home))`. The storage and design-system suites don't need tags.
+- Each feature gets a Swift Testing tag, declared in `Tags.swift` in the `SaidspendTestSupport` package, and that feature's suites use it: `@Suite("Home view model", .tags(.home))`. The storage and design-system suites don't need tags.
+- The app's tests and the packages' tests import `SaidspendTestSupport` for the tags, so running one tag picks up both. Declare a new tag there, never in a test target.
 
 ## Writing a test
 
@@ -56,7 +57,7 @@ struct HomeViewModelTests {
 
 - Pure logic (`DateRanges`, `BarChartData`) is tested directly.
 - **Never widen access for tests.** Don't make a method internal or public just so a test can call it. Test through the same entry point the app uses.
-- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `DateRanges(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. To test reactions, change the store or post on the test's notification center.
+- **Use the real store in memory, and a fake only for what it can't do.** View models are tested by injecting `try await Repositories.inMemory()` from `SaidspendPreviews`, which runs the real `SwiftDataStore` without touching disk. Write a small fake conforming to a repository protocol only when a test needs something the real store can't do, such as throwing an error. Also inject pinned values such as `DateRanges(now: fixedDate, calendar: testCalendar)`, a throwaway `UserDefaults(suiteName: UUID().uuidString)` and a fresh `NotificationCenter()`. To test reactions, change the store or post on the test's notification center.
 ### Testing a view model's loading and listening
 
 - **The first load:** `await sut.onViewAppear()`, then `#expect`. It loads once and returns, so nothing else is needed.
@@ -83,7 +84,7 @@ struct HomeViewModelTests {
 
 Run it after changing the model's instructions or `@Guide`s, on a device or Mac with Apple Intelligence: run the suite from the Test navigator. A failure names the sentence. Add a sentence for every voice bug found on a device.
 
-The sentences are in `VoiceSentences.swift`, in two lists, each with its own test:
+The suite stays in the app's tests, because it needs the default categories from the store. The sentences are in `VoiceSentences.swift`, in two lists, each with its own test:
 
 - `tuningSentences` are for working on the instructions. New sentences go here.
 - `heldBackSentences` only judge a finished change. Never adjust the instructions to fix one. If the first list improves and this one doesn't, the change only fits the sentences it was tuned on.

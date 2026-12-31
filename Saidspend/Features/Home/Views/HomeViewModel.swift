@@ -1,5 +1,8 @@
+import CoreNavigation
+import CoreVoice
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 // Home's state. Its dependencies come in through init; all but the store
 // default to the device's values, so tests only pass what they pin.
@@ -34,9 +37,8 @@ final class HomeViewModel {
     private(set) var showsSeeAllExpenses: Bool = false
     private(set) var areBarsHidden: Bool = false
     private(set) var isVoiceInputOn: Bool
-    var addExpenseSheet: AddExpenseSheet?
 
-    let deletion: ExpenseDeletion
+    let deletion: ExpenseDeletionState
     let currencyCode: String
 
     private let repositories: Repositories
@@ -68,7 +70,7 @@ final class HomeViewModel {
         self.voiceInputSetting = voiceInputSetting
         isVoiceInputOn = voiceInputSetting.isOn
         self.repositories = repositories
-        deletion = ExpenseDeletion(expenses: repositories.expenses)
+        deletion = ExpenseDeletionState(expenses: repositories.expenses)
         self.modelAvailability = modelAvailability
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
@@ -99,40 +101,38 @@ final class HomeViewModel {
         self.range = range
     }
 
-    func onUserDidScroll(to distance: ScrollDistance) {
-        scrollAwayBars.scroll(to: distance)
+    func onUserDidScroll(
+        to position: CGFloat,
+        end: CGFloat
+    ) {
+        scrollAwayBars.scroll(to: position, end: end)
         guard areBarsHidden != scrollAwayBars.areHidden else {
             return
         }
         areBarsHidden = scrollAwayBars.areHidden
     }
 
-    func onUserDidTapAddManually() {
-        addExpenseSheet = .manualEntry
+    func onUserDidTapAddManually(router: Router) {
+        router.addExpenseSheet = .manualEntry
     }
 
-    func onUserDidTapSayExpense() {
-        addExpenseSheet = voiceAvailability == .available ? .voice : .voiceNotReady
-    }
-
-    // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).
-    func onUserDidTapTypeInstead() {
-        addExpenseSheet = .manualEntry
+    func onUserDidTapSayExpense(router: Router) {
+        router.addExpenseSheet = voiceAvailability == .available ? .voice : .voiceNotReady
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after All expenses.
     func onUserDidTapSeeAllExpenses() {
-        deletion.deletedExpense = nil
+        deletion.onUserDidLeaveList(for: nil)
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after Settings.
     func onUserDidTapSettings() {
-        deletion.deletedExpense = nil
+        deletion.onUserDidLeaveList(for: nil)
     }
 
     // Leaves the Undo message behind, so it isn't back on Home after the expense.
-    func onUserDidTapExpense() {
-        deletion.deletedExpense = nil
+    func onUserDidTapExpense(_ expense: Expense) {
+        deletion.onUserDidLeaveList(for: expense)
     }
 
     /// Loads Home once, then returns. Called first from `.task(id: viewModel.range)`.
@@ -144,6 +144,7 @@ final class HomeViewModel {
     /// It also runs when the user comes back from Settings, where voice can be turned off.
     func onViewAppear() async {
         isVoiceInputOn = voiceInputSetting.isOn
+        await deletion.onListAppear()
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await reload()

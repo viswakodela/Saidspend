@@ -1,5 +1,9 @@
+import CoreNavigation
 import MobileDesignSystem
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // A LazyVStack and not a List, which freezes with years of expenses.
@@ -206,8 +210,8 @@ struct AllExpensesContentView: View {
             dateRanges: viewModel.dateRanges,
             isInGroupedList: true
         ) {
-            viewModel.onUserDidTapExpense()
-            router.path.append(HomeRoute.expense(expense, deletion: viewModel.deletion))
+            viewModel.onUserDidTapExpense(expense)
+            router.homePath.append(.expense(id: expense.id))
         }
         .padding(.horizontal, 16)
         .background(

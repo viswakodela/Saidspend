@@ -1,5 +1,8 @@
 import Foundation
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendTestSupport
 import Testing
 @testable import Saidspend
 
@@ -170,24 +173,41 @@ struct ExpenseDetailViewModelTests {
     // MARK: - Deleting
 
     @Test
-    func onUserDidTapDelete_closesAndOffersUndoOnTheList() async throws {
+    func onUserDidTapDelete_deletesAndCloses() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
-        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
-        let sut: ExpenseDetailViewModel = makeSUT(
-            repositories: repositories,
-            expense: expense,
-            deletion: deletion
-        )
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: expense)
 
         // When
         await sut.onUserDidTapDelete()
 
         // Then
         #expect(sut.shouldDismiss)
-        #expect(deletion.deletedExpense == .one(expense))
+        #expect(await repositories.expenses.lastDeletedExpense() == .one(expense))
         #expect(try await repositories.expenses.allExpenses().isEmpty)
+    }
+
+    @Test
+    func onUserDidTapDelete_staysOpenAndShowsAnError_whenDeletingFails() async throws {
+        // Given
+        let store: Repositories = try await Repositories.inMemory()
+        let expense: Expense = try await saveDinner(in: store)
+        let repositories: Repositories = Repositories(
+            expenses: FailingExpenseRepository(store: store.expenses, failsToDelete: true),
+            categories: store.categories,
+            changes: store.changes
+        )
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: expense)
+
+        // When
+        await sut.onUserDidTapDelete()
+
+        // Then
+        #expect(sut.isShowingDeleteError)
+        #expect(!sut.shouldDismiss)
+        #expect(sut.canDelete)
+        #expect(try await store.expenses.allExpenses() == [expense])
     }
 
     @Test
@@ -195,18 +215,14 @@ struct ExpenseDetailViewModelTests {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let expense: Expense = try await saveDinner(in: repositories)
-        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
-        let sut: ExpenseDetailViewModel = makeSUT(
-            repositories: repositories,
-            expense: expense,
-            deletion: deletion
-        )
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: expense)
         sut.draft.title = "Lunch"
         await sut.onUserDidTapDelete()
-        let deleted: DeletedExpense = try #require(deletion.deletedExpense)
+        let deleted: DeletedExpense = try #require(await repositories.expenses.lastDeletedExpense())
+        let list: ExpenseDeletionState = ExpenseDeletionState(expenses: repositories.expenses)
 
         // When
-        await deletion.onUserDidUndoDelete(deleted)
+        await list.onUserDidUndoDelete(deleted)
 
         // Then
         #expect(try await repositories.expenses.allExpenses() == [expense])
@@ -287,23 +303,18 @@ struct ExpenseDetailViewModelTests {
     }
 
     @Test
-    func onUserDidDeleteThisAndLater_closesAndOffersUndoOnTheList() async throws {
+    func onUserDidDeleteThisAndLater_deletesAndCloses() async throws {
         // Given
         let repositories: Repositories = try await Repositories.inMemory()
         let rent: [Expense] = try await saveWeeklyRent(in: repositories)
-        let deletion: ExpenseDeletion = ExpenseDeletion(expenses: repositories.expenses)
-        let sut: ExpenseDetailViewModel = makeSUT(
-            repositories: repositories,
-            expense: rent[1],
-            deletion: deletion
-        )
+        let sut: ExpenseDetailViewModel = makeSUT(repositories: repositories, expense: rent[1])
 
         // When
         await sut.onUserDidDeleteThisAndLater()
 
         // Then
         #expect(sut.shouldDismiss)
-        #expect(deletion.deletedExpense != nil)
+        #expect(await repositories.expenses.lastDeletedExpense()?.contains(rent[1].id) == true)
         #expect(try await repositories.expenses.allExpenses().map(\.id) == [rent[0].id])
     }
 
@@ -464,14 +475,9 @@ struct ExpenseDetailViewModelTests {
 
     private func makeSUT(
         repositories: Repositories,
-        expense: Expense,
-        deletion: ExpenseDeletion? = nil
+        expense: Expense
     ) -> ExpenseDetailViewModel {
-        ExpenseDetailViewModel(
-            repositories: repositories,
-            expense: expense,
-            deletion: deletion ?? ExpenseDeletion(expenses: repositories.expenses)
-        )
+        ExpenseDetailViewModel(repositories: repositories, expense: expense)
     }
 
     private func saveDinner(in repositories: Repositories) async throws -> Expense {

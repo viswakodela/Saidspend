@@ -147,7 +147,8 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 ### Splitting a long `body`
 
-- **A piece that can be reused** becomes its own `View` struct in `Views/Components/` (or `DesignSystem/` when other features use it), like `SummaryTilesView`.
+- **A piece that can be reused** becomes its own `View` struct in `Views/Components/` (or in `SaidspendSharedUI` when other features use it), like `SummaryTilesView`.
+- **A view modifier that knows nothing about expenses** goes in `MobileDesignSystem`, like `.readableWidth()`, even when only one screen uses it.
 - **A piece used only here** stays in the same file as a private computed property, under `// MARK: - Pieces`:
   ```swift
   var body: some View {
@@ -168,7 +169,8 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 ### Child views
 
 - Child views take the view model as `let viewModel: HomeViewModel`. Use `@Bindable var viewModel` only for plain bindable properties, such as a sheet item or typed text, never for state that has an `onUserDid…` method. (These replace `@ObservedObject`.)
-- A screen that lists expenses gets delete and Undo from `ExpenseDeletion`: its view model holds one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion)`. `HomeRoute.expense` carries the same one to the expense screen, so deleting there shows the message on the list.
+- A screen that lists expenses gets delete and Undo from `ExpenseDeletionState`: its view model makes one as `deletion`, rows use `.swipeToDelete(expense, with: viewModel.deletion)`, and the screen uses `.expenseDeletionMessages(for: viewModel.deletion)`.
+- An expense can also be deleted on its own screen. The list calls `deletion.onUserDidLeaveList(for: expense)` when a row opens one, and `deletion.onListAppear()` when it appears. If that expense was the last one deleted, the list shows its Undo message.
 - Only `<Screen>View` reads `@Environment(Repositories.self)`. View models and content views get it through `init`.
 
 ## Sheets and forms
@@ -181,21 +183,23 @@ That's harmless as long as `init` only stores its dependencies. If it started a 
 
 ## Navigation
 
-- The root is a `TabView`. Each tab has its own `NavigationStack(path:)`, backed by its own `Router` (an `@Observable` class holding a `NavigationPath`), injected into that tab with `.environment(router)`.
-- **Never use `NavigationLink`.** Push by appending a route: `router.path.append(HomeRoute.something)`.
-- Each tab's routes are a `Hashable` enum (`HomeRoute`) whose cases map to destinations in one `navigationDestination(for:)`.
+- The root is a `TabView`. Each window has one `Router`, made in `RootTabView` and injected with `.environment(router)`. It holds the selected tab, each tab's open screens (`homePath` for Home) and which add-expense sheet is open. Each tab has its own `NavigationStack(path:)`.
+- **Never use `NavigationLink`.** Push by appending a route: `router.homePath.append(.settings)`.
+- Open an add-expense sheet by setting `router.addExpenseSheet` in the view model. `HomeTabView` presents it.
+- Each tab's routes are a `Hashable` enum of its own (`HomeRoute` for Home). They live in the `CoreNavigation` package with `Router` and `AddExpenseSheet`. It has no views: only `App/Navigation/` turns a route or sheet into its view.
+- A route carries ids, not models. The screen loads what it shows and goes back if it's gone, like `ExpenseDetailLoadingView`, which keeps the title, background and buttons in place while it loads.
 
 ## Strings
 
 - All user-facing text lives in a String Catalog. The app uses `Saidspend/Localizable.xcstrings`; a package that has text gets its own catalog and `defaultLocalization: "en"`.
 - Add the key to the catalog first (dotted keys such as `home.tile.today`, with a comment for translators), then use the symbol Xcode generates: `Text(.homeTileToday)`, `String(localized: .homeTileToday)`, `Text(.homeHeaderDate(date, day, days))`.
-- Never write user-facing English as a literal in Swift. Inside a package, use `String(localized: "key", defaultValue: "English", bundle: .module)`.
+- Never write user-facing English as a literal in Swift. Inside a package, use the generated symbols too, as in the app. They're private to the package, so a text that another module shows goes in `SaidspendShared` and is made public in `CommonStrings`.
 - Counts use plural variations in the catalog, not `if count == 1`.
 
 ## Previews
 
 - Every view has a `#Preview`, with a dark variant where it matters.
-- Wrap previews in `PreviewStoreView { … }`; a screen preview is then just `HomeView()`. It builds an in-memory store, fills it with `SampleData` (pass `sampleData: false` for the empty state) and injects it.
+- Wrap previews in `PreviewStoreView { … }` from `SaidspendPreviews`; a screen preview is then just `HomeView()`. It builds an in-memory store, fills it with `SampleData` (pass `sampleData: false` for the empty state) and injects it.
 - For a screen's parts, also wrap in a helper that builds and loads the view model, such as `HomeViewModelPreviewView { viewModel in … }`.
 - Preview helpers live behind `#if DEBUG`. A `#Preview` that uses one goes inside `#if DEBUG` too: Release builds compile previews, and fail without the helper.
 

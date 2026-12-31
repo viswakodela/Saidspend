@@ -1,5 +1,7 @@
 import Charts
 import MobileDesignSystem
+import SaidspendPreviews
+import SaidspendShared
 import SwiftUI
 
 // How spending adds up over this week, month or year (solid line, up to today),

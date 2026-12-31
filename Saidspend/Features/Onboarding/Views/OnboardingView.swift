@@ -1,3 +1,4 @@
+import CoreVoice
 import MobileDesignSystem
 import SwiftUI
 
@@ -67,15 +68,6 @@ struct OnboardingView: View {
                 viewModel.onUserDidTapGetStarted()
             }
         }
-    }
-}
-
-extension View {
-    /// The side margins of onboarding, and a column that stays easy to read on iPad.
-    func readableWidth() -> some View {
-        frame(maxWidth: 480)
-            .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity)
     }
 }
 

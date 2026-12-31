@@ -1,5 +1,9 @@
+import CoreVoice
 import Foundation
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendTestSupport
 import Testing
 @testable import Saidspend
 
@@ -138,6 +142,22 @@ struct CategoriesViewModelTests {
         #expect(sut.isCreatingCategory)
     }
 
+    @Test
+    func makeCategoryFormViewModel_savesANewCategoryInTheSameStore() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let sut: CategoriesViewModel = try makeSUT(repositories: repositories)
+        let form: CategoryFormViewModel = sut.makeCategoryFormViewModel()
+        form.name = "Gym"
+
+        // When
+        let gym: ExpenseCategory = try #require(await form.onUserDidTapSave())
+
+        // Then
+        #expect(!form.isEditing)
+        #expect(try await repositories.categories.categories().contains { $0.id == gym.id })
+    }
+
     // MARK: - Editing
 
     @Test
@@ -166,6 +186,22 @@ struct CategoriesViewModelTests {
 
         // Then
         #expect(sut.categoryToEdit == nil)
+    }
+
+    @Test
+    func makeCategoryFormViewModel_startsWithTheCategoryBeingEdited() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let pets: ExpenseCategory = try await repositories.categories.createCategory(name: "Pets", symbolName: "pawprint")
+        let sut: CategoriesViewModel = try makeSUT(repositories: repositories)
+
+        // When
+        let form: CategoryFormViewModel = sut.makeCategoryFormViewModel(editing: pets)
+
+        // Then
+        #expect(form.isEditing)
+        #expect(form.name == "Pets")
+        #expect(form.symbol == .pawPrint)
     }
 
     // MARK: - Deleting

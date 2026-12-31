@@ -1,5 +1,9 @@
+import CoreVoice
 import MobileDesignSystem
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 struct HeardExpenseConfirmView: View {
@@ -185,6 +189,7 @@ struct HeardExpenseConfirmView: View {
             ExpenseFieldsCardView(
                 draft: heardExpense.draft,
                 categories: viewModel.categories,
+                makeCategoryFormViewModel: viewModel.makeCategoryFormViewModel,
                 onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
                 onUserDidTapChooseDate: chooseDateAction(for: heardExpense.wrappedValue)
             )
@@ -246,7 +251,7 @@ struct HeardExpenseConfirmView: View {
             InputField(
                 style: .amount(
                     currencySymbol: draft.currencySymbol,
-                    placeholder: String(localized: .manualEntryAmountPlaceholder),
+                    placeholder: String(localized: CommonStrings.amountPlaceholder),
                     isHighlighted: !wasAmountHeard
                 ),
                 formatter: AmountInputFormatter(fractionDigits: draft.currencyFractionDigits),

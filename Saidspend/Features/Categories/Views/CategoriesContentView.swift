@@ -1,5 +1,7 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 struct CategoriesContentView: View {
@@ -36,10 +38,10 @@ struct CategoriesContentView: View {
         .toolbar(.hidden, for: .tabBar)
         // A new or changed category shows up by itself, because the list reloads when the store changes.
         .bottomSheet(isPresented: $viewModel.isCreatingCategory, height: .content) {
-            CategoryFormView { _ in }
+            CategoryFormView(viewModel: viewModel.makeCategoryFormViewModel()) { _ in }
         }
         .bottomSheet(item: $viewModel.categoryToEdit, height: .content) { category in
-            CategoryFormView(category: category) { _ in }
+            CategoryFormView(viewModel: viewModel.makeCategoryFormViewModel(editing: category)) { _ in }
         }
         .alert(
             String(localized: .categoriesDeleteTitle(viewModel.deletion?.category.name ?? "")),
@@ -65,7 +67,7 @@ struct CategoriesContentView: View {
             String(localized: .categoriesDeleteErrorTitle),
             isPresented: $viewModel.isShowingDeleteError
         ) {} message: {
-            Text(.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.pleaseTryAgain)
         }
         .task {
             await viewModel.onViewAppear()
@@ -116,7 +118,7 @@ struct CategoriesContentView: View {
         Button {
             viewModel.onUserDidTapNewCategory()
         } label: {
-            label(String(localized: .manualEntryNewCategory), systemName: "plus")
+            label(String(localized: CommonStrings.newCategory), systemName: "plus")
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
         }

@@ -1,0 +1,682 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "amountPlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0"
+          }
+        }
+      }
+    },
+    "category.symbol.banknote": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banknote"
+          }
+        }
+      }
+    },
+    "category.symbol.bicycle": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bicycle"
+          }
+        }
+      }
+    },
+    "category.symbol.book": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book"
+          }
+        }
+      }
+    },
+    "category.symbol.briefcase": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Briefcase"
+          }
+        }
+      }
+    },
+    "category.symbol.camera": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camera"
+          }
+        }
+      }
+    },
+    "category.symbol.card": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
+          }
+        }
+      }
+    },
+    "category.symbol.child": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adult and child"
+          }
+        }
+      }
+    },
+    "category.symbol.cup": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cup"
+          }
+        }
+      }
+    },
+    "category.symbol.dumbbell": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell"
+          }
+        }
+      }
+    },
+    "category.symbol.fuelPump": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuel pump"
+          }
+        }
+      }
+    },
+    "category.symbol.gameController": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Game controller"
+          }
+        }
+      }
+    },
+    "category.symbol.gift": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gift"
+          }
+        }
+      }
+    },
+    "category.symbol.graduationCap": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Graduation cap"
+          }
+        }
+      }
+    },
+    "category.symbol.house": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "House"
+          }
+        }
+      }
+    },
+    "category.symbol.leaf": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leaf"
+          }
+        }
+      }
+    },
+    "category.symbol.music": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Music"
+          }
+        }
+      }
+    },
+    "category.symbol.paintPalette": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paint palette"
+          }
+        }
+      }
+    },
+    "category.symbol.pawPrint": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paw print"
+          }
+        }
+      }
+    },
+    "category.symbol.pills": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pills"
+          }
+        }
+      }
+    },
+    "category.symbol.scissors": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scissors"
+          }
+        }
+      }
+    },
+    "category.symbol.shirt": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shirt"
+          }
+        }
+      }
+    },
+    "category.symbol.tag": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        }
+      }
+    },
+    "category.symbol.tram": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tram"
+          }
+        }
+      }
+    },
+    "category.symbol.wrench": {
+      "comment": "What VoiceOver says for a category symbol",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wrench"
+          }
+        }
+      }
+    },
+    "changesWontBeSaved": {
+      "comment": "Under Discard changes?",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your changes won’t be saved."
+          }
+        }
+      }
+    },
+    "couldntSaveChanges": {
+      "comment": "Alert when saving an edited expense fails. The changes stay on the screen",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t save your changes"
+          }
+        }
+      }
+    },
+    "discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard"
+          }
+        }
+      }
+    },
+    "discardChangesTitle": {
+      "comment": "Alert when going back from an expense with unsaved changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard changes?"
+          }
+        }
+      }
+    },
+    "enteredTextWontBeSaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What you’ve entered won’t be saved."
+          }
+        }
+      }
+    },
+    "expense.amount.spent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "−%@"
+          }
+        }
+      },
+      "comment": "An expense amount shown as money going out. Keep the minus sign"
+    },
+    "expense.day.today": {
+      "extractionState": "manual",
+      "comment": "Day heading in a list of expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "expense.day.todayWithDate": {
+      "extractionState": "manual",
+      "comment": "Day heading in All expenses. The argument is a date like Sat, Nov 28",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today · %@"
+          }
+        }
+      }
+    },
+    "expense.day.yesterday": {
+      "extractionState": "manual",
+      "comment": "Day heading in a list of expenses",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        }
+      }
+    },
+    "expenses.deleteError.title": {
+      "extractionState": "manual",
+      "comment": "Alert when deleting an expense fails",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete the expense"
+          }
+        }
+      }
+    },
+    "field.amount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amount"
+          }
+        }
+      }
+    },
+    "field.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Date"
+          }
+        }
+      }
+    },
+    "field.what": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What"
+          }
+        }
+      }
+    },
+    "field.where": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where"
+          }
+        }
+      }
+    },
+    "home.amount.withOther": {
+      "extractionState": "manual",
+      "comment": "A home-currency total followed by an amount in another currency, like $64.18 + €12.00",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ + %2$@"
+          }
+        }
+      }
+    },
+    "keepEditing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep Editing"
+          }
+        }
+      }
+    },
+    "newCategory": {
+      "comment": "Last item in the Category menu on the expense form. Opens the New Category sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Category…"
+          }
+        }
+      }
+    },
+    "newCategory.nameInUse": {
+      "comment": "Red line under the name on the New Category sheet. The argument is the category that has the name",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have “%@”."
+          }
+        }
+      }
+    },
+    "newCategory.nameWithoutLetters": {
+      "comment": "Red line under the name on the New Category sheet, when it has only symbols or emoji",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use at least one letter or number."
+          }
+        }
+      }
+    },
+    "pleaseTryAgain": {
+      "comment": "Under Couldn’t save your changes",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please try again."
+          }
+        }
+      }
+    },
+    "repeat.everyMonth": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every month"
+          }
+        }
+      }
+    },
+    "repeat.everyThreeMonths": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 3 months"
+          }
+        }
+      }
+    },
+    "repeat.everyTwoWeeks": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 2 weeks"
+          }
+        }
+      }
+    },
+    "repeat.everyWeek": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every week"
+          }
+        }
+      }
+    },
+    "repeat.everyYear": {
+      "comment": "On the expense form. How often an expense repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every year"
+          }
+        }
+      }
+    },
+    "repeating.cancel": {
+      "comment": "Button in the alerts about an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "repeating.deleteTitle": {
+      "comment": "Alert when deleting an expense that repeats",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete repeating expense?"
+          }
+        }
+      }
+    },
+    "repeating.everyMonth": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every month."
+          }
+        }
+      }
+    },
+    "repeating.everyThreeMonths": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every 3 months."
+          }
+        }
+      }
+    },
+    "repeating.everyTwoWeeks": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every 2 weeks."
+          }
+        }
+      }
+    },
+    "repeating.everyWeek": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every week."
+          }
+        }
+      }
+    },
+    "repeating.everyYear": {
+      "comment": "In the alerts about an expense that repeats. The argument is its name, like Rent",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ repeats every year."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

@@ -1,3 +1,6 @@
+import CoreNavigation
+import SaidspendPreviews
+import SaidspendRepository
 import SwiftUI
 
 // Reads the store from the environment and hands it to HomeContentView's init.
@@ -14,7 +17,7 @@ struct HomeView: View {
 #if DEBUG
 #Preview {
     PreviewStoreView {
-        HomeTabView(router: Router())
+        RootTabView()
     }
 }
 #endif

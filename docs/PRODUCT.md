@@ -66,7 +66,7 @@ Default list: Food & Dining, Groceries, Transport, Shopping, Bills & Utilities, 
 - **Expense detail and edit:** opens from a row on Home or All expenses, and Back returns there. The name, category and amount sit above the fields, and every field can be changed in place.
   - "Save changes" saves and goes back. It stays above the keyboard.
   - Going back with unsaved changes asks "Discard changes?" with Discard and Keep Editing.
-  - The trash button at the top right goes back and deletes the expense, and the list shows "Expense deleted" with Undo. Unsaved changes are dropped.
+  - The trash button at the top right deletes the expense and goes back, and the list it was opened from shows "Expense deleted" with Undo. Unsaved changes are dropped. If deleting fails, the screen stays open and an alert says so.
   - Repeat and Ends can be changed here too. That asks first and always applies to this one and all later ones. Setting Repeat to Never asks "Stop repeating Rent?" and keeps what's already saved. Turning Repeat on for an old expense starts from the next date, and a note under the fields says so.
   - An expense that repeats asks before saving a change or deleting: only this one, or this and all later ones. Before saving, the message lists the later ones that would change, or says where they move when the date moved.
   - An expense added by voice shows the original spoken words and when it was added. A typed one shows only the date it was added.

@@ -1,5 +1,8 @@
 #if DEBUG
+import CoreVoice
 import MobileDesignSystem
+import SaidspendPreviews
+import SaidspendRepository
 import SwiftUI
 
 // Builds a VoiceViewModel on the preview store and shows `content` in a

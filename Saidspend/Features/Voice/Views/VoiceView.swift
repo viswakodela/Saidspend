@@ -1,17 +1,18 @@
+import CoreNavigation
 import MobileDesignSystem
+import SaidspendPreviews
+import SaidspendRepository
 import SwiftUI
 
 struct VoiceView: View {
     var step: ListeningStep = .listening
-    let onTypeInstead: () -> Void
 
     @Environment(Repositories.self) private var repositories
 
     var body: some View {
         VoiceContentView(
             repositories: repositories,
-            step: step,
-            onTypeInstead: onTypeInstead
+            step: step
         )
     }
 }
@@ -21,8 +22,9 @@ struct VoiceView: View {
     PreviewStoreView {
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
-                VoiceView(onTypeInstead: {})
+                VoiceView()
             }
+            .environment(Router())
     }
 }
 
@@ -30,8 +32,9 @@ struct VoiceView: View {
     PreviewStoreView {
         Color.systemBackground
             .bottomSheet(isPresented: .constant(true), height: .content) {
-                VoiceView(onTypeInstead: {})
+                VoiceView()
             }
+            .environment(Router())
     }
     .preferredColorScheme(.dark)
 }

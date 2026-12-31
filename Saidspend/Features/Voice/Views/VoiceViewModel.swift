@@ -1,5 +1,8 @@
+import CoreNavigation
+import CoreVoice
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 @Observable
 final class VoiceViewModel {
@@ -59,7 +62,7 @@ final class VoiceViewModel {
         audioLevels: [Double] = [],
         heardExpenses: [HeardExpense] = [],
         speechListener: any SpeechListening = SpeechListener(),
-        expenseParser: any ExpenseParsing = ExpenseParser(),
+        expenseParser: any ExpenseParsing = HeardExpenseParser(),
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
@@ -102,6 +105,11 @@ final class VoiceViewModel {
         } catch {
             assertionFailure("Couldn't load categories: \(error)")
         }
+    }
+
+    /// The view model for the form that New Category… opens.
+    func makeCategoryFormViewModel() -> CategoryFormViewModel {
+        CategoryFormViewModel(repositories: repositories)
     }
 
     /// Adds a category made from the Category menu, so the menu can show it as picked.
@@ -167,6 +175,11 @@ final class VoiceViewModel {
 
     func onUserDidTapTryAgain() {
         listenAgain()
+    }
+
+    // Swaps the voice sheet for manual entry. What was said is dropped (docs/VOICE.md).
+    func onUserDidTapTypeInstead(router: Router) {
+        router.addExpenseSheet = .manualEntry
     }
 
     func onUserDidTapChooseDate(for id: HeardExpense.ID) {

@@ -11,6 +11,24 @@
       location = "group:Packages/SaidspendRepository">
    </FileRef>
    <FileRef
+      location = "group:Packages/SaidspendShared">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/CoreNavigation">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/CoreVoice">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/SaidspendPreviews">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/SaidspendSharedUI">
+   </FileRef>
+   <FileRef
       location = "group:Packages/SaidspendStoreSwiftData">
+   </FileRef>
+   <FileRef
+      location = "group:Packages/SaidspendTestSupport">
    </FileRef>
 </Workspace>

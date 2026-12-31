@@ -1,25 +1,14 @@
 import MobileDesignSystem
 import SaidspendRepository
+import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
-// One saved expense. Every field can be changed in place.
+// One saved expense. Every field can be changed in place. ExpenseDetailLoadingView loads it, and
+// holds the title, the background and the Delete button.
 struct ExpenseDetailContentView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var viewModel: ExpenseDetailViewModel
-
-    init(
-        repositories: Repositories,
-        expense: Expense,
-        deletion: ExpenseDeletion
-    ) {
-        _viewModel = State(
-            initialValue: ExpenseDetailViewModel(
-                repositories: repositories,
-                expense: expense,
-                deletion: deletion
-            )
-        )
-    }
+    @Bindable var viewModel: ExpenseDetailViewModel
 
     var body: some View {
         ScrollView {
@@ -51,14 +40,6 @@ struct ExpenseDetailContentView: View {
         .safeAreaInset(edge: .bottom) {
             saveButton
         }
-        // Behind the keyboard too, or white shows at its round corners.
-        .background {
-            Color.systemBackground
-                .ignoresSafeArea()
-        }
-        .navigationTitle(String(localized: .expenseDetailTitle))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.hidden, for: .tabBar)
         // The system back button and swipe can't ask first, so they're replaced only while
         // there's something to lose.
         .navigationBarBackButtonHidden(viewModel.hasChanges)
@@ -68,21 +49,18 @@ struct ExpenseDetailContentView: View {
                     backButton
                 }
             }
-            ToolbarItem(placement: .topBarTrailing) {
-                deleteButton
-            }
         }
         .alert(
-            String(localized: .expenseDetailDiscardTitle),
+            String(localized: CommonStrings.discardChangesTitle),
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(.expenseDetailDiscardMessage)
+            Text(CommonStrings.changesWontBeSaved)
         }
         .repeatingExpenseAlert(
             String(localized: .repeatingChangeTitle),
@@ -95,7 +73,7 @@ struct ExpenseDetailContentView: View {
             String(localized: .repeatingChangeTitle),
             isPresented: $viewModel.isConfirmingSchedule
         ) {
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: CommonStrings.repeatingCancel), role: .cancel) {}
             Button(String(localized: .repeatingChange)) {
                 saveThisAndLater()
             }
@@ -106,7 +84,7 @@ struct ExpenseDetailContentView: View {
             String(localized: .repeatingStopTitle(viewModel.expense.displayName)),
             isPresented: $viewModel.isConfirmingStop
         ) {
-            Button(String(localized: .repeatingCancel), role: .cancel) {}
+            Button(String(localized: CommonStrings.repeatingCancel), role: .cancel) {}
             Button(String(localized: .repeatingStop), role: .destructive) {
                 saveThisAndLater()
             }
@@ -114,7 +92,7 @@ struct ExpenseDetailContentView: View {
             Text(.repeatingStopMessage)
         }
         .repeatingExpenseAlert(
-            String(localized: .repeatingDeleteTitle),
+            String(localized: CommonStrings.repeatingDeleteTitle),
             message: viewModel.repeatsMessage,
             role: .destructive,
             isPresented: $viewModel.isAskingWhichToDelete,
@@ -123,11 +101,12 @@ struct ExpenseDetailContentView: View {
         )
         // With no buttons of its own, an alert shows OK.
         .alert(
-            String(localized: .expenseDetailSaveErrorTitle),
+            String(localized: CommonStrings.couldntSaveChanges),
             isPresented: $viewModel.isShowingSaveError
         ) {} message: {
-            Text(.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.pleaseTryAgain)
         }
+        .alert(String(localized: CommonStrings.expensesDeleteErrorTitle), isPresented: $viewModel.isShowingDeleteError) {}
         .onChange(of: viewModel.shouldDismiss) {
             dismiss()
         }
@@ -150,7 +129,7 @@ struct ExpenseDetailContentView: View {
                     AccentTag(viewModel.category.name, isCapsule: true)
                 }
             }
-            Text(.expenseAmountSpent((viewModel.draft.amount ?? 0).currency(viewModel.draft.currencyCode)))
+            Text(CommonStrings.expenseAmountSpent((viewModel.draft.amount ?? 0).currency(viewModel.draft.currencyCode)))
                 .textStyle(.extraLargeTitle(lineLimit: 1))
                 .minimumScaleFactor(0.5)
         }
@@ -166,6 +145,7 @@ struct ExpenseDetailContentView: View {
         ExpenseFieldsCardView(
             draft: $viewModel.draft,
             categories: viewModel.categories,
+            makeCategoryFormViewModel: viewModel.makeCategoryFormViewModel,
             onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
             amountText: $viewModel.amountText,
             showsRepeat: viewModel.showsRepeat
@@ -211,17 +191,6 @@ struct ExpenseDetailContentView: View {
         .tint(Color.label)
     }
 
-    private var deleteButton: some View {
-        Button(
-            String(localized: .expenseDetailDelete),
-            systemImage: "trash"
-        ) {
-            delete()
-        }
-        .tint(Color.systemRed)
-        .disabled(!viewModel.canDelete)
-    }
-
     private var saveButton: some View {
         PrimaryButton(String(localized: .expenseDetailSave)) {
             save()
@@ -229,12 +198,6 @@ struct ExpenseDetailContentView: View {
         .disabled(!viewModel.canSave)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-    }
-
-    private func delete() {
-        Task {
-            await viewModel.onUserDidTapDelete()
-        }
     }
 
     private func deleteOnlyThisOne() {

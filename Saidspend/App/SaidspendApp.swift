@@ -5,7 +5,9 @@
 //  Created by Viswa Kodela on 2026-11-28.
 //
 
+import CoreVoice
 import MobileDesignSystem
+import SaidspendPreviews
 import SaidspendRepository
 // The only app file that imports the SwiftData store.
 import SaidspendStoreSwiftData
@@ -107,15 +109,6 @@ private extension OnboardingViewModel {
             isPresented: launchOptions.showsOnboarding,
             modelAvailability: SimulatedAvailability(current: voiceAvailability)
         )
-    }
-}
-
-extension Repositories {
-    // An empty in-memory store with the default categories, for previews.
-    static func inMemory() async throws -> Repositories {
-        let repositories: Repositories = Repositories(try SwiftDataStore.make(.inMemory))
-        try await repositories.categories.seedDefaults()
-        return repositories
     }
 }
 #endif

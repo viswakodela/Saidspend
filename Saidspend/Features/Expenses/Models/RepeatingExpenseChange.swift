@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 /// A change to an expense that repeats, before it's saved. Its message says what "This and all
 /// later ones" would do.

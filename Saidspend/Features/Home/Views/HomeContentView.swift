@@ -1,5 +1,10 @@
+import CoreNavigation
+import CoreVoice
 import MobileDesignSystem
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // The Home screen itself. It owns the view model, built once from what
@@ -33,7 +38,7 @@ struct HomeContentView: View {
                 if viewModel.showsSeeAllExpenses {
                     DisclosureButton(String(localized: .homeSeeAllExpenses)) {
                         viewModel.onUserDidTapSeeAllExpenses()
-                        router.path.append(HomeRoute.allExpenses)
+                        router.homePath.append(.allExpenses)
                     }
                     .padding(.top, 4)
                 }
@@ -45,7 +50,7 @@ struct HomeContentView: View {
         }
         .swipeToDeleteContainer()
         .onScrollDistanceChange { distance in
-            viewModel.onUserDidScroll(to: distance)
+            viewModel.onUserDidScroll(to: distance.current, end: distance.end)
         }
         .softTopScrollEdge()
         .background {
@@ -80,23 +85,6 @@ struct HomeContentView: View {
         }
         .slidesTabBarAway(hidesBars)
         .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.9), value: hidesBars)
-        .bottomSheet(
-            item: $viewModel.addExpenseSheet,
-            height: sheetHeight
-        ) { sheet in
-            switch sheet {
-            case .manualEntry:
-                ManualEntryView()
-            case .voice:
-                VoiceView {
-                    viewModel.onUserDidTapTypeInstead()
-                }
-            case .voiceNotReady:
-                VoiceView(step: .error(.notReady)) {
-                    viewModel.onUserDidTapTypeInstead()
-                }
-            }
-        }
         .task(id: viewModel.range) {
             await viewModel.onViewAppear()
             await viewModel.reloadOnChanges()
@@ -104,8 +92,8 @@ struct HomeContentView: View {
     }
 
     private func open(_ expense: Expense) {
-        viewModel.onUserDidTapExpense()
-        router.path.append(HomeRoute.expense(expense, deletion: viewModel.deletion))
+        viewModel.onUserDidTapExpense(expense)
+        router.homePath.append(.expense(id: expense.id))
     }
 
     // Only on iPhone-width screens: a wide iPad has its tab bar at the top and room to spare.
@@ -115,7 +103,7 @@ struct HomeContentView: View {
         viewModel.areBarsHidden
             && horizontalSizeClass == .compact
             && !isVoiceOverOn
-            && router.path.isEmpty
+            && router.homePath.isEmpty
     }
 
     // The add buttons move down to take the tab bar's place.
@@ -126,20 +114,10 @@ struct HomeContentView: View {
         return max(bottomSafeArea - screenBottomSafeArea, 0)
     }
 
-    // Voice starts small while listening and grows to fit each step.
-    private func sheetHeight(for sheet: AddExpenseSheet) -> BottomSheetHeight {
-        switch sheet {
-        case .manualEntry:
-            .full
-        case .voice, .voiceNotReady:
-            .content
-        }
-    }
-
     private var settingsButton: some View {
         Button {
             viewModel.onUserDidTapSettings()
-            router.path.append(HomeRoute.settings)
+            router.homePath.append(.settings)
         } label: {
             Label(String(localized: .settingsTitle), systemImage: "gearshape")
         }
@@ -155,19 +133,19 @@ struct HomeContentView: View {
                     systemName: "plus",
                     accessibilityLabel: String(localized: .homeAddManually)
                 ) {
-                    viewModel.onUserDidTapAddManually()
+                    viewModel.onUserDidTapAddManually(router: router)
                 }
                 VoiceEntryBarView(
                     isReady: viewModel.voiceAvailability == .available,
                     isCollapsed: hidesBars
                 ) {
-                    viewModel.onUserDidTapSayExpense()
+                    viewModel.onUserDidTapSayExpense(router: router)
                 }
                 .frame(maxWidth: .infinity, alignment: .trailing)
             }
         case .unavailable:
             PrimaryButton(String(localized: .homeAddExpense), systemName: "plus") {
-                viewModel.onUserDidTapAddManually()
+                viewModel.onUserDidTapAddManually(router: router)
             }
         }
     }
@@ -195,20 +173,20 @@ struct HomeContentView: View {
 #if DEBUG
 #Preview("Sample data") {
     PreviewStoreView {
-        HomeTabView(router: Router())
+        RootTabView()
     }
 }
 
 #Preview("Sample data, dark") {
     PreviewStoreView {
-        HomeTabView(router: Router())
+        RootTabView()
     }
     .preferredColorScheme(.dark)
 }
 
 #Preview("Empty") {
     PreviewStoreView(sampleData: false) {
-        HomeTabView(router: Router())
+        RootTabView()
     }
 }
 #endif

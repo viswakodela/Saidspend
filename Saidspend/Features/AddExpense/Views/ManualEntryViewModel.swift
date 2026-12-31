@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 @Observable
 final class ManualEntryViewModel {
@@ -60,6 +61,11 @@ final class ManualEntryViewModel {
         } catch {
             assertionFailure("Couldn't load categories: \(error)")
         }
+    }
+
+    /// The view model for the form that New Category… opens.
+    func makeCategoryFormViewModel() -> CategoryFormViewModel {
+        CategoryFormViewModel(repositories: repositories)
     }
 
     /// Adds a category made from the Category menu, so the menu can show it as picked.

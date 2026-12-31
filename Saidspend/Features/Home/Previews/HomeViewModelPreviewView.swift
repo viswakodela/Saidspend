@@ -1,4 +1,7 @@
 #if DEBUG
+import SaidspendPreviews
+import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 // Builds a HomeViewModel on the preview store and runs its onViewAppear, for

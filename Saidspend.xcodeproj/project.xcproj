@@ -41,6 +41,21 @@
           "product-name": "SaidspendRepository",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "product-name": "SaidspendShared",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "CoreNavigation",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "CoreVoice",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "SaidspendPreviews",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "SaidspendSharedUI",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "product-name": "SaidspendStoreSwiftData",
           "build-phase": { "build-phase": "frameworks" },
         },
@@ -99,6 +114,12 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "SaidspendTestSupport",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "BUNDLE_LOADER": "$(TEST_HOST)",

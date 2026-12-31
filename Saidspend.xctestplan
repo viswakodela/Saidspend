@@ -38,6 +38,27 @@
     },
     {
       "target" : {
+        "containerPath" : "container:Packages/SaidspendShared",
+        "identifier" : "SaidspendSharedTests",
+        "name" : "SaidspendSharedTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages/CoreNavigation",
+        "identifier" : "CoreNavigationTests",
+        "name" : "CoreNavigationTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages/CoreVoice",
+        "identifier" : "CoreVoiceTests",
+        "name" : "CoreVoiceTests"
+      }
+    },
+    {
+      "target" : {
         "containerPath" : "container:Packages/SaidspendStoreSwiftData",
         "identifier" : "SaidspendStoreSwiftDataTests",
         "name" : "SaidspendStoreSwiftDataTests"

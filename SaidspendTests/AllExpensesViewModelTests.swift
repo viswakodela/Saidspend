@@ -1,5 +1,8 @@
 import Foundation
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendTestSupport
 import Testing
 @testable import Saidspend
 
@@ -758,6 +761,23 @@ struct AllExpensesViewModelTests {
         await waitForChange { sut.total == 9 }
         #expect(sut.days.map(\.total) == [5])
         #expect(sut.loadedMonths?.hasMore == true)
+    }
+
+    @Test
+    func onViewAppear_offersUndo_afterTheOpenedExpenseIsDeleted() async throws {
+        // Given
+        let repositories: Repositories = try await Repositories.inMemory()
+        let opened: Expense = try await repositories.expenses.save(ExpenseDraft(title: "Coffee", amount: 4))
+        let sut: AllExpensesViewModel = makeSUT(repositories: repositories, dateRanges: DateRanges())
+        await sut.onViewAppear()
+        sut.onUserDidTapExpense(opened)
+        try await repositories.expenses.delete(opened.id)
+
+        // When
+        await sut.onViewAppear()
+
+        // Then
+        #expect(sut.deletion.deletedExpense == .one(opened))
     }
 
     // MARK: - Reloading on changes

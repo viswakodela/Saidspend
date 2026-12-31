@@ -1,4 +1,9 @@
+import CoreNavigation
+import CoreVoice
 import MobileDesignSystem
+import SaidspendPreviews
+import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 // Each part of Settings is added here with its own feature, so no row leads nowhere.
@@ -56,7 +61,7 @@ struct SettingsContentView: View {
             String(localized: .settingsDeleteAllErrorTitle),
             isPresented: $viewModel.isShowingDeleteAllError
         ) {} message: {
-            Text(.expenseDetailSaveErrorMessage)
+            Text(CommonStrings.pleaseTryAgain)
         }
         .task {
             await viewModel.onViewAppear()
@@ -208,7 +213,7 @@ struct SettingsContentView: View {
         route: HomeRoute
     ) -> some View {
         Button {
-            router.path.append(route)
+            router.homePath.append(route)
         } label: {
             HStack {
                 Text(title)

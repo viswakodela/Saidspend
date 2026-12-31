@@ -1,6 +1,7 @@
+import SaidspendTestSupport
 import Testing
 import UIKit // rule-ok: the tab bar slide is a UIKit bridge
-@testable import Saidspend
+@testable import MobileDesignSystem
 
 @Suite("Tab bar slide", .tags(.home))
 struct TabBarSlideTests {

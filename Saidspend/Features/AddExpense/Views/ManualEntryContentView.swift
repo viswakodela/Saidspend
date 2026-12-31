@@ -1,5 +1,8 @@
 import MobileDesignSystem
+import SaidspendPreviews
 import SaidspendRepository
+import SaidspendShared
+import SaidspendSharedUI
 import SwiftUI
 
 // The manual entry form from the design canvas, shown in a bottom sheet over Home.
@@ -42,12 +45,12 @@ struct ManualEntryContentView: View {
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(.manualEntryDiscardMessage)
+            Text(CommonStrings.enteredTextWontBeSaved)
         }
         .task {
             await viewModel.onViewAppear()
@@ -57,12 +60,12 @@ struct ManualEntryContentView: View {
     private var amountField: some View {
         @Bindable var viewModel: ManualEntryViewModel = viewModel
         return VStack(alignment: .leading, spacing: 0) {
-            Text(.manualEntryAmount)
+            Text(CommonStrings.fieldAmount)
                 .textStyle(.footnote(color: .secondaryLabel))
             InputField(
                 style: .amount(
                     currencySymbol: viewModel.currencySymbol,
-                    placeholder: String(localized: .manualEntryAmountPlaceholder)
+                    placeholder: String(localized: CommonStrings.amountPlaceholder)
                 ),
                 formatter: AmountInputFormatter(fractionDigits: viewModel.currencyFractionDigits),
                 text: $viewModel.amountText
@@ -76,6 +79,7 @@ struct ManualEntryContentView: View {
         return ExpenseFieldsCardView(
             draft: $viewModel.draft,
             categories: viewModel.categories,
+            makeCategoryFormViewModel: viewModel.makeCategoryFormViewModel,
             onUserDidCreateCategory: viewModel.onUserDidCreateCategory,
             showsRepeat: true
         )

@@ -1,6 +1,7 @@
 import Foundation
 import OSLog
 import SaidspendRepository
+import SaidspendShared
 
 // One month's expenses by day, or those of all months, loaded a month at a time. This month and All also show every
 // expense dated after today. While searching, the matches from all months. A category filter
@@ -74,7 +75,7 @@ final class AllExpensesViewModel {
         isShowingSearchResults && days.isEmpty && upcoming.isEmpty
     }
 
-    let deletion: ExpenseDeletion
+    let deletion: ExpenseDeletionState
     let currencyCode: String
 
     // MARK: - Dependencies
@@ -106,7 +107,7 @@ final class AllExpensesViewModel {
         clock: any Clock<Duration> = ContinuousClock()
     ) {
         self.repositories = repositories
-        deletion = ExpenseDeletion(expenses: repositories.expenses)
+        deletion = ExpenseDeletionState(expenses: repositories.expenses)
         self.dateRanges = dateRanges
         self.currencyCode = currencyCode
         self.notificationCenter = notificationCenter
@@ -121,6 +122,7 @@ final class AllExpensesViewModel {
     /// Loads the screen once. It starts listening first, so a change made while it loads
     /// waits for `reloadOnChanges()`.
     func onViewAppear() async {
+        await deletion.onListAppear()
         storeChanges = await repositories.changes.changes()
         dayChanges = notificationCenter.notifications(named: .NSCalendarDayChanged)
         await loadCategories()
@@ -179,8 +181,8 @@ final class AllExpensesViewModel {
     }
 
     // Leaves the Undo message behind, so it isn't back on the list after the expense.
-    func onUserDidTapExpense() {
-        deletion.deletedExpense = nil
+    func onUserDidTapExpense(_ expense: Expense) {
+        deletion.onUserDidLeaveList(for: expense)
     }
 
     /// Adds the next month with expenses to the end of the list.

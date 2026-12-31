@@ -1,19 +1,21 @@
+import CoreNavigation
+import CoreVoice
 import MobileDesignSystem
+import SaidspendPreviews
+import SaidspendRepository
+import SaidspendShared
 import SwiftUI
 
 struct VoiceContentView: View {
+    @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: VoiceViewModel
 
-    private let onTypeInstead: () -> Void
-
     init(
         repositories: Repositories,
-        step: ListeningStep = .listening,
-        onTypeInstead: @escaping () -> Void
+        step: ListeningStep = .listening
     ) {
-        self.onTypeInstead = onTypeInstead
         _viewModel = State(
             initialValue: VoiceViewModel(
                 repositories: repositories,
@@ -30,7 +32,7 @@ struct VoiceContentView: View {
             case .listening:
                 ListeningStepView(
                     viewModel: viewModel,
-                    onTypeInstead: onTypeInstead
+                    onTypeInstead: typeInstead
                 )
             case .understanding:
                 UnderstandingStepView(viewModel: viewModel)
@@ -39,12 +41,12 @@ struct VoiceContentView: View {
             case .notUnderstood:
                 NotUnderstoodStepView(
                     viewModel: viewModel,
-                    onTypeInstead: onTypeInstead
+                    onTypeInstead: typeInstead
                 )
             case .error(let error):
                 ErrorStepView(
                     error: error,
-                    onTypeInstead: onTypeInstead
+                    onTypeInstead: typeInstead
                 )
             }
         }
@@ -72,13 +74,17 @@ struct VoiceContentView: View {
             isPresented: $viewModel.isConfirmingDiscard
         ) {
             // Empty because tapping any alert button closes the alert.
-            Button(String(localized: .manualEntryKeepEditing), role: .cancel) {}
-            Button(String(localized: .manualEntryDiscard), role: .destructive) {
+            Button(String(localized: CommonStrings.keepEditing), role: .cancel) {}
+            Button(String(localized: CommonStrings.discard), role: .destructive) {
                 dismiss()
             }
         } message: {
-            Text(.manualEntryDiscardMessage)
+            Text(CommonStrings.enteredTextWontBeSaved)
         }
+    }
+
+    private func typeInstead() {
+        viewModel.onUserDidTapTypeInstead(router: router)
     }
 }
 
@@ -93,10 +99,10 @@ private struct VoiceStepPreviewView: View {
             .bottomSheet(isPresented: .constant(true), height: .content) {
                 VoiceContentView(
                     repositories: repositories,
-                    step: step,
-                    onTypeInstead: {}
+                    step: step
                 )
             }
+            .environment(Router())
     }
 }
 

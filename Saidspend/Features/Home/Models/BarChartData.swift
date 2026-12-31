@@ -1,5 +1,6 @@
 import Foundation
 import SaidspendRepository
+import SaidspendShared
 
 enum BarChartData {
     /// One bar on Home's bar chart. In the Week and Month views a bar is one day;
